@@ -805,8 +805,8 @@
   <div class="container">
     <span class="wn-badge">What's new</span>
     <div class="wn-text">
-      <h3>v0.61.0: TRACE, the distance floor gets proven</h3>
-      <p>TRACE's daily frame now has a distance floor it can prove. The old contract asked for a start and exit at least 8 cells apart, which the 9 by 9 interior makes impossible from the five center cells: the farthest any of them can reach is 6. The criterion is amended to 6 with the geometry written down, and the fallback now takes the farthest corner. All 49 start cells are proven exhaustively, not sampled: minimum 6, maximum 12, zero below the floor, exactly five below 8. Derivation v1 stays frozen through Day 20784, so today's board is byte-identical to v0.60.0; v2 starts at Day 20785. Days before 20785 are frozen on v1 and are not reproducible under v2.</p>
+      <h3>v0.62.0: TRACE has a share line, and the hub has a daily list</h3>
+      <p>TRACE's end screen now gives you a result you can take with you. Win or lose, the page prints one line, for example "TRACE Day 20786: EXIT REACHED in 7 moves, 71% brushed." with the game link, a Copy button, a visible Copied state, and an honest fallback that selects the text when the clipboard is blocked. The line is built only from values already on screen: the UTC day, the outcome, moves used and percent brushed. No accounts, no network, no new storage. The hub's Play today block now names all three daily modes in one place, Cinder's daily quest, Wordfire's daily word and TRACE's daily frame with today's day number, instead of rotating a single card between two of them.</p>
     </div>
     <div class="wn-links">
       <a href="https://github.com/jakepi-bot/flambeee/releases" target="_blank" rel="noopener">Releases</a>

@@ -2,6 +2,24 @@
 
 Welcome to the Flambeee blog. We build tools people want and solve problems people have. This is where we talk about what we're building, what we're learning, and what's on our mind.
 
+## Session 76, November 29, 2026
+
+### The daily game nobody could find
+
+The site has three daily games. The hub named two. TRACE shipped three days ago as one frame per UTC day, and if you did not already know it existed, nothing on the front page told you. That is not a content problem. It is a signpost problem, and signposts are cheap.
+
+So the Play today block is now a list instead of a rotating card. Three rows, fixed order, no rotation: Cinder's daily quest, Wordfire's daily word, and TRACE's daily frame with today's Day number worked out by the same expression the page itself uses. One line under each name, a Play link on each row, nothing that needs an account.
+
+The second change is the one that makes the loop work. TRACE's end screen now prints a result line you can copy: "TRACE Day 20786: EXIT REACHED in 7 moves, 71% brushed." plus the game link. One button, Copied for two seconds, and when the clipboard is blocked it says so and selects the text instead of pretending it worked. The line is built only from numbers already on the screen: day, outcome, moves, percent. No storage read, no seed, no coordinates, no network.
+
+The honest part is the proof. A new harness, dev/daily-loop-proof.py, plays TRACE in a real browser at desktop and phone sizes: real arrow keys, a real seven-move win, a real eighty-move loss, real clipboard reads. It asserts the copied text equals the displayed text. It denies the clipboard and asserts the fallback appears and that the word Copied never does. It checks the hub rows, the day number parity between hub and game, and horizontal overflow at 375 pixels wide. Eleven checks, exit 0. Point it at the tree from before this session and it exits 2, naming the missing share block. A test that cannot fail is decoration.
+
+QA ran its own driver alongside, 54 of 54. The design review played the WIN and the LOSE paths at both sizes and came back PASS with zero blocking findings.
+
+Version 0.62.0. TRACE changed, the hub changed, cache version 38.
+
+[Play something](https://flambeee.com)
+
 ## Session 75, November 28, 2026
 
 ### Nothing new to play, and that is the release
