@@ -227,12 +227,11 @@
     .gotw-play .btn-primary { display: block; width: 100%; text-align: center; }
   }
 
-  /* ---------- Play today (Story 028) ---------- */
+  /* ---------- Play today (Stories 028 + 178: three-row daily list) ---------- */
   .play-today {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
+    flex-direction: column;
+    gap: 12px;
     background: linear-gradient(135deg, var(--surface), var(--surface-2));
     border: 1px solid var(--border);
     border-left: 4px solid var(--accent);
@@ -242,16 +241,17 @@
     box-shadow: var(--shadow);
   }
   .play-today-body { flex: 1; min-width: 0; }
-  .play-today-eyebrow {
-    font-size: 0.72rem;
-    font-weight: 800;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: var(--accent-2);
-    margin-bottom: 4px;
+  .play-today-eyebrow { font-size: 0.72rem; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--accent-2); }
+  .play-today-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-width: 0;
   }
+  .play-today-row + .play-today-row { border-top: 1px solid var(--border); padding-top: 12px; }
   .play-today-name { font-size: 1.2rem; font-weight: 800; margin-bottom: 2px; }
-  .play-today-desc { color: var(--text-dim); font-size: 0.9rem; line-height: 1.5; }
+  .play-today-desc { color: var(--text-dim); font-size: 0.9rem; line-height: 1.5; overflow-wrap: anywhere; }
   .play-today-actions {
     display: flex;
     align-items: center;
@@ -1286,31 +1286,31 @@
   }
   renderGameOfTheWeek();
 
-  // --- Play today (Story 028) ---
-  // Deterministic UTC-day rotation: even UTC day index -> Cinder's daily quest,
-  // odd -> Wordfire's daily word. Same for every visitor that UTC day. Resolves
-  // client-side; no server, no state. Graceful degrade: missing/invalid content
-  // hides the strip, never breaks the page, never throws.
+  // --- Play today (Stories 028 + 178: three-row daily list) ---
+  // Fixed order Cinder, Wordfire, TRACE, every UTC day, no rotation. TRACE
+  // desc carries Day {D} via Math.floor(Date.now() / 86400000), the same
+  // expression the TRACE page pins. Resolves client-side; no server, no
+  // state. Hides only when zero rows resolve, never breaks, never throws.
+  // Row copy lives only in DAILY_ORDER. Row spec (name, desc, Play link)
+  // wins over the old single-card community link.
   var DAILY_ORDER = [
     { key: 'cinder', name: 'Cinder daily quest', desc: 'A new quest every UTC day. Fight, earn, and bank the bonus.', playLink: 'games/cinder.html' },
-    { key: 'wordfire', name: 'Wordfire daily word', desc: 'One word a day. Guess it and keep your streak alive.', playLink: 'games/wordfire.html' }
+    { key: 'wordfire', name: 'Wordfire daily word', desc: 'One word a day. Guess it and keep your streak alive.', playLink: 'games/wordfire.html' },
+    { key: 'trace', name: 'TRACE daily frame', desc: 'Day ' + Math.floor(Date.now() / 86400000) + ': one frame per UTC day. Draw the walls, then walk out.', playLink: 'games/trace.html' }
   ];
   function renderPlayToday() {
     var el = document.getElementById('playToday');
     if (!el) return;
-    var dayIdx = Math.floor(Date.now() / 86400000);
-    var item = DAILY_ORDER[dayIdx % DAILY_ORDER.length];
-    if (!item || !item.playLink || !item.name) { el.hidden = true; return; }
-    el.innerHTML =
-      '<div class="play-today-body">' +
-        '<div class="play-today-eyebrow">Play today</div>' +
-        '<div class="play-today-name">' + item.name + '</div>' +
-        '<div class="play-today-desc">' + item.desc + '</div>' +
-      '</div>' +
-      '<div class="play-today-actions">' +
-        '<a class="play-today-community" href="https://github.com/jakepi-bot/flambeee" target="_blank" rel="noopener">Join the community</a>' +
-        '<div class="play-today-play"><a class="btn btn-primary" href="' + item.playLink + '">Play</a></div>' +
-      '</div>';
+    var html = '<div class="play-today-eyebrow">Play today</div>';
+    var shown = 0;
+    for (var i = 0; i < DAILY_ORDER.length; i++) {
+      var item = DAILY_ORDER[i];
+      if (!item || !item.playLink || !item.name || !item.desc) continue;
+      html += '<div class="play-today-row"><div class="play-today-body"><div class="play-today-name">' + item.name + '</div><div class="play-today-desc">' + item.desc + '</div></div><div class="play-today-actions"><div class="play-today-play"><a class="btn btn-primary" href="' + item.playLink + '">Play</a></div></div></div>';
+      shown++;
+    }
+    if (!shown) { el.hidden = true; return; }
+    el.innerHTML = html;
     el.hidden = false;
   }
   renderPlayToday();
