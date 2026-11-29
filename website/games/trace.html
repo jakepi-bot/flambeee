@@ -133,6 +133,9 @@
     <div id="endBlock" hidden>
       <h2 id="endTitle"></h2>
       <p id="endLine"></p>
+      <p id="shareLine" tabindex="0"></p>
+      <button class="action secondary" id="shareBtn" type="button">Copy result</button>
+      <p id="shareStatus" aria-live="polite"></p>
       <button class="action" id="againBtn" type="button">Walk again (Enter)</button>
       <button class="action secondary" id="newLineBtn" type="button">New line</button>
     </div>
@@ -166,6 +169,9 @@ var CONFIG = {
   COUNT_KEY: 'flambeee-trace-plays',
   BEST_KEY: 'flambeee-trace-best',
   COUNT_CAP: 9007199254740991,
+  SHARE_URL: 'https://flambeee.com/games/trace.html',
+  SHARE_CHAR_BUDGET: 120,
+  COPY_STATUS_MS: 2000,
   FIXED_TRIPLE: { start: { r: 1, c: 1 }, exit: { r: 7, c: 7 }, skel: [{ r: 4, c: 3 }, { r: 4, c: 4 }, { r: 4, c: 5 }] }
 };
 
@@ -390,7 +396,11 @@ var elRun = document.getElementById('runBlock');
 var elEnd = document.getElementById('endBlock');
 var elEndTitle = document.getElementById('endTitle');
 var elEndLine = document.getElementById('endLine');
+var elShareLine = document.getElementById('shareLine');
+var elShareBtn = document.getElementById('shareBtn');
+var elShareStatus = document.getElementById('shareStatus');
 var elPad = document.getElementById('pad');
+elShareBtn.addEventListener('click', function () { copyShare(); });
 
 function fitCanvas() {
   var dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -791,8 +801,56 @@ function render() {
   if (state === 'WIN' || state === 'LOSE') {
     elEndTitle.textContent = state === 'WIN' ? 'EXIT REACHED' : 'OUT OF MOVES';
     elEndLine.textContent = 'You brushed ' + pct + '% of your line.';
+    clearShareStatus();
+    elShareLine.textContent = buildShareText();
+  } else {
+    clearShareStatus();
   }
   elPad.style.display = (state === 'TITLE' || state === 'RUN') ? 'grid' : 'none';
+}
+
+/* ---------- Story 177: shareable result line (pure function of displayed D/M/P) ---------- */
+var shareTimer = null;
+
+function buildShareText() {
+  var D = triple.D;
+  var P = pct;
+  if (state === 'WIN') {
+    return 'TRACE Day ' + D + ': EXIT REACHED in ' + moves + ' moves, ' + P + '% brushed. ' + CONFIG.SHARE_URL;
+  }
+  return 'TRACE Day ' + D + ': OUT OF MOVES after 80 moves, ' + P + '% brushed. ' + CONFIG.SHARE_URL;
+}
+
+function clearShareStatus() {
+  if (shareTimer !== null) { clearTimeout(shareTimer); shareTimer = null; }
+  if (typeof elShareStatus !== 'undefined' && elShareStatus) elShareStatus.textContent = '';
+}
+
+function copyShare() {
+  if (state !== 'WIN' && state !== 'LOSE') return;
+  var text = buildShareText();
+  elShareLine.textContent = text;
+  function denied() {
+    if (shareTimer !== null) { clearTimeout(shareTimer); shareTimer = null; }
+    elShareStatus.textContent = 'Copy unavailable. Select the result text and copy it.';
+    try {
+      var range = document.createRange();
+      range.selectNodeContents(elShareLine);
+      var sel = window.getSelection();
+      if (sel) { sel.removeAllRanges(); sel.addRange(range); }
+    } catch (e) {}
+  }
+  if (!navigator.clipboard || !navigator.clipboard.writeText) { denied(); return; }
+  var p;
+  try {
+    p = navigator.clipboard.writeText(text);
+  } catch (e) { denied(); return; }
+  if (!p || !p.then) { denied(); return; }
+  p.then(function () {
+    if (shareTimer !== null) clearTimeout(shareTimer);
+    elShareStatus.textContent = 'Copied';
+    shareTimer = setTimeout(function () { elShareStatus.textContent = ''; shareTimer = null; }, CONFIG.COPY_STATUS_MS);
+  }, function () { denied(); });
 }
 
 /* ---------- Input: pointer ---------- */
