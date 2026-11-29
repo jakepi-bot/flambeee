@@ -5,7 +5,7 @@
 **Priority:** P1 (the guard; gates the PR, ships no website bytes).
 **Assigned to:** **Kai**, sole code owner.
 **Files touched:** new `dev/daily-loop-proof.py` (or a clearly named extension of an existing harness, Kai's call). Zero website bytes: no change to `website/`, `scripts/`, `docs/ember-*.json`, or any file other than the harness itself.
-**Depends on:** `flambeee-team/design-handoff.md` Section 3 (Session 76) and session-plan.md cut order; jakebot ruling B (session 76 daily-loop upgrade); red-anchor base `0a0a121`; stones 177 (Section 1 share strings) and 178 (Section 2 hub rows) as assertions, never as edits from this story.
+**Depends on:** `flambeee-team/design-handoff.md` Section 3 (Session 76) and session-plan.md cut order; jakebot ruling B (session 76 daily-loop upgrade); red-anchor base `0a0a121`; stories 177 (Section 1 share strings) and 178 (Section 2 hub rows) as assertions, never as edits from this story.
 
 ## Context
 

@@ -23,6 +23,14 @@
     "sourced_idea": "Same-keyboard 2-player local duels as the growth category",
     "title_used": "2026 portal search data: 2-player local titles run about 3x the session duration"
   },
+  "https://blog.gamedistribution.com/game-development-trends": {
+    "domain": "blog.gamedistribution.com",
+    "first_seen": "2026-11-29",
+    "reuse_cooldown_sessions": 4,
+    "session": "session-76",
+    "sourced_idea": "Seconds-to-fun onboarding as the retention gate",
+    "title_used": "An operator's view: attention is shorter than ever, onboarding decides whether a"
+  },
   "https://blog.overwolf.com/overwolfs-nitro-and-base44-launch-65k-contest-for-web-games-built-with-ai": {
     "domain": "blog.overwolf.com",
     "first_seen": "2026-11-26",
@@ -119,6 +127,14 @@
     "sourced_idea": "Onboarding rebuilt five times because day-one retention was 25 percent",
     "title_used": "A 2026 devlog with the honest number attached: day-one retention around 25 perce"
   },
+  "https://itch.io/jam/1-bit-jam-15": {
+    "domain": "itch.io",
+    "first_seen": "2026-11-29",
+    "reuse_cooldown_sessions": 4,
+    "session": "session-76",
+    "sourced_idea": "LUMEN: light as life, sight and money",
+    "title_used": "The winner binds one resource to three jobs at once: health, vision and currency"
+  },
   "https://mcvuk.com/business-news/why-browser-games-are-the-next-billion-dollar-bet": {
     "domain": "mcvuk.com",
     "first_seen": "2026-11-06",
@@ -198,6 +214,14 @@
     "session": "Session 73, 2026-11-26",
     "sourced_idea": "Shift Key: the entire control scheme is one key that changes what every other key means",
     "title_used": "GitHub Game Off 2026 runs through 2026-12-01 with the theme SHIFT and explicitly"
+  },
+  "https://vibegamedb.com/en/events/ai-browser-game-jam": {
+    "domain": "vibegamedb.com",
+    "first_seen": "2026-11-29",
+    "reuse_cooldown_sessions": 4,
+    "session": "session-76",
+    "sourced_idea": "Torch loops: one shrinking resource as the whole game",
+    "title_used": "317 entries in October 2026, and the top games are one-sentence resource loops: "
   },
   "https://weeklyarcade.games/best-browser-games-2026": {
     "domain": "weeklyarcade.games",
