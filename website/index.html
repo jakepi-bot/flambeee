@@ -1249,6 +1249,28 @@
         if (hasBest) items.push({ label: 'Best score', value: s.best.score });
         return items;
       }
+    },
+    echo: {
+      name: 'Echo Rounds',
+      desc: 'Fire light in a dark room. Only lit targets count, and firing reveals you. Now in first person.',
+      screenshot: 'assets/game-echo-rounds.png',
+      screenshotAlt: 'Echo Rounds first-person dark room with lit echo cells, crosshair, and HUD',
+      playLink: 'games/echo-rounds.html',
+      rules: [
+        'Three dark rooms, 15 echo cells: rooms hold 4, 5, and 6.',
+        'A shot clears only a target that is lit when you fire.',
+        'Every shot lights nearby cells and reveals you for 600 ms.',
+        '40 ammo and a 180 s clock cover the whole run.',
+        'Desktop: WASD moves, arrows or mouse look, F fires.',
+        'Phone: left stick moves, drag right side to look, FIRE shoots.'
+      ],
+      getStats: function () {
+        return { plays: readPlaysCount('flambeee-echo-plays') };
+      },
+      formatStats: function (s) {
+        if (!s || s.plays === 0) return null;
+        return [{ label: 'Plays', value: s.plays }];
+      }
     }
   };
 
@@ -1341,8 +1363,14 @@
     // Populate content
     titleEl.textContent = game.name;
     descEl.textContent = game.desc;
-    screenshotEl.src = game.screenshot;
-    screenshotEl.alt = game.screenshotAlt;
+    screenshotEl.style.display = 'none';
+    screenshotEl.removeAttribute('src');
+    screenshotEl.removeAttribute('alt');
+    if (game.screenshot) {
+      screenshotEl.style.display = '';
+      screenshotEl.src = game.screenshot;
+      screenshotEl.alt = game.screenshotAlt;
+    }
 
     // Rules
     rulesEl.innerHTML = '<ul>' + game.rules.map(function (r) {
@@ -1438,6 +1466,7 @@
     else if (href === 'games/cinder.html') gameKey = 'cinder';
     else if (href === 'games/afterglow.html') gameKey = 'afterglow';
     else if (href === 'games/typewreck.html') gameKey = 'typewreck';
+    else if (href === 'games/echo-rounds.html') gameKey = 'echo';
 
     if (gameKey) {
       playBtn.addEventListener('click', function (e) {

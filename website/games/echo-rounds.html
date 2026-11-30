@@ -29,6 +29,17 @@
   #wrap { width: 100%; max-width: 960px; }
   canvas { display: block; width: 100%; height: auto; background: #000; border: 1px solid #222; border-radius: 6px; }
   .keys { margin-top: 10px; font-size: 0.8rem; opacity: 0.7; text-align: center; max-width: 640px; }
+  /* Story 180 touch controls: normal flow below the canvas, never fixed, never overlaid. */
+  #touchControls { display: none; width: 100%; max-width: 960px; margin-top: 10px; gap: 10px; height: 48px; }
+  #touchControls.on { display: flex; }
+  #touchControls button { height: 48px; min-height: 48px; font-size: 1rem; letter-spacing: 1px; border-radius: 8px; border: 1px solid #4a4a4a; background: #1c1c1c; color: #f0e6c0; }
+  #touchControls button:disabled { opacity: 0.55; }
+  #touchStartBtn { flex: 1 1 auto; }
+  #touchFireBtn { flex: 0 0 144px; }
+  @media (max-width: 340px) { #touchFireBtn { flex-basis: 116px; } }
+  #touchHint { display: none; margin-top: 10px; font-size: 0.8rem; opacity: 0.7; text-align: center; max-width: 640px; }
+  #touchHint.on { display: block; }
+  #c { touch-action: none; }
   #summary { display: none; width: 100%; max-width: 960px; margin: 0 auto 10px; background: #101010; border: 1px solid #2a2a2a; border-radius: 8px; padding: 10px 14px; font-size: 0.85rem; line-height: 1.5; max-width: 100%; }
   #summary .shead { color: #f0e6c0; letter-spacing: 1px; margin-bottom: 4px; }
   #summary .srow { white-space: normal; overflow-wrap: break-word; }
@@ -43,10 +54,13 @@
   <span class="item">Time: <span id="time">180</span>s</span>
   <span class="item">Room: <span id="room">1</span>/3</span>
   <span class="item">Cleared: <span id="cleared">0</span>/15</span>
+  <span class="item" id="plays">Plays on this browser: 0</span>
   <span class="item" id="status">Click to enter the dark room.</span>
 </div>
 <div id="summary" style="display:none"></div>
 <div id="wrap"><canvas id="c" width="960" height="600"></canvas></div>
+<div id="touchControls"></div>
+<p id="touchHint">Left stick moves. Drag right side to look. FIRE shoots.</p>
 <p class="keys">WASD moves where you face. Arrow keys look. F fires along the crosshair. Space or Enter starts, R restarts. Click the canvas to grab pointer lock and look with the mouse. Controller support is new and unverified on physical hardware. Firing reveals you.</p>
 <script>
 'use strict';
@@ -65,6 +79,7 @@ var timeEl = document.getElementById('time');
 var clearedEl = document.getElementById('cleared');
 var roomEl = document.getElementById('room');
 var statusEl = document.getElementById('status');
+var playsEl = document.getElementById('plays');
 
 /* Tuning constants, design handoff Story 128 section 3. */
 var W = 960, H = 600, ROOM = 24;
@@ -79,6 +94,14 @@ var PAD_DEADZONE = 0.15, PAD_YAW_RATE = 2.5, PAD_PITCH_RATE = 1.8;
 var PAD_TRIGGER_THRESHOLD = 0.25;
 var PITCH_MAX = 1.2;
 var FIRE_COOLDOWN_MS = 150, PULSE_TTL = 500, REVEAL_MS = 600;
+/* Story 180 touch tuning (new block only; every frozen constant above stays byte-identical). */
+var TOUCH_LOOK_SENS = 0.0042; /* rad/px */
+var STICK_RADIUS_PX = 56; /* CSS px max displacement */
+var STICK_DEADZONE_PX = 12; /* CSS px */
+var STICK_BASE_R_PX = 48; /* CSS px visual base radius */
+var FIRE_REPEAT_MS = 150; /* ms hold repeat */
+var SUPPRESS_MOUSE_MS = 500; /* ms latch window: touchstart preventDefault suppresses the synthetic mouse sequence; the harness asserts no mouse-path side effect inside this window */
+var MAX_TRACKED_TOUCHES = 3; /* stick, look, fire */
 var TRANSITION_MS = 2500; /* Story 140 J6: inter-room overlay, run clock frozen inside */
 var LIT_MS = 1400, DARK_MS = 1400;
 var PULSE_CONE_HALF = 0.35, PULSE_RANGE = 700, HIT_CONE_HALF = 0.06;
@@ -126,6 +149,48 @@ var moveSteps = 0, lookEvents = 0;
 var lockAcqs = 0, firstMx = null, firstMy = null, lockPending = false;
 var lastShotAt = -1e9;
 var inputMode = 'keyboard';
+/* Story 182 play counter (pattern doc section 2, key slug and element id changed only). */
+var COUNT_KEY = 'flambeee-echo-plays';
+var COUNT_CAP = 9007199254740991; /* max safe integer, increment stops here, never wraps */
+var playsMem = 0;
+function sanitizePlays(v) {
+  if (typeof v === 'number') {
+    if (!isFinite(v) || Math.floor(v) !== v || v < 0 || v > COUNT_CAP) return 0;
+    return v;
+  }
+  if (typeof v === 'string' && v !== '') {
+    var n = Number(v);
+    if (!isFinite(n) || Math.floor(n) !== n || n < 0 || n > COUNT_CAP) return 0;
+    return n;
+  }
+  return 0;
+}
+function loadPlays() {
+  try {
+    var raw = localStorage.getItem(COUNT_KEY);
+    if (raw === null || typeof raw === 'undefined') return 0;
+    var parsed;
+    try { parsed = JSON.parse(raw); } catch (e) { return 0; }
+    if (parsed === null || typeof parsed === 'undefined') return 0;
+    return sanitizePlays(parsed);
+  } catch (e) { return 0; }
+}
+function renderPlays() {
+  playsEl.textContent = 'Plays on this browser: ' + playsMem;
+}
+function bumpPlays() {
+  playsMem = Math.min(playsMem + 1, COUNT_CAP);
+  try { localStorage.setItem(COUNT_KEY, JSON.stringify(playsMem)); } catch (e) {}
+  renderPlays();
+}
+/* Story 180 touch state (new source only; never read by keyboard/pad/mouse paths). */
+var touchCapable = ('ontouchstart' in window);
+var touchActiveIds = { stick: null, look: null, fire: null };
+var touchStarts = 0;
+var stickOX = 0, stickOY = 0, stickX = 0, stickY = 0;
+var lookLX = 0, lookLY = 0;
+var fireTimer = 0, fireHeld = false;
+var touchStartBtn = null, touchFireBtn = null, touchControlsEl = null, touchHintEl = null, keysEl = null;
 var locked = false, lockDenied = false, acquiring = false, acqTimer = 0;
 var padConnected = false, padMapping = '', padMsg = '';
 var padPx = 0, padPy = 0, triggerHeld = false, aHeld = false;
@@ -379,7 +444,7 @@ function drawOverlay() {
     ctx.fillStyle = '#f0e6c0';
     ctx.font = '26px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('Click to enter the dark room.', W / 2, H / 2);
+    ctx.fillText(touchCapable ? 'Tap to enter the dark room.' : 'Click to enter the dark room.', W / 2, H / 2);
     ctx.textAlign = 'left';
     return;
   }
@@ -500,6 +565,7 @@ function endMessage() {
   return 'OUT OF LIGHT. ' + (loseReason === 'timer' ? 'Timer expired.' : 'Ammo spent.');
 }
 function updateStatus() {
+  if (touchCapable) { statusEl.textContent = touchStatus(); renderTouchControls(); return; }
   var end = endMessage();
   var s;
   if (transitionActive) s = 'Room ' + roomIndex + ' clear. Ammo carries, clock held. Space or click pushes on.';
@@ -550,6 +616,7 @@ function buildRoom(i) {
 }
 function enterTransition() {
   var now = performance.now();
+  clearTouches(); /* Story 180: touches tracked at TRANSITION start clear */
   transitionActive = true; /* ROOM_CLEAR is an event, not a state */
   transEnterAt = now;
   transUntil = now + TRANSITION_MS;
@@ -587,6 +654,7 @@ function startRun() {
   lastShotAt = -1e9;
   buildRoom(1);
   hideSummary();
+  bumpPlays(); /* Story 182: one play per startRun entry, exactly one call site */
   timeEl.textContent = String(Math.ceil(RUN_MS / 1000));
   refreshHud();
   updateStatus();
@@ -729,6 +797,7 @@ function clearHeld() {
   keys = {};
   padPx = 0; padPy = 0;
   triggerHeld = false; aHeld = false;
+  clearTouches(); /* Story 180: touch state only; keyboard/pad lines above untouched */
 }
 window.addEventListener('blur', clearHeld);
 document.addEventListener('visibilitychange', function () {
@@ -983,6 +1052,7 @@ function step(now) {
       if (now >= transUntil) advanceTransition();
     } else if (started && !over) {
       applyLook(dt);
+      applyTouchMove(dt); /* Story 180: stick drive; applyMove above stays byte-identical */
       applyMove(dt);
       if (activeMs(performance.now()) >= RUN_MS) {
         /* J9 E2: a clear resolved on the expiry frame wins. */
@@ -1009,6 +1079,208 @@ function step(now) {
    * the one final draw above; only the pad restart edge is watched. */
   loopActive = true;
   rafId = requestAnimationFrame(step);
+}
+
+/* Story 180 touch input (additive only). Touch never takes the pointer lock.
+ * Every touchstart listener below is non-passive and calls preventDefault(),
+ * which suppresses the synthetic mouse sequence for that gesture. */
+function trackedTouchCount() {
+  var n = 0;
+  if (touchActiveIds.stick !== null) n++;
+  if (touchActiveIds.look !== null) n++;
+  if (touchActiveIds.fire !== null) n++;
+  return n;
+}
+function clearTouches() {
+  touchActiveIds.stick = null;
+  touchActiveIds.look = null;
+  touchActiveIds.fire = null;
+  stickX = 0; stickY = 0;
+  if (fireTimer) { clearInterval(fireTimer); fireTimer = 0; }
+  fireHeld = false;
+}
+function canvasCssPos(t) {
+  var r = canvas.getBoundingClientRect();
+  return { x: t.clientX - r.left, y: t.clientY - r.top, w: r.width };
+}
+function touchZoneOf(p) {
+  return (p.x < p.w * 0.45) ? 'stick' : 'look';
+}
+function disarmFire() {
+  if (fireTimer) { clearInterval(fireTimer); fireTimer = 0; }
+  fireHeld = false;
+  touchActiveIds.fire = null;
+}
+function armFireRepeat() {
+  if (fireTimer) { clearInterval(fireTimer); fireTimer = 0; }
+  fireHeld = true;
+  fireTimer = setInterval(function () {
+    if (!started || over || transitionActive) { disarmFire(); return; }
+    fire();
+  }, FIRE_REPEAT_MS);
+}
+function touchPrimaryAction() {
+  if (transitionActive) { advanceTransition(); return; }
+  if (!started || over) { startRun(); return; }
+}
+function touchStatus() {
+  if (transitionActive) return 'Room clear. Tap NEXT ROOM.';
+  if (over) {
+    if (outcome === 'win') return 'RUN CLEAR. Every echo answered.';
+    return 'OUT OF LIGHT. ' + (loseReason === 'timer' ? 'Timer expired.' : 'Ammo spent.');
+  }
+  if (!started) return 'Tap START to play.';
+  return 'Room ' + roomIndex + ' of 3. ' + clearedTotal + ' of 15 cleared.';
+}
+function renderTouchControls() {
+  if (!touchCapable || !touchStartBtn) return;
+  var label = 'START', disabled = false;
+  if (transitionActive) label = 'NEXT ROOM';
+  else if (over) label = 'PLAY AGAIN';
+  else if (started) { label = 'RUNNING'; disabled = true; }
+  if (touchStartBtn.textContent !== label) touchStartBtn.textContent = label;
+  if (touchStartBtn.disabled !== disabled) touchStartBtn.disabled = disabled;
+}
+function stickTo(dx, dy) {
+  var d = Math.sqrt(dx * dx + dy * dy);
+  if (d <= STICK_DEADZONE_PX) { stickX = 0; stickY = 0; return; }
+  var cl = Math.min(d, STICK_RADIUS_PX);
+  var m = (cl - STICK_DEADZONE_PX) / (STICK_RADIUS_PX - STICK_DEADZONE_PX);
+  stickX = (dx / d) * m;
+  stickY = (dy / d) * m;
+}
+/* Per-frame stick drive at full MOVE_SPEED, same camera-relative basis as
+ * applyMove (which stays byte-identical and still clamps every frame). */
+function applyTouchMove(dt) {
+  if (!started || over || transitionActive || !dt) return;
+  if (!stickX && !stickY) return;
+  updateTrig();
+  var vx = (cosY * (-stickY) + (-sinY) * stickX) * MOVE_SPEED;
+  var vy = (sinY * (-stickY) + (cosY) * stickX) * MOVE_SPEED;
+  player.x += vx * dt;
+  player.y += vy * dt;
+  moveSteps++;
+}
+function handleCanvasTouchStart(e) {
+  if (e.cancelable) e.preventDefault();
+  if (trackedTouchCount() >= MAX_TRACKED_TOUCHES) return;
+  touchStarts++;
+  inputMode = 'touch';
+  if (!started || over || transitionActive) {
+    touchPrimaryAction();
+    renderTouchControls();
+    return;
+  }
+  for (var i = 0; i < e.changedTouches.length; i++) {
+    var t = e.changedTouches[i];
+    var p = canvasCssPos(t);
+    var zone = touchZoneOf(p);
+    if (zone === 'stick') {
+      if (touchActiveIds.stick !== null) continue;
+      if (trackedTouchCount() >= MAX_TRACKED_TOUCHES) return;
+      touchActiveIds.stick = t.identifier;
+      stickOX = p.x; stickOY = p.y;
+      stickX = 0; stickY = 0;
+    } else {
+      if (touchActiveIds.look !== null) continue;
+      if (trackedTouchCount() >= MAX_TRACKED_TOUCHES) return;
+      touchActiveIds.look = t.identifier;
+      lookLX = p.x; lookLY = p.y;
+    }
+  }
+}
+function handleCanvasTouchMove(e) {
+  if (e.cancelable) e.preventDefault();
+  for (var i = 0; i < e.changedTouches.length; i++) {
+    var t = e.changedTouches[i];
+    if (t.identifier === touchActiveIds.stick) {
+      var p = canvasCssPos(t);
+      stickTo(p.x - stickOX, p.y - stickOY);
+      inputMode = 'touch';
+    } else if (t.identifier === touchActiveIds.look) {
+      var q = canvasCssPos(t);
+      var dx = q.x - lookLX, dy = q.y - lookLY;
+      lookLX = q.x; lookLY = q.y;
+      if (!started || over || transitionActive) continue;
+      inputMode = 'touch';
+      lookEvents++;
+      player.yaw += dx * TOUCH_LOOK_SENS;
+      player.pitch -= dy * TOUCH_LOOK_SENS;
+      clampLook();
+    }
+  }
+}
+function handleCanvasTouchEnd(e) {
+  if (e.cancelable) e.preventDefault();
+  for (var i = 0; i < e.changedTouches.length; i++) {
+    var id = e.changedTouches[i].identifier;
+    if (id === touchActiveIds.stick) {
+      touchActiveIds.stick = null;
+      stickX = 0; stickY = 0;
+    } else if (id === touchActiveIds.look) {
+      touchActiveIds.look = null;
+    } else if (id === touchActiveIds.fire) {
+      disarmFire();
+    }
+  }
+}
+function handleFireTouchStart(e) {
+  if (e.cancelable) e.preventDefault();
+  e.stopPropagation();
+  if (touchActiveIds.fire !== null) return;
+  if (trackedTouchCount() >= MAX_TRACKED_TOUCHES) return;
+  var t = e.changedTouches[0];
+  touchActiveIds.fire = t.identifier;
+  touchStarts++;
+  inputMode = 'touch';
+  if (!started || over || transitionActive) return;
+  fire();
+  armFireRepeat();
+}
+function handleStartTouchStart(e) {
+  if (e.cancelable) e.preventDefault();
+  touchStarts++;
+  inputMode = 'touch';
+  touchPrimaryAction();
+  renderTouchControls();
+}
+function buildTouchControls() {
+  touchControlsEl = document.getElementById('touchControls');
+  touchHintEl = document.getElementById('touchHint');
+  keysEl = document.querySelector('.keys');
+  if (!touchCapable || !touchControlsEl) return;
+  touchStartBtn = document.createElement('button');
+  touchStartBtn.id = 'touchStartBtn';
+  touchStartBtn.type = 'button';
+  touchStartBtn.textContent = 'START';
+  touchStartBtn.addEventListener('click', function () {
+    touchPrimaryAction();
+    renderTouchControls();
+  });
+  touchStartBtn.addEventListener('touchstart', handleStartTouchStart, { passive: false });
+  touchFireBtn = document.createElement('button');
+  touchFireBtn.id = 'touchFireBtn';
+  touchFireBtn.type = 'button';
+  touchFireBtn.textContent = 'FIRE';
+  touchFireBtn.addEventListener('click', function () {
+    if (!started || over || transitionActive) return;
+    fire();
+  });
+  touchFireBtn.addEventListener('touchstart', handleFireTouchStart, { passive: false });
+  touchFireBtn.addEventListener('touchend', handleCanvasTouchEnd, { passive: false });
+  touchFireBtn.addEventListener('touchcancel', handleCanvasTouchEnd, { passive: false });
+  touchControlsEl.appendChild(touchStartBtn);
+  touchControlsEl.appendChild(touchFireBtn);
+  touchControlsEl.className = 'on';
+  if (touchHintEl) touchHintEl.className = 'on';
+  if (keysEl) keysEl.style.display = 'none';
+  canvas.addEventListener('touchstart', handleCanvasTouchStart, { passive: false });
+  canvas.addEventListener('touchmove', handleCanvasTouchMove, { passive: false });
+  canvas.addEventListener('touchend', handleCanvasTouchEnd, { passive: false });
+  canvas.addEventListener('touchcancel', handleCanvasTouchEnd, { passive: false });
+  window.addEventListener('orientationchange', clearTouches);
+  window.addEventListener('resize', clearTouches);
+  renderTouchControls();
 }
 
 /* Read-only probe surface for automated proof (design handoff section 7).
@@ -1069,7 +1341,19 @@ window.__echo = {
   get version() { return '128'; },
   get lastShotAt() { return lastShotAt; },
   get clippedPoints() { return clippedPoints; },
-  get frameErrors() { return frameErrors; }
+  get frameErrors() { return frameErrors; },
+  get touchActive() {
+    return {
+      stick: touchActiveIds.stick !== null,
+      look: touchActiveIds.look !== null,
+      fire: touchActiveIds.fire !== null
+    };
+  },
+  get stick() { return { x: num(stickX), y: num(stickY) }; },
+  get touchStarts() { return touchStarts; },
+  get touchCapable() { return touchCapable; },
+  get fireHeld() { return fireHeld; },
+  get plays() { return playsMem; }
 };
 
 /* Boot: ambient render, then the loop owns itself. */
@@ -1083,6 +1367,9 @@ for (var bi = 0; bi < TARGET_N; bi++) {
 }
 ammoLeft = RUN_AMMO_BUDGET;
 timeEl.textContent = String(Math.ceil(RUN_MS / 1000));
+playsMem = loadPlays(); /* Story 182: boot load, then render once (renders 0 on first visit) */
+renderPlays();
+buildTouchControls(); /* Story 180: buttons and canvas touch handlers exist only when touch capable */
 refreshHud();
 updateStatus();
 draw(performance.now());
