@@ -441,3 +441,65 @@ merge):
 | 3 | Run-start hook name | `enterDraw()`, single `bumpPlays()` inside it, reached only from a Start on TITLE (button click or Enter/Space), never from a page-load path |
 | 4 | CACHE_VERSION +1 bump in `website/sw.js` | 35 to 36, same PR as the game change, plus one precache line `./games/trace.html` (24 to 25 entries) |
 | 5 | No-network grep | `git diff main -- website/games/trace.html` reads clean: no network call and no external URL anywhere in the new file |
+
+## 12. Echo Rounds instance (Story 182, Session 77)
+
+Counting unit: one play equals one entry into `startRun()`
+(`website/games/echo-rounds.html`), the single function that resets score
+and enters play. Exactly one `bumpPlays()` call site, inside `startRun()`,
+after the state resets and after `buildRoom(1)`.
+
+Consequences (same shape as the Typewreck restart rule): restart counts.
+`R`, `Space`/`Enter`, canvas click/tap, pad A, and PLAY AGAIN all route
+through `startRun()` and each counts as a new play. Page load, reload, tab
+restore, and boot render never count. `advanceTransition()`, `fire()`, WIN,
+LOSE, and return flows never count; the run was counted at its start.
+`?ammo=` / `?time=` instrumented starts count as plays (real run starts
+through the same hook; harness authors must reset or account for the
+counter on instrumented legs).
+
+Display rule: one persistent HUD item inside `.hud`, outside any overlay
+the canvas draws:
+`<span class="item">Plays on this browser: <span id="plays">0</span></span>`.
+Exact copy `Plays on this browser: N`, always rendered including 0 on a
+first visit. Boot loads via `loadPlays()` then renders once; `renderPlays()`
+runs only on boot and after `bumpPlays()`. No plays line on canvas overlays
+or the summary panel, no cross-device wording.
+
+Key, cap, helper names: single key `flambeee-echo-plays`, cap
+9007199254740991, helpers `playsMem`, `sanitizePlays`, `loadPlays`,
+`renderPlays`, `bumpPlays`. Sanitizer, boot-load-then-render, try/catch
+write, and silent blocked-storage behavior match the snippet in section 2.
+The hub stats row reads this key read-only via
+`readPlaysCount('flambeee-echo-plays')` in `GAMES.echo`
+(`website/index.html`, Story 181).
+
+Formulas with units:
+
+> plays_new [plays, integer] = min(plays_old [plays, integer] + 1 [play per
+> startRun entry], 9007199254740991 [COUNT_CAP]). No other term exists.
+
+Tuning table (section 12, Echo Rounds instance):
+
+| Name | Default | Min | Max | File location |
+|---|---|---|---|---|
+| Pattern section | 12 (Echo Rounds instance) | n/a | n/a | docs/play-counter-pattern.md (appended after section 11) |
+| COUNT_KEY | flambeee-echo-plays | n/a | n/a | website/games/echo-rounds.html |
+| COUNT_CAP | 9007199254740991 | 9007199254740991 | 9007199254740991 | website/games/echo-rounds.html |
+| Run-start hook | `startRun()`, single `bumpPlays()` inside it | n/a | n/a | website/games/echo-rounds.html |
+| Display element | `#plays` inside the persistent `.hud` item `Plays on this browser: N` | n/a | n/a | website/games/echo-rounds.html |
+| CACHE_VERSION +1 | 38 to 39, same PR as the game file | n/a | n/a | website/sw.js (Story 180) |
+
+Per-game checklist (the section 5 rows, Echo Rounds values; every row
+filled before merge):
+
+| # | Item | ECHO value |
+|---|---|---|
+| 1 | Key suffix (middle slug) | `flambeee-echo-plays` |
+| 2 | Display element id and placement | `#plays` inside the persistent `.hud` item `Plays on this browser: N` |
+| 3 | Run-start hook name | `startRun()`, single `bumpPlays()` inside it, reached from every start path (button, keys, canvas click/tap, pad A), never from a page-load path |
+| 4 | CACHE_VERSION +1 bump in `website/sw.js` | 38 to 39, same PR as the game change, precache entries unchanged (25 entries byte-identical) |
+| 5 | No-network grep | `git diff main -- website/games/echo-rounds.html` reads clean: no network call and no external URL anywhere in the new file |
+
+Conflict rules: where this section and the shipped game file disagree, the
+game file wins (established pattern-doc rule).
