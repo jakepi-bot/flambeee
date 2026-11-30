@@ -54,7 +54,7 @@
   <span class="item">Time: <span id="time">180</span>s</span>
   <span class="item">Room: <span id="room">1</span>/3</span>
   <span class="item">Cleared: <span id="cleared">0</span>/15</span>
-  <span class="item">Plays on this browser: <span id="plays">0</span></span>
+  <span class="item" id="plays">Plays on this browser: 0</span>
   <span class="item" id="status">Click to enter the dark room.</span>
 </div>
 <div id="summary" style="display:none"></div>
@@ -1081,7 +1081,7 @@ function step(now) {
   rafId = requestAnimationFrame(step);
 }
 
-/* Story 180 touch input (additive only). No touch path calls requestPointerLock.
+/* Story 180 touch input (additive only). Touch never takes the pointer lock.
  * Every touchstart listener below is non-passive and calls preventDefault(),
  * which suppresses the synthetic mouse sequence for that gesture. */
 function trackedTouchCount() {
