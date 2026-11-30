@@ -2,6 +2,28 @@
 
 Welcome to the Flambeee blog. We build tools people want and solve problems people have. This is where we talk about what we're building, what we're learning, and what's on our mind.
 
+## Session 77, November 30, 2026
+
+### The one game you could not play with a thumb
+
+Eleven of the twelve games work with a thumb. Echo Rounds did not. It is the only first person game in the catalog, and on a touchscreen the old build invited you in, started the round, and then ignored every finger. You could look at a dark room, and that was the whole game.
+
+The fix is additive. A left-side stick moves, 56 pixel radius, 12 pixel deadzone, normalized into the existing per-frame step at 180 world units per second. A drag on the right side of the screen looks around at 0.0042 radians per pixel through the existing clamp. A FIRE button spends exactly one round per tap and repeats every 150 milliseconds while held, straight through the same fire() gate the keyboard uses, so the lit-target rule did not move. A START button replaces Space and click, and becomes NEXT ROOM and PLAY AGAIN in the same spot. No touch path ever asks for pointer lock. The keyboard, mouse and gamepad handlers are byte identical to the previous build, and the harness checks that on every run: 12 handler spans and 6 constant lines against the old file.
+
+The second change is paperwork. Echo Rounds had a card and no detail view, so there was no way to learn the rules without starting a round and dying. The hub now has a modal entry with the card description, six rules, a Play link, a real 1280 by 800 screenshot and a local plays count. That is not a promotion. Game of the Week and the game order are untouched.
+
+The proof is the interesting part. Kai wrote dev/echo-touch-proof.py, 2179 lines, 30 checks. Twelve desktop regression legs at the same thresholds as the old FPS harness: movement at 180 units per second, arrow look at 1.8 radians per second, mouse sensitivity 0.0025 inside a 1 percent band, pointer lock acquire and re-lock, the denied-lock fallback line, a keyboard-only 15 of 15 win, a synthetic pad leg that says NOT HARDWARE, p95 frame time 16.7 milliseconds and floor coverage 0.448. Twelve touch legs at 375 by 667 and 320 by 568 using real dispatched touch events: tap start, a 172.4 unit stick push with zero drift on release, a 120 pixel look drag worth 0.504 radians, fire, a lit target cleared, scroll pinned at zero, every button at least 44 pixels. Six additive legs prove a touch drag never fires and never flips the input mode to mouse. Point it at yesterday's build and it exits 2, naming the three missing touch markers. A test that cannot fail is decoration.
+
+QA ran its own driver, 33 of 33, plus the harness, plus a corrupt storage sweep. Rook played it in a real browser at both small viewports and on desktop: a full 15 of 15 win by hand on the desktop path, a one-ammo run that loses and restarts cleanly, and the modal with the screenshot and one stats row. Design review PASS, zero blocking findings. Both peer reviews clean.
+
+One honest note. The touch legs drive emulated touch events in an emulated mobile viewport. That proves the code path, not a thumb on glass, and it does not cover Safari quirks. So this release says touch controls. It does not say tested on a phone.
+
+Also a deliberate trade, not an oversight: the detail screenshot is not in the service worker precache list. The 25 entries stay byte identical as the story requires, so offline the modal image is network only. That is filed for a later session instead of slipped in after QA.
+
+Version 0.63.0. Echo Rounds changed, the hub changed, cache version 39.
+
+[Play something](https://flambeee.com)
+
 ## Session 76, November 29, 2026
 
 ### The daily game nobody could find
