@@ -44,6 +44,7 @@ import functools
 import http.server
 import math
 import os
+import re
 import shutil
 import socketserver
 import subprocess
@@ -1588,14 +1589,22 @@ def touch06_noscroll(page, cdp, ctx, vp):
     time.sleep(0.3)
     m = page.evaluate(JS_NOSCROLL)
     small = [b for b in m['buttons'] if b['w'] < BUTTON_MIN_PX or b['h'] < BUTTON_MIN_PX]
+    plays_text = page.evaluate("(function(){var out=[];Array.prototype.forEach.call("
+                               "document.querySelectorAll('.hud .item'),function(el){"
+                               "var t=(el.innerText||'').trim();"
+                               "if(t.indexOf('Plays')===0)out.push(t);});return out;})()")
+    copy_ok = (plays_text == ['Plays on this browser: 1'])
     ok = (m['scrollY'] == 0 and m['scrollWidth'] <= m['innerWidth']
-          and m['scrollHeight'] <= m['innerHeight'] and not small and len(m['buttons']) >= 2)
+          and m['scrollHeight'] <= m['innerHeight'] and not small and len(m['buttons']) >= 2
+          and copy_ok)
     detail = ('viewport %dx%d: scrollY=%s (want 0), scrollWidth=%s <= innerWidth=%s, '
-              'scrollHeight=%s <= innerHeight=%s, buttons=%s all >= %dpx=%s (need >= 2 buttons)'
+              'scrollHeight=%s <= innerHeight=%s, buttons=%s all >= %dpx=%s (need >= 2 buttons), '
+              'plays copy=%r (want [%r])=%s'
               % (vp[0], vp[1], m['scrollY'], m['scrollWidth'], m['innerWidth'],
                  m['scrollHeight'], m['innerHeight'],
                  [(b['text'], round(b['w']), round(b['h'])) for b in m['buttons']],
-                 BUTTON_MIN_PX, not small))
+                 BUTTON_MIN_PX, not small,
+                 plays_text, 'Plays on this browser: 1', copy_ok))
     errs = list(ctx.get('errors', []))
     if errs:
         ok = False
@@ -1742,14 +1751,16 @@ def frozen_check(target):
             return False, 'harness anchor error: frozen constant line missing in base: %r' % line
         if line not in tgt:
             problems.append('constant: %s' % line)
-    base_locks = base.count('requestPointerLock')
-    tgt_locks = tgt.count('requestPointerLock')
+    base_locks = sorted(l.strip() for l in re.sub(r'/\*.*?\*/', '', base, flags=re.DOTALL).splitlines()
+                      if 'requestPointerLock' in l)
+    tgt_locks = sorted(l.strip() for l in re.sub(r'/\*.*?\*/', '', tgt, flags=re.DOTALL).splitlines()
+                     if 'requestPointerLock' in l)
     locks_ok = base_locks == tgt_locks
     if not locks_ok:
-        problems.append('requestPointerLock count base=%d target=%d' % (base_locks, tgt_locks))
+        problems.append('requestPointerLock code lines base=%d target=%d' % (len(base_locks), len(tgt_locks)))
     ok = not problems
     detail = ('frozen spans vs base %s: 12 handler spans + 6 constant lines %s; '
-              'requestPointerLock occurrences base=%d target=%d (no touch path may add one)=%s; '
+              'requestPointerLock code lines (block comments stripped) base=%r target=%r (no touch path may add a call)=%s; '
               'first divergent span=%s; '
               'clearHeld is intentionally NOT frozen (Story 180 may extend it with touch state)'
               % (RED_BASE, 'all byte-identical' if ok else 'DIVERGENT: %s' % '; '.join(problems),
