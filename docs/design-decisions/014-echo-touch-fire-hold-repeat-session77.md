@@ -1,4 +1,4 @@
-# 004 - Echo Rounds touch fire repeats on hold, Session 77 (2026-11-30)
+# 014 - Echo Rounds touch fire repeats on hold, Session 77 (2026-11-30)
 
 Date: 2026-11-30. Session: 77 (Echo Rounds parity day). Status: accepted.
 Stories: 180 (Riven), 183 (Kai). Contract: `flambeee-team/design-handoff.md`, Section 1.2 and 1.8.
