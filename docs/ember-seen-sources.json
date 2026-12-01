@@ -23,6 +23,14 @@
     "sourced_idea": "Same-keyboard 2-player local duels as the growth category",
     "title_used": "2026 portal search data: 2-player local titles run about 3x the session duration"
   },
+  "https://best-games.io/blog/browser-games-gold-rush": {
+    "domain": "best-games.io",
+    "first_seen": "2026-12-01",
+    "reuse_cooldown_sessions": 4,
+    "session": "Session 78, 2026-12-01",
+    "sourced_idea": "WebGPU ray-traced browser racer",
+    "title_used": "The render ceiling for browser games just moved. A small team can ship a native-"
+  },
   "https://blog.gamedistribution.com/game-development-trends": {
     "domain": "blog.gamedistribution.com",
     "first_seen": "2026-11-29",
@@ -46,6 +54,14 @@
     "session": "Session 72",
     "sourced_idea": "Ink Debt: every stroke you draw is spent from a visible ink budget, and the level is built from what survives",
     "title_used": "14.5 million plays in five days (2026), browser, no install, shareable personal "
+  },
+  "https://debutplay.com/new": {
+    "domain": "debutplay.com",
+    "first_seen": "2026-12-01",
+    "reuse_cooldown_sessions": 4,
+    "session": "Session 78, 2026-12-01",
+    "sourced_idea": "Verified daily browser release feed",
+    "title_used": "Curation with a real browser check is becoming the trust layer for a flood of AI"
   },
   "https://dev.to/nsijwali/fenceline-a-pixel-territory-game-in-one-html-file-with-a-flood-fill-and-no-audio-files-53hh": {
     "domain": "dev.to",
@@ -262,6 +278,14 @@
     "session": "Session 75",
     "sourced_idea": "Indie new IP breakouts: instant readability plus systemic depth",
     "title_used": "The market data behind the originality directive: new IP and small teams took a "
+  },
+  "https://www.playnews.gg/en/games/you-me-level-up": {
+    "domain": "playnews.gg",
+    "first_seen": "2026-12-01",
+    "reuse_cooldown_sessions": 4,
+    "session": "Session 78, 2026-12-01",
+    "sourced_idea": "You & Me: Level Up",
+    "title_used": "A full web-native action RPG launching today, with a first-person hunt mode and "
   },
   "https://www.scien.cx/2026/05/20/the-combo-system-that-makes-neon-starfighter-addictive-a-devlog": {
     "domain": "scien.cx",
