@@ -21,7 +21,7 @@ FR-3 (leg B, twelve real screenshots). Assert 12 `<img class="game-shot">` in `#
 
 FR-4 (leg C, Apps navigation). Assert one `#apps` anchor exists; the nav carries one `href="#apps"` link (visible with non-zero rect at V2 1280x800, present with the hidden-nav rule intact at V1 375x667); the footer carries one `href="#apps"` link (visible and resolving at both viewports); clicking nav Apps at V2 and footer Apps at V1 brings the Apps section into view (section top within one viewport); document width equals viewport width at both viewports (overflow 0 px).
 
-FR-5 (leg D, offline fallback, the red leg). With the network genuinely blocked at the request layer (never HTTP-cache warm reads alone), load the hub from the service-worker cache and assert every card image fired the fallback (`data-fallback="true"`, placeholder `currentSrc`, no broken-image icon, card height within 2 px of online). Open the Echo modal offline and assert the modal placeholder plus marker. Zero page errors. On base `3f18607` this leg must fail (broken images, no markers); after the fix it must pass. The leg first proves the block (a direct image fetch fails) and clears the browser cache before load, so a green run cannot come from warm cache; it activates the fresh worker (reload until `CACHE_VERSION` 40 serves) before asserting.
+FR-5 (leg D, offline fallback, the red leg). With the network genuinely blocked at the request layer (never HTTP-cache warm reads alone), load the hub from the service-worker cache and assert all 16 hub image slots fired the fallback (12 card images plus the About banner, the modal screenshot and the 2 brand marks: `data-fallback="true"`, placeholder `currentSrc`, no broken-image icon, card height within 2 px of online). Open the Echo modal offline and assert the modal placeholder plus marker. Zero page errors. On base `3f18607` this leg must fail (broken images, no markers); after the fix it must pass. The leg first proves the block (a direct image fetch fails) and clears the browser cache before load, so a green run cannot come from warm cache; it activates the fresh worker (reload until `CACHE_VERSION` 40 serves) before asserting.
 
 FR-6 (leg E, account-surface scan). Static scan of `website/**/*.html` and `website/**/*.js` only, excluding `website/games/wordfire-words.js` (a 5-letter dictionary where words such as "login" are game data, not auth code). Flag only structural auth markers: `<form` with an `action` attribute, `<input type="password"`, form posts to a login/signup/auth path, `fetch`/XMLHttpRequest calls to `/auth`, `/login`, `/signup`, `/account`, an `Authorization` header, `document.cookie` writes for a session/token, and `localStorage`/`sessionStorage` keys named token/session/auth (excluding `flambeee-*-plays`, `flambeee-*-best`, `flambeee-*-stats`, `flambeee-*-save`). Exempt (not markers): the marketing words "no sign-up" / "No sign-up" / "Accounts required"; the wordfire dictionary; game-internal identifiers such as `handleQuestLogInput`. Assert zero (`auth_markers = 0`). Any new structural hit outside the exemption list is a FAIL that pulls the `0` claim; send the pattern back to Quinn rather than widening the exemption list silently.
 
@@ -40,7 +40,7 @@ FR-10 (Plan B). If request-layer blocking proves unworkable, serve the hub with 
 3. Given a scratch copy with one card removed, when the count check runs, then it fails (the program trusts the cards on screen, not a typed number).
 4. Given a scratch copy with one Play link renamed, when the count check runs, then it fails and names the mismatched card.
 5. Given a machine without the test browser, when the proof program runs, then it says loudly that the browser is missing, runs zero checks, and exits 3.
-6. Given the fixed site with the network genuinely blocked, when the offline check runs on phone and desktop sizes, then all 12 card pictures plus the banner plus the modal picture show the fallback mark, with zero broken icons and zero page errors.
+6. Given the fixed site with the network genuinely blocked, when the offline check runs on phone and desktop sizes, then all 16 hub pictures (12 cards, the About banner, the modal picture and the 2 brand marks) show the fallback mark, with zero broken icons and zero page errors.
 
 ## Design acceptance criteria (from Rook's contract, Story 187 section h, observable only)
 
@@ -49,7 +49,7 @@ FR-10 (Plan B). If request-layer blocking proves unworkable, serve the hub with 
 - Given a scratch tree with one card removed, when leg A runs, then it FAILS (the harness trusts the DOM, not a string).
 - Given a scratch tree with one Play href renamed, when leg A runs, then it FAILS naming the mismatched card.
 - Given the box without Playwright, when the harness runs, then it prints the loud missing-driver line, executes zero probes, and exits 3.
-- Given the fixed tree with network genuinely blocked, when leg D runs at both viewports, then 12 card markers plus banner plus modal markers are observed with zero page errors and zero broken-image icons.
+- Given the fixed tree with network genuinely blocked, when leg D runs at both viewports, then all 16 hub image slots fire the fallback (12 card markers plus banner, modal and 2 brand-mark markers), with zero page errors and zero broken-image icons.
 
 ## Out of scope
 
