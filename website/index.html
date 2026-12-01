@@ -638,6 +638,7 @@
     <div class="nav-right">
       <div class="nav-links">
         <a href="#games">Games</a>
+        <a href="#apps">Apps</a>
         <a href="#why">Why Flambeee</a>
         <a href="#about">About</a>
         <a href="https://github.com/jakepi-bot/flambeee" target="_blank" rel="noopener">GitHub</a>
@@ -713,37 +714,37 @@
         <a class="play-btn" href="games/afterglow.html">Play</a>
       </div>
       <div class="game-card">
-        <div class="game-icon">◉</div>
+        <img class="game-shot" src="assets/game-echo-rounds.png" alt="Echo Rounds first-person dark room with lit echo cells, crosshair, and HUD">
         <div class="game-name">Echo Rounds</div>
         <div class="game-desc">Fire light in a dark room. Only lit targets count, and firing reveals you. Now in first person.</div>
         <a class="play-btn" href="games/echo-rounds.html">Play</a>
       </div>
       <div class="game-card">
-        <div class="game-icon">◈</div>
+        <img class="game-shot" src="assets/game-typewreck.png" alt="Typewreck fortress wall of colored blocks above a bottom cannon, with shots, blocks, and score HUD">
         <div class="game-name">Typewreck</div>
         <div class="game-desc">Paste anything to raise a fortress wall, then wreck it with piercing shots.</div>
         <a class="play-btn" href="games/typewreck.html">Play</a>
       </div>
       <div class="game-card">
-        <div class="game-icon">≋</div>
+        <img class="game-shot" src="assets/game-saltline.png" alt="SALTLINE salt front pushed back to cell 8 with the charge meter and tick counter on screen">
         <div class="game-name">SALTLINE</div>
         <div class="game-desc">Hold to charge, release to push back the sea.</div>
         <a class="play-btn" href="games/saltline.html">Play</a>
       </div>
       <div class="game-card">
-        <div class="game-icon">○</div>
+        <img class="game-shot" src="assets/game-empty-hands.png" alt="Empty Hands coin row after one gift with the purse and score in the HUD">
         <div class="game-name">Empty Hands</div>
         <div class="game-desc">Give away every coin. Each gift lightens the rest, and an empty board wins.</div>
         <a class="play-btn" href="games/empty-hands.html">Play</a>
       </div>
       <div class="game-card">
-        <div class="game-icon">✦</div>
+        <img class="game-shot" src="assets/game-lightfare.png" alt="LIGHTFARE maze with the player halo lit after a full board look">
         <div class="game-name">LIGHTFARE</div>
         <div class="game-desc">Spend light to see the maze, then reach the exit with light to spare.</div>
         <a class="play-btn" href="games/lightfare.html">Play</a>
       </div>
       <div class="game-card">
-        <div class="game-icon">~</div>
+        <img class="game-shot" src="assets/game-trace.png" alt="TRACE day grid with the forged wall line and the player at the start cell">
         <div class="game-name">TRACE</div>
         <div class="game-desc">Draw the walls. Walk them.</div>
         <a class="play-btn" href="games/trace.html">Play</a>
@@ -864,11 +865,15 @@
       </p>
       <div class="stat-row">
         <div class="stat">
-          <div class="num">6</div>
+          <div class="num" id="statGames">12</div>
           <div class="label">Games shipped</div>
         </div>
         <div class="stat">
-          <div class="num">0</div>
+          <div class="num" id="statApps">6</div>
+          <div class="label">Apps shipped</div>
+        </div>
+        <div class="stat">
+          <div class="num" id="statAccounts">0</div>
           <div class="label">Accounts required</div>
         </div>
       </div>
@@ -887,6 +892,7 @@
   <div class="container">
     <div class="footer-links">
       <a href="#games">Games</a>
+      <a href="#apps">Apps</a>
       <a href="#whats-new">What's New</a>
       <a href="#about">About</a>
       <a href="https://github.com/jakepi-bot/flambeee" target="_blank" rel="noopener">GitHub</a>
@@ -922,6 +928,75 @@
 <script>
 (function () {
   'use strict';
+
+  // --- Shared image fallback (Story 186, closes #317) ---------------------
+  // One deterministic inline placeholder, one capture-phase listener, every
+  // <img> on the hub: the 12 card shots, the About banner, the modal
+  // screenshot, the nav logo and the hero flame (16 slots). The placeholder
+  // is a data URI, so the error path issues zero extra network requests and
+  // depends on no cache entry. Image URLs and the precache list are untouched.
+  var FALLBACK_SRC = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAwIiBoZWlnaHQ9IjQwMCIgdmlld0JveD0iMCAwIDEyMDAgNDAwIj48cmVjdCB3aWR0aD0iMTIwMCIgaGVpZ2h0PSI0MDAiIGZpbGw9IiMxNjIxM2UiLz48cmVjdCB4PSI2IiB5PSI2IiB3aWR0aD0iMTE4OCIgaGVpZ2h0PSIzODgiIHJ4PSIxNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMmEzYTZlIiBzdHJva2Utd2lkdGg9IjQiLz48cGF0aCBkPSJNNjAwIDExNmM0NiA1NiA4NCA4NiA4NCAxMzZhODQgODQgMCAwIDEtMTY4IDBjMC00MiAzNC03MiA1NC0xMDYgOCAyNCAxOSAzNSAzMCA0M3oiIGZpbGw9IiNlOTQ1NjAiLz48dGV4dCB4PSI2MDAiIHk9IjMzNCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMzQiIGZpbGw9IiM5YWE3ZDgiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkltYWdlIHVuYXZhaWxhYmxlIG9mZmxpbmU8L3RleHQ+PC9zdmc+';
+  var FALLBACK_ATTR = 'data-fallback';
+
+  // Exactly once per element: an element already showing the placeholder
+  // cannot fail again, so a second error event is a structural no-op and a
+  // loop is impossible. An <img> with no src yet (the modal screenshot
+  // before its first open) has not failed and is left alone.
+  function applyImageFallback(img) {
+    if (!img) return;
+    if (!img.getAttribute('src') || img.getAttribute('src') === FALLBACK_SRC) return;
+    img.setAttribute(FALLBACK_ATTR, 'true');
+    img.src = FALLBACK_SRC;
+  }
+
+  // Error events do not bubble, so one capture-phase listener on document
+  // covers every current and future hub image, including the modal screenshot
+  // whose src is assigned later by openModal().
+  document.addEventListener('error', function (e) {
+    var t = e.target;
+    if (t && t.tagName === 'IMG') applyImageFallback(t);
+  }, true);
+
+  // A later successful load (modal reopened while back online) clears the
+  // marker so the steady state reads "loaded, no marker" again.
+  document.addEventListener('load', function (e) {
+    var t = e.target;
+    if (!t || t.tagName !== 'IMG') return;
+    if (t.getAttribute(FALLBACK_ATTR) !== 'true') return;
+    if (t.getAttribute('src') === FALLBACK_SRC) return;
+    t.removeAttribute(FALLBACK_ATTR);
+  }, true);
+
+  // Cover anything that failed between parse time and this script running.
+  function sweepImageFallbacks() {
+    var imgs = document.querySelectorAll('img');
+    for (var i = 0; i < imgs.length; i++) {
+      var img = imgs[i];
+      if (img.complete && img.naturalWidth === 0) applyImageFallback(img);
+    }
+  }
+  sweepImageFallbacks();
+
+  // --- Catalog counts (Story 185): derived, never typed -------------------
+  // The About stat row reads the rendered grids. No hard-coded count string
+  // is used by this path, so a card added or removed moves the number by
+  // itself. An empty grid renders 0 rather than stale text.
+  function renderCatalogCounts() {
+    function countCards(sectionId) {
+      var section = document.getElementById(sectionId);
+      if (!section) return 0;
+      return section.querySelectorAll('.game-card').length;
+    }
+    function setStat(statId, value) {
+      var el = document.getElementById(statId);
+      if (el) el.textContent = String(value);
+    }
+    setStat('statGames', countCards('games'));
+    setStat('statApps', countCards('apps'));
+    // Accounts stays the authored 0: it is a structural claim about the
+    // website tree, not a count of anything rendered here.
+  }
+  renderCatalogCounts();
 
   // --- Shared detail-view plays read (Stories 148/149) ---
   // Read-only mirror of the game pages' sanitizePlays: integer 0..9007199254740991,
