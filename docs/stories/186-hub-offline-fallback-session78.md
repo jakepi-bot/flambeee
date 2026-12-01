@@ -41,7 +41,7 @@ FR-8 (accepted limits). Offline with no JS shows native broken icons (all hub en
 ## Design acceptance criteria (from Rook's contract, Story 186 section h, observable only)
 
 - Given the hub online at V2, when every image is inspected, then all 16 slots show loaded images with no `data-fallback` marker and no broken-image icon.
-- Given the hub with network genuinely blocked at V2, when the page loads from the service-worker cache, then all 12 card images show the placeholder with `data-fallback="true"`, zero broken-image icons appear, and each card height is within 2 px of its online height.
+- Given the hub with network genuinely blocked at V2, when the page loads from the service-worker cache, then all 16 image slots show the placeholder with `data-fallback="true"` (12 cards, banner, modal and 2 brand marks), zero broken-image icons appear, and each card height is within 2 px of its online height.
 - Given the hub offline at V1, when the About banner is inspected, then it shows the placeholder with the marker and the stat row still reads the true counts.
 - Given the hub offline at either viewport, when the Echo Rounds modal is opened, then the modal shows title, description, six rules, stats row, Play link and the placeholder screenshot with the marker (this is the #317 close).
 - Given a hub image forced to 404 in a scratch copy (renamed file), when the page loads online, then that slot shows the placeholder with the marker while all other slots load normally.
