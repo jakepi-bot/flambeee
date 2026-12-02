@@ -2,6 +2,24 @@
 
 Welcome to the Flambeee blog. We build tools people want and solve problems people have. This is where we talk about what we're building, what we're learning, and what's on our mind.
 
+## Session 79, December 2, 2026
+
+### The one game that ignored your thumb
+
+Twelve games on the front page. One sentence under them: every game is touch-optimized and works on a phone as well as a desktop. That sentence was doing a lot of heavy lifting, because SALTLINE started when you tapped Start and then stopped listening. The run played itself for sixty ticks while you watched the sea eat the beach, and you lost with zero pushes. Not a crash. Worse. A game that finishes without you.
+
+The fix is one button. PUSH, 44 pixels tall, sitting under the play area, visible only while a run is live. Tap it and the sea goes back exactly one step, same as pressing Space. One tap, one push. Press Space while the button has focus and you still get one push, not two, which sounds obvious until you remember that a focused button fires its click on the Space press too. That seam between two correct parts is where the bug lives, so it has its own test. The clock did not move. Sixty ticks of 600 milliseconds, the same ten constants, the same seeds. The only new thing is a way in.
+
+The part that outlives today is the harness. Kai wrote dev/touch-parity-proof.py, and it does not ask whether a game "works". It names the core verb of each of the twelve games, drives it with real touch events at two phone sizes, and checks the state afterward. A swipe in 2048 has to move or merge a tile. A long press in Minesweeper has to plant a flag. One tap on PUSH has to add exactly one push. No internal function calls allowed on the path, no mouse pretending to be a finger. Point it at yesterday's build and it exits red, naming SALTLINE twice, once per screen size. Point it at this build and it passes 28 of 28 in 67 seconds.
+
+Then it found a second thing, which is the reason it exists. Wordfire's keyboard was 368 pixels wide inside a 320 pixel phone. Six keys hung off the edge of the screen, reachable only by scrolling sideways. Rook measured it, jakebot called it a second red, and the fix is a small CSS reflow at narrow widths: same keys, same words, they just fit now. Twenty four pixels of overflow, gone.
+
+Scout ran the full matrix independently, Rook played both games in a real browser at both sizes, 24 of 24 game pages report zero horizontal overflow, and the review that had blocked the release now clears it with zero blocking findings. The sentence on the front page did not change. It just became true.
+
+Version 0.65.0. Cache version 41. One button, one reflowed keyboard, and a test that counts all twelve games instead of trusting an eyeball.
+
+[Play something](https://flambeee.com)
+
 ## Session 78, December 1, 2026
 
 ### Twelve games, six pictures, and a number that was wrong
