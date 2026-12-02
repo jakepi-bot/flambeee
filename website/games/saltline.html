@@ -53,6 +53,7 @@
   }
   button:hover { background: #ff5a75; }
   button:focus-visible { outline: 2px solid #ff5a75; outline-offset: 2px; }
+  #pushBtn { min-width: 44px; min-height: 44px; width: 100%; padding: 12px 22px; font-size: 1.05rem; }
   .keys { margin-top: 12px; font-size: 0.8rem; opacity: 0.7; text-align: center; max-width: 560px; }
 </style>
 </head>
@@ -74,7 +75,7 @@
   <div id="panel">
     <div id="title">
       <h2>SALTLINE</h2>
-      <p>Hold to charge. Push to hold back the sea.</p>
+      <p>Hold to charge. Tap PUSH or press Space to push back the sea.</p>
       <p class="seedline">Seed <span id="titleseed">-</span>. First surge lands inside 20 ticks.</p>
       <button id="startBtn" type="button">Start (Enter)</button>
     </div>
@@ -83,10 +84,11 @@
       <p id="endLines"></p>
       <button id="againBtn" type="button">Again (R)</button>
     </div>
+    <button id="pushBtn" type="button" hidden>PUSH</button>
   </div>
 </div>
 
-<p class="keys">Enter or Space starts. Space pushes. R restarts. Waiting charges the push: 3 waits move 1, 6 waits move 6.</p>
+<p class="keys">Enter or Space starts. Tap PUSH or press Space to push. R restarts. Waiting charges the push: 3 waits move 1, 6 waits move 6.</p>
 
 <script>
 'use strict';
@@ -133,6 +135,7 @@ var endLinesEl = document.getElementById('endLines');
 var titleSeedEl = document.getElementById('titleseed');
 var startBtn = document.getElementById('startBtn');
 var againBtn = document.getElementById('againBtn');
+var pushBtn = document.getElementById('pushBtn');
 var seaEl = document.getElementById('sea');
 
 function gainFor(ps) { return Math.min(Math.floor((ps * ps) / GAIN_DIV), GAIN_CAP); }
@@ -272,6 +275,7 @@ function render() {
   }
   seaEl.innerHTML = cells;
   var playing = (state === 'RUN');
+  pushBtn.hidden = !playing;
   titleEl.hidden = playing || state === 'WIN' || state === 'LOSE';
   if (state === 'TITLE') {
     titleEl.hidden = false;
@@ -314,6 +318,20 @@ document.addEventListener('keydown', function (e) {
 
 startBtn.addEventListener('click', function () { if (state === 'TITLE') startRun(seed); });
 againBtn.addEventListener('click', function () { if (state === 'WIN' || state === 'LOSE') startRun(); });
+
+/* PUSH button (Session 79, Story 188): the one touch writer to the existing
+ * pushQueued flag. No call to window.__saltline.push, no new abstraction.
+ * Focus seam: a focused button activated by Space fires click AND the
+ * document keydown listener, so one press could arm two ticks (keydown arms
+ * tick N, keyup-click arms tick N+1). Two guards, zero keydown edits:
+ * blur on pointer/touch contact, plus a capture-phase guard that lets the
+ * click activation carry the single write when the button holds focus. */
+pushBtn.addEventListener('click', function () { if (state === 'RUN') pushQueued = true; });
+pushBtn.addEventListener('pointerdown', function () { pushBtn.blur(); });
+pushBtn.addEventListener('touchstart', function () { pushBtn.blur(); }, { passive: true });
+document.addEventListener('keydown', function (e) {
+  if (e.target === pushBtn && (e.code === 'Space' || e.code === 'Enter')) e.stopPropagation();
+}, true);
 
 /* Pause on hidden tab, resume on visible, never a catch-up burst. */
 document.addEventListener('visibilitychange', function () {
