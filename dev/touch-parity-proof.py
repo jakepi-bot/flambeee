@@ -212,6 +212,35 @@ JS_OVERFLOW = r"""
 })()
 """
 
+# Design-handoff 189.5 as a real fail gate (jakebot ruling 02:20 CST):
+# documentElement.scrollWidth must equal the viewport width on EVERY game
+# page. Overflow FAILs the leg; it is never a note.
+JS_OVERFLOW_DETAIL = r"""
+(function () {
+  var vw = window.innerWidth, out = [];
+  var els = document.querySelectorAll('body *');
+  for (var i = 0; i < els.length; i++) {
+    try {
+      var r = els[i].getBoundingClientRect();
+      if (r.width > 0 && (r.x < -0.5 || r.x + r.width > vw + 0.5)) {
+        var id = els[i].tagName.toLowerCase() +
+          (els[i].id ? '#' + els[i].id : '');
+        var cls = els[i].className;
+        if (typeof cls === 'string' && cls.trim()) {
+          id += '.' + cls.trim().split(/\s+/).slice(0, 2).join('.');
+        }
+        out.push({ el: id, x: Math.round(r.x * 10) / 10,
+                   w: Math.round(r.width * 10) / 10,
+                   h: Math.round(r.height * 10) / 10 });
+      }
+    } catch (e) {}
+  }
+  out.sort(function (a, b) { return b.w - a.w; });
+  return { sw: document.documentElement.scrollWidth, vw: vw,
+           offenders: out.slice(0, 8), offender_count: out.length };
+})()
+"""
+
 JS_SALTLINE = r"""
 (function () {
   if (!window.__saltline) return null;
@@ -357,6 +386,32 @@ def check_touch_context(page):
     if isinstance(mt, (int, float)) and mt > 0:
         return True, "maxTouchPoints=%s, has_touch=True, is_mobile=True" % mt
     return False, "maxTouchPoints=%r, want > 0" % (mt,)
+
+
+def overflow_gate(page, vp, counter):
+    """189.5 as a real fail gate: documentElement.scrollWidth must equal
+    the viewport width. Any overflow FAILs the leg with a named finding
+    (scrollWidth, viewport width, overflow px, offending elements+rects).
+    Never a note. Returns (tripped: bool, finding: str)."""
+    try:
+        d = page.evaluate(JS_OVERFLOW_DETAIL)
+    except Exception as exc:
+        return True, ("OVERFLOW-GATE FAIL at %dx%d: could not measure "
+                      "scrollWidth (%s); taps_used=%d"
+                      % (vp[0], vp[1], exc, counter.n))
+    sw = d.get("sw")
+    if sw == vp[0]:
+        return False, ""
+    px = (sw - vp[0]) if isinstance(sw, (int, float)) else "?"
+    offs = "; ".join("%s x=%.1f w=%.1f h=%.1f"
+                     % (o.get("el"), o.get("x"), o.get("w"), o.get("h"))
+                     for o in d.get("offenders", []))
+    return True, ("OVERFLOW-GATE FAIL at %dx%d: "
+                  "documentElement.scrollWidth=%s != viewport width %d "
+                  "(overflow %s px); offending elements (%s): %s; taps_used=%d"
+                  % (vp[0], vp[1], sw, vp[0], px,
+                     d.get("offender_count", "?"), offs or "none identified",
+                     counter.n))
 
 
 # ---------------------------------------------------------------------------
@@ -927,8 +982,8 @@ def leg_wordfire(page, cdp, vp, counter, ctx):
         return "FAIL", "touch context missing: " + note
     # The board boots live with startDaily: the overlay only appears at
     # game end, so letters come straight from the on-screen keys. Only
-    # fully on-viewport keys count as reachable (a clipped edge key is a
-    # layout note, not a tap target).
+    # fully on-viewport keys are tapped (a clipped edge key cannot take a
+    # tap); the 189.5 overflow gate FAILs the leg separately for the clip.
     vis = page.evaluate(
         "(function () { var iw = window.innerWidth, out = [];"
         " Array.prototype.forEach.call("
@@ -1206,6 +1261,11 @@ def run_touch_matrix(browser, base_url, selected, ctx, deadline):
                     status = "FAIL"
                     detail += ("; OVER BUDGET: taps_used=%d > budget %d"
                                % (counter.n, TAP_BUDGET[game]))
+                tripped, finding = overflow_gate(page, vp, counter)
+                if tripped:
+                    if status != "FAIL":
+                        status = "FAIL"
+                    detail = finding + " || leg detail: " + detail
                 record(name, status, "%s [%.1fs]" % (detail, dt))
                 print("CHECK %s: %s %s" % (name, status,
                                            "(exit %d) %s" % (
