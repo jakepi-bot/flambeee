@@ -1,0 +1,20 @@
+{
+  "overflow": {
+    "iw": 375,
+    "sw": 375,
+    "sy": 0
+  },
+  "pad_rect": {
+    "h": 100,
+    "hidden": false,
+    "text": "",
+    "visible": true,
+    "w": 100,
+    "x": 80,
+    "y": 284
+  },
+  "viewport": [
+    375,
+    667
+  ]
+}

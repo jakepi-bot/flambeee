@@ -1,0 +1,1618 @@
+#!/usr/bin/env python3
+"""Touch-parity proof harness (Story 189, Session 79, Kai).
+
+Proves every game reaches its declared core verb by real touch input at
+both phone viewports, with zero website bytes. New file
+dev/touch-parity-proof.py only; committed artifacts are this file, the
+red log, the green log, and per-game rect dumps under dev/proof-logs/.
+
+Runs under:
+    env -u PYTHONPATH /home/jake/.hermes/flambeee/.venv/bin/python \\
+        dev/touch-parity-proof.py [--red-anchor f20c9c3] [--game NAME]
+        [--viewport WxH] [--port N]
+
+Self-heal: at startup the harness re-execs itself under the team venv
+python so the browser legs reach PASS even when launched with the system
+python3 (which has no playwright). Guarded by FLAMBEEE_TOUCH_PARITY_REEXEC,
+never loops.
+
+Touch veracity: every gameplay tap is a real page.touchscreen.tap or a
+CDP Input.dispatchTouchEvent touch sequence in a has_touch + is_mobile
+context with navigator.maxTouchPoints > 0 asserted per context.
+page.mouse as touch is forbidden (never used here). Gameplay drivers
+(start/step/push/reset, console driving) are forbidden on the path;
+read-only public probes (state getters, counters, DOM rects) are used
+for assertions only.
+
+Per-game tap budgets, first screen to core verb (a tap is one
+touchscreen.tap call or one CDP touch event):
+  2048 4, afterglow 4, cinder 5, echo-rounds 8, empty-hands 5,
+  lightfare 5, minesweeper 5, saltline 3, simon 4, trace 8,
+  typewreck 4, wordfire 6. Over budget FAILs even if the verb fires.
+
+Cinder methodology note: the name is typed into the real #promptInput
+and Enter pressed (the phone soft-keyboard equivalent); this is text
+entry, not a gameplay driver, and costs zero taps. Wordfire letters come
+from its on-screen .key buttons. Simon's observable is the tapped pad's
+.lit styling plus the round index (it exposes no public probe). TRACE
+forge uses the keyboard Enter key (genuine user input; TRACE ships no
+forge button) after the CDP touch draw.
+
+Exit discipline (Story 152): PASS 0 / FAIL 1 / RED 2 / SKIP 3.
+Full matrix is 12 games x 2 viewports = 24 touch probes plus 3 keyboard
+assertions plus 1 frozen-span check = 28 checks. Green is 28/28 PASS,
+or TRACE UNPROVEN-with-reason with the rest PASS. Red-anchor mode runs
+the SALTLINE legs against the base and exits 2 when both viewports FAIL
+with the named finding. Filter flags print SKIPPED for every
+non-selected probe and exit 3, never 0.
+"""
+
+import argparse
+import functools
+import http.server
+import json
+import os
+import re
+import shutil
+import socket
+import socketserver
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+from pathlib import Path
+
+# Self-heal re-exec: run the whole harness under the team venv python so
+# the browser legs have playwright even when launched with system python3.
+# Guarded by FLAMBEEE_TOUCH_PARITY_REEXEC so it never loops; missing venv
+# python or a failed re-exec falls through to the current behaviour.
+_TEAM_VENV_PY = "/home/jake/.hermes/flambeee/.venv/bin/python"
+if (not os.environ.get("FLAMBEEE_TOUCH_PARITY_REEXEC")
+        and Path(_TEAM_VENV_PY).is_file()):
+    try:
+        _reexec_env = os.environ.copy()
+        _reexec_env.pop("PYTHONPATH", None)
+        _reexec_env["FLAMBEEE_TOUCH_PARITY_REEXEC"] = "1"
+        os.execve(_TEAM_VENV_PY, [_TEAM_VENV_PY] + sys.argv,
+                  _reexec_env)
+    except OSError:
+        pass
+
+# ---------------------------------------------------------------------------
+# Harness tuning constants (design-handoff 189.4, all live here).
+# ---------------------------------------------------------------------------
+RUN_BUDGET_S = 300
+VIEWPORT_A = (375, 667)
+VIEWPORT_B = (320, 568)
+VIEWPORT_DESKTOP = (1280, 800)
+RED_ANCHOR = "f20c9c3"
+DEFAULT_PORT = 8793
+EXIT_PASS, EXIT_FAIL, EXIT_RED, EXIT_SKIP = 0, 1, 2, 3
+
+# Contract-exact missing-Playwright line (189.2 PREFLIGHT). Printed
+# verbatim when Playwright cannot be imported; zero probes run; exit 3.
+MISSING_PLAYWRIGHT_LINE = (
+    "FATAL: Playwright is not installed; cannot drive a real browser. "
+    "No probes ran."
+)
+
+# Per-game tap budgets, table 189.2 (3..8 taps).
+TAP_BUDGET = {
+    "2048": 4,
+    "afterglow": 4,
+    "cinder": 5,
+    "echo-rounds": 8,
+    "empty-hands": 5,
+    "lightfare": 5,
+    "minesweeper": 5,
+    "saltline": 3,
+    "simon": 4,
+    "trace": 8,
+    "typewreck": 4,
+    "wordfire": 6,
+}
+
+GAME_FILE = {
+    "2048": "website/games/2048.html",
+    "afterglow": "website/games/afterglow.html",
+    "cinder": "website/games/cinder.html",
+    "echo-rounds": "website/games/echo-rounds.html",
+    "empty-hands": "website/games/empty-hands.html",
+    "lightfare": "website/games/lightfare.html",
+    "minesweeper": "website/games/minesweeper.html",
+    "saltline": "website/games/saltline.html",
+    "simon": "website/games/simon.html",
+    "trace": "website/games/trace.html",
+    "typewreck": "website/games/typewreck.html",
+    "wordfire": "website/games/wordfire.html",
+}
+
+# SALTLINE frozen constants (design-handoff 189.4 / 188.4): value pins.
+FROZEN_CONSTANTS = {
+    "TICKS": "60", "TICK_MS": "600", "P0": "6", "PMAX": "8",
+    "GAIN_DIV": "6", "GAIN_CAP": "6", "PASSCAP": "8",
+    "GUST_P": "0.40", "STORM_P": "0.08", "FAIR_TICKS": "8",
+}
+# Keydown handler frozen span anchors in website/games/saltline.html.
+KEYDOWN_START = "document.addEventListener('keydown', function (e) {"
+KEYDOWN_END = "startBtn.addEventListener('click'"
+
+CHECKS = []  # (name, status, detail); status in PASS/FAIL/SKIP/UNPROVEN
+
+
+def record(name, status, detail=""):
+    CHECKS.append((name, status, detail))
+    return status
+
+
+def repo_root():
+    return Path(__file__).resolve().parent.parent
+
+
+def log_path_for(mode, anchor, head):
+    d = repo_root() / "dev" / "proof-logs"
+    d.mkdir(parents=True, exist_ok=True)
+    if mode == "red":
+        return d / ("touch-parity-red-%s.txt" % anchor)
+    return d / ("touch-parity-green-%s.txt" % head)
+
+
+class Tee(object):
+    def __init__(self, stream, buf):
+        self.stream = stream
+        self.buf = buf
+
+    def write(self, s):
+        self.stream.write(s)
+        self.buf.append(s)
+
+    def flush(self):
+        self.stream.flush()
+
+
+# ---------------------------------------------------------------------------
+# Page-side snippets (read-only probes for assertions only).
+# ---------------------------------------------------------------------------
+JS_MAX_TOUCH = "navigator.maxTouchPoints || 0"
+
+JS_RECT = r"""
+function (sel) {
+  var el = document.querySelector(sel);
+  if (!el) return null;
+  var r = el.getBoundingClientRect();
+  var vis = !el.hidden && r.width > 0 && r.height > 0 &&
+    (el.offsetParent !== null || el === document.body);
+  return { x: r.x, y: r.y, w: r.width, h: r.height, visible: vis,
+           hidden: !!el.hidden, text: (el.innerText || '').trim().slice(0, 40) };
+}
+"""
+
+JS_VISIBLE_BUTTONS = r"""
+(function () {
+  var out = [];
+  Array.prototype.forEach.call(document.querySelectorAll('button'), function (b) {
+    var r = b.getBoundingClientRect();
+    var vis = !b.hidden && r.width > 0 && r.height > 0 && b.offsetParent !== null;
+    if (vis) out.push({ text: (b.innerText || '').trim().slice(0, 24),
+                        id: b.id || '', w: r.width, h: r.height,
+                        x: r.x, y: r.y });
+  });
+  return out;
+})()
+"""
+
+JS_OVERFLOW = r"""
+(function () {
+  return {
+    sw: document.documentElement.scrollWidth,
+    iw: window.innerWidth,
+    sy: window.scrollY || 0
+  };
+})()
+"""
+
+# Design-handoff 189.5 as a real fail gate (jakebot ruling 02:20 CST):
+# documentElement.scrollWidth must equal the viewport width on EVERY game
+# page. Overflow FAILs the leg; it is never a note.
+JS_OVERFLOW_DETAIL = r"""
+(function () {
+  var vw = window.innerWidth, out = [];
+  var els = document.querySelectorAll('body *');
+  for (var i = 0; i < els.length; i++) {
+    try {
+      var r = els[i].getBoundingClientRect();
+      if (r.width > 0 && (r.x < -0.5 || r.x + r.width > vw + 0.5)) {
+        var id = els[i].tagName.toLowerCase() +
+          (els[i].id ? '#' + els[i].id : '');
+        var cls = els[i].className;
+        if (typeof cls === 'string' && cls.trim()) {
+          id += '.' + cls.trim().split(/\s+/).slice(0, 2).join('.');
+        }
+        out.push({ el: id, x: Math.round(r.x * 10) / 10,
+                   w: Math.round(r.width * 10) / 10,
+                   h: Math.round(r.height * 10) / 10 });
+      }
+    } catch (e) {}
+  }
+  out.sort(function (a, b) { return b.w - a.w; });
+  return { sw: document.documentElement.scrollWidth, vw: vw,
+           offenders: out.slice(0, 8), offender_count: out.length };
+})()
+"""
+
+JS_SALTLINE = r"""
+(function () {
+  if (!window.__saltline) return null;
+  var s = window.__saltline;
+  return { state: s.state, p: s.p, passes: s.passes, tick: s.tick,
+           pushes: s.pushes, gain: s.gain, paused: s.paused, seed: s.seed };
+})()
+"""
+
+
+# ---------------------------------------------------------------------------
+# Server (preflight-bind; a stranger-held port refuses, never kills).
+# ---------------------------------------------------------------------------
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, format, *args):  # noqa: A002 - stdlib signature
+        pass
+
+
+class ReuseTCPServer(socketserver.ThreadingTCPServer):
+    allow_reuse_address = True
+    daemon_threads = True
+
+
+def serve_dir(webdir, preferred_port):
+    """Bind preferred_port before spawning anything. On OSError the port is
+    held by a stranger: refuse, record one CHECK FAIL, exit 1."""
+    handler = functools.partial(QuietHandler, directory=str(webdir))
+    try:
+        httpd = ReuseTCPServer(("127.0.0.1", preferred_port), handler)
+    except OSError as exc:
+        print("CHECK port-bind: FAIL preferred port %d is held by a "
+              "stranger process (%s); refusing, spawning nothing, killing "
+              "nothing" % (preferred_port, exc), flush=True)
+        print("RESULT: FAIL (exit 1)", flush=True)
+        return None, None, None
+    port = httpd.server_address[1]
+    thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+    thread.start()
+    return httpd, thread, port
+
+
+def stop_server(httpd, thread):
+    try:
+        httpd.shutdown()
+        httpd.server_close()
+        thread.join(timeout=5)
+    except Exception:
+        pass
+
+
+def wait_http(url, timeout=15.0):
+    import urllib.request
+    t0 = time.time()
+    while time.time() - t0 < timeout:
+        try:
+            urllib.request.urlopen(url, timeout=2)
+            return True
+        except Exception:
+            time.sleep(0.2)
+    return False
+
+
+# ---------------------------------------------------------------------------
+# Touch driving (real touchscreen.tap or CDP dispatchTouchEvent only).
+# page.mouse is never used anywhere in this file.
+# ---------------------------------------------------------------------------
+class TapCounter(object):
+    def __init__(self):
+        self.n = 0
+
+
+def tap(page, counter, x, y):
+    """One real touch tap. Costs exactly 1 tap of budget."""
+    counter.n += 1
+    page.touchscreen.tap(int(round(x)), int(round(y)))
+
+
+def cdp_event(cdp, counter, typ, points):
+    """One CDP touch event. Costs exactly 1 tap of budget per call."""
+    counter.n += 1
+    cdp.send("Input.dispatchTouchEvent",
+             {"type": typ, "touchPoints": points})
+
+
+def canvas_box(page, selector="canvas"):
+    """Visible-canvas box: scroll into view first (phone viewports often
+    leave the canvas below the fold; raw coordinates would miss)."""
+    el = page.query_selector(selector)
+    if not el:
+        raise RuntimeError("selector %s not found" % selector)
+    try:
+        el.scroll_into_view_if_needed(timeout=3000)
+        time.sleep(0.2)
+    except Exception:
+        pass
+    box = el.bounding_box()
+    if not box or box["width"] < 20 or box["height"] < 20:
+        raise RuntimeError("selector %s has no usable box" % selector)
+    return box
+
+
+def button_center(page, selector):
+    """Center of a button after scrolling it into view (phone viewports
+    often leave controls below the fold; touchscreen.tap does not
+    auto-scroll)."""
+    el = page.query_selector(selector)
+    if not el:
+        raise RuntimeError("selector %s not found" % selector)
+    try:
+        el.scroll_into_view_if_needed(timeout=3000)
+        time.sleep(0.2)
+    except Exception:
+        pass
+    box = el.bounding_box()
+    if not box or box["width"] <= 0 or box["height"] <= 0:
+        raise RuntimeError("selector %s has no usable box" % selector)
+    return box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+
+
+def rect_of(page, selector):
+    return page.evaluate(JS_RECT, selector)
+
+
+def poll(fn, timeout, interval=0.15):
+    t0 = time.time()
+    last = None
+    while time.time() - t0 < timeout:
+        try:
+            last = fn()
+        except Exception:
+            last = None
+        if last:
+            return last
+        time.sleep(interval)
+    return None
+
+
+def check_touch_context(page):
+    try:
+        mt = page.evaluate(JS_MAX_TOUCH)
+    except Exception as exc:
+        return False, "maxTouchPoints unreadable: %s" % exc
+    if isinstance(mt, (int, float)) and mt > 0:
+        return True, "maxTouchPoints=%s, has_touch=True, is_mobile=True" % mt
+    return False, "maxTouchPoints=%r, want > 0" % (mt,)
+
+
+def overflow_gate(page, vp, counter):
+    """189.5 as a real fail gate: documentElement.scrollWidth must equal
+    the viewport width. Any overflow FAILs the leg with a named finding
+    (scrollWidth, viewport width, overflow px, offending elements+rects).
+    Never a note. Returns (tripped: bool, finding: str)."""
+    try:
+        d = page.evaluate(JS_OVERFLOW_DETAIL)
+    except Exception as exc:
+        return True, ("OVERFLOW-GATE FAIL at %dx%d: could not measure "
+                      "scrollWidth (%s); taps_used=%d"
+                      % (vp[0], vp[1], exc, counter.n))
+    sw = d.get("sw")
+    if sw == vp[0]:
+        return False, ""
+    px = (sw - vp[0]) if isinstance(sw, (int, float)) else "?"
+    offs = "; ".join("%s x=%.1f w=%.1f h=%.1f"
+                     % (o.get("el"), o.get("x"), o.get("w"), o.get("h"))
+                     for o in d.get("offenders", []))
+    return True, ("OVERFLOW-GATE FAIL at %dx%d: "
+                  "documentElement.scrollWidth=%s != viewport width %d "
+                  "(overflow %s px); offending elements (%s): %s; taps_used=%d"
+                  % (vp[0], vp[1], sw, vp[0], px,
+                     d.get("offender_count", "?"), offs or "none identified",
+                     counter.n))
+
+
+# ---------------------------------------------------------------------------
+# Per-game touch legs. Each returns (status, detail) and charges taps_used
+# against that game's budget. No gameplay drivers on any path.
+# ---------------------------------------------------------------------------
+def leg_saltline(page, cdp, vp, counter, ctx):
+    """Core verb push-back: Start button, then #pushBtn tap; pushes +1."""
+    ok, note = check_touch_context(page)
+    if not ok:
+        return "FAIL", "touch context missing: " + note
+    try:
+        sx, sy = button_center(page, "#startBtn")
+    except RuntimeError as exc:
+        return "FAIL", "Start button missing: %s" % exc
+    tap(page, counter, sx, sy)
+    st = poll(lambda: page.evaluate(JS_SALTLINE), 5.0)
+    if not st or st.get("state") != "RUN":
+        return "FAIL", "tap on Start did not enter RUN (state=%s)" % (
+            (st or {}).get("state"),)
+    time.sleep(0.3)
+    ov = page.evaluate(JS_OVERFLOW)
+    push = rect_of(page, "#pushBtn")
+    vis_btns = page.evaluate(JS_VISIBLE_BUTTONS)
+    sea = rect_of(page, "#sea")
+    hud = rect_of(page, ".hud")
+    dump = {"viewport": list(vp), "touch": note,
+            "visible_buttons": vis_btns,
+            "pushBtn": push, "sea": sea, "hud": hud, "overflow": ov}
+    ctx["rects"][("saltline", vp)] = dump
+    if not push or not push.get("visible"):
+        # RED finding: zero visible controls in RUN, tap queues 0 pushes.
+        try:
+            cx, cy = ov["iw"] / 2.0, 200.0
+            if sea and sea.get("visible"):
+                cx = sea["x"] + sea["w"] / 2.0
+                cy = sea["y"] + sea["h"] / 2.0
+        except Exception:
+            cx, cy = ov["iw"] / 2.0, 200.0
+        before = page.evaluate(JS_SALTLINE)["pushes"]
+        tap(page, counter, cx, cy)
+        time.sleep(1.4)
+        after = page.evaluate(JS_SALTLINE)["pushes"]
+        detail = ("RED FINDING: zero visible controls in RUN "
+                  "(visible_buttons=%s, #pushBtn absent/hidden); tap on play "
+                  "area queues 0 pushes (pushes %s->%s); taps_used=%d/3; %s"
+                  % (vis_btns, before, after, counter.n, note))
+        return "FAIL", detail
+    # Green path: geometry asserts + exactly one push per PUSH tap.
+    w, h = push["w"], push["h"]
+    if w < 44 or h < 44:
+        return "FAIL", ("#pushBtn rect %.1fx%.1f below 44x44 floor; "
+                        "taps_used=%d/3" % (w, h, counter.n))
+    if ov["sw"] != ov["iw"]:
+        return "FAIL", ("horizontal overflow: scrollWidth=%s != innerWidth=%s"
+                        % (ov["sw"], ov["iw"]))
+    def area(a, b):
+        if not a or not b:
+            return 0
+        ix = max(0, min(a["x"] + a["w"], b["x"] + b["w"]) - max(a["x"], b["x"]))
+        iy = max(0, min(a["y"] + a["h"], b["y"] + b["h"]) - max(a["y"], b["y"]))
+        return ix * iy
+    if area(push, sea) > 0 or area(push, hud) > 0:
+        return "FAIL", ("#pushBtn overlaps sea/HUD (areas %s/%s)"
+                        % (area(push, sea), area(push, hud)))
+    before = page.evaluate(JS_SALTLINE)["pushes"]
+    tap(page, counter, push["x"] + push["w"] / 2.0,
+        push["y"] + push["h"] / 2.0)
+    time.sleep(1.0)
+    after = page.evaluate(JS_SALTLINE)
+    delta = after["pushes"] - before
+    detail = ("PUSH tap at %dx%d: pushes %s->%s (delta %d, want 1); "
+              "rect %.1fx%.1f; no sea/HUD overlap; no overflow; "
+              "taps_used=%d/3; %s"
+              % (vp[0], vp[1], before, after["pushes"], delta,
+                 w, h, counter.n, note))
+    if delta != 1:
+        return "FAIL", detail
+    return "PASS", detail
+
+
+def swipe_dir_moves(mat, direction):
+    """True if a 2048 slide in direction would change the matrix (test
+    setup only: picks a swipe axis that can move; the assertion stays
+    matrix-changed). mat is 16 data-v strings, '' for empty."""
+    g = [list(mat[r * 4:(r + 1) * 4]) for r in range(4)]
+
+    def slide(line, rev):
+        tiles = [v for v in (line[::-1] if rev else line) if v not in ("", None)]
+        merged = []
+        i = 0
+        while i < len(tiles):
+            if i + 1 < len(tiles) and tiles[i] == tiles[i + 1]:
+                merged.append(tiles[i])
+                i += 2
+            else:
+                merged.append(tiles[i])
+                i += 1
+        merged += [""] * (4 - len(merged))
+        return merged[::-1] if rev else merged
+
+    if direction in ("right", "left"):
+        rev = direction == "right"
+        return any(slide(row, rev) != row for row in g)
+    cols = [[g[r][c] for r in range(4)] for c in range(4)]
+    rev = direction == "down"
+    return any(slide(col, rev) != col for col in cols)
+
+
+def leg_2048(page, cdp, vp, counter, ctx):
+    ok, note = check_touch_context(page)
+    if not ok:
+        return "FAIL", "touch context missing: " + note
+    mat = lambda: page.evaluate(  # noqa: E731 - local probe helper
+        "[...document.querySelectorAll('#grid .cell')]"
+        ".map(function(c){return c.getAttribute('data-v');}).join(',')")
+    mat0 = mat()
+    grid = page.query_selector("#grid")
+    if not grid:
+        return "FAIL", "#grid missing"
+    box = grid.bounding_box()
+    if not box:
+        return "FAIL", "#grid has no box"
+    cells = mat0.split(",")
+    direction = next((d for d in ("right", "down", "left", "up")
+                      if swipe_dir_moves(cells, d)), "right")
+    mx, my = box["x"] + box["width"] / 2.0, box["y"] + box["height"] / 2.0
+    m = 14.0
+    ends = {"right": (mx - box["width"] / 2.0 + m, my,
+                      mx + box["width"] / 2.0 - m, my),
+            "left": (mx + box["width"] / 2.0 - m, my,
+                     mx - box["width"] / 2.0 + m, my),
+            "down": (mx, my - box["height"] / 2.0 + m,
+                     mx, my + box["height"] / 2.0 - m),
+            "up": (mx, my + box["height"] / 2.0 - m,
+                   mx, my - box["height"] / 2.0 + m)}[direction]
+    # Minimal swipe: touchStart + one touchMove + touchEnd (3 taps). The
+    # handler reads start/end coordinates; at least one move is needed
+    # for the gesture to register under CDP.
+    cdp_event(cdp, counter, "touchStart",
+              [{"x": ends[0], "y": ends[1], "id": 1}])
+    time.sleep(0.03)
+    cdp_event(cdp, counter, "touchMove",
+              [{"x": ends[2], "y": ends[3], "id": 1}])
+    time.sleep(0.03)
+    cdp_event(cdp, counter, "touchEnd", [])
+    time.sleep(0.35)
+    mat1 = mat()
+    ov = page.evaluate(JS_OVERFLOW)
+    ctx["rects"][("2048", vp)] = {"viewport": list(vp), "overflow": ov,
+                            "grid_box": box}
+    detail = ("swipe-merge at %dx%d (%s): matrix changed=%s after %d CDP "
+              "events; scrollWidth=%s/innerWidth=%s; taps_used=%d/4; %s"
+              % (vp[0], vp[1], direction, mat1 != mat0, counter.n,
+                 ov["sw"], ov["iw"], counter.n, note))
+    if mat1 == mat0:
+        return "FAIL", detail
+    if ov["sw"] > ov["iw"]:
+        return "FAIL", detail + " OVERFLOW"
+    return "PASS", detail
+
+
+def leg_afterglow(page, cdp, vp, counter, ctx):
+    ok, note = check_touch_context(page)
+    if not ok:
+        return "FAIL", "touch context missing: " + note
+    try:
+        sx, sy = button_center(page, "#btn-start")
+    except RuntimeError as exc:
+        return "FAIL", "start button missing: %s" % exc
+    tap(page, counter, sx, sy)
+    time.sleep(0.4)
+    st = page.evaluate("window.__afterglow ? window.__afterglow() : null")
+    if not st or not st.get("running"):
+        return "FAIL", "tap on Start did not start a run (probe=%s)" % (st,)
+    box = canvas_box(page)
+    cx, cy = box["x"] + box["width"] / 2.0, box["y"] + box["height"] / 2.0
+    # Moves only count in the dark phase; waits for it (lit is memorize).
+    dark = poll(lambda: page.evaluate(
+        "window.__afterglow ? "
+        "(window.__afterglow().phase === 'dark' || null) : null"), 15.0, 0.3)
+    if not dark:
+        return "FAIL", "board never entered dark phase in 15 s (no input accepted)"
+    acted = False
+    m0 = st.get("movesLeft")
+    p0 = st.get("pos")
+    for ex, ey in ((0.30, 0.0), (0.0, 0.30), (-0.30, 0.0)):
+        if counter.n >= TAP_BUDGET["afterglow"]:
+            break
+        tap(page, counter, cx + box["width"] * ex, cy + box["height"] * ey)
+        time.sleep(0.4)
+        st1 = page.evaluate(
+            "window.__afterglow ? window.__afterglow() : null")
+        if (st1.get("movesLeft") != m0) or (st1.get("pos") != p0):
+            acted = True
+            st = st1
+            break
+        dark = poll(lambda: page.evaluate(
+            "window.__afterglow ? "
+            "(window.__afterglow().phase === 'dark' || null) : null"), 6.0, 0.3)
+        if not dark:
+            break
+    ov = page.evaluate(JS_OVERFLOW)
+    ctx["rects"][("afterglow", vp)] = {"viewport": list(vp), "overflow": ov,
+                                 "start_rect": rect_of(page, "#btn-start")}
+    detail = ("tap-to-act at %dx%d: start tap entered run; dark-phase board "
+              "tap movesLeft %s->%s pos %s->%s (acted=%s); taps_used=%d/4; %s"
+              % (vp[0], vp[1], m0, st.get("movesLeft"), p0, st.get("pos"),
+                 acted, counter.n, note))
+    if not acted:
+        return "FAIL", detail
+    return "PASS", detail
+
+
+def leg_cinder(page, cdp, vp, counter, ctx):
+    ok, note = check_touch_context(page)
+    if not ok:
+        return "FAIL", "touch context missing: " + note
+    # Text entry via the real input (soft-keyboard equivalent, 0 taps).
+    try:
+        page.fill("#promptInput", "Kai")
+    except Exception as exc:
+        return "FAIL", "cannot type into #promptInput: %s" % exc
+    page.keyboard.press("Enter")
+    time.sleep(0.6)
+    rows = page.query_selector_all("#display .menu-row")
+    if not rows:
+        return "FAIL", ("no .menu-row after name entry "
+                        "(town menu never rendered)")
+    try:
+        rows[0].scroll_into_view_if_needed(timeout=3000)
+        time.sleep(0.2)
+    except Exception:
+        pass
+    html0 = page.evaluate("document.getElementById('display').innerHTML")
+    box = rows[0].bounding_box()
+    if not box:
+        return "FAIL", "first menu row has no box"
+    tap(page, counter, box["x"] + box["width"] / 2.0,
+        box["y"] + box["height"] / 2.0)
+    time.sleep(0.6)
+    html1 = page.evaluate("document.getElementById('display').innerHTML")
+    advanced = html1 != html0
+    ov = page.evaluate(JS_OVERFLOW)
+    ctx["rects"][("cinder", vp)] = {"viewport": list(vp), "overflow": ov,
+                              "rows": len(rows)}
+    detail = ("open-menu-row at %dx%d: name entry (text, 0 taps) rendered %d "
+              "rows; row tap advanced menu=%s; taps_used=%d/5; %s"
+              % (vp[0], vp[1], len(rows), advanced, counter.n, note))
+    if not advanced:
+        return "FAIL", detail
+    return "PASS", detail
+
+
+def leg_echo(page, cdp, vp, counter, ctx):
+    ok, note = check_touch_context(page)
+    if not ok:
+        return "FAIL", "touch context missing: " + note
+    try:
+        sx, sy = button_center(page, "#touchStartBtn")
+    except RuntimeError:
+        # Touch controls build only when touchCapable; fall back loudly.
+        return "FAIL", "#touchStartBtn missing (touch surface not built)"
+    tap(page, counter, sx, sy)
+    time.sleep(0.5)
+    started = page.evaluate("window.__echo && window.__echo.started")
+    if not started:
+        return "FAIL", "START tap did not start the round"
+    box = canvas_box(page)
+    p0 = page.evaluate("({x: window.__echo.player.x, "
+                       "y: window.__echo.player.y})")
+    ox = box["x"] + box["width"] * 0.20
+    oy = box["y"] + box["height"] / 2.0
+    cdp_event(cdp, counter, "touchStart", [{"x": ox, "y": oy, "id": 1}])
+    time.sleep(0.05)
+    cdp_event(cdp, counter, "touchMove",
+              [{"x": ox + 60.0, "y": oy, "id": 1}])
+    time.sleep(0.6)
+    pmid = page.evaluate("({x: window.__echo.player.x, "
+                         "y: window.__echo.player.y})")
+    cdp_event(cdp, counter, "touchEnd", [])
+    import math as _m
+    disp = _m.hypot(pmid["x"] - p0["x"], pmid["y"] - p0["y"])
+    try:
+        fx, fy = button_center(page, "#touchFireBtn")
+    except RuntimeError as exc:
+        return "FAIL", "FIRE button missing: %s" % exc
+    s0 = page.evaluate("({s: window.__echo.shots, "
+                       "a: window.__echo.ammoLeft})")
+    tap(page, counter, fx, fy)
+    time.sleep(0.4)
+    s1 = page.evaluate("({s: window.__echo.shots, "
+                       "a: window.__echo.ammoLeft, "
+                       "m: window.__echo.inputMode})")
+    fire_ok = (s1["s"] == s0["s"] + 1) and (s1["a"] == s0["a"] - 1)
+    ov = page.evaluate(JS_OVERFLOW)
+    ctx["rects"][("echo-rounds", vp)] = {
+        "viewport": list(vp), "overflow": ov,
+        "start_rect": rect_of(page, "#touchStartBtn"),
+        "fire_rect": rect_of(page, "#touchFireBtn")}
+    detail = ("stick-move-and-fire at %dx%d: START entered play; stick drag "
+              "displacement %.1f world units (want > 0); FIRE tap shots "
+              "%s->%s ammo %s->%s (want +1/-1)=%s; inputMode=%r; "
+              "taps_used=%d/8; %s"
+              % (vp[0], vp[1], disp, s0["s"], s1["s"], s0["a"], s1["a"],
+                 fire_ok, s1.get("m"), counter.n, note))
+    if not (disp > 0 and fire_ok):
+        return "FAIL", detail
+    return "PASS", detail
+
+
+def leg_empty_hands(page, cdp, vp, counter, ctx):
+    ok, note = check_touch_context(page)
+    if not ok:
+        return "FAIL", "touch context missing: " + note
+    try:
+        sx, sy = button_center(page, "#startBtn")
+    except RuntimeError as exc:
+        return "FAIL", "start button missing: %s" % exc
+    tap(page, counter, sx, sy)
+    time.sleep(0.5)
+    rl0 = page.evaluate("window.__empty && window.__empty.rowLen()")
+    pu0 = page.evaluate("window.__empty && window.__empty.purse()")
+    if rl0 is None:
+        return "FAIL", "start tap did not deal a row (no probe)"
+    ends = page.query_selector_all("#row .coin.end")
+    if not ends:
+        return "FAIL", "no end coins to choose from"
+    box = ends[0].bounding_box()
+    tap(page, counter, box["x"] + box["width"] / 2.0,
+        box["y"] + box["height"] / 2.0)
+    time.sleep(0.5)
+    rl1 = page.evaluate("window.__empty.rowLen()")
+    pu1 = page.evaluate("window.__empty.purse()")
+    changed = (rl1 != rl0) or (pu1 != pu0)
+    ov = page.evaluate(JS_OVERFLOW)
+    ctx["rects"][("empty-hands", vp)] = {"viewport": list(vp), "overflow": ov}
+    detail = ("choose-ending at %dx%d: start dealt row len %s purse %s; end "
+              "tap row len %s purse %s (changed=%s); taps_used=%d/5; %s"
+              % (vp[0], vp[1], rl0, pu0, rl1, pu1, changed, counter.n, note))
+    if not changed:
+        return "FAIL", detail
+    return "PASS", detail
+
+
+def leg_lightfare(page, cdp, vp, counter, ctx):
+    ok, note = check_touch_context(page)
+    if not ok:
+        return "FAIL", "touch context missing: " + note
+    try:
+        sx, sy = button_center(page, "#startBtn")
+    except RuntimeError as exc:
+        return "FAIL", "start button missing: %s" % exc
+    tap(page, counter, sx, sy)
+    time.sleep(0.5)
+    p0 = page.evaluate("window.__lightfare && window.__lightfare.pos()")
+    if p0 is None:
+        return "FAIL", "start tap did not enter a level (no probe)"
+    # Level 1 spawns at (1,1): up is a wall, right is open floor.
+    try:
+        ux, uy = button_center(page, "#btnRight")
+    except RuntimeError as exc:
+        return "FAIL", "pad button missing: %s" % exc
+    tap(page, counter, ux, uy)
+    time.sleep(0.5)
+    p1 = page.evaluate("window.__lightfare.pos()")
+    moved = (p1 != p0)
+    ov = page.evaluate(JS_OVERFLOW)
+    ctx["rects"][("lightfare", vp)] = {
+        "viewport": list(vp), "overflow": ov,
+        "pad_rect": rect_of(page, "#btnRight")}
+    detail = ("pad-move at %dx%d: start entered level; pad tap pos %s->%s "
+              "(moved=%s); taps_used=%d/5; %s"
+              % (vp[0], vp[1], p0, p1, moved, counter.n, note))
+    if not moved:
+        return "FAIL", detail
+    return "PASS", detail
+
+
+def leg_minesweeper(page, cdp, vp, counter, ctx):
+    ok, note = check_touch_context(page)
+    if not ok:
+        return "FAIL", "touch context missing: " + note
+    cells = page.query_selector_all("#board .cell")
+    if len(cells) < 2:
+        return "FAIL", "board cells missing (found %d)" % len(cells)
+    b0 = cells[0].bounding_box()
+    tap(page, counter, b0["x"] + b0["width"] / 2.0,
+        b0["y"] + b0["height"] / 2.0)
+    time.sleep(0.5)
+    rev = page.evaluate(
+        "document.querySelectorAll('#board .cell.revealed').length")
+    # Long-press an UNREVEALED cell: the reveal cascade may already own
+    # the first cells, and flagging a revealed cell is a no-op. Scroll
+    # the board into view first so CDP coords hit the cell.
+    try:
+        page.query_selector("#board").scroll_into_view_if_needed(
+            timeout=3000)
+        time.sleep(0.2)
+    except Exception:
+        pass
+    tgt = page.evaluate(
+        "(function () { var cs = document.querySelectorAll("
+        "'#board .cell:not(.revealed):not(.flagged)'); if (!cs.length) "
+        "return null; var r = cs[0].getBoundingClientRect(); "
+        "return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()")
+    if not tgt:
+        return "FAIL", "no unrevealed cell left to long-press (rev=%s)" % rev
+    cx, cy = tgt["x"], tgt["y"]
+    cdp_event(cdp, counter, "touchStart", [{"x": cx, "y": cy, "id": 1}])
+    time.sleep(0.7)
+    cdp_event(cdp, counter, "touchEnd", [])
+    time.sleep(0.4)
+    flag = page.evaluate(
+        "document.querySelectorAll('#board .cell.flagged').length")
+    ov = page.evaluate(JS_OVERFLOW)
+    cell_rect = rect_of(page, "#board .cell")
+    ctx["rects"][("minesweeper", vp)] = {"viewport": list(vp), "overflow": ov,
+                                  "cell_rect": cell_rect}
+    detail = ("reveal-and-flag at %dx%d: tap revealed %s cells (want >= 1); "
+              "long-press flagged %s cells (want >= 1); taps_used=%d/5; %s"
+              % (vp[0], vp[1], rev, flag, counter.n, note))
+    if not (rev >= 1 and flag >= 1):
+        return "FAIL", detail
+    return "PASS", detail
+
+
+def leg_simon(page, cdp, vp, counter, ctx):
+    ok, note = check_touch_context(page)
+    if not ok:
+        return "FAIL", "touch context missing: " + note
+    try:
+        sx, sy = button_center(page, "#startBtn")
+    except RuntimeError as exc:
+        return "FAIL", "start button missing: %s" % exc
+    tap(page, counter, sx, sy)
+    ready = poll(lambda: page.evaluate(
+        "![...document.querySelectorAll('.pad')]"
+        ".some(function(p){return p.disabled;})"), 15.0, 0.3)
+    if not ready:
+        return "FAIL", "pads never enabled (sequence never finished)"
+    pads = page.query_selector_all(".pad")
+    box = pads[0].bounding_box()
+    rnd0 = page.evaluate("document.getElementById('round').textContent")
+    tap(page, counter, box["x"] + box["width"] / 2.0,
+        box["y"] + box["height"] / 2.0)
+    lit = poll(lambda: page.evaluate(
+        "document.querySelectorAll('.pad')[0].classList.contains('lit') "
+        "|| ''"), 0.8, 0.05)
+    rnd1 = page.evaluate("document.getElementById('round').textContent")
+    ov = page.evaluate(JS_OVERFLOW)
+    pad_rect = rect_of(page, ".pad")
+    ctx["rects"][("simon", vp)] = {"viewport": list(vp), "overflow": ov,
+                             "pad_rect": pad_rect}
+    detail = ("pad-press at %dx%d: start began round %s; tapped pad lit=%s; "
+              "round now %s; pad rect %s; taps_used=%d/4; %s"
+              % (vp[0], vp[1], rnd0, bool(lit), rnd1, pad_rect,
+                 counter.n, note))
+    if not lit:
+        return "FAIL", detail
+    return "PASS", detail
+
+
+def leg_trace(page, cdp, vp, counter, ctx):
+    ok, note = check_touch_context(page)
+    if not ok:
+        return "FAIL", "touch context missing: " + note
+    try:
+        sx, sy = button_center(page, "#startBtn")
+    except RuntimeError as exc:
+        return "FAIL", "start button missing: %s" % exc
+    tap(page, counter, sx, sy)
+    time.sleep(0.4)
+    state = page.evaluate("window.__trace && window.__trace.state()")
+    if state != "DRAW":
+        return "FAIL", ("start tap did not enter DRAW (state=%s)" % (state,))
+    box = canvas_box(page, "#field")
+    x0 = box["x"] + box["width"] * 0.2
+    y0 = box["y"] + box["height"] * 0.2
+    x1 = box["x"] + box["width"] * 0.75
+    y1 = box["y"] + box["height"] * 0.75
+    steps = 3
+    cdp_event(cdp, counter, "touchStart", [{"x": x0, "y": y0, "id": 1}])
+    for i in range(1, steps + 1):
+        time.sleep(0.05)
+        cdp_event(cdp, counter, "touchMove", [{
+            "x": x0 + (x1 - x0) * i / steps,
+            "y": y0 + (y1 - y0) * i / steps, "id": 1}])
+    time.sleep(0.05)
+    cdp_event(cdp, counter, "touchEnd", [])
+    time.sleep(0.5)
+    ink = page.evaluate(
+        "({t: document.getElementById('inkMeter').textContent, "
+        "b: window.__trace.brushed(), c: window.__trace.inkCells()})")
+    ov = page.evaluate(JS_OVERFLOW)
+    ctx["rects"][("trace", vp)] = {"viewport": list(vp), "overflow": ov,
+                             "ink": ink}
+    if not ink or (ink.get("c") or 0) <= 0:
+        return ("UNPROVEN", "draw-forge-move at %dx%d: CDP touch path "
+                "produced no ink (meter=%r, inkCells=%s); forge/pad legs "
+                "not attempted; never substituted a mouse-driven pass; "
+                "taps_used=%d/8; %s"
+                % (vp[0], vp[1], (ink or {}).get("t"),
+                   (ink or {}).get("c"), counter.n, note))
+    # Forge via the genuine keyboard Enter binding (TRACE ships no forge
+    # button); then move via the on-screen pad.
+    page.keyboard.press("Enter")
+    time.sleep(0.5)
+    walls = page.evaluate("window.__trace.walls().length")
+    state2 = page.evaluate("window.__trace.state()")
+    try:
+        ux, uy = button_center(page, "#btnUp")
+    except RuntimeError as exc:
+        return "FAIL", "draw ok but pad button missing: %s" % exc
+    p0 = page.evaluate("window.__trace.pos()")
+    tap(page, counter, ux, uy)
+    time.sleep(0.5)
+    p1 = page.evaluate("window.__trace.pos()")
+    moved = (p1 != p0)
+    detail = ("draw-forge-move at %dx%d: CDP draw inkCells=%s; Enter forge "
+              "walls=%s state=%s; pad tap pos %s->%s (moved=%s); "
+              "taps_used=%d/8; %s"
+              % (vp[0], vp[1], ink.get("c"), walls, state2, p0, p1, moved,
+                 counter.n, note))
+    if not moved:
+        return "FAIL", detail
+    return "PASS", detail
+
+
+def leg_typewreck(page, cdp, vp, counter, ctx):
+    ok, note = check_touch_context(page)
+    if not ok:
+        return "FAIL", "touch context missing: " + note
+    # Start needs a dealt wall: Random Wall first, then Start wrecking.
+    try:
+        rx, ry = button_center(page, "#randomBtn")
+    except RuntimeError as exc:
+        return "FAIL", "random wall button missing: %s" % exc
+    tap(page, counter, rx, ry)
+    time.sleep(0.4)
+    try:
+        sx, sy = button_center(page, "#startBtn")
+    except RuntimeError as exc:
+        return "FAIL", "start button missing: %s" % exc
+    tap(page, counter, sx, sy)
+    time.sleep(0.4)
+    state = page.evaluate("window.__tw && window.__tw.state")
+    if state not in ("AIM", "FLYING", "RESOLVE"):
+        return "FAIL", ("start tap did not enter AIM (state=%s)" % (state,))
+    box = canvas_box(page)
+    tap(page, counter, box["x"] + box["width"] / 2.0,
+        box["y"] + box["height"] / 2.0)
+    time.sleep(1.2)
+    shots = page.evaluate("window.__tw.shotsFired")
+    ov = page.evaluate(JS_OVERFLOW)
+    ctx["rects"][("typewreck", vp)] = {"viewport": list(vp), "overflow": ov}
+    detail = ("aim-and-fire at %dx%d: start entered %s; canvas tap "
+              "shotsFired=%s (want >= 1); taps_used=%d/4; %s"
+              % (vp[0], vp[1], state, shots, counter.n, note))
+    if not (isinstance(shots, (int, float)) and shots >= 1):
+        return "FAIL", detail
+    return "PASS", detail
+
+
+def leg_wordfire(page, cdp, vp, counter, ctx):
+    ok, note = check_touch_context(page)
+    if not ok:
+        return "FAIL", "touch context missing: " + note
+    # The board boots live with startDaily: the overlay only appears at
+    # game end, so letters come straight from the on-screen keys. Only
+    # fully on-viewport keys are tapped (a clipped edge key cannot take a
+    # tap); the 189.5 overflow gate FAILs the leg separately for the clip.
+    vis = page.evaluate(
+        "(function () { var iw = window.innerWidth, out = [];"
+        " Array.prototype.forEach.call("
+        "document.querySelectorAll('#keyboard .key'), function (b) {"
+        " var r = b.getBoundingClientRect();"
+        " var k = b.getAttribute('data-key');"
+        " if (k && k.length === 1 && r.width > 0 && r.x >= 0 &&"
+        " r.x + r.width <= iw + 1) out.push(k); }); return out; })()")
+    if len(vis) < 3:
+        return "FAIL", ("only %d fully reachable letter keys "
+                        "(want >= 3); keyboard clipped" % len(vis))
+    for k in vis[:3]:
+        kx, ky = button_center(page, '.key[data-key="%s"]' % k)
+        tap(page, counter, kx, ky)
+        time.sleep(0.25)
+    filled = page.evaluate(
+        "[...document.querySelectorAll('.board .tile')]"
+        ".filter(function(t){return (t.textContent||'').trim() !== '';})"
+        ".length")
+    if filled is None:
+        filled = page.evaluate(
+            "[...document.querySelectorAll('.tile')]"
+            ".filter(function(t){return (t.textContent||'').trim() !== '';})"
+            ".length")
+    ov = page.evaluate(JS_OVERFLOW)
+    key_rect = rect_of(page, "#keyboard .key")
+    ctx["rects"][("wordfire", vp)] = {"viewport": list(vp), "overflow": ov,
+                                "key_rect": key_rect}
+    detail = ("key-letters at %dx%d: live board + 3 key taps filled %s "
+              "tiles (want >= 3); key rect %s; taps_used=%d/6; %s"
+              % (vp[0], vp[1], filled, key_rect, counter.n, note))
+    if not (isinstance(filled, (int, float)) and filled >= 3):
+        return "FAIL", detail
+    return "PASS", detail
+
+
+LEG_FNS = {
+    "2048": leg_2048,
+    "afterglow": leg_afterglow,
+    "cinder": leg_cinder,
+    "echo-rounds": leg_echo,
+    "empty-hands": leg_empty_hands,
+    "lightfare": leg_lightfare,
+    "minesweeper": leg_minesweeper,
+    "saltline": leg_saltline,
+    "simon": leg_simon,
+    "trace": leg_trace,
+    "typewreck": leg_typewreck,
+    "wordfire": leg_wordfire,
+}
+
+GAME_ORDER = ["2048", "afterglow", "cinder", "echo-rounds", "empty-hands",
+              "lightfare", "minesweeper", "saltline", "simon", "trace",
+              "typewreck", "wordfire"]
+
+
+# ---------------------------------------------------------------------------
+# Keyboard regression + frozen span (desktop 1280x800, non-touch).
+# ---------------------------------------------------------------------------
+def kbd_legs(page, counter, ctx):
+    out = {}
+    page.goto(ctx["saltline_url"], wait_until="load")
+    time.sleep(0.4)
+    st = page.evaluate(JS_SALTLINE)
+    if not st or st.get("state") != "TITLE":
+        out["kbd-saltline-enter-start"] = (
+            "FAIL", "page did not land on TITLE (state=%s)"
+            % ((st or {}).get("state"),))
+        out["kbd-saltline-space-push"] = ("FAIL", "no RUN to push in")
+        out["kbd-saltline-r-restart"] = ("FAIL", "no run to end")
+        return out
+    # Enter starts from TITLE.
+    page.keyboard.press("Enter")
+    st = poll(lambda: page.evaluate(JS_SALTLINE), 4.0)
+    if not st or st.get("state") != "RUN":
+        out["kbd-saltline-enter-start"] = (
+            "FAIL", "Enter on TITLE did not enter RUN")
+        out["kbd-saltline-space-push"] = ("FAIL", "no RUN to push in")
+        out["kbd-saltline-r-restart"] = ("FAIL", "no run to end")
+        return out
+    out["kbd-saltline-enter-start"] = (
+        "PASS", "Enter on TITLE entered RUN (seed %s)" % st.get("seed"))
+    # Space queues one push, focused or not (focus seam: exactly +1).
+    has_push = page.evaluate(
+        "!!document.querySelector('#pushBtn:not([hidden])')")
+    if has_push:
+        for _ in range(6):
+            page.keyboard.press("Tab")
+            time.sleep(0.1)
+            if page.evaluate("document.activeElement && "
+                             "document.activeElement.id") == "pushBtn":
+                break
+    focused = page.evaluate("document.activeElement && "
+                            "document.activeElement.id")
+    before = page.evaluate(JS_SALTLINE)["pushes"]
+    page.keyboard.down("Space")
+    time.sleep(0.75)  # let a tick boundary fall between down and up
+    page.keyboard.up("Space")
+    time.sleep(0.85)
+    after = page.evaluate(JS_SALTLINE)["pushes"]
+    delta = after - before
+    detail = ("Space in RUN (pushBtn present=%s, focused=%r): pushes "
+              "%s->%s (delta %d, want exactly 1)"
+              % (has_push, focused, before, after, delta))
+    out["kbd-saltline-space-push"] = (
+        "PASS" if delta == 1 else "FAIL", detail)
+    # R restarts from an end screen: stop pushing, wait for a natural end.
+    def end_probe():
+        try:
+            cur = page.evaluate(JS_SALTLINE)
+        except Exception:
+            return None
+        if cur and cur.get("state") in ("WIN", "LOSE"):
+            return cur
+        return None
+
+    end = poll(end_probe, 50.0, 0.5)
+    if not end:
+        cur = page.evaluate(JS_SALTLINE)
+        out["kbd-saltline-r-restart"] = (
+            "FAIL", "run never reached an end screen in 50 s "
+            "(state=%s tick=%s)" % (cur.get("state"), cur.get("tick")))
+        return out
+    page.keyboard.press("R")
+    time.sleep(0.5)
+    cur = page.evaluate(JS_SALTLINE)
+    ok = cur.get("state") == "RUN" and cur.get("tick") == 0
+    out["kbd-saltline-r-restart"] = (
+        "PASS" if ok else "FAIL",
+        "R from %s (tick %s): state=%s tick=%s (want RUN/0)"
+        % (end.get("state"), end.get("tick"),
+           cur.get("state"), cur.get("tick")))
+    return out
+
+
+def frozen_span_check(repo):
+    """Keydown handler text + all ten game constants + precache pin,
+    byte-identical between base f20c9c3 and the tree under test."""
+    try:
+        base = subprocess.run(
+            ["git", "-C", str(repo), "show",
+             RED_ANCHOR + ":website/games/saltline.html"],
+            capture_output=True, text=True, timeout=30)
+    except Exception as exc:
+        return "FAIL", "git show base failed: %s" % exc
+    if base.returncode != 0:
+        return "FAIL", "cannot read base %s from git" % RED_ANCHOR
+    base_text = base.stdout
+    try:
+        tgt_text = (repo_root() / "website" / "games" / "saltline.html"
+                    ).read_text()
+    except Exception as exc:
+        return "FAIL", "cannot read target saltline.html: %s" % exc
+
+    def span(text):
+        si = text.find(KEYDOWN_START)
+        if si < 0:
+            return None
+        ei = text.find(KEYDOWN_END, si + len(KEYDOWN_START))
+        if ei < 0:
+            return None
+        return text[si:ei]
+
+    bs, ts = span(base_text), span(tgt_text)
+    if bs is None:
+        return "FAIL", "harness anchor error: keydown span not found in base"
+    if ts is None:
+        return "FAIL", "keydown span anchors missing in target"
+    problems = []
+    if bs != ts:
+        problems.append("keydown handler span differs "
+                        "(base %d chars vs target %d chars)"
+                        % (len(bs), len(ts)))
+
+    def consts(text):
+        out = {}
+        for name in FROZEN_CONSTANTS:
+            m = re.search(r"var\s+%s\s*=\s*([0-9.]+)" % name, text)
+            out[name] = m.group(1) if m else None
+        return out
+
+    bc, tc = consts(base_text), consts(tgt_text)
+    for name, want in FROZEN_CONSTANTS.items():
+        if bc.get(name) != want:
+            return ("FAIL", "harness anchor error: base %s=%r, want %r"
+                    % (name, bc.get(name), want))
+        if tc.get(name) != want:
+            problems.append("%s target=%r want %r"
+                            % (name, tc.get(name), want))
+    # Precaches: 25 entries in both base and target sw.js, read-only.
+    def precount(ref):
+        try:
+            cp = subprocess.run(
+                ["git", "-C", str(repo), "show", ref + ":website/sw.js"],
+                capture_output=True, text=True, timeout=30)
+            if cp.returncode != 0:
+                return None
+            src = cp.stdout
+        except Exception:
+            return None
+        m = re.search(r"PRECACHE_URLS\s*=\s*\[(.*?)\]", src, re.DOTALL)
+        if not m:
+            return None
+        return len(re.findall(r"['\"][^'\"]+['\"]", m.group(1)))
+
+    pb = precount(RED_ANCHOR)
+    try:
+        cur_sw = (repo_root() / "website" / "sw.js").read_text()
+        m = re.search(r"PRECACHE_URLS\s*=\s*\[(.*?)\]", cur_sw, re.DOTALL)
+        pt = (len(re.findall(r"['\"][^'\"]+['\"]", m.group(1))) if m else None)
+    except Exception:
+        pt = None
+    if pb != 25 or pt != 25:
+        problems.append("PRECACHE count base=%s target=%s want 25" % (pb, pt))
+    ok = not problems
+    detail = ("frozen span vs base %s: keydown handler %s; 10 constants %s; "
+              "PRECACHE base=%s target=%s; first divergent=%s"
+              % (RED_ANCHOR,
+                 "byte-identical" if bs == ts else "DIVERGENT",
+                 "all pinned" if all(tc.get(k) == v
+                                     for k, v in FROZEN_CONSTANTS.items())
+                 else "DIVERGENT",
+                 pb, pt, problems[0] if problems else "none"))
+    return ("PASS" if ok else "FAIL"), detail
+
+
+# ---------------------------------------------------------------------------
+# Orchestration.
+# ---------------------------------------------------------------------------
+def run_touch_matrix(browser, base_url, selected, ctx, deadline):
+    for game in GAME_ORDER:
+        for vp in (VIEWPORT_VP[0], VIEWPORT_VP[1]):
+            name = "touch-%s-%dx%d" % (game, vp[0], vp[1])
+            if (game, vp) not in selected:
+                record(name, "SKIP", "SKIPPED: not selected by filter flags")
+                print("SKIPPED: %s (reason: filter flags)" % name,
+                      flush=True)
+                continue
+            if time.time() > deadline:
+                record(name, "FAIL", "RUN_BUDGET_S %d exceeded; aborted"
+                       % RUN_BUDGET_S)
+                print("CHECK %s: FAIL (RUN_BUDGET_S exceeded)" % name,
+                      flush=True)
+                return False
+            counter = TapCounter()
+            bctx = browser.new_context(
+                viewport={"width": vp[0], "height": vp[1]},
+                has_touch=True, is_mobile=True)
+            cdp = None
+            try:
+                page = bctx.new_page()
+                try:
+                    cdp = page.context.new_cdp_session(page)
+                except Exception as exc:
+                    record(name, "FAIL",
+                           "CDP session unavailable: %s" % exc)
+                    print("CHECK %s: FAIL (CDP session unavailable: %s)"
+                          % (name, exc), flush=True)
+                    continue
+                url = "%s/games/%s" % (base_url, GAME_FILE[game].split(
+                    "website/games/")[1])
+                t0 = time.time()
+                try:
+                    page.goto(url, wait_until="load", timeout=20000)
+                    time.sleep(0.5)
+                    status, detail = LEG_FNS[game](page, cdp, vp, counter,
+                                                  ctx)
+                except Exception as exc:
+                    status = "FAIL"
+                    detail = ("exception %s: %s"
+                              % (type(exc).__name__, exc))
+                dt = time.time() - t0
+                if (status == "PASS" and counter.n
+                        > TAP_BUDGET[game]):
+                    status = "FAIL"
+                    detail += ("; OVER BUDGET: taps_used=%d > budget %d"
+                               % (counter.n, TAP_BUDGET[game]))
+                tripped, finding = overflow_gate(page, vp, counter)
+                if tripped:
+                    if status != "FAIL":
+                        status = "FAIL"
+                    detail = finding + " || leg detail: " + detail
+                record(name, status, "%s [%.1fs]" % (detail, dt))
+                print("CHECK %s: %s %s" % (name, status,
+                                           "(exit %d) %s" % (
+                                               0 if status in ("PASS",
+                                                               "UNPROVEN")
+                                               else 1, detail)),
+                      flush=True)
+            finally:
+                try:
+                    bctx.close()
+                except Exception:
+                    pass
+    return True
+
+
+def save_rects(ctx):
+    d = repo_root() / "dev" / "proof-logs"
+    d.mkdir(parents=True, exist_ok=True)
+    for (game, vpkey), dump in sorted(ctx.get("rects", {}).items()):
+        p = d / ("rect-%s-%dx%d.json" % (game, vpkey[0], vpkey[1]))
+        try:
+            p.write_text(json.dumps(dump, indent=2, sort_keys=True) + "\n")
+        except Exception as exc:
+            print("note: could not write %s: %s" % (p, exc), flush=True)
+
+
+def main():
+    global VIEWPORT_VP
+    ap = argparse.ArgumentParser(
+        description="Touch-parity proof harness (Story 189)")
+    ap.add_argument("--red-anchor", default=None,
+                    help="base commit to serve and prove red against")
+    ap.add_argument("--game", default=None, help="narrow to one game")
+    ap.add_argument("--viewport", default=None,
+                    help="narrow to one viewport WxH")
+    ap.add_argument("--port", type=int, default=DEFAULT_PORT,
+                    help="preferred loopback port")
+    args = ap.parse_args()
+
+    try:
+        from playwright.sync_api import sync_playwright
+    except Exception:
+        print(MISSING_PLAYWRIGHT_LINE, flush=True)
+        print("probes: 0 ran, 0 passed", flush=True)
+        print("RESULT: SKIP (exit 3)", flush=True)
+        return EXIT_SKIP
+
+    buf = []
+    sys.stdout = Tee(sys.stdout, buf)
+    t_start = time.time()
+    deadline = t_start + RUN_BUDGET_S
+    repo = repo_root()
+    red_mode = args.red_anchor is not None
+
+    print("Story 189 touch-parity proof harness [python: %s]"
+          % sys.executable, flush=True)
+    print("mode: %s" % ("RED-ANCHOR vs %s" % args.red_anchor
+                        if red_mode else "green"), flush=True)
+    print("red anchor: %s; viewports: 375x667, 320x568 touch; "
+          "desktop 1280x800 non-touch" % RED_ANCHOR, flush=True)
+    print("tap budgets: %s" % ", ".join(
+        "%s %d" % (g, TAP_BUDGET[g]) for g in GAME_ORDER), flush=True)
+    print("touch veracity: real touchscreen.tap or CDP "
+          "Input.dispatchTouchEvent only; page.mouse never used; "
+          "maxTouchPoints > 0 asserted per context", flush=True)
+    print("no dev hooks on any path: start/step/push/reset forbidden; "
+          "read-only probes for assertions only", flush=True)
+    print("", flush=True)
+
+    # Filter parsing.
+    VIEWPORT_VP = (VIEWPORT_A, VIEWPORT_B)
+    sel_vps = [VIEWPORT_A, VIEWPORT_B]
+    if args.viewport:
+        try:
+            w, h = args.viewport.lower().split("x")
+            sel_vps = [(int(w), int(h))]
+        except Exception:
+            sys.stdout = sys.stdout.stream
+            print("FATAL: bad --viewport %r (want WxH)" % args.viewport,
+                  flush=True)
+            return EXIT_FAIL
+    sel_games = list(GAME_ORDER)
+    if args.game:
+        if args.game not in GAME_ORDER:
+            sys.stdout = sys.stdout.stream
+            print("FATAL: unknown --game %r (want one of %s)"
+                  % (args.game, ", ".join(GAME_ORDER)), flush=True)
+            return EXIT_FAIL
+        sel_games = [args.game]
+    selected = {(g, vp) for g in sel_games for vp in sel_vps}
+    filtered = (args.game is not None) or (args.viewport is not None)
+
+    # Serve tree: red mode extracts the base under scratch (never a
+    # checkout in the main tree); green mode serves the working tree.
+    stage = None
+    if red_mode:
+        try:
+            cp = subprocess.run(
+                ["git", "-C", str(repo), "cat-file", "-e",
+                 args.red_anchor + "^{commit}"],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                timeout=30)
+        except Exception as exc:
+            print("FATAL: git cat-file error: %s" % exc, flush=True)
+            sys.stdout = sys.stdout.stream
+            return EXIT_FAIL
+        if cp.returncode != 0:
+            print("FATAL: red anchor %s not present in this clone"
+                  % args.red_anchor, flush=True)
+            sys.stdout = sys.stdout.stream
+            return EXIT_FAIL
+        stage = tempfile.mkdtemp(prefix="kai189-red-",
+                                 dir="/home/jake/.hermes/profiles/flambeee"
+                                     "/cache/scratch")
+        try:
+            arch = subprocess.run(
+                ["git", "-C", str(repo), "archive", args.red_anchor,
+                 "website"],
+                capture_output=True, timeout=120)
+            if arch.returncode != 0:
+                raise RuntimeError("git archive failed")
+            import tarfile
+            import io as _io
+            with tarfile.open(fileobj=_io.BytesIO(arch.stdout)) as tf:
+                try:
+                    tf.extractall(path=stage, filter="data")
+                except TypeError:
+                    tf.extractall(path=stage)
+        except Exception as exc:
+            shutil.rmtree(stage, ignore_errors=True)
+            print("FATAL: base extraction failed: %s" % exc, flush=True)
+            sys.stdout = sys.stdout.stream
+            return EXIT_FAIL
+        webdir = Path(stage) / "website"
+        print("red base: %s extracted under scratch (worktree-free; "
+              "main tree untouched)" % args.red_anchor, flush=True)
+    else:
+        webdir = repo / "website"
+
+    httpd, thread, port = serve_dir(webdir, args.port)
+    if httpd is None:
+        sys.stdout = sys.stdout.stream
+        return EXIT_FAIL
+    base_url = "http://127.0.0.1:%d" % port
+    print("serve root: %s" % webdir, flush=True)
+    print("server: %s (port %d)" % (base_url, port), flush=True)
+    print("", flush=True)
+    if not wait_http(base_url + "/games/saltline.html"):
+        print("FATAL: local server did not answer", flush=True)
+        stop_server(httpd, thread)
+        if stage:
+            shutil.rmtree(stage, ignore_errors=True)
+        sys.stdout = sys.stdout.stream
+        return EXIT_FAIL
+
+    ctx = {"rects": {},
+           "saltline_url": base_url + "/games/saltline.html"}
+    try:
+        with sync_playwright() as pw:
+            try:
+                browser = pw.chromium.launch(headless=True)
+            except Exception as exc:
+                msg = str(exc)
+                if ("executable" in msg.lower()
+                        or "has not been downloaded" in msg.lower()):
+                    print(MISSING_PLAYWRIGHT_LINE, flush=True)
+                    print("probes: 0 ran, 0 passed", flush=True)
+                    print("RESULT: SKIP (exit 3)", flush=True)
+                    sys.stdout = sys.stdout.stream
+                    return EXIT_SKIP
+                print("FAIL: browser launch failed: %s" % msg[:200],
+                      flush=True)
+                print("RESULT: FAIL (exit 1)", flush=True)
+                sys.stdout = sys.stdout.stream
+                return EXIT_FAIL
+            try:
+                if red_mode:
+                    # Red leg: SALTLINE at both viewports must FAIL with
+                    # the named finding.
+                    for vp in (VIEWPORT_A, VIEWPORT_B):
+                        name = "touch-saltline-%dx%d" % (vp[0], vp[1])
+                        counter = TapCounter()
+                        bctx = browser.new_context(
+                            viewport={"width": vp[0], "height": vp[1]},
+                            has_touch=True, is_mobile=True)
+                        try:
+                            page = bctx.new_page()
+                            try:
+                                cdp = page.context.new_cdp_session(page)
+                            except Exception as exc:
+                                record(name, "FAIL",
+                                       "CDP session unavailable: %s" % exc)
+                                print("CHECK %s: FAIL (CDP unavailable)"
+                                      % name, flush=True)
+                                continue
+                            try:
+                                page.goto(ctx["saltline_url"],
+                                          wait_until="load", timeout=20000)
+                                time.sleep(0.5)
+                                status, detail = leg_saltline(
+                                    page, cdp, vp, counter, ctx)
+                            except Exception as exc:
+                                status = "FAIL"
+                                detail = ("exception %s: %s"
+                                          % (type(exc).__name__, exc))
+                            record(name, status, detail)
+                            print("CHECK %s: %s (exit %d) %s"
+                                  % (name, status,
+                                     0 if status == "PASS" else 1, detail),
+                                  flush=True)
+                        finally:
+                            try:
+                                bctx.close()
+                            except Exception:
+                                pass
+                else:
+                    run_touch_matrix(browser, base_url, selected, ctx,
+                                     deadline)
+                    if not filtered:
+                        # Keyboard regression + frozen span ride along.
+                        bctx = browser.new_context(
+                            viewport={"width": VIEWPORT_DESKTOP[0],
+                                      "height": VIEWPORT_DESKTOP[1]},
+                            has_touch=False, is_mobile=False)
+                        try:
+                            dpage = bctx.new_page()
+                            kbd_counter = TapCounter()
+                            for kname, kval in kbd_legs(
+                                    dpage, kbd_counter, ctx).items():
+                                record(kname, kval[0], kval[1])
+                                print("CHECK %s: %s (exit %d) %s"
+                                      % (kname, kval[0],
+                                         0 if kval[0] == "PASS" else 1,
+                                         kval[1]), flush=True)
+                        finally:
+                            try:
+                                bctx.close()
+                            except Exception:
+                                pass
+                        fstatus, fdetail = frozen_span_check(repo)
+                        record("frozen-span-saltline", fstatus, fdetail)
+                        print("CHECK frozen-span-saltline: %s (exit %d) %s"
+                              % (fstatus, 0 if fstatus == "PASS" else 1,
+                                 fdetail), flush=True)
+            finally:
+                browser.close()
+    finally:
+        stop_server(httpd, thread)
+        print("server released on port %d" % port, flush=True)
+        if stage:
+            shutil.rmtree(stage, ignore_errors=True)
+            print("red base extraction removed (main tree never touched)",
+                  flush=True)
+
+    save_rects(ctx)
+    try:
+        shot_dir = repo / "dev" / "proof-logs"
+    except Exception:
+        shot_dir = None
+
+    # Verdict.
+    print("", flush=True)
+    fails = [c for c in CHECKS if c[1] == "FAIL"]
+    unproven = [c for c in CHECKS if c[1] == "UNPROVEN"]
+    passes = [c for c in CHECKS if c[1] == "PASS"]
+    skips = [c for c in CHECKS if c[1] == "SKIP"]
+    print("%d/%d checks passed, %d failed, %d unproven, %d skipped "
+          "(wall %.0fs of %d s)"
+          % (len(passes), len(CHECKS), len(fails), len(unproven),
+             len(skips), time.time() - t_start, RUN_BUDGET_S), flush=True)
+    for n, s, d in CHECKS:
+        if s == "FAIL":
+            print("FAILED: %s: %s" % (n, d), flush=True)
+    for n, s, d in CHECKS:
+        if s == "UNPROVEN":
+            print("UNPROVEN: %s: %s" % (n, d), flush=True)
+
+    if time.time() - t_start > RUN_BUDGET_S:
+        print("RESULT: FAIL (exit 1) wall budget exceeded", flush=True)
+        rc = EXIT_FAIL
+    elif red_mode:
+        red_hits = [c for c in CHECKS
+                    if c[0].startswith("touch-saltline-")
+                    and c[1] == "FAIL"
+                    and "zero visible controls in RUN" in c[2]
+                    and "0 pushes" in c[2]]
+        if len(red_hits) == 2 and not fails[len(red_hits):]:
+            print("STORY189 RED-ANCHOR: base %s goes red at both viewports "
+                  "(SALTLINE zero visible controls in RUN, tap queues 0 "
+                  "pushes)" % args.red_anchor, flush=True)
+            print("RESULT: RED (exit 2)", flush=True)
+            rc = EXIT_RED
+        else:
+            print("STORY189 RED-ANCHOR: RED did not reproduce "
+                  "(%d red hits, %d fails)" % (len(red_hits), len(fails)),
+                  flush=True)
+            print("RESULT: FAIL (exit 1)", flush=True)
+            rc = EXIT_FAIL
+    elif filtered:
+        print("STORY189 FILTERED: subset ran; every non-selected probe "
+              "printed SKIPPED; never a full PASS", flush=True)
+        print("RESULT: SKIP (exit 3)", flush=True)
+        rc = EXIT_SKIP
+    elif fails:
+        print("STORY189 GREEN: FAIL (%d failed, %d unproven, %d skipped)"
+              % (len(fails), len(unproven), len(skips)), flush=True)
+        print("RESULT: FAIL (exit 1)", flush=True)
+        rc = EXIT_FAIL
+    else:
+        ran = len(passes) + len(unproven)
+        if ran == 0:
+            print("STORY189 GREEN: nothing ran, everything narrowed away",
+                  flush=True)
+            print("RESULT: SKIP (exit 3)", flush=True)
+            rc = EXIT_SKIP
+        else:
+            print("STORY189 GREEN: PASS (%d checks, %d unproven with reason)"
+                  % (len(passes), len(unproven)), flush=True)
+            print("RESULT: PASS (exit 0)", flush=True)
+            rc = EXIT_PASS
+
+    # Transcript log: red mode always writes the red log; full unfiltered
+    # runs write the green log keyed by HEAD sha.
+    if red_mode or not filtered:
+        try:
+            if red_mode:
+                lp = log_path_for("red", args.red_anchor, "")
+            else:
+                head = subprocess.run(
+                    ["git", "-C", str(repo), "rev-parse", "--short",
+                     "HEAD"], capture_output=True, text=True,
+                    timeout=15)
+                sha = (head.stdout.strip() if head.returncode == 0
+                       else "unknown")
+                lp = log_path_for("green", "", sha)
+            lp.write_text("".join(buf))
+            print("log: %s" % lp, flush=True)
+        except Exception as exc:
+            print("note: could not write transcript log: %s" % exc,
+                  flush=True)
+    sys.stdout = sys.stdout.stream
+    return rc
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except KeyboardInterrupt:
+        print("interrupted", flush=True)
+        sys.exit(1)

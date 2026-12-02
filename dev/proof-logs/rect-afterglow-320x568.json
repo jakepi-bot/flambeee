@@ -1,0 +1,20 @@
+{
+  "overflow": {
+    "iw": 320,
+    "sw": 320,
+    "sy": 0
+  },
+  "start_rect": {
+    "h": 39,
+    "hidden": false,
+    "text": "Start",
+    "visible": true,
+    "w": 70.078125,
+    "x": 63.390625,
+    "y": 522
+  },
+  "viewport": [
+    320,
+    568
+  ]
+}

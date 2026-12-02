@@ -1,0 +1,29 @@
+{
+  "fire_rect": {
+    "h": 48,
+    "hidden": false,
+    "text": "FIRE",
+    "visible": true,
+    "w": 116,
+    "x": 192,
+    "y": 457.75
+  },
+  "overflow": {
+    "iw": 320,
+    "sw": 320,
+    "sy": 0
+  },
+  "start_rect": {
+    "h": 48,
+    "hidden": false,
+    "text": "RUNNING",
+    "visible": true,
+    "w": 170,
+    "x": 12,
+    "y": 457.75
+  },
+  "viewport": [
+    320,
+    568
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "hud": {
+    "h": 66,
+    "hidden": false,
+    "text": "Front: 6\nCharge: 0 (next push +0)\nSeed: ",
+    "visible": true,
+    "w": 296,
+    "x": 12,
+    "y": 95
+  },
+  "overflow": {
+    "iw": 320,
+    "sw": 320,
+    "sy": 0
+  },
+  "pushBtn": null,
+  "sea": {
+    "h": 34,
+    "hidden": false,
+    "text": "H\n~\n~\n~\n~\n~\n6\n~\n~",
+    "visible": true,
+    "w": 296,
+    "x": 12,
+    "y": 199
+  },
+  "touch": "maxTouchPoints=1, has_touch=True, is_mobile=True",
+  "viewport": [
+    320,
+    568
+  ],
+  "visible_buttons": []
+}
