@@ -34,9 +34,9 @@ UNPROVEN column is honest: it matches the harness report.
 | 7 | Minesweeper | reveal-and-flag | tap plus long-press on a cell | tap reveals a cell; long-press sets a flag | proven |
 | 8 | SALTLINE | push-back | Start button then `#pushBtn` tap | `pushes` increases by exactly 1 after one PUSH tap | proven (Story 188; the worked example below) |
 | 9 | Simon | pad-press | pad `click` handlers | registered input count rises by 1 per pad tap (observable: tapped pad `.lit` or active styling plus round or player index) | proven |
-| 10 | TRACE | draw-forge-move | `touchstart`/`pointerdown` draw plus forge plus on-screen pad | ink length above 0 after draw | UNPROVEN if CDP touch draw cannot make ink (reason: emulated CDP touch path produces no ink so forge never arms; never a mouse-driven pass) |
+| 10 | TRACE | draw-forge-move | `touchstart`/`pointerdown` draw plus forge plus on-screen pad | ink length above 0 after draw | proven on 2026-12-02 by the harness (CDP touch draw produced ink, inkCells 5, forge walls 40, pad moves); if a future CDP touch draw cannot produce ink, that leg must report UNPROVEN with the reason and never substitute a mouse-driven pass |
 | 11 | Typewreck | aim-and-fire | Start button then canvas tap | a shot is fired after the canvas tap | proven |
-| 12 | Wordfire | key-letters | on-screen `.key` buttons | the entered letter appears in the guess after key taps | proven |
+| 12 | Wordfire | key-letters | on-screen `.key` buttons | the entered letter appears in the guess after key taps on fully visible keys, at both viewports | OPEN GAP (second red): verb proven by taps, BUT the page FAILs the 189.5 zero-horizontal-overflow gate at 320x568 (scrollWidth 344 vs 320, overflow 24 px; keyboard 368 wide, edge keys clipped) — not touch-parity clean |
 
 SALTLINE worked example: one real `<button id="pushBtn"
 type="button">PUSH</button>`, visible only in RUN, one binding writing
