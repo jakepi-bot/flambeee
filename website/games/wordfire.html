@@ -393,6 +393,16 @@
     .key { min-width: 32px; height: 42px; }
     .key.wide { min-width: 52px; }
   }
+
+  /* 320 px phones: the ten-key row cannot hold 32 px keys plus gaps inside a
+     288 px content box, so let the keys shrink to the row instead of
+     overflowing the viewport (Session 79, Wordfire second red). */
+  @media (max-width: 360px) {
+    .keyboard { width: 100%; }
+    .kb-row { gap: 3px; }
+    .key { min-width: 0; flex: 1 1 0; padding: 0 2px; font-size: 0.8rem; }
+    .key.wide { min-width: 0; flex: 1.5 1 0; font-size: 0.6rem; }
+  }
 </style>
 </head>
 <body>
