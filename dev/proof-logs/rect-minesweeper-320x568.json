@@ -1,0 +1,20 @@
+{
+  "cell_rect": {
+    "h": 28,
+    "hidden": false,
+    "text": "",
+    "visible": true,
+    "w": 28,
+    "x": 26,
+    "y": 240
+  },
+  "overflow": {
+    "iw": 320,
+    "sw": 320,
+    "sy": 0
+  },
+  "viewport": [
+    320,
+    568
+  ]
+}

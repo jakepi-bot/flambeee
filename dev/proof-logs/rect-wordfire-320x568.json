@@ -1,0 +1,20 @@
+{
+  "key_rect": {
+    "h": 42,
+    "hidden": false,
+    "text": "Q",
+    "visible": true,
+    "w": 32,
+    "x": -22.5,
+    "y": 370.546875
+  },
+  "overflow": {
+    "iw": 320,
+    "sw": 344,
+    "sy": 481
+  },
+  "viewport": [
+    320,
+    568
+  ]
+}

@@ -1,0 +1,21 @@
+Story 189 touch-parity proof harness [python: /home/jake/.hermes/flambeee/.venv/bin/python]
+mode: RED-ANCHOR vs f20c9c3
+red anchor: f20c9c3; viewports: 375x667, 320x568 touch; desktop 1280x800 non-touch
+tap budgets: 2048 4, afterglow 4, cinder 5, echo-rounds 8, empty-hands 5, lightfare 5, minesweeper 5, saltline 3, simon 4, trace 8, typewreck 4, wordfire 6
+touch veracity: real touchscreen.tap or CDP Input.dispatchTouchEvent only; page.mouse never used; maxTouchPoints > 0 asserted per context
+no dev hooks on any path: start/step/push/reset forbidden; read-only probes for assertions only
+
+red base: f20c9c3 extracted under scratch (worktree-free; main tree untouched)
+serve root: /home/jake/.hermes/profiles/flambeee/cache/scratch/kai189-red-_vd0ft87/website
+server: http://127.0.0.1:8793 (port 8793)
+
+CHECK touch-saltline-375x667: FAIL (exit 1) RED FINDING: zero visible controls in RUN (visible_buttons=[], #pushBtn absent/hidden); tap on play area queues 0 pushes (pushes 0->0); taps_used=2/3; maxTouchPoints=1, has_touch=True, is_mobile=True
+CHECK touch-saltline-320x568: FAIL (exit 1) RED FINDING: zero visible controls in RUN (visible_buttons=[], #pushBtn absent/hidden); tap on play area queues 0 pushes (pushes 0->0); taps_used=2/3; maxTouchPoints=1, has_touch=True, is_mobile=True
+server released on port 8793
+red base extraction removed (main tree never touched)
+
+0/2 checks passed, 2 failed, 0 unproven, 0 skipped (wall 6s of 300 s)
+FAILED: touch-saltline-375x667: RED FINDING: zero visible controls in RUN (visible_buttons=[], #pushBtn absent/hidden); tap on play area queues 0 pushes (pushes 0->0); taps_used=2/3; maxTouchPoints=1, has_touch=True, is_mobile=True
+FAILED: touch-saltline-320x568: RED FINDING: zero visible controls in RUN (visible_buttons=[], #pushBtn absent/hidden); tap on play area queues 0 pushes (pushes 0->0); taps_used=2/3; maxTouchPoints=1, has_touch=True, is_mobile=True
+STORY189 RED-ANCHOR: base f20c9c3 goes red at both viewports (SALTLINE zero visible controls in RUN, tap queues 0 pushes)
+RESULT: RED (exit 2)
