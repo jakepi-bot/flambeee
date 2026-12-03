@@ -1,0 +1,31 @@
+{
+  "controls": {
+    "#touchFireBtn": {
+      "h": 48,
+      "hidden": false,
+      "text": "FIRE",
+      "visible": true,
+      "w": 144,
+      "x": 219,
+      "y": 454.125
+    },
+    "#touchStartBtn": {
+      "h": 48,
+      "hidden": false,
+      "text": "START",
+      "visible": true,
+      "w": 197,
+      "x": 12,
+      "y": 454.125
+    }
+  },
+  "overflow": {
+    "iw": 375,
+    "sw": 375
+  },
+  "touch": "maxTouchPoints=1, has_touch=True, is_mobile=True",
+  "viewport": [
+    375,
+    667
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "controls": {
+    "buttons": [
+      {
+        "h": 44,
+        "id": "startBtn",
+        "text": "Start (Enter)",
+        "w": 317,
+        "x": 29,
+        "y": 717.203125
+      },
+      {
+        "h": 58,
+        "id": "btnUp",
+        "text": "\u2191",
+        "w": 58,
+        "x": 158.5,
+        "y": 792.203125
+      },
+      {
+        "h": 58,
+        "id": "btnLeft",
+        "text": "\u2190",
+        "w": 58,
+        "x": 94.5,
+        "y": 856.203125
+      },
+      {
+        "h": 58,
+        "id": "btnDown",
+        "text": "\u2193",
+        "w": 58,
+        "x": 158.5,
+        "y": 920.203125
+      },
+      {
+        "h": 58,
+        "id": "btnRight",
+        "text": "\u2192",
+        "w": 58,
+        "x": 222.5,
+        "y": 856.203125
+      }
+    ]
+  },
+  "overflow": {
+    "iw": 375,
+    "sw": 375
+  },
+  "touch": "maxTouchPoints=1, has_touch=True, is_mobile=True",
+  "viewport": [
+    375,
+    667
+  ]
+}

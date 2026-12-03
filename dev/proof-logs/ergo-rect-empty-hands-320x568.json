@@ -1,0 +1,22 @@
+{
+  "controls": {
+    "#startBtn": {
+      "h": 44,
+      "hidden": false,
+      "text": "Start (Enter)",
+      "visible": true,
+      "w": 262,
+      "x": 29,
+      "y": 437.9375
+    }
+  },
+  "overflow": {
+    "iw": 320,
+    "sw": 320
+  },
+  "touch": "maxTouchPoints=1, has_touch=True, is_mobile=True",
+  "viewport": [
+    320,
+    568
+  ]
+}

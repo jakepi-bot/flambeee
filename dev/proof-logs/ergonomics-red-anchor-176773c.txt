@@ -1,0 +1,36 @@
+Story 192 ergonomics proof harness [python: /home/jake/.hermes/flambeee/.venv/bin/python]
+mode: RED-ANCHOR vs 176773c
+red anchor: 176773c; viewports: 375x667, 320x568 touch
+tap budgets: 2048 4, afterglow 4, cinder 5, echo-rounds 0, empty-hands 0, lightfare 0, minesweeper 5, saltline 3, simon 0, trace 0, typewreck 4, wordfire 6
+touch veracity: real touchscreen.tap or CDP Input.dispatchTouchEvent only; page.mouse never used; maxTouchPoints > 0 asserted per context
+
+red base: 176773c extracted under scratch (worktree-free; main tree untouched)
+serve root: /home/jake/.hermes/profiles/flambeee/cache/scratch/kai192-red-xfhlstq2/website
+server: http://127.0.0.1:8799 (port 8799)
+
+CHECK red-saltline-375x667: FAIL RED saltline #startBtn rect 131.8x37.0 under 44x44 at 375x667 (base 176773c)
+CHECK red-saltline-320x568: FAIL RED saltline #startBtn rect 131.8x37.0 under 44x44 at 320x568 (base 176773c)
+CHECK red-2048-375x667: FAIL RED 2048 #restart rect 97.6x32.0 under 44x44 at 375x667 (base 176773c)
+CHECK red-2048-320x568: FAIL RED 2048 #restart rect 97.6x32.0 under 44x44 at 320x568 (base 176773c)
+CHECK red-afterglow-375x667: FAIL RED afterglow #btn-start rect 70.1x39.0 under 44x44 at 375x667 (base 176773c)
+CHECK red-afterglow-320x568: FAIL RED afterglow #btn-start rect 70.1x39.0 under 44x44 at 320x568 (base 176773c)
+CHECK red-typewreck-375x667: FAIL RED typewreck #startBtn rect 148.7x39.0 under 44x44 at 375x667 (base 176773c)
+CHECK red-typewreck-320x568: FAIL RED typewreck #startBtn rect 148.7x37.0 under 44x44 at 320x568 (base 176773c)
+CHECK red-cinder-375x667: FAIL RED cinder #promptInput rect 334.6x34.0 under 44x44 at 375x667 (base 176773c)
+CHECK red-cinder-320x568: FAIL RED cinder #promptInput rect 279.6x34.0 under 44x44 at 320x568 (base 176773c)
+server released on port 8799
+red base extraction removed (main tree never touched)
+
+0/10 checks passed, 0 layout-bound, 10 failed, 0 skipped (wall 6s of 300 s)
+FAILED: red-saltline-375x667: RED saltline #startBtn rect 131.8x37.0 under 44x44 at 375x667 (base 176773c)
+FAILED: red-saltline-320x568: RED saltline #startBtn rect 131.8x37.0 under 44x44 at 320x568 (base 176773c)
+FAILED: red-2048-375x667: RED 2048 #restart rect 97.6x32.0 under 44x44 at 375x667 (base 176773c)
+FAILED: red-2048-320x568: RED 2048 #restart rect 97.6x32.0 under 44x44 at 320x568 (base 176773c)
+FAILED: red-afterglow-375x667: RED afterglow #btn-start rect 70.1x39.0 under 44x44 at 375x667 (base 176773c)
+FAILED: red-afterglow-320x568: RED afterglow #btn-start rect 70.1x39.0 under 44x44 at 320x568 (base 176773c)
+FAILED: red-typewreck-375x667: RED typewreck #startBtn rect 148.7x39.0 under 44x44 at 375x667 (base 176773c)
+FAILED: red-typewreck-320x568: RED typewreck #startBtn rect 148.7x37.0 under 44x44 at 320x568 (base 176773c)
+FAILED: red-cinder-375x667: RED cinder #promptInput rect 334.6x34.0 under 44x44 at 375x667 (base 176773c)
+FAILED: red-cinder-320x568: RED cinder #promptInput rect 279.6x34.0 under 44x44 at 320x568 (base 176773c)
+STORY192 RED-ANCHOR: base 176773c goes red at both viewports (all five TRUE-44 controls under 44x44)
+RESULT: RED (exit 2)
