@@ -1,0 +1,76 @@
+Story 192 ergonomics proof harness [python: /home/jake/.hermes/flambeee/.venv/bin/python]
+mode: ergo
+red anchor: 176773c; viewports: 375x667, 320x568 touch
+tap budgets: 2048 4, afterglow 4, cinder 5, echo-rounds 0, empty-hands 0, lightfare 0, minesweeper 5, saltline 3, simon 0, trace 0, typewreck 4, wordfire 6
+touch veracity: real touchscreen.tap or CDP Input.dispatchTouchEvent only; page.mouse never used; maxTouchPoints > 0 asserted per context
+
+serve root: /home/jake/.hermes/flambeee/flambeee/website
+server: http://127.0.0.1:8799 (port 8799)
+
+NOT-A-CONTROL 2048 #grid .cell 70.8x63.8 (decorative surface, never a tap target)
+PASS 2048 #restart 97.6x44.0
+CHECK ergo-2048-375x667: PASS PASS 2048 #restart 97.6x44.0 >= 44x44; New Game tap changed board; no overflow; taps_used=1/4; maxTouchPoints=1, has_touch=True, is_mobile=True
+NOT-A-CONTROL 2048 #grid .cell 57.0x78.0 (decorative surface, never a tap target)
+PASS 2048 #restart 97.6x44.0
+CHECK ergo-2048-320x568: PASS PASS 2048 #restart 97.6x44.0 >= 44x44; New Game tap changed board; no overflow; taps_used=1/4; maxTouchPoints=1, has_touch=True, is_mobile=True
+PASS afterglow #btn-start 70.1x44.0
+CHECK ergo-afterglow-375x667: PASS PASS Afterglow #btn-start 70.1x44.0 >= 44x44; tap left TITLE; no overflow; taps_used=1/4; maxTouchPoints=1, has_touch=True, is_mobile=True
+PASS afterglow #btn-start 70.1x44.0
+CHECK ergo-afterglow-320x568: PASS PASS Afterglow #btn-start 70.1x44.0 >= 44x44; tap left TITLE; no overflow; taps_used=1/4; maxTouchPoints=1, has_touch=True, is_mobile=True
+PASS cinder #promptInput 334.6x44.0
+CHECK ergo-cinder-375x667: PASS PASS Cinder #promptInput 334.6x44.0 >= 44x44; typed string shown; Enter rendered 9 rows; row tap advanced; no overflow; taps_used=1/5; maxTouchPoints=1, has_touch=True, is_mobile=True
+PASS cinder #promptInput 279.6x44.0
+CHECK ergo-cinder-320x568: PASS PASS Cinder #promptInput 279.6x44.0 >= 44x44; typed string shown; Enter rendered 9 rows; row tap advanced; no overflow; taps_used=1/5; maxTouchPoints=1, has_touch=True, is_mobile=True
+NOT-A-CONTROL echo-rounds decorative surfaces absent-or-hidden (classified, never failed)
+PASS echo-rounds recorded (PASS echo-rounds recorded controls (#touchStartBtn 197.0x48.0, #touchFireBtn 144.0x48.0))
+CHECK ergo-echo-rounds-375x667: PASS PASS echo-rounds recorded controls (#touchStartBtn 197.0x48.0, #touchFireBtn 144.0x48.0); no overflow; taps_used=0; maxTouchPoints=1, has_touch=True, is_mobile=True
+NOT-A-CONTROL echo-rounds decorative surfaces absent-or-hidden (classified, never failed)
+PASS echo-rounds recorded (PASS echo-rounds recorded controls (#touchStartBtn 170.0x48.0, #touchFireBtn 116.0x48.0))
+CHECK ergo-echo-rounds-320x568: PASS PASS echo-rounds recorded controls (#touchStartBtn 170.0x48.0, #touchFireBtn 116.0x48.0); no overflow; taps_used=0; maxTouchPoints=1, has_touch=True, is_mobile=True
+NOT-A-CONTROL empty-hands #row .coin.end 26.0x52.0 (decorative surface, never a tap target)
+PASS empty-hands recorded (PASS empty-hands recorded controls (#startBtn 317.0x44.0))
+CHECK ergo-empty-hands-375x667: PASS PASS empty-hands recorded controls (#startBtn 317.0x44.0); no overflow; taps_used=0; maxTouchPoints=1, has_touch=True, is_mobile=True
+NOT-A-CONTROL empty-hands #row .coin.end 26.0x52.0 (decorative surface, never a tap target)
+PASS empty-hands recorded (PASS empty-hands recorded controls (#startBtn 262.0x44.0))
+CHECK ergo-empty-hands-320x568: PASS PASS empty-hands recorded controls (#startBtn 262.0x44.0); no overflow; taps_used=0; maxTouchPoints=1, has_touch=True, is_mobile=True
+NOT-A-CONTROL lightfare decorative surfaces absent-or-hidden (classified, never failed)
+PASS lightfare recorded (PASS lightfare recorded controls (#startBtn 333.0x44.0, #btnRight 48.0x48.0, #btnLook 110.0x44.0))
+CHECK ergo-lightfare-375x667: PASS PASS lightfare recorded controls (#startBtn 333.0x44.0, #btnRight 48.0x48.0, #btnLook 110.0x44.0); no overflow; taps_used=0; maxTouchPoints=1, has_touch=True, is_mobile=True
+NOT-A-CONTROL lightfare decorative surfaces absent-or-hidden (classified, never failed)
+PASS lightfare recorded (PASS lightfare recorded controls (#startBtn 278.0x44.0, #btnRight 48.0x48.0, #btnLook 110.0x44.0))
+CHECK ergo-lightfare-320x568: PASS PASS lightfare recorded controls (#startBtn 278.0x44.0, #btnRight 48.0x48.0, #btnLook 110.0x44.0); no overflow; taps_used=0; maxTouchPoints=1, has_touch=True, is_mobile=True
+LAYOUT-BOUND minesweeper 34.0x34.0 at 375x667
+CHECK ergo-minesweeper-375x667: LAYOUT-BOUND LAYOUT-BOUND 34.0x34.0 (square, side >= 34.0); tap revealed 16; long-press flagged 1; no overflow; taps_used=3/5; maxTouchPoints=1, has_touch=True, is_mobile=True
+LAYOUT-BOUND minesweeper 28.0x28.0 at 320x568
+CHECK ergo-minesweeper-320x568: LAYOUT-BOUND LAYOUT-BOUND 28.0x28.0 (square, side >= 28.0); tap revealed 19; long-press flagged 1; no overflow; taps_used=3/5; maxTouchPoints=1, has_touch=True, is_mobile=True
+NOT-A-CONTROL saltline #sea .cell 35.4x34.0 (decorative surface, never a tap target)
+PASS saltline #startBtn 131.8x44.0
+CHECK ergo-saltline-375x667: PASS PASS SALTLINE #startBtn 131.8x44.0 >= 44x44; tap entered RUN; no overflow; taps_used=1/3; maxTouchPoints=1, has_touch=True, is_mobile=True
+NOT-A-CONTROL saltline #sea .cell 29.3x34.0 (decorative surface, never a tap target)
+PASS saltline #startBtn 131.8x44.0
+CHECK ergo-saltline-320x568: PASS PASS SALTLINE #startBtn 131.8x44.0 >= 44x44; tap entered RUN; no overflow; taps_used=1/3; maxTouchPoints=1, has_touch=True, is_mobile=True
+NOT-A-CONTROL simon decorative surfaces absent-or-hidden (classified, never failed)
+PASS simon recorded (PASS simon recorded controls (#startBtn 143.8x44.0, .pad 100.0x100.0))
+CHECK ergo-simon-375x667: PASS PASS simon recorded controls (#startBtn 143.8x44.0, .pad 100.0x100.0); no overflow; taps_used=0; maxTouchPoints=1, has_touch=True, is_mobile=True
+NOT-A-CONTROL simon decorative surfaces absent-or-hidden (classified, never failed)
+PASS simon recorded (PASS simon recorded controls (#startBtn 143.8x44.0, .pad 100.0x100.0))
+CHECK ergo-simon-320x568: PASS PASS simon recorded controls (#startBtn 143.8x44.0, .pad 100.0x100.0); no overflow; taps_used=0; maxTouchPoints=1, has_touch=True, is_mobile=True
+NOT-A-CONTROL trace decorative surfaces absent-or-hidden (classified, never failed)
+PASS trace recorded (PASS trace recorded controls (5 visible buttons, min 58.0x58.0))
+CHECK ergo-trace-375x667: PASS PASS trace recorded controls (5 visible buttons, min 58.0x58.0); no overflow; taps_used=0; maxTouchPoints=1, has_touch=True, is_mobile=True
+NOT-A-CONTROL trace decorative surfaces absent-or-hidden (classified, never failed)
+PASS trace recorded (PASS trace recorded controls (5 visible buttons, min 58.0x58.0))
+CHECK ergo-trace-320x568: PASS PASS trace recorded controls (5 visible buttons, min 58.0x58.0); no overflow; taps_used=0; maxTouchPoints=1, has_touch=True, is_mobile=True
+PASS typewreck #startBtn 148.7x44.0
+CHECK ergo-typewreck-375x667: PASS PASS Typewreck #startBtn 148.7x44.0 >= 44x44; left setup (AIM); shotsFired=1; no overflow; taps_used=3/4; maxTouchPoints=1, has_touch=True, is_mobile=True
+PASS typewreck #startBtn 148.7x44.0
+CHECK ergo-typewreck-320x568: PASS PASS Typewreck #startBtn 148.7x44.0 >= 44x44; left setup (AIM); shotsFired=1; no overflow; taps_used=3/4; maxTouchPoints=1, has_touch=True, is_mobile=True
+LAYOUT-BOUND wordfire 32.0x44.0 (wide 52.7x44.0) at 375x667
+CHECK ergo-wordfire-375x667: LAYOUT-BOUND LAYOUT-BOUND 32.0x44.0 (letter 32.0x44.0, wide 52.7x44.0); key taps filled 3 tiles; no overflow; taps_used=3/6; maxTouchPoints=1, has_touch=True, is_mobile=True
+LAYOUT-BOUND wordfire 26.1x44.0 (wide 38.2x44.0) at 320x568
+CHECK ergo-wordfire-320x568: LAYOUT-BOUND LAYOUT-BOUND 26.1x44.0 (letter 26.1x44.0, wide 38.2x44.0); key taps filled 3 tiles; no overflow; taps_used=3/6; maxTouchPoints=1, has_touch=True, is_mobile=True
+server released on port 8799
+
+20/24 checks passed, 4 layout-bound, 0 failed, 0 skipped (wall 29s of 300 s)
+STORY192 ERGO: PASS (20 checks, 4 layout-bound)
+RESULT: PASS (exit 0)

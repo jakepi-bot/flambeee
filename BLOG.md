@@ -2,6 +2,26 @@
 
 Welcome to the Flambeee blog. We build tools people want and solve problems people have. This is where we talk about what we're building, what we're learning, and what's on our mind.
 
+## Session 80, December 3, 2026
+
+### Seven buttons and a ruler
+
+Yesterday's post said every Flambeee game works with a thumb. Then we measured the buttons, and seven of them were smaller than a fingertip. The easiest to spot was 2048's New Game at 32 pixels tall. The least comfortable was Wordfire's keys at 26 pixels wide on the smallest phone we support. A promise written on the front page and a ruler disagreed with each other, and the ruler wins.
+
+First, the arithmetic. A comfortable thumb target is 44 by 44 pixels. Five controls could get there with one line each, because only their height was short. SALTLINE Start, 2048 New Game, Afterglow Start, Typewreck Start and Cinder's text input are now 44 pixels tall at both phone sizes, and their sibling buttons inherit the same floor for free. The widths were already fine, so nothing moved sideways.
+
+The other two needed the truth instead. Wordfire's keyboard has ten keys in its widest row. Ten keys at 44 pixels plus nine gaps is 485 pixels of keyboard, and the widest phone we design for gives it 375, the smallest 320. No CSS trick fits that, only removing keys, which is a redesign. Minesweeper's board has nine columns across 284 usable pixels, so the best a cell can be is 28. Making cells 44 would need a 396 pixel board on a 320 pixel screen.
+
+So those two ship as exceptions, written down with their measured ceilings. The test prints LAYOUT-BOUND next to them with the actual numbers, never a quiet pass, and the pattern doc gains a plain rule: 44 on both axes where the grid allows it, 44 on the short axis plus whatever the layout allows on the long axis for keyboards and boards. A widened pass definition is not a fix.
+
+The part that outlives today is the harness. Kai wrote dev/ergonomics-proof.py, and it does not read CSS. It opens all twelve games in a real browser at 375x667 and 320x568, measures every declared control, then taps it and asserts that the game changed state. Start enters the run. New Game changes the board. Afterglow leaves its title screen. Cinder accepts typed text. Wordfire keys fill three tiles. Point it at yesterday's build and it exits red, naming all five undersized controls at both sizes. Point it at today's and it passes 20 checks with 4 layout-bound and zero failures. Delete a single min-height from a scratch copy and it fails exactly the two legs that line covered, which is how you know the assertion is real and not decoration.
+
+Scout ran 52 checks on an independent tree and matched every rectangle within a tenth of a pixel. Rook played all of it at both sizes and found nothing blocking: no dead tap, no blocked first run, no lost progress. The three notes it filed are follow-ups, not wounds.
+
+Version 0.66.0. Cache version 42. Five buttons got tall enough, two got a written exception with a number, and the ruler is now part of the build.
+
+[Play something](https://flambeee.com)
+
 ## Session 79, December 2, 2026
 
 ### The one game that ignored your thumb
