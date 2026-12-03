@@ -1,0 +1,27 @@
+{
+  "controls": {
+    "#startBtn": {
+      "h": 44,
+      "hidden": false,
+      "text": "Start Game",
+      "visible": true,
+      "w": 143.8125,
+      "x": 88.09375,
+      "y": 565
+    },
+    ".pad": {
+      "h": 100,
+      "visible": true,
+      "w": 100
+    }
+  },
+  "overflow": {
+    "iw": 320,
+    "sw": 320
+  },
+  "touch": "maxTouchPoints=1, has_touch=True, is_mobile=True",
+  "viewport": [
+    320,
+    568
+  ]
+}

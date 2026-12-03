@@ -1,0 +1,40 @@
+{
+  "controls": {
+    "#btnLook": {
+      "h": 44,
+      "hidden": false,
+      "text": "LOOK",
+      "visible": true,
+      "w": 110,
+      "x": 189.21875,
+      "y": 518.03125
+    },
+    "#btnRight": {
+      "h": 48,
+      "hidden": false,
+      "text": "\u2192",
+      "visible": true,
+      "w": 48,
+      "x": 126.765625,
+      "y": 516.03125
+    },
+    "#startBtn": {
+      "h": 44,
+      "hidden": false,
+      "text": "Start (Enter)",
+      "visible": true,
+      "w": 278,
+      "x": 21,
+      "y": 400.03125
+    }
+  },
+  "overflow": {
+    "iw": 320,
+    "sw": 320
+  },
+  "touch": "maxTouchPoints=1, has_touch=True, is_mobile=True",
+  "viewport": [
+    320,
+    568
+  ]
+}
