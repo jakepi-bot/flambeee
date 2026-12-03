@@ -4,7 +4,7 @@
 **Author:** Quinn, Business Analyst.
 **Priority:** P0 (the five Start-sized controls are the exact buttons a first-time phone player must hit).
 **Assigned to:** **Riven**, sole code owner.
-**Files touched:** `website/games/saltline.html`, `website/games/2048.html`, `website/games/afterglow.html`, `website/games/typewreck.html`, `website/games/cinder.html`, `website/games/wordfire.html`, `website/games/minesweeper.html` (CSS only, height/min-height, no layout redesign); `website/sw.js` (`CACHE_VERSION` 41 to 42, exactly one line). `PRECACHE_URLS` stays 25 entries byte-identical. No other file.
+**Files touched:** `website/games/saltline.html`, `website/games/2048.html`, `website/games/afterglow.html`, `website/games/typewreck.html`, `website/games/cinder.html`, `website/games/wordfire.html` (CSS only, height/min-height, no layout redesign); `website/sw.js` (`CACHE_VERSION` 41 to 42, exactly one line). `website/games/minesweeper.html` gets no change at all: its cells stay at their layout maxima and are measured by Story 192, not resized. `PRECACHE_URLS` stays 25 entries byte-identical. No other file.
 **Depends on:** `flambeee-team/design-handoff.md` Story 191 contract (Session 80, Rook); `flambeee-team/session-plan.md` scope and all five jakebot binding constraints as assertions; red-anchor base `176773c`; `docs/design-decisions/015-layout-bound-exceptions-session80.md` (accepted exception class); Story 192 red leg as the gate (the red log must exist before this merges); Story 193 docs rider corrects the pattern doc.
 
 ## Context

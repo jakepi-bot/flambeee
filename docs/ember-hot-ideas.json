@@ -1,32 +1,32 @@
 [
   {
-    "audience": "Players who follow curation showcases rather than store charts.",
-    "core_mechanic": "Curated one-verb browser games: serve dishes to folklore monsters, coax plants with light, stamp paperwork.",
-    "monetization": "Free demos and paid downloads.",
-    "retrieved_at": "2026-12-02T07:11:40Z",
-    "source_domain": "gamingonlinux.com",
-    "source_url": "https://www.gamingonlinux.com/2026/11/the-first-itch-io-showcase-featured-lots-of-great-indie-games-heres-the-full-rundown",
-    "title": "itch.io Showcase browser picks",
-    "why_hot": "The first itch.io Showcase signals curation as the 2026 discovery channel, and three of its picks are playable in a browser with one verb each."
+    "audience": "Players who want a five-minute session with no install.",
+    "core_mechanic": "One polished mechanic, instant load, browser only.",
+    "monetization": "Free with optional support links.",
+    "retrieved_at": "2026-12-03T07:12:10Z",
+    "source_domain": "dinogame.gg",
+    "source_url": "https://dinogame.gg/blog/browser-game-renaissance-2026",
+    "title": "The 2026 browser renaissance and the single-mechanic format",
+    "why_hot": "A 2026 structural read: five growing categories and one clear format winner, single-mechanic browser games. It argues the browser is now a primary platform, which is the bet Flambeee already makes, and names the daily puzzle as the strongest browser-native shape."
   },
   {
-    "audience": "Desktop players, single player against computer cars.",
-    "core_mechanic": "Three-lap toy car race on an orange track laid across a cluttered desk.",
-    "monetization": "Free.",
-    "retrieved_at": "2026-12-02T07:11:40Z",
-    "source_domain": "browsergaming.com",
-    "source_url": "https://browsergaming.com/games/desk-grand-prix",
-    "title": "Desk Grand Prix",
-    "why_hot": "A complete, charming 3D racer built in 42 minutes by one person with an AI assistant, all procedural geometry. It resets the cost floor for a polished browser toy."
+    "audience": "Short-session players who retry on impulse.",
+    "core_mechanic": "One physics rule, readable failure, sub-second restart.",
+    "monetization": "Free browser portals.",
+    "retrieved_at": "2026-12-03T07:12:10Z",
+    "source_domain": "eovant.com",
+    "source_url": "https://eovant.com/news/viral-browser-physics-games-spotlight-2026",
+    "title": "Short restart loops as the viral physics pattern",
+    "why_hot": "A 2026 pattern claim that transfers to any genre: failure must be readable and restart must be instant. It gives a testable rule for our end states, which currently range from a retry button to a score screen."
   },
   {
-    "audience": "Everyone with a phone and two spare minutes.",
-    "core_mechanic": "Pet a cat. No score, no fail state, no timer.",
-    "monetization": "Free.",
-    "retrieved_at": "2026-12-02T07:11:40Z",
-    "source_domain": "dexerto.com",
-    "source_url": "https://dexerto.com/gaming/this-relaxing-cat-petting-browser-game-is-the-perfect-break-from-gta-6s-chaos-3430792",
-    "title": "Cat Petting Simulator",
-    "why_hot": "A one-verb toy went viral against GTA 6 coverage. The 2026 signal is that a tiny, kind interaction can outshare a blockbuster."
+    "audience": "Sports and casual fans arriving from a shared link.",
+    "core_mechanic": "One-sentence loop with instant visual and audio feedback and a visible short-term goal.",
+    "monetization": "Free browser play, sponsorship and ads.",
+    "retrieved_at": "2026-12-03T07:12:10Z",
+    "source_domain": "frvr.com",
+    "source_url": "https://frvr.com/blog/nuspeko-vladeta-marinkovic-reveals-secret-to-making-viral-browser-games",
+    "title": "Viral browser game ingredients from a football game CEO",
+    "why_hot": "A 2026 practitioner interview naming the exact ingredients: clear short-term goals, tight feedback loops, instant feedback, just-right difficulty ramp. It is a checklist we can test our twelve games against rather than another genre to copy."
   }
 ]

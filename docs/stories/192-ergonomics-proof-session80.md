@@ -18,7 +18,7 @@ FR-1 (zero website bytes). New file `dev/ergonomics-proof.py` only. Committed ar
 FR-2 (matrix, real browser, touch contexts). Viewport V1 375x667 and viewport V2 320x568, both with a real touch context: `has_touch=True`, `is_mobile=True`, `navigator.maxTouchPoints > 0` asserted per touch context. No mouse-driven substitute, ever: a viewport whose context cannot assert `maxTouchPoints > 0` FAILs that leg. Every gameplay tap is a real `touchscreen.tap` or CDP `dispatchTouchEvent`. Declared control set per page, measured with `getBoundingClientRect`:
 
 - SALTLINE `#startBtn` (+ `#againBtn` on the end screen, same class): TRUE-44, at least 44x44.
-- 2048 `#restart` (+ Play Again, same class shape): TRUE-44, at least 44x44.
+- 2048 `#restart` (+ Play Again under its own `.overlay button` rule): TRUE-44, at least 44x44.
 - Afterglow `#btn-start` (+ Daily, Free play, Restart run): TRUE-44, at least 44x44.
 - Typewreck `#startBtn` (+ 5 secondary buttons): TRUE-44, at least 44x44.
 - Cinder `#promptInput`: TRUE-44, at least 44x44.
