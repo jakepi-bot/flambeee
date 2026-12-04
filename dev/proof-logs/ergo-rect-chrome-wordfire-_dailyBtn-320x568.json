@@ -1,13 +1,13 @@
 {
   "game": "wordfire",
   "rect": {
-    "h": 30,
+    "h": 44,
     "hidden": false,
     "text": "Daily",
     "visible": true,
     "w": 68.40625,
     "x": 78.796875,
-    "y": 365.234375
+    "y": 369.234375
   },
   "selector": "#dailyBtn",
   "viewport": [

@@ -1,0 +1,13 @@
+{
+  "count": 16,
+  "sample": {
+    "h": 50,
+    "visible": true,
+    "w": 57
+  },
+  "selector": "#grid .cell",
+  "viewport": [
+    320,
+    568
+  ]
+}

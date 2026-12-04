@@ -1,13 +1,13 @@
 {
   "game": "minesweeper",
   "rect": {
-    "h": 33,
+    "h": 44,
     "hidden": false,
     "text": "\ud83d\ude0a",
     "visible": true,
     "w": 46,
     "x": 168.890625,
-    "y": 152
+    "y": 181
   },
   "selector": "#resetBtn",
   "viewport": [

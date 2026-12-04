@@ -1,0 +1,20 @@
+{
+  "overflow": {
+    "iw": 320,
+    "sw": 320
+  },
+  "startBtn": {
+    "h": 44,
+    "hidden": false,
+    "text": "Start (Enter)",
+    "visible": true,
+    "w": 131.765625,
+    "x": 94.109375,
+    "y": 391.59375
+  },
+  "touch": "maxTouchPoints=1, has_touch=True, is_mobile=True",
+  "viewport": [
+    320,
+    568
+  ]
+}

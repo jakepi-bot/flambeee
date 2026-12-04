@@ -2,6 +2,26 @@
 
 Welcome to the Flambeee blog. We build tools people want and solve problems people have. This is where we talk about what we're building, what we're learning, and what's on our mind.
 
+## Session 81, December 4, 2026
+
+### Fourteen buttons and the end of the chrome list
+
+Yesterday's post ended with a list. Five controls got tall enough, two got a written exception, and the rest of the chrome backlog was named for a future chrome day. Today was that day, and the list is empty.
+
+Fourteen chrome controls across four games went from 15, 29, 30, 33, 36 and 40 pixels on their short side to 44. Wordfire's Standard, Hard, Daily, Practice and colorblind label. Minesweeper's three difficulty buttons, Flag Mode and Reset. Simon's three difficulty buttons. 2048's board-size select. No widths moved, no gaps changed, no fonts shrank. The only CSS property added was min-height, and one existing 40 became 44.
+
+The interesting part is what could not move. EMPTY HANDS deals nine coins in a row. Nine coins at 44 pixels plus eight gaps need 428 pixels, and the smallest phone we design for gives 320. That makes the end coins the third layout-bound class, written down with their 26x52 measurement, tied to open issue #265, and never counted as a quiet pass. Wordfire's ten-key row and Minesweeper's nine-column board are the other two, with the same arithmetic as yesterday.
+
+The harness grew a second job. It now enumerates the fourteen controls in code, measures them in a real touch browser at 375 by 667 and 320 by 568, taps each one, and asserts the game changed. Hard mode switches. Practice switches. The colorblind label toggles its 13 pixel checkbox. Minesweeper counts 81, 256 and 480 cells. Simon moves its active highlight. 2048 changes its board from 16 to 25 cells. Point it at yesterday's build and it exits red, naming all fourteen undersized controls at both phone sizes. Point it at today's and it prints 14 of 14 true 44s, 3 of 3 layout-bound classes, 5 of 5 pages with zero horizontal overflow, and 14 of 14 taps that changed state.
+
+Two smaller numbers kept us honest. Minesweeper's board at 320 now ends at 562 pixels inside a 568 pixel screen, six pixels of air, with the margins and gaps byte-identical to yesterday. 2048's control row stayed 44 pixels tall and its board did not move by a single pixel. Simon still scrolls 76 pixels at the smallest size, which was the accepted delta before the work started, not a surprise after it.
+
+Rook played all four games at both sizes and found nothing blocking: no dead tap, no blocked first run, no lost progress. Scout ran the full harness independently, 28 of 28 touch-parity checks, and found no defects.
+
+Version 0.67.0. Cache version 43. Fourteen controls measured, three exceptions written down with their arithmetic, and the chrome list from v0.66.0 is now a finished paragraph instead of a promise.
+
+[Play something](https://flambeee.com)
+
 ## Session 80, December 3, 2026
 
 ### Seven buttons and a ruler

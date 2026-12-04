@@ -1,7 +1,7 @@
 {
   "game": "simon",
   "rect": {
-    "h": 29,
+    "h": 44,
     "hidden": false,
     "text": "Easy",
     "visible": true,

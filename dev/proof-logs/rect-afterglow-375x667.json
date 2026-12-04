@@ -5,13 +5,13 @@
     "sy": 0
   },
   "start_rect": {
-    "h": 39,
+    "h": 44,
     "hidden": false,
     "text": "Start",
     "visible": true,
     "w": 70.078125,
     "x": 90.890625,
-    "y": 577
+    "y": 582
   },
   "viewport": [
     375,

@@ -1,0 +1,20 @@
+{
+  "overflow": {
+    "iw": 320,
+    "sw": 320
+  },
+  "startBtn": {
+    "h": 44,
+    "hidden": false,
+    "text": "Start wrecking",
+    "visible": true,
+    "w": 148.671875,
+    "x": 85.65625,
+    "y": 196
+  },
+  "touch": "maxTouchPoints=1, has_touch=True, is_mobile=True",
+  "viewport": [
+    320,
+    568
+  ]
+}

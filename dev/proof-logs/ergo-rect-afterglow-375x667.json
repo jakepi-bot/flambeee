@@ -1,0 +1,20 @@
+{
+  "overflow": {
+    "iw": 375,
+    "sw": 375
+  },
+  "start": {
+    "h": 44,
+    "hidden": false,
+    "text": "Start",
+    "visible": true,
+    "w": 70.078125,
+    "x": 90.890625,
+    "y": 582
+  },
+  "touch": "maxTouchPoints=1, has_touch=True, is_mobile=True",
+  "viewport": [
+    375,
+    667
+  ]
+}

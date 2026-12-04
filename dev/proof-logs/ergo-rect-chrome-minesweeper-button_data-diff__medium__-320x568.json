@@ -1,7 +1,7 @@
 {
   "game": "minesweeper",
   "rect": {
-    "h": 29,
+    "h": 44,
     "hidden": false,
     "text": "Medium (16x16)",
     "visible": true,

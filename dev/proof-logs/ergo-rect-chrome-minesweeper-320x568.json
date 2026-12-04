@@ -1,9 +1,9 @@
 {
   "board": {
-    "bottom": 508,
-    "rect_bottom": 515,
-    "rect_top": 233,
-    "top": 240
+    "bottom": 562,
+    "rect_bottom": 569,
+    "rect_top": 287,
+    "top": 294
   },
   "taps_used": 6,
   "touch": "maxTouchPoints=1, has_touch=True, is_mobile=True",
