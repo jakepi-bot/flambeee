@@ -1,0 +1,21 @@
+{
+  "letter": {
+    "h": 44,
+    "visible": true,
+    "w": 26.09375
+  },
+  "overflow": {
+    "iw": 320,
+    "sw": 320
+  },
+  "touch": "maxTouchPoints=1, has_touch=True, is_mobile=True",
+  "viewport": [
+    320,
+    568
+  ],
+  "wide": {
+    "h": 44,
+    "visible": true,
+    "w": 38.203125
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "count": 9,
+  "sample": {
+    "h": 34,
+    "visible": true,
+    "w": 29.328125
+  },
+  "selector": "#sea .cell",
+  "viewport": [
+    320,
+    568
+  ]
+}

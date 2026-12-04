@@ -1,0 +1,21 @@
+{
+  "overflow": {
+    "iw": 320,
+    "sw": 320
+  },
+  "promptInput": {
+    "h": 44,
+    "hidden": false,
+    "text": "",
+    "visible": true,
+    "w": 279.59375,
+    "x": 28.40625,
+    "y": 512
+  },
+  "rows": 9,
+  "touch": "maxTouchPoints=1, has_touch=True, is_mobile=True",
+  "viewport": [
+    320,
+    568
+  ]
+}
