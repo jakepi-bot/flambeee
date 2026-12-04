@@ -1,0 +1,19 @@
+{
+  "anchor": "57dceae",
+  "game": "simon",
+  "rect": {
+    "h": 29,
+    "hidden": false,
+    "text": "Classic",
+    "visible": true,
+    "w": 73.8125,
+    "x": 123.46875,
+    "y": 189
+  },
+  "selector": "button[data-diff=\"classic\"]",
+  "touch": "maxTouchPoints=1, has_touch=True, is_mobile=True",
+  "viewport": [
+    320,
+    568
+  ]
+}

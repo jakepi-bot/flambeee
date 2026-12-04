@@ -1,0 +1,17 @@
+{
+  "game": "wordfire",
+  "rect": {
+    "h": 40,
+    "hidden": false,
+    "text": "Standard",
+    "visible": true,
+    "w": 88.921875,
+    "x": 136.5,
+    "y": 111.234375
+  },
+  "selector": "#stdBtn",
+  "viewport": [
+    375,
+    667
+  ]
+}

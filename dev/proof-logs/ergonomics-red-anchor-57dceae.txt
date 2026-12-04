@@ -1,0 +1,76 @@
+Story 192/195 ergonomics + chrome proof harness [python: /home/jake/.hermes/flambeee/.venv/bin/python]
+mode: RED-ANCHOR vs 57dceae
+red anchor: 57dceae; viewports: 375x667, 320x568 touch
+chrome set: 14 declared controls across 2048, empty-hands, minesweeper, simon, wordfire
+chrome controls: wordfire #stdBtn; wordfire #hardBtn; wordfire #dailyBtn; wordfire #practiceBtn; wordfire label.colorblind-toggle; minesweeper button[data-diff="easy"]; minesweeper button[data-diff="medium"]; minesweeper button[data-diff="hard"]; minesweeper #flagMode; minesweeper #resetBtn; simon button[data-diff="easy"]; simon button[data-diff="classic"]; simon button[data-diff="hard"]; 2048 #size
+chrome tap budgets: 2048 3/page, empty-hands 2/page, minesweeper 9/page, simon 6/page, wordfire 8/page
+tap budgets: 2048 4, afterglow 4, cinder 5, echo-rounds 0, empty-hands 0, lightfare 0, minesweeper 5, saltline 3, simon 0, trace 0, typewreck 4, wordfire 6
+touch veracity: real touchscreen.tap or CDP Input.dispatchTouchEvent only; page.mouse never used; maxTouchPoints > 0 asserted per context
+
+red base: 57dceae extracted under scratch (worktree-free; main tree untouched)
+serve root: /home/jake/.hermes/profiles/flambeee/cache/scratch/kai192-red-_vgmngbl/website
+server: http://127.0.0.1:8799 (port 8799)
+
+FAIL RED-CONTROL under-44 rect: wordfire #stdBtn 88.9x40.0 short axis 40.0 < 44.0 at 375x667 (base 57dceae)
+FAIL RED-CONTROL under-44 rect: wordfire #stdBtn 88.9x40.0 short axis 40.0 < 44.0 at 320x568 (base 57dceae)
+FAIL RED-CONTROL under-44 rect: wordfire #hardBtn 59.5x40.0 short axis 40.0 < 44.0 at 375x667 (base 57dceae)
+FAIL RED-CONTROL under-44 rect: wordfire #hardBtn 59.5x40.0 short axis 40.0 < 44.0 at 320x568 (base 57dceae)
+FAIL RED-CONTROL under-44 rect: wordfire #dailyBtn 68.4x30.0 short axis 30.0 < 44.0 at 375x667 (base 57dceae)
+FAIL RED-CONTROL under-44 rect: wordfire #dailyBtn 68.4x30.0 short axis 30.0 < 44.0 at 320x568 (base 57dceae)
+FAIL RED-CONTROL under-44 rect: wordfire #practiceBtn 86.0x30.0 short axis 30.0 < 44.0 at 375x667 (base 57dceae)
+FAIL RED-CONTROL under-44 rect: wordfire #practiceBtn 86.0x30.0 short axis 30.0 < 44.0 at 320x568 (base 57dceae)
+FAIL RED-CONTROL under-44 rect: wordfire label.colorblind-toggle 209.6x15.0 short axis 15.0 < 44.0 at 375x667 (base 57dceae)
+FAIL RED-CONTROL under-44 rect: wordfire label.colorblind-toggle 209.6x15.0 short axis 15.0 < 44.0 at 320x568 (base 57dceae)
+FAIL RED-CONTROL under-44 rect: minesweeper button[data-diff="easy"] 95.0x29.0 short axis 29.0 < 44.0 at 375x667 (base 57dceae)
+FAIL RED-CONTROL under-44 rect: minesweeper button[data-diff="easy"] 95.0x29.0 short axis 29.0 < 44.0 at 320x568 (base 57dceae)
+FAIL RED-CONTROL under-44 rect: minesweeper button[data-diff="medium"] 128.2x29.0 short axis 29.0 < 44.0 at 375x667 (base 57dceae)
+FAIL RED-CONTROL under-44 rect: minesweeper button[data-diff="medium"] 128.2x29.0 short axis 29.0 < 44.0 at 320x568 (base 57dceae)
+FAIL RED-CONTROL under-44 rect: minesweeper button[data-diff="hard"] 109.3x29.0 short axis 29.0 < 44.0 at 375x667 (base 57dceae)
+FAIL RED-CONTROL under-44 rect: minesweeper button[data-diff="hard"] 109.3x29.0 short axis 29.0 < 44.0 at 320x568 (base 57dceae)
+FAIL RED-CONTROL under-44 rect: minesweeper #flagMode 142.9x29.0 short axis 29.0 < 44.0 at 375x667 (base 57dceae)
+FAIL RED-CONTROL under-44 rect: minesweeper #flagMode 142.9x29.0 short axis 29.0 < 44.0 at 320x568 (base 57dceae)
+FAIL RED-CONTROL under-44 rect: minesweeper #resetBtn 46.0x33.0 short axis 33.0 < 44.0 at 375x667 (base 57dceae)
+FAIL RED-CONTROL under-44 rect: minesweeper #resetBtn 46.0x33.0 short axis 33.0 < 44.0 at 320x568 (base 57dceae)
+FAIL RED-CONTROL under-44 rect: simon button[data-diff="easy"] 60.2x29.0 short axis 29.0 < 44.0 at 375x667 (base 57dceae)
+FAIL RED-CONTROL under-44 rect: simon button[data-diff="easy"] 60.2x29.0 short axis 29.0 < 44.0 at 320x568 (base 57dceae)
+FAIL RED-CONTROL under-44 rect: simon button[data-diff="classic"] 73.8x29.0 short axis 29.0 < 44.0 at 375x667 (base 57dceae)
+FAIL RED-CONTROL under-44 rect: simon button[data-diff="classic"] 73.8x29.0 short axis 29.0 < 44.0 at 320x568 (base 57dceae)
+FAIL RED-CONTROL under-44 rect: simon button[data-diff="hard"] 59.5x29.0 short axis 29.0 < 44.0 at 375x667 (base 57dceae)
+FAIL RED-CONTROL under-44 rect: simon button[data-diff="hard"] 59.5x29.0 short axis 29.0 < 44.0 at 320x568 (base 57dceae)
+FAIL RED-CONTROL under-44 rect: 2048 #size 121.0x36.0 short axis 36.0 < 44.0 at 375x667 (base 57dceae)
+FAIL RED-CONTROL under-44 rect: 2048 #size 121.0x36.0 short axis 36.0 < 44.0 at 320x568 (base 57dceae)
+server released on port 8799
+red base extraction removed (main tree never touched)
+
+0/28 checks passed, 0 layout-bound, 28 failed, 0 skipped (wall 14s of 300 s)
+FAILED: red-chrome-wordfire-_stdBtn-375x667: RED-CONTROL under-44 rect: wordfire #stdBtn 88.9x40.0 short axis 40.0 < 44.0 at 375x667 (base 57dceae)
+FAILED: red-chrome-wordfire-_stdBtn-320x568: RED-CONTROL under-44 rect: wordfire #stdBtn 88.9x40.0 short axis 40.0 < 44.0 at 320x568 (base 57dceae)
+FAILED: red-chrome-wordfire-_hardBtn-375x667: RED-CONTROL under-44 rect: wordfire #hardBtn 59.5x40.0 short axis 40.0 < 44.0 at 375x667 (base 57dceae)
+FAILED: red-chrome-wordfire-_hardBtn-320x568: RED-CONTROL under-44 rect: wordfire #hardBtn 59.5x40.0 short axis 40.0 < 44.0 at 320x568 (base 57dceae)
+FAILED: red-chrome-wordfire-_dailyBtn-375x667: RED-CONTROL under-44 rect: wordfire #dailyBtn 68.4x30.0 short axis 30.0 < 44.0 at 375x667 (base 57dceae)
+FAILED: red-chrome-wordfire-_dailyBtn-320x568: RED-CONTROL under-44 rect: wordfire #dailyBtn 68.4x30.0 short axis 30.0 < 44.0 at 320x568 (base 57dceae)
+FAILED: red-chrome-wordfire-_practiceBtn-375x667: RED-CONTROL under-44 rect: wordfire #practiceBtn 86.0x30.0 short axis 30.0 < 44.0 at 375x667 (base 57dceae)
+FAILED: red-chrome-wordfire-_practiceBtn-320x568: RED-CONTROL under-44 rect: wordfire #practiceBtn 86.0x30.0 short axis 30.0 < 44.0 at 320x568 (base 57dceae)
+FAILED: red-chrome-wordfire-label_colorblind-toggle-375x667: RED-CONTROL under-44 rect: wordfire label.colorblind-toggle 209.6x15.0 short axis 15.0 < 44.0 at 375x667 (base 57dceae)
+FAILED: red-chrome-wordfire-label_colorblind-toggle-320x568: RED-CONTROL under-44 rect: wordfire label.colorblind-toggle 209.6x15.0 short axis 15.0 < 44.0 at 320x568 (base 57dceae)
+FAILED: red-chrome-minesweeper-button_data-diff__easy__-375x667: RED-CONTROL under-44 rect: minesweeper button[data-diff="easy"] 95.0x29.0 short axis 29.0 < 44.0 at 375x667 (base 57dceae)
+FAILED: red-chrome-minesweeper-button_data-diff__easy__-320x568: RED-CONTROL under-44 rect: minesweeper button[data-diff="easy"] 95.0x29.0 short axis 29.0 < 44.0 at 320x568 (base 57dceae)
+FAILED: red-chrome-minesweeper-button_data-diff__medium__-375x667: RED-CONTROL under-44 rect: minesweeper button[data-diff="medium"] 128.2x29.0 short axis 29.0 < 44.0 at 375x667 (base 57dceae)
+FAILED: red-chrome-minesweeper-button_data-diff__medium__-320x568: RED-CONTROL under-44 rect: minesweeper button[data-diff="medium"] 128.2x29.0 short axis 29.0 < 44.0 at 320x568 (base 57dceae)
+FAILED: red-chrome-minesweeper-button_data-diff__hard__-375x667: RED-CONTROL under-44 rect: minesweeper button[data-diff="hard"] 109.3x29.0 short axis 29.0 < 44.0 at 375x667 (base 57dceae)
+FAILED: red-chrome-minesweeper-button_data-diff__hard__-320x568: RED-CONTROL under-44 rect: minesweeper button[data-diff="hard"] 109.3x29.0 short axis 29.0 < 44.0 at 320x568 (base 57dceae)
+FAILED: red-chrome-minesweeper-_flagMode-375x667: RED-CONTROL under-44 rect: minesweeper #flagMode 142.9x29.0 short axis 29.0 < 44.0 at 375x667 (base 57dceae)
+FAILED: red-chrome-minesweeper-_flagMode-320x568: RED-CONTROL under-44 rect: minesweeper #flagMode 142.9x29.0 short axis 29.0 < 44.0 at 320x568 (base 57dceae)
+FAILED: red-chrome-minesweeper-_resetBtn-375x667: RED-CONTROL under-44 rect: minesweeper #resetBtn 46.0x33.0 short axis 33.0 < 44.0 at 375x667 (base 57dceae)
+FAILED: red-chrome-minesweeper-_resetBtn-320x568: RED-CONTROL under-44 rect: minesweeper #resetBtn 46.0x33.0 short axis 33.0 < 44.0 at 320x568 (base 57dceae)
+FAILED: red-chrome-simon-button_data-diff__easy__-375x667: RED-CONTROL under-44 rect: simon button[data-diff="easy"] 60.2x29.0 short axis 29.0 < 44.0 at 375x667 (base 57dceae)
+FAILED: red-chrome-simon-button_data-diff__easy__-320x568: RED-CONTROL under-44 rect: simon button[data-diff="easy"] 60.2x29.0 short axis 29.0 < 44.0 at 320x568 (base 57dceae)
+FAILED: red-chrome-simon-button_data-diff__classic__-375x667: RED-CONTROL under-44 rect: simon button[data-diff="classic"] 73.8x29.0 short axis 29.0 < 44.0 at 375x667 (base 57dceae)
+FAILED: red-chrome-simon-button_data-diff__classic__-320x568: RED-CONTROL under-44 rect: simon button[data-diff="classic"] 73.8x29.0 short axis 29.0 < 44.0 at 320x568 (base 57dceae)
+FAILED: red-chrome-simon-button_data-diff__hard__-375x667: RED-CONTROL under-44 rect: simon button[data-diff="hard"] 59.5x29.0 short axis 29.0 < 44.0 at 375x667 (base 57dceae)
+FAILED: red-chrome-simon-button_data-diff__hard__-320x568: RED-CONTROL under-44 rect: simon button[data-diff="hard"] 59.5x29.0 short axis 29.0 < 44.0 at 320x568 (base 57dceae)
+FAILED: red-chrome-2048-_size-375x667: RED-CONTROL under-44 rect: 2048 #size 121.0x36.0 short axis 36.0 < 44.0 at 375x667 (base 57dceae)
+FAILED: red-chrome-2048-_size-320x568: RED-CONTROL under-44 rect: 2048 #size 121.0x36.0 short axis 36.0 < 44.0 at 320x568 (base 57dceae)
+STORY195 RED-ANCHOR: 14/14 pre-fix controls under 44 at 375x667, 14/14 at 320x568 (want 14 and 14)
+STORY195 RED-ANCHOR: base 57dceae goes red at both viewports; all fourteen named with measured rects
+RESULT: RED (exit 2)

@@ -1,0 +1,19 @@
+{
+  "anchor": "57dceae",
+  "game": "wordfire",
+  "rect": {
+    "h": 30,
+    "hidden": false,
+    "text": "Practice",
+    "visible": true,
+    "w": 85.984375,
+    "x": 155.203125,
+    "y": 365.234375
+  },
+  "selector": "#practiceBtn",
+  "touch": "maxTouchPoints=1, has_touch=True, is_mobile=True",
+  "viewport": [
+    320,
+    568
+  ]
+}

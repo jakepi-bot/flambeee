@@ -1,0 +1,15 @@
+{
+  "ceiling": "square |w-h| <= 1.0 and side >= 34.0 at 375x667 (9 x 44 = 396 > 375)",
+  "class": "minesweeper .cell",
+  "count": 81,
+  "sample": {
+    "h": 34,
+    "visible": true,
+    "w": 34
+  },
+  "selector": "#board .cell",
+  "viewport": [
+    375,
+    667
+  ]
+}

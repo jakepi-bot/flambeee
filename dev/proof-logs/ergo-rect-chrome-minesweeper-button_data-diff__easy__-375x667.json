@@ -1,0 +1,17 @@
+{
+  "game": "minesweeper",
+  "rect": {
+    "h": 29,
+    "hidden": false,
+    "text": "Easy (9x9)",
+    "visible": true,
+    "w": 94.96875,
+    "x": 15.234375,
+    "y": 69
+  },
+  "selector": "button[data-diff=\"easy\"]",
+  "viewport": [
+    375,
+    667
+  ]
+}

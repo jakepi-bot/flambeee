@@ -1,0 +1,17 @@
+{
+  "game": "wordfire",
+  "rect": {
+    "h": 30,
+    "hidden": false,
+    "text": "Practice",
+    "visible": true,
+    "w": 85.984375,
+    "x": 155.203125,
+    "y": 365.234375
+  },
+  "selector": "#practiceBtn",
+  "viewport": [
+    320,
+    568
+  ]
+}

@@ -26,6 +26,21 @@ NOT-A-CONTROL. LAYOUT-BOUND prints only when the numbers sit inside
 their ceilings; a missing number is a FAIL, never a bound.
 LAYOUT-BOUND is never PASS and never FAIL.
 
+Story 195 (Session 81) chrome-set leg: the fourteen declared chrome
+controls are enumerated in code by page + selector, measured with
+getBoundingClientRect in a real Chromium touch context at 375x667 and
+320x568, short axis min(w, h) >= 44.0 px hard FAIL below, TRUE-44
+printed with the measured numbers. The three layout-bound classes
+(Wordfire .key, Minesweeper .cell, EMPTY HANDS .coin.end under open
+issue #265) print LAYOUT-BOUND only inside their ceilings. Every raised
+control gets one real touch tap with a state assertion and a per-control
+tap budget. Fold legs: Minesweeper 320 board bottom <= 568, 2048 320
+control row == 44 with the board top unmoved, Simon 320 scroll <= 76 px,
+Wordfire scroll allowed with +47 px stated. Overflow gate on all five
+measured pages at both viewports. --red-anchor 57dceae serves a scratch
+extraction of the base (never a checkout in the main tree, removed on
+exit) and exits 2 naming all fourteen pre-fix controls at both viewports.
+
 Exit discipline (Story 152): PASS 0 / FAIL 1 / RED 2 / SKIP 3.
 """
 
@@ -65,7 +80,8 @@ if (not os.environ.get("FLAMBEEE_ERGO_REEXEC")
 RUN_BUDGET_S = 300
 VIEWPORT_A = (375, 667)
 VIEWPORT_B = (320, 568)
-RED_ANCHOR = "176773c"
+RED_ANCHOR = "57dceae"   # Story 195 chrome-set red anchor (Session 81)
+LEGACY_RED_ANCHOR = "176773c"  # Story 192 five-control red anchor (Session 80)
 DEFAULT_PORT = 8799
 EXIT_PASS, EXIT_FAIL, EXIT_RED, EXIT_SKIP = 0, 1, 2, 3
 
@@ -112,7 +128,92 @@ GAME_ORDER = ["2048", "afterglow", "cinder", "echo-rounds", "empty-hands",
               "lightfare", "minesweeper", "saltline", "simon", "trace",
               "typewreck", "wordfire"]
 
-# The five TRUE-44 controls (game, selector) probed by --red-anchor.
+# ---------------------------------------------------------------------------
+# Chrome-set leg (Story 195, Session 81, Kai). Zero website bytes.
+# ---------------------------------------------------------------------------
+
+# 195.1: the fourteen declared chrome controls, enumerated in code by
+# page + selector. The release claim is whatever this list measures.
+CHROME_CONTROLS = [
+    ("wordfire", "#stdBtn"),
+    ("wordfire", "#hardBtn"),
+    ("wordfire", "#dailyBtn"),
+    ("wordfire", "#practiceBtn"),
+    ("wordfire", "label.colorblind-toggle"),
+    ("minesweeper", 'button[data-diff="easy"]'),
+    ("minesweeper", 'button[data-diff="medium"]'),
+    ("minesweeper", 'button[data-diff="hard"]'),
+    ("minesweeper", "#flagMode"),
+    ("minesweeper", "#resetBtn"),
+    ("simon", 'button[data-diff="easy"]'),
+    ("simon", 'button[data-diff="classic"]'),
+    ("simon", 'button[data-diff="hard"]'),
+    ("2048", "#size"),
+]
+
+# The five measured pages (four chrome pages plus EMPTY HANDS, which
+# carries the third layout-bound class and the overflow gate only).
+CHROME_PAGES = ["2048", "empty-hands", "minesweeper", "simon", "wordfire"]
+
+# 195.4 constants (all live in this file).
+SHORT_AXIS_FLOOR = 44.0
+KEY_W_FLOOR = {375: 32.0, 320: 26.0}
+CELL_SIDE_FLOOR = {375: 34.0, 320: 28.0}
+CELL_SQUARE_TOL = 1.0
+COIN_W_FLOOR = 26.0
+COIN_ISSUE = "#265"
+MINESWEEPER_FOLD_320 = 568
+SIMON_SCROLL_FLOOR_320 = 76
+WORDFIRE_PAGE_PRE_FIX = 1055
+WORDFIRE_GROWTH_STATED = 47
+CTRL2048_ROW_H = 44.0
+CTRL2048_GAP = 12.0  # frozen .controls margin-bottom; board top = row bottom + 12
+# Cell counts per Minesweeper difficulty (rows x cols), asserted by the
+# difficulty tap state probe.
+MS_CELL_COUNT = {"easy": 81, "medium": 256, "hard": 480}
+
+# 195.4 per-control tap budgets: one real touch tap costs exactly 1 tap;
+# 2 allows the single retry Story 195 plan B permits. Single digits.
+# "minesweeper #clockSetupCell" is the setup tap that starts the clock so
+# the Reset assertion has a running clock to restart; it is not a
+# declared control and is never counted as one.
+CHROME_CONTROL_TAP_BUDGET = {
+    ("wordfire", "#stdBtn"): 2,
+    ("wordfire", "#hardBtn"): 2,
+    ("wordfire", "#dailyBtn"): 2,
+    ("wordfire", "#practiceBtn"): 2,
+    ("wordfire", "label.colorblind-toggle"): 2,
+    ("minesweeper", "#clockSetupCell"): 2,
+    ("minesweeper", "#resetBtn"): 2,
+    ("minesweeper", 'button[data-diff="easy"]'): 2,
+    ("minesweeper", 'button[data-diff="medium"]'): 2,
+    ("minesweeper", 'button[data-diff="hard"]'): 2,
+    ("minesweeper", "#flagMode"): 2,
+    ("simon", 'button[data-diff="easy"]'): 2,
+    ("simon", 'button[data-diff="classic"]'): 2,
+    ("simon", 'button[data-diff="hard"]'): 2,
+    ("2048", "#size"): 2,
+}
+
+# Per-page tap budget including setup taps (EMPTY HANDS needs none: the
+# dealt coin row renders on load). Single digits.
+CHROME_PAGE_TAP_BUDGET = {
+    "2048": 3,
+    "empty-hands": 2,
+    "minesweeper": 9,
+    "simon": 6,
+    "wordfire": 8,
+}
+
+# Hit sets consumed by the green-run summary (14/14, 3/3, 5/5, 14/14).
+CHROME_TRUE44_HITS = set()   # (game, selector, vp)
+CHROME_LAYOUT_HITS = set()   # (class, vp)
+CHROME_OVERFLOW_HITS = set()  # (game, vp)
+CHROME_TAP_HITS = set()      # (game, selector, vp)
+
+# The five TRUE-44 controls (game, selector) probed by the Story 192
+# legacy red leg (--red-anchor 176773c). The Story 195 red leg probes
+# CHROME_CONTROLS instead.
 TRUE44 = [
     ("saltline", "#startBtn"),
     ("2048", "#restart"),
@@ -245,6 +346,92 @@ JS_SALTLINE = r"""
   var s = window.__saltline;
   return { state: s.state, p: s.p, passes: s.passes, tick: s.tick,
            pushes: s.pushes, gain: s.gain, paused: s.paused, seed: s.seed };
+})()
+"""
+
+# --- Story 195 chrome-set probes (read-only, assertions only) ---------------
+JS_PAGE_METRICS = r"""
+(function () {
+  var de = document.documentElement;
+  return { sw: de.scrollWidth, iw: window.innerWidth,
+           sh: de.scrollHeight, ih: window.innerHeight,
+           y: window.scrollY || 0 };
+})()
+"""
+
+# Content-box top/bottom of an element in document coordinates. The
+# Minesweeper fold number (240/508 pre-fix at 320) is the #board content
+# box, so the gate measures the same box the contract quotes.
+JS_DOC_CONTENT_RECT = r"""
+function (sel) {
+  var el = document.querySelector(sel);
+  if (!el) return null;
+  var b = el.getBoundingClientRect();
+  var cs = getComputedStyle(el);
+  var bt = parseFloat(cs.borderTopWidth) || 0;
+  var bb = parseFloat(cs.borderBottomWidth) || 0;
+  var pt = parseFloat(cs.paddingTop) || 0;
+  var pb = parseFloat(cs.paddingBottom) || 0;
+  return { top: b.top + window.scrollY + bt + pt,
+           bottom: b.bottom + window.scrollY - bb - pb,
+           rect_top: b.top + window.scrollY,
+           rect_bottom: b.bottom + window.scrollY };
+}
+"""
+
+JS_WORDFIRE_STATE = r"""
+(function () {
+  function act(id) {
+    var e = document.getElementById(id);
+    return e ? e.classList.contains('active') : null;
+  }
+  var t = document.getElementById('distTitle');
+  var cb = document.getElementById('colorblindToggle');
+  return { std: act('stdBtn'), hard: act('hardBtn'),
+           daily: act('dailyBtn'), practice: act('practiceBtn'),
+           dist: t ? (t.textContent || '').trim() : null,
+           cb: cb ? !!cb.checked : null,
+           cbBody: document.body.classList.contains('colorblind') };
+})()
+"""
+
+JS_MS_STATE = r"""
+(function () {
+  var tm = document.getElementById('timer');
+  var fm = document.getElementById('flagMode');
+  return { cells: document.querySelectorAll('#board .cell').length,
+           timer: tm ? (tm.textContent || '').trim() : null,
+           flag: fm ? (fm.textContent || '').trim() : null };
+})()
+"""
+
+JS_SIMON_ACTIVE = r"""
+(function () {
+  var out = {};
+  Array.prototype.forEach.call(
+      document.querySelectorAll('.difficulty button'), function (b) {
+        out[b.getAttribute('data-diff')] = b.classList.contains('active');
+      });
+  return out;
+})()
+"""
+
+JS_2048_STATE = r"""
+(function () {
+  var row = document.querySelector('.controls');
+  var wrap = document.querySelector('.board-wrap');
+  var grid = document.getElementById('grid');
+  var sel = document.getElementById('size');
+  var rr = row ? row.getBoundingClientRect() : null;
+  var wr = wrap ? wrap.getBoundingClientRect() : null;
+  return {
+    rowH: rr ? rr.height : null,
+    rowBottom: rr ? rr.bottom + window.scrollY : null,
+    boardTop: wr ? wr.top + window.scrollY : null,
+    cells: document.querySelectorAll('#grid .cell').length,
+    cols: grid ? grid.style.gridTemplateColumns : null,
+    size: sel ? String(sel.value) : null
+  };
 })()
 """
 
@@ -900,6 +1087,704 @@ LEG_FNS = {
 
 
 # ---------------------------------------------------------------------------
+# Chrome-set leg (Story 195, Session 81): the fourteen declared controls,
+# three layout-bound classes, one real tap + state assertion per raised
+# control, fold and overflow gates. Zero website bytes.
+# ---------------------------------------------------------------------------
+def slug(s):
+    return "".join(c if (c.isalnum() or c in "-_") else "_" for c in str(s))
+
+
+class ChromeTaps(object):
+    """Real touch taps for one chrome probe. One touchscreen.tap call costs
+    exactly 1 tap; per-control and per-page budgets are declared in code
+    and over budget FAILs even when the action fires."""
+
+    def __init__(self, game):
+        self.game = game
+        self.counter = TapCounter()
+        self.per = {}
+
+    @property
+    def n(self):
+        return self.counter.n
+
+    def used(self, control):
+        return self.per.get(control, 0)
+
+    def tap(self, page, control, x, y):
+        self.counter.n += 1
+        self.per[control] = self.per.get(control, 0) + 1
+        page.touchscreen.tap(int(round(x)), int(round(y)))
+
+    def over_budget(self):
+        probs = []
+        for control, used in sorted(self.per.items(), key=lambda kv: str(kv[0])):
+            budget = CHROME_CONTROL_TAP_BUDGET.get(control, 1)
+            if used > budget:
+                probs.append("%s %s taps_used=%d > budget %d"
+                             % (control[0], control[1], used, budget))
+        page_budget = CHROME_PAGE_TAP_BUDGET.get(self.game, 0)
+        if self.counter.n > page_budget:
+            probs.append("%s page taps_used=%d > budget %d"
+                         % (self.game, self.counter.n, page_budget))
+        return probs
+
+
+def fmt_state(st):
+    if isinstance(st, dict):
+        return json.dumps(st, sort_keys=True)
+    return repr(st)
+
+
+def chrome_tap_assert(page, taps, game, selector, probe, pred, label):
+    """One real touch tap at the control centre (scrolled into view), then a
+    state probe. Retries once inside the per-control tap budget; a state
+    that never satisfies pred FAILs with the control named."""
+    budget = CHROME_CONTROL_TAP_BUDGET.get((game, selector), 1)
+    last = None
+    for _ in range(max(1, budget)):
+        try:
+            cx, cy = button_center(page, selector)
+        except RuntimeError as exc:
+            return False, "%s: control not tappable (%s)" % (label, exc)
+        taps.tap(page, (game, selector), cx, cy)
+        time.sleep(0.35)
+        try:
+            last = probe()
+        except Exception as exc:
+            last = "probe error: %s" % exc
+        if isinstance(last, dict) and pred(last):
+            return True, ("%s: state %s after %d tap(s)"
+                          % (label, fmt_state(last),
+                             taps.used((game, selector))))
+    return False, ("%s: state never satisfied after %d tap(s) (budget %d, "
+                   "last=%s)" % (label, taps.used((game, selector)),
+                                 budget, fmt_state(last)))
+
+
+def chrome_overflow(page, vp, taps, game, fails):
+    """FR-6 overflow gate: documentElement.scrollWidth must equal the
+    viewport width on the measured (load) state of every chrome page."""
+    tripped, finding = overflow_gate(page, vp, taps)
+    name = "chrome-overflow-%s-%dx%d" % (game, vp[0], vp[1])
+    if tripped:
+        record(name, "FAIL", finding)
+        print("FAIL OVERFLOW %s %dx%d: %s" % (game, vp[0], vp[1], finding),
+              flush=True)
+        fails.append(finding)
+        return
+    detail = ("OVERFLOW %s %dx%d: documentElement.scrollWidth %d == viewport "
+              "width %d" % (game, vp[0], vp[1], vp[0], vp[0]))
+    record(name, "PASS", detail)
+    CHROME_OVERFLOW_HITS.add((game, vp))
+    print("OVERFLOW-CLEAR %s %dx%d scrollWidth == viewport width (%d)"
+          % (game, vp[0], vp[1], vp[0]), flush=True)
+
+
+def chrome_measure(page, game, vp, ctx, fails):
+    """FR-2/FR-3: measure every declared control of this page with
+    getBoundingClientRect; print TRUE-44 with the numbers, hard FAIL below
+    the 44.0 px short-axis floor."""
+    for g, sel in CHROME_CONTROLS:
+        if g != game:
+            continue
+        name = "chrome-true44-%s-%s-%dx%d" % (game, slug(sel), vp[0], vp[1])
+        try:
+            r = rect_of(page, sel)
+        except Exception:
+            r = None
+        if not r or not r.get("visible"):
+            detail = ("%s %s missing or hidden at %dx%d (a missing number is "
+                      "a FAIL, never a pass)" % (game, sel, vp[0], vp[1]))
+            record(name, "FAIL", detail)
+            print("FAIL TRUE-44 " + detail, flush=True)
+            fails.append(detail)
+            continue
+        w, h = r["w"], r["h"]
+        short = min(w, h)
+        ctx["rects"][("chrome-%s-%s" % (game, slug(sel)), vp)] = {
+            "viewport": list(vp), "game": game, "selector": sel, "rect": r}
+        if short < SHORT_AXIS_FLOOR:
+            detail = ("TRUE-44 FAIL %s %s %.1fx%.1f short axis %.1f < %.1f "
+                      "at %dx%d" % (game, sel, w, h, short,
+                                    SHORT_AXIS_FLOOR, vp[0], vp[1]))
+            record(name, "FAIL", detail)
+            print(detail, flush=True)
+            fails.append(detail)
+        else:
+            detail = ("TRUE-44 %s %s %.1fx%.1f short axis %.1f >= %.1f at "
+                      "%dx%d" % (game, sel, w, h, short, SHORT_AXIS_FLOOR,
+                                 vp[0], vp[1]))
+            record(name, "PASS", detail)
+            CHROME_TRUE44_HITS.add((game, sel, vp))
+            print(detail, flush=True)
+
+
+def chrome_layout_bound(page, game, vp, ctx, fails):
+    """FR-4: exactly three classes; LAYOUT-BOUND prints only inside the
+    measured ceiling, else FAIL. A missing number is a FAIL, never a bound."""
+    if game == "wordfire":
+        cls, sel = "wordfire .key", "#keyboard .key"
+        floor_w = KEY_W_FLOOR[vp[0]]
+        ceiling = ("h >= %.1f and w >= %.1f at %dx%d (10 x 44 + 9 x 5 = 485 "
+                   "> 375)" % (SHORT_AXIS_FLOOR, floor_w, vp[0], vp[1]))
+
+        def inside(r):
+            return r["h"] >= SHORT_AXIS_FLOOR and r["w"] >= floor_w
+    elif game == "minesweeper":
+        cls, sel = "minesweeper .cell", "#board .cell"
+        side = CELL_SIDE_FLOOR[vp[0]]
+        arith = ("9 x 44 = 396 > 375" if vp[0] == 375
+                 else "9 x 44 = 396 > 375 and floor((284 - 12 - 16) / 9) = 28")
+        ceiling = ("square |w-h| <= %.1f and side >= %.1f at %dx%d (%s)"
+                   % (CELL_SQUARE_TOL, side, vp[0], vp[1], arith))
+
+        def inside(r):
+            return (abs(r["w"] - r["h"]) <= CELL_SQUARE_TOL
+                    and min(r["w"], r["h"]) >= side)
+    elif game == "empty-hands":
+        cls, sel = "empty-hands .coin.end", "#row .coin.end"
+        ceiling = ("h >= %.1f and w >= %.1f (9 x 44 + 8 x 4 = 428 > 375; "
+                   "issue %s stays open, coins are the third exception)"
+                   % (SHORT_AXIS_FLOOR, COIN_W_FLOOR, COIN_ISSUE))
+
+        def inside(r):
+            return r["h"] >= SHORT_AXIS_FLOOR and r["w"] >= COIN_W_FLOOR
+    else:
+        return
+    name = "chrome-layout-%s-%dx%d" % (slug(cls), vp[0], vp[1])
+    try:
+        rs = page.evaluate(JS_RECTS, sel)
+    except Exception:
+        rs = None
+    if not rs:
+        detail = ("%s missing at %dx%d (a missing number is a FAIL, never a "
+                  "bound)" % (cls, vp[0], vp[1]))
+        record(name, "FAIL", detail)
+        print("FAIL LAYOUT-BOUND " + detail, flush=True)
+        fails.append(detail)
+        return
+    r0 = rs[0]
+    ctx["rects"][("chrome-layout-%s" % slug(cls), vp)] = {
+        "viewport": list(vp), "class": cls, "selector": sel,
+        "sample": r0, "count": len(rs), "ceiling": ceiling}
+    if not inside(r0):
+        detail = ("LAYOUT-BOUND FAIL %s %.1fx%.1f at %dx%d outside ceiling "
+                  "(%s)" % (cls, r0["w"], r0["h"], vp[0], vp[1], ceiling))
+        record(name, "FAIL", detail)
+        print(detail, flush=True)
+        fails.append(detail)
+    else:
+        detail = ("LAYOUT-BOUND %s %.1fx%.1f at %dx%d (%s)"
+                  % (cls, r0["w"], r0["h"], vp[0], vp[1], ceiling))
+        record(name, "LAYOUT-BOUND", detail)
+        CHROME_LAYOUT_HITS.add((cls, vp))
+        print(detail, flush=True)
+
+
+def chrome_record_tap(game, sel, vp, good, detail, fails):
+    name = "chrome-tap-%s-%s-%dx%d" % (game, slug(sel), vp[0], vp[1])
+    record(name, "PASS" if good else "FAIL", detail)
+    print(("TAP-OK " if good else "TAP-FAIL ") + detail, flush=True)
+    if good:
+        CHROME_TAP_HITS.add((game, sel, vp))
+    else:
+        fails.append(detail)
+
+
+def chrome_fold(game, vp, good, detail):
+    name = "chrome-fold-%s-%dx%d" % (game, vp[0], vp[1])
+    record(name, "PASS" if good else "FAIL", detail)
+    print(("FOLD-OK " if good else "FOLD-FAIL ") + detail, flush=True)
+    return good
+
+
+def chrome_wordfire(page, cdp, vp, taps, ctx):
+    fails = []
+    ok, note = check_touch_context(page)
+    if not ok:
+        return "FAIL", "touch context missing: " + note
+    chrome_overflow(page, vp, taps, "wordfire", fails)
+    chrome_measure(page, "wordfire", vp, ctx, fails)
+    chrome_layout_bound(page, "wordfire", vp, ctx, fails)
+
+    def probe():
+        return page.evaluate(JS_WORDFIRE_STATE)
+
+    steps = [
+        ("#hardBtn", "Hard mode",
+         lambda st: st.get("hard") is True and st.get("std") is False),
+        ("#stdBtn", "Standard mode",
+         lambda st: st.get("std") is True and st.get("hard") is False),
+        ("#practiceBtn", "Practice mode",
+         lambda st: (st.get("practice") is True
+                     and st.get("daily") is False)),
+        ("#dailyBtn", "Daily mode",
+         lambda st: st.get("daily") is True and st.get("practice") is False),
+        ("label.colorblind-toggle", "colorblind checkbox",
+         lambda st: st.get("cb") is True and st.get("cbBody") is True),
+    ]
+    for sel, label, pred in steps:
+        good, detail = chrome_tap_assert(page, taps, "wordfire", sel, probe,
+                                         pred, label)
+        chrome_record_tap("wordfire", sel, vp, good, detail, fails)
+
+    # Fold: Wordfire already scrolls at 1055 px pre-fix; +47 px stated.
+    m = page.evaluate(JS_PAGE_METRICS)
+    sh, ih = m["sh"], m["ih"]
+    good = (sh > ih) and (sh >= WORDFIRE_PAGE_PRE_FIX)
+    detail = ("wordfire %dx%d: page %d px tall, scroll %d px (+%d px growth "
+              "stated and allowed; %d px pre-fix)"
+              % (vp[0], vp[1], sh, sh - ih, WORDFIRE_GROWTH_STATED,
+                 WORDFIRE_PAGE_PRE_FIX))
+    chrome_fold("wordfire", vp, good, detail)
+    if not good:
+        fails.append(detail)
+    ctx["rects"][("chrome-wordfire", vp)] = {
+        "viewport": list(vp), "touch": note, "metrics": m,
+        "taps_used": taps.n}
+    return chrome_status(fails, note, taps)
+
+
+def chrome_minesweeper(page, cdp, vp, taps, ctx):
+    fails = []
+    ok, note = check_touch_context(page)
+    if not ok:
+        return "FAIL", "touch context missing: " + note
+    chrome_overflow(page, vp, taps, "minesweeper", fails)
+    chrome_measure(page, "minesweeper", vp, ctx, fails)
+    chrome_layout_bound(page, "minesweeper", vp, ctx, fails)
+
+    # Fold on the load state, before any tap moves the board. The contract
+    # number (240 -> 508 at 320 pre-fix) is the #board content box.
+    board = page.evaluate(JS_DOC_CONTENT_RECT, "#board")
+    if not board:
+        detail = "#board missing at %dx%d (fold number unavailable)" % vp
+        chrome_fold("minesweeper", vp, False, detail)
+        fails.append(detail)
+        limit = None
+    else:
+        limit = MINESWEEPER_FOLD_320 if vp[0] == 320 else vp[1]
+        good = board["bottom"] <= limit + 0.01
+        detail = ("minesweeper %dx%d: board content bottom %.1f <= %.0f "
+                  "(top %.1f; 508 -> 564 stated at 320)"
+                  % (vp[0], vp[1], board["bottom"], limit, board["top"]))
+        if vp[0] == 320:
+            chrome_fold("minesweeper", vp, good, detail)
+            if not good:
+                fails.append(detail)
+        else:
+            print("FOLD-INFO " + detail, flush=True)
+
+    def probe():
+        return page.evaluate(JS_MS_STATE)
+
+    # Setup tap: a real tap on a cell starts the clock so the Reset
+    # assertion has a running clock to restart.
+    clock_started = False
+    timer_before = None
+    setup_budget = CHROME_CONTROL_TAP_BUDGET[("minesweeper",
+                                              "#clockSetupCell")]
+    for _ in range(setup_budget):
+        try:
+            cx, cy = button_center(page, "#board .cell")
+        except RuntimeError as exc:
+            fails.append("board cell not tappable: %s" % exc)
+            break
+        taps.tap(page, ("minesweeper", "#clockSetupCell"), cx, cy)
+        for _i in range(30):
+            time.sleep(0.2)
+            st = probe() or {}
+            timer_before = st.get("timer")
+            if timer_before and timer_before not in ("0", ""):
+                break
+        if timer_before and timer_before not in ("0", ""):
+            clock_started = True
+            break
+    detail = ("clock setup: %d tap(s), timer %s (want a running clock)"
+              % (taps.used(("minesweeper", "#clockSetupCell")), timer_before))
+    chrome_record_tap("minesweeper", "#clockSetupCell", vp, clock_started,
+                      detail, fails)
+
+    # Reset restarts the clock: running -> 0, and still 0 one tick later.
+    reset_ok = False
+    s2, s3, before = {}, {}, timer_before
+    reset_budget = CHROME_CONTROL_TAP_BUDGET[("minesweeper", "#resetBtn")]
+    for _ in range(reset_budget):
+        st_before = probe() or {}
+        before = st_before.get("timer")
+        if not before or before in ("0", ""):
+            continue  # no running clock to restart; never a fake pass
+        try:
+            cx, cy = button_center(page, "#resetBtn")
+        except RuntimeError as exc:
+            fails.append("#resetBtn not tappable: %s" % exc)
+            break
+        taps.tap(page, ("minesweeper", "#resetBtn"), cx, cy)
+        time.sleep(0.4)
+        s2 = probe() or {}
+        time.sleep(1.3)
+        s3 = probe() or {}
+        if s2.get("timer") == "0" and s3.get("timer") == "0":
+            reset_ok = True
+            break
+    detail = ("Reset tap: clock %s -> %s, holds %s after 1.3 s "
+              "(want 0 then 0)" % (before, s2.get("timer"), s3.get("timer")))
+    chrome_record_tap("minesweeper", "#resetBtn", vp, reset_ok, detail, fails)
+
+    # Difficulty taps change the board cell count (rows x cols).
+    for diff in ("medium", "hard", "easy"):
+        sel = 'button[data-diff="%s"]' % diff
+        want = MS_CELL_COUNT[diff]
+        good, detail = chrome_tap_assert(
+            page, taps, "minesweeper", sel, probe,
+            lambda st, w=want: st.get("cells") == w,
+            "%s difficulty (%d cells)" % (diff, want))
+        chrome_record_tap("minesweeper", sel, vp, good, detail, fails)
+
+    good, detail = chrome_tap_assert(
+        page, taps, "minesweeper", "#flagMode", probe,
+        lambda st: "ON" in (st.get("flag") or ""),
+        "Flag Mode text OFF -> ON")
+    chrome_record_tap("minesweeper", "#flagMode", vp, good, detail, fails)
+
+    ctx["rects"][("chrome-minesweeper", vp)] = {
+        "viewport": list(vp), "touch": note, "board": board,
+        "taps_used": taps.n}
+    return chrome_status(fails, note, taps)
+
+
+def chrome_simon(page, cdp, vp, taps, ctx):
+    fails = []
+    ok, note = check_touch_context(page)
+    if not ok:
+        return "FAIL", "touch context missing: " + note
+    chrome_overflow(page, vp, taps, "simon", fails)
+    chrome_measure(page, "simon", vp, ctx, fails)
+
+    def probe():
+        return page.evaluate(JS_SIMON_ACTIVE)
+
+    for diff in ("easy", "hard", "classic"):
+        sel = 'button[data-diff="%s"]' % diff
+        good, detail = chrome_tap_assert(
+            page, taps, "simon", sel, probe,
+            lambda st, d=diff: (st.get(d) is True
+                                and not any(st.get(o) for o in
+                                            ("easy", "classic", "hard")
+                                            if o != d)),
+            "%s active class" % diff)
+        chrome_record_tap("simon", sel, vp, good, detail, fails)
+
+    m = page.evaluate(JS_PAGE_METRICS)
+    scroll = m["sh"] - m["ih"]
+    if vp[0] == 320:
+        good = scroll <= SIMON_SCROLL_FLOOR_320
+        detail = ("simon 320x568: page %d px, scroll %d px <= %d (61 -> 76 "
+                  "stated)" % (m["sh"], scroll, SIMON_SCROLL_FLOOR_320))
+        chrome_fold("simon", vp, good, detail)
+        if not good:
+            fails.append(detail)
+    else:
+        print("FOLD-INFO simon 375x667: page %d px, scroll %d px "
+              "(contract gates 320)" % (m["sh"], scroll), flush=True)
+    ctx["rects"][("chrome-simon", vp)] = {
+        "viewport": list(vp), "touch": note, "metrics": m,
+        "taps_used": taps.n}
+    return chrome_status(fails, note, taps)
+
+
+def chrome_2048(page, cdp, vp, taps, ctx):
+    fails = []
+    ok, note = check_touch_context(page)
+    if not ok:
+        return "FAIL", "touch context missing: " + note
+    chrome_overflow(page, vp, taps, "2048", fails)
+    chrome_measure(page, "2048", vp, ctx, fails)
+
+    state0 = page.evaluate(JS_2048_STATE)
+    if vp[0] == 320:
+        row_h = state0.get("rowH")
+        row_ok = (row_h is not None
+                  and abs(row_h - CTRL2048_ROW_H) <= 0.5)
+        expect_top = (state0.get("rowBottom") or 0) + CTRL2048_GAP
+        board_top = state0.get("boardTop")
+        top_ok = (board_top is not None
+                  and abs(board_top - expect_top) <= 1.0)
+        good = row_ok and top_ok
+        detail = ("2048 320x568: control row %.1f == %.1f, board top %.1f "
+                  "(row bottom %.1f + %.0f margin, unmoved)"
+                  % (row_h or -1, CTRL2048_ROW_H, board_top or -1,
+                     state0.get("rowBottom") or -1, CTRL2048_GAP))
+        chrome_fold("2048", vp, good, detail)
+        if not good:
+            fails.append(detail)
+    else:
+        print("FOLD-INFO 2048 375x667: control row %s, board top %s "
+              "(contract gates 320)" % (state0.get("rowH"),
+                                        state0.get("boardTop")), flush=True)
+
+    # One real touch tap on the select, then change the real select; the
+    # board geometry must change with the row and the board top unmoved.
+    budget = CHROME_CONTROL_TAP_BUDGET[("2048", "#size")]
+    good, before, after, err = False, None, None, None
+    for _ in range(budget):
+        try:
+            cx, cy = button_center(page, "#size")
+        except RuntimeError as exc:
+            fails.append("#size not tappable: %s" % exc)
+            break
+        taps.tap(page, ("2048", "#size"), cx, cy)
+        time.sleep(0.35)
+        before = page.evaluate(JS_2048_STATE)
+        other = "5" if str(before.get("size")) == "4" else "4"
+        try:
+            page.select_option("#size", other)
+        except Exception as exc:
+            err = "select_option failed: %s" % exc
+            time.sleep(0.3)
+            continue
+        time.sleep(0.45)
+        after = page.evaluate(JS_2048_STATE)
+        row_ok = (after.get("rowH") is not None
+                  and abs(after["rowH"] - CTRL2048_ROW_H) <= 0.5)
+        top_ok = (after.get("boardTop") is not None
+                  and before.get("boardTop") is not None
+                  and abs(after["boardTop"] - before["boardTop"]) <= 0.5)
+        if (after.get("cells") != before.get("cells")
+                and after.get("cols") != before.get("cols")
+                and row_ok and top_ok):
+            good = True
+            break
+    if good and isinstance(before, dict) and isinstance(after, dict):
+        detail = ("#size tap + change %s -> %s: board geometry %s cells "
+                  "%s -> %s cells, row %.1f == %.1f, board top %.1f unmoved"
+                  % (before.get("size"), after.get("size"),
+                     after.get("cols"), before.get("cells"),
+                     after.get("cells"), after.get("rowH") or -1,
+                     CTRL2048_ROW_H, after.get("boardTop") or -1))
+    else:
+        detail = ("#size tap + change did not alter board geometry "
+                  "(before=%r after=%r err=%r)" % (before, after, err))
+    chrome_record_tap("2048", "#size", vp, good, detail, fails)
+
+    ctx["rects"][("chrome-2048", vp)] = {
+        "viewport": list(vp), "touch": note, "state0": state0,
+        "taps_used": taps.n}
+    return chrome_status(fails, note, taps)
+
+
+def chrome_empty_hands(page, cdp, vp, taps, ctx):
+    fails = []
+    ok, note = check_touch_context(page)
+    if not ok:
+        return "FAIL", "touch context missing: " + note
+    chrome_overflow(page, vp, taps, "empty-hands", fails)
+    chrome_layout_bound(page, "empty-hands", vp, ctx, fails)
+    m = page.evaluate(JS_PAGE_METRICS)
+    ctx["rects"][("chrome-empty-hands", vp)] = {
+        "viewport": list(vp), "touch": note, "metrics": m,
+        "taps_used": taps.n}
+    return chrome_status(fails, note, taps)
+
+
+def chrome_status(fails, note, taps):
+    if fails:
+        return "FAIL", ("%d chrome FAIL(s): %s; taps_used=%d/%d; %s"
+                        % (len(fails), " | ".join(fails)[:500], taps.n,
+                           CHROME_PAGE_TAP_BUDGET.get(taps.game, 0), note))
+    return "PASS", ("chrome checks green; taps_used=%d/%d; %s"
+                    % (taps.n, CHROME_PAGE_TAP_BUDGET.get(taps.game, 0),
+                       note))
+
+
+CHROME_FNS = {
+    "2048": chrome_2048,
+    "empty-hands": chrome_empty_hands,
+    "minesweeper": chrome_minesweeper,
+    "simon": chrome_simon,
+    "wordfire": chrome_wordfire,
+}
+
+
+def run_chrome_probe(browser, base_url, game, vp, ctx, deadline):
+    """One fresh touch context per chrome page x viewport."""
+    name = "chrome-%s-%dx%d" % (game, vp[0], vp[1])
+    if time.time() > deadline:
+        record(name, "FAIL", "RUN_BUDGET_S %d exceeded; aborted"
+               % RUN_BUDGET_S)
+        print("CHECK %s: FAIL (RUN_BUDGET_S exceeded)" % name, flush=True)
+        return "FAIL"
+    taps = ChromeTaps(game)
+    bctx = browser.new_context(
+        viewport={"width": vp[0], "height": vp[1]},
+        has_touch=True, is_mobile=True)
+    try:
+        page = bctx.new_page()
+        try:
+            cdp = page.context.new_cdp_session(page)
+        except Exception as exc:
+            record(name, "FAIL", "CDP session unavailable: %s" % exc)
+            print("CHECK %s: FAIL (CDP session unavailable: %s)"
+                  % (name, exc), flush=True)
+            return "FAIL"
+        t0 = time.time()
+        try:
+            page.goto("%s/games/%s.html" % (base_url, game),
+                      wait_until="load", timeout=20000)
+            time.sleep(0.4)
+            status, detail = CHROME_FNS[game](page, cdp, vp, taps, ctx)
+        except Exception as exc:
+            status = "FAIL"
+            detail = "exception %s: %s" % (type(exc).__name__, exc)
+        dt = time.time() - t0
+        over = taps.over_budget()
+        if over:
+            if status in ("PASS", "LAYOUT-BOUND"):
+                status = "FAIL"
+            detail += "; OVER BUDGET: " + "; ".join(over)
+        record(name, status, "%s [%.1fs]" % (detail, dt))
+        print("CHECK %s: %s %s" % (name, status, detail), flush=True)
+        return status
+    finally:
+        try:
+            bctx.close()
+        except Exception:
+            pass
+
+
+def run_chrome_red(browser, base_url, ctx, anchor, selected):
+    """Story 195 red leg: measure the fourteen declared controls against the
+    base extraction at both viewports. Every control under 44 on the short
+    axis is a named RED finding carrying its measured rect."""
+    for game, sel in CHROME_CONTROLS:
+        for vp in (VIEWPORT_A, VIEWPORT_B):
+            name = "red-chrome-%s-%s-%dx%d" % (game, slug(sel), vp[0], vp[1])
+            if (game, vp) not in selected:
+                record(name, "SKIP", "SKIPPED: not selected by filter flags")
+                print("SKIPPED: %s (reason: filter flags)" % name, flush=True)
+                continue
+            bctx = browser.new_context(
+                viewport={"width": vp[0], "height": vp[1]},
+                has_touch=True, is_mobile=True)
+            try:
+                page = bctx.new_page()
+                try:
+                    ok, note = check_touch_context(page)
+                except Exception as exc:
+                    ok, note = False, str(exc)
+                if not ok:
+                    record(name, "FAIL", "touch context missing: " + note)
+                    print("CHECK %s: FAIL (touch context missing: %s)"
+                          % (name, note), flush=True)
+                    continue
+                try:
+                    page.goto("%s/games/%s.html" % (base_url, game),
+                              wait_until="load", timeout=20000)
+                    time.sleep(0.4)
+                    r = rect_of(page, sel)
+                except Exception as exc:
+                    record(name, "FAIL", "exception %s: %s"
+                           % (type(exc).__name__, exc))
+                    print("CHECK %s: FAIL (exception)" % name, flush=True)
+                    continue
+                if not r or not r.get("visible"):
+                    detail = ("RED-CONTROL %s %s missing or hidden in base %s "
+                              "at %dx%d" % (game, sel, anchor, vp[0], vp[1]))
+                    record(name, "FAIL", detail)
+                    print("FAIL " + detail, flush=True)
+                    continue
+                w, h = r["w"], r["h"]
+                short = min(w, h)
+                ctx["rects"][("red-chrome-%s-%s" % (game, slug(sel)), vp)] = {
+                    "viewport": list(vp), "game": game, "selector": sel,
+                    "rect": r, "anchor": anchor, "touch": note}
+                if short < SHORT_AXIS_FLOOR:
+                    detail = ("RED-CONTROL under-44 rect: %s %s %.1fx%.1f "
+                              "short axis %.1f < %.1f at %dx%d (base %s)"
+                              % (game, sel, w, h, short, SHORT_AXIS_FLOOR,
+                                 vp[0], vp[1], anchor))
+                    record(name, "FAIL", detail)
+                    print("FAIL " + detail, flush=True)
+                else:
+                    detail = ("RED-CONTROL %s %s %.1fx%.1f short axis %.1f "
+                              ">= %.1f at %dx%d; red did not reproduce "
+                              "(base %s)" % (game, sel, w, h, short,
+                                             SHORT_AXIS_FLOOR, vp[0], vp[1],
+                                             anchor))
+                    record(name, "PASS", detail)
+                    print(detail, flush=True)
+            finally:
+                try:
+                    bctx.close()
+                except Exception:
+                    pass
+
+
+def chrome_red_verdict(anchor):
+    """Exit 2 only when all fourteen pre-fix controls fail at BOTH viewports
+    with measured rects and nothing else failed. Never exit 2 without the
+    named findings at both viewports."""
+    red_names = set()
+    for game, sel in CHROME_CONTROLS:
+        for vp in (VIEWPORT_A, VIEWPORT_B):
+            red_names.add("red-chrome-%s-%s-%dx%d"
+                          % (game, slug(sel), vp[0], vp[1]))
+    fails = [c for c in CHECKS if c[1] == "FAIL"]
+    red_hits = [c for c in fails
+                if c[0] in red_names and "under-44 rect" in c[2]]
+    other = [c for c in fails if c[0] not in red_names]
+    n375 = sum(1 for c in red_hits if c[0].endswith("-%dx%d" % VIEWPORT_A))
+    n320 = sum(1 for c in red_hits if c[0].endswith("-%dx%d" % VIEWPORT_B))
+    print("STORY195 RED-ANCHOR: %d/14 pre-fix controls under 44 at 375x667, "
+          "%d/14 at 320x568 (want 14 and 14)" % (n375, n320), flush=True)
+    if n375 == 14 and n320 == 14 and not other:
+        print("STORY195 RED-ANCHOR: base %s goes red at both viewports; all "
+              "fourteen named with measured rects" % anchor, flush=True)
+        print("RESULT: RED (exit 2)", flush=True)
+        return EXIT_RED
+    print("STORY195 RED-ANCHOR: RED did not reproduce (%d/28 under-44 hits, "
+          "%d other failure(s))" % (len(red_hits), len(other)), flush=True)
+    print("RESULT: FAIL (exit 1)", flush=True)
+    return EXIT_FAIL
+
+
+def chrome_summary():
+    """Counts derived from what the harness measured, never a human tally."""
+    if not any(c[0].startswith("chrome-") for c in CHECKS):
+        return
+    n44 = sum(1 for g, s in CHROME_CONTROLS
+              if (g, s, VIEWPORT_A) in CHROME_TRUE44_HITS
+              and (g, s, VIEWPORT_B) in CHROME_TRUE44_HITS)
+    nlay = sum(1 for cls in ("wordfire .key", "minesweeper .cell",
+                             "empty-hands .coin.end")
+               if (cls, VIEWPORT_A) in CHROME_LAYOUT_HITS
+               and (cls, VIEWPORT_B) in CHROME_LAYOUT_HITS)
+    novf = sum(1 for g in CHROME_PAGES
+               if (g, VIEWPORT_A) in CHROME_OVERFLOW_HITS
+               and (g, VIEWPORT_B) in CHROME_OVERFLOW_HITS)
+    ntap = sum(1 for g, s in CHROME_CONTROLS
+               if (g, s, VIEWPORT_A) in CHROME_TAP_HITS
+               and (g, s, VIEWPORT_B) in CHROME_TAP_HITS)
+    print("CHROME TRUE-44: %d/14 declared controls at both viewports "
+          "(%d/28 measurements, floor %.1f px short axis)"
+          % (n44, len(CHROME_TRUE44_HITS), SHORT_AXIS_FLOOR), flush=True)
+    print("CHROME LAYOUT-BOUND: %d/3 classes inside their ceilings at both "
+          "viewports (%d/6 measurements); EMPTY HANDS .coin.end names %s"
+          % (nlay, len(CHROME_LAYOUT_HITS), COIN_ISSUE), flush=True)
+    print("CHROME OVERFLOW: %d/5 measured pages at both viewports (%d/10, "
+          "documentElement.scrollWidth == viewport width)"
+          % (novf, len(CHROME_OVERFLOW_HITS)), flush=True)
+    print("CHROME TAP/STATE: %d/14 declared controls at both viewports "
+          "(%d/28 real touch taps with state assertions)"
+          % (ntap, len(CHROME_TAP_HITS)), flush=True)
+    for _n, st, det in [c for c in CHECKS if c[0].startswith("chrome-fold-")]:
+        print("CHROME FOLD %s: %s" % (st, det), flush=True)
+
+
+
+# ---------------------------------------------------------------------------
 # Orchestration.
 # ---------------------------------------------------------------------------
 def run_probe(browser, base_url, game, vp, ctx, deadline):
@@ -1022,7 +1907,7 @@ def save_rects(ctx):
 
 def main():
     ap = argparse.ArgumentParser(
-        description="Ergonomics proof harness (Story 192)")
+        description="Ergonomics + chrome proof harness (Stories 192/195)")
     ap.add_argument("--red-anchor", default=None,
                     help="base commit to serve and prove red against")
     ap.add_argument("--game", default=None, help="narrow to one game")
@@ -1047,12 +1932,19 @@ def main():
     repo = repo_root()
     red_mode = args.red_anchor is not None
 
-    print("Story 192 ergonomics proof harness [python: %s]"
+    print("Story 192/195 ergonomics + chrome proof harness [python: %s]"
           % sys.executable, flush=True)
     print("mode: %s" % ("RED-ANCHOR vs %s" % args.red_anchor
-                        if red_mode else "ergo"), flush=True)
+                        if red_mode else "ergo + chrome"), flush=True)
     print("red anchor: %s; viewports: 375x667, 320x568 touch"
-          % RED_ANCHOR, flush=True)
+          % (args.red_anchor or RED_ANCHOR), flush=True)
+    print("chrome set: %d declared controls across %s"
+          % (len(CHROME_CONTROLS), ", ".join(CHROME_PAGES)), flush=True)
+    print("chrome controls: %s" % "; ".join(
+        "%s %s" % (g, s) for g, s in CHROME_CONTROLS), flush=True)
+    print("chrome tap budgets: %s" % ", ".join(
+        "%s %d/page" % (g, CHROME_PAGE_TAP_BUDGET[g])
+        for g in sorted(CHROME_PAGE_TAP_BUDGET)), flush=True)
     print("tap budgets: %s" % ", ".join(
         "%s %d" % (g, TAP_BUDGET[g]) for g in GAME_ORDER), flush=True)
     print("touch veracity: real touchscreen.tap or CDP "
@@ -1074,13 +1966,19 @@ def main():
                   % args.viewport, flush=True)
             return EXIT_FAIL
     if red_mode:
-        sel_games = [g for g, _s in TRUE44]
+        # The Story 195 anchor probes the chrome set; the Story 192 anchor
+        # keeps probing the five TRUE-44 controls.
+        chrome_red = args.red_anchor == RED_ANCHOR
+        sel_games = (list(CHROME_PAGES) if chrome_red
+                     else [g for g, _s in TRUE44])
         if args.game:
             if args.game not in sel_games:
                 sys.stdout = sys.stdout.stream
-                print("FATAL: --red-anchor probes only the five TRUE-44 "
-                      "games (%s); %r is not one of them"
-                      % (", ".join(sel_games), args.game), flush=True)
+                print("FATAL: --red-anchor %s probes only the %s games "
+                      "(%s); %r is not one of them"
+                      % (args.red_anchor,
+                         "chrome-set" if chrome_red else "five TRUE-44",
+                         ", ".join(sel_games), args.game), flush=True)
                 return EXIT_FAIL
             sel_games = [args.game]
     else:
@@ -1179,10 +2077,29 @@ def main():
                 return EXIT_FAIL
             try:
                 if red_mode:
-                    run_red_anchor(browser, base_url, ctx, args.red_anchor)
+                    if args.red_anchor == RED_ANCHOR:
+                        run_chrome_red(browser, base_url, ctx,
+                                       args.red_anchor, selected)
+                    else:
+                        run_red_anchor(browser, base_url, ctx,
+                                       args.red_anchor)
                 else:
-                    order = ([g for g, _s in TRUE44] if False else GAME_ORDER)
-                    for game in order:
+                    # Story 195 chrome-set leg first, then the Story 192
+                    # legs (both preserved, both gated, both filtered the
+                    # same way).
+                    for game in CHROME_PAGES:
+                        for vp in (VIEWPORT_A, VIEWPORT_B):
+                            name = "chrome-%s-%dx%d" % (game, vp[0], vp[1])
+                            if (game, vp) not in selected:
+                                record(name, "SKIP",
+                                       "SKIPPED: not selected by filter "
+                                       "flags")
+                                print("SKIPPED: %s (reason: filter flags)"
+                                      % name, flush=True)
+                                continue
+                            run_chrome_probe(browser, base_url, game, vp,
+                                             ctx, deadline)
+                    for game in GAME_ORDER:
                         for vp in (VIEWPORT_A, VIEWPORT_B):
                             name = "ergo-%s-%dx%d" % (game, vp[0], vp[1])
                             if (game, vp) not in selected:
@@ -1219,27 +2136,34 @@ def main():
         if s == "FAIL":
             print("FAILED: %s: %s" % (n, d), flush=True)
 
+    chrome_summary()
+
     if time.time() - t_start > RUN_BUDGET_S:
         print("RESULT: FAIL (exit 1) wall budget exceeded", flush=True)
         rc = EXIT_FAIL
     elif red_mode:
-        red_names = {"red-%s-%dx%d" % (g, vp[0], vp[1])
-                     for g, _s in TRUE44 for vp in (VIEWPORT_A, VIEWPORT_B)}
-        red_fails = [c for c in CHECKS
-                     if c[0] in red_names and c[1] == "FAIL"
-                     and "under 44x44" in c[2]]
-        if len(red_fails) == 10 and not [c for c in fails
-                                         if c[0] not in red_names]:
-            print("STORY192 RED-ANCHOR: base %s goes red at both viewports "
-                  "(all five TRUE-44 controls under 44x44)"
-                  % args.red_anchor, flush=True)
-            print("RESULT: RED (exit 2)", flush=True)
-            rc = EXIT_RED
+        if args.red_anchor == RED_ANCHOR:
+            rc = chrome_red_verdict(args.red_anchor)
         else:
-            print("STORY192 RED-ANCHOR: RED did not reproduce "
-                  "(%d under-44 hits of 10)" % len(red_fails), flush=True)
-            print("RESULT: FAIL (exit 1)", flush=True)
-            rc = EXIT_FAIL
+            red_names = {"red-%s-%dx%d" % (g, vp[0], vp[1])
+                         for g, _s in TRUE44
+                         for vp in (VIEWPORT_A, VIEWPORT_B)}
+            red_fails = [c for c in CHECKS
+                         if c[0] in red_names and c[1] == "FAIL"
+                         and "under 44x44" in c[2]]
+            if len(red_fails) == 10 and not [c for c in fails
+                                             if c[0] not in red_names]:
+                print("STORY192 RED-ANCHOR: base %s goes red at both "
+                      "viewports (all five TRUE-44 controls under 44x44)"
+                      % args.red_anchor, flush=True)
+                print("RESULT: RED (exit 2)", flush=True)
+                rc = EXIT_RED
+            else:
+                print("STORY192 RED-ANCHOR: RED did not reproduce "
+                      "(%d under-44 hits of 10)" % len(red_fails),
+                      flush=True)
+                print("RESULT: FAIL (exit 1)", flush=True)
+                rc = EXIT_FAIL
     elif filtered:
         print("STORY192 FILTERED: subset ran; every non-selected probe "
               "printed SKIPPED; never a full PASS", flush=True)

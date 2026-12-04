@@ -1,0 +1,19 @@
+{
+  "anchor": "57dceae",
+  "game": "minesweeper",
+  "rect": {
+    "h": 29,
+    "hidden": false,
+    "text": "\ud83d\udea9 Flag Mode: OFF",
+    "visible": true,
+    "w": 142.9375,
+    "x": 116.03125,
+    "y": 110
+  },
+  "selector": "#flagMode",
+  "touch": "maxTouchPoints=1, has_touch=True, is_mobile=True",
+  "viewport": [
+    375,
+    667
+  ]
+}

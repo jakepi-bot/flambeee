@@ -1,0 +1,15 @@
+{
+  "metrics": {
+    "ih": 568,
+    "iw": 320,
+    "sh": 585,
+    "sw": 320,
+    "y": 0
+  },
+  "taps_used": 3,
+  "touch": "maxTouchPoints=1, has_touch=True, is_mobile=True",
+  "viewport": [
+    320,
+    568
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "anchor": "57dceae",
+  "game": "minesweeper",
+  "rect": {
+    "h": 29,
+    "hidden": false,
+    "text": "Hard (30x16)",
+    "visible": true,
+    "w": 109.34375,
+    "x": 105.328125,
+    "y": 104
+  },
+  "selector": "button[data-diff=\"hard\"]",
+  "touch": "maxTouchPoints=1, has_touch=True, is_mobile=True",
+  "viewport": [
+    320,
+    568
+  ]
+}
