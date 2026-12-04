@@ -1287,9 +1287,11 @@ def chrome_record_tap(game, sel, vp, good, detail, fails):
     name = "chrome-tap-%s-%s-%dx%d" % (game, slug(sel), vp[0], vp[1])
     record(name, "PASS" if good else "FAIL", detail)
     print(("TAP-OK " if good else "TAP-FAIL ") + detail, flush=True)
-    if good:
+    # Only the declared controls count toward the 14/14 tap claim; setup
+    # taps (the Minesweeper clock cell) are recorded but never counted.
+    if good and (game, sel) in CHROME_CONTROLS:
         CHROME_TAP_HITS.add((game, sel, vp))
-    else:
+    elif not good:
         fails.append(detail)
 
 
@@ -1308,6 +1310,19 @@ def chrome_wordfire(page, cdp, vp, taps, ctx):
     chrome_overflow(page, vp, taps, "wordfire", fails)
     chrome_measure(page, "wordfire", vp, ctx, fails)
     chrome_layout_bound(page, "wordfire", vp, ctx, fails)
+
+    # Fold on the load state, before any tap: Wordfire already scrolls at
+    # 1055 px pre-fix; +47 px growth is stated and allowed.
+    m = page.evaluate(JS_PAGE_METRICS)
+    sh, ih = m["sh"], m["ih"]
+    good = (sh > ih) and (sh >= WORDFIRE_PAGE_PRE_FIX)
+    detail = ("wordfire %dx%d: page %d px tall, scroll %d px (+%d px growth "
+              "stated and allowed; %d px pre-fix)"
+              % (vp[0], vp[1], sh, sh - ih, WORDFIRE_GROWTH_STATED,
+                 WORDFIRE_PAGE_PRE_FIX))
+    chrome_fold("wordfire", vp, good, detail)
+    if not good:
+        fails.append(detail)
 
     def probe():
         return page.evaluate(JS_WORDFIRE_STATE)
@@ -1330,17 +1345,6 @@ def chrome_wordfire(page, cdp, vp, taps, ctx):
                                          pred, label)
         chrome_record_tap("wordfire", sel, vp, good, detail, fails)
 
-    # Fold: Wordfire already scrolls at 1055 px pre-fix; +47 px stated.
-    m = page.evaluate(JS_PAGE_METRICS)
-    sh, ih = m["sh"], m["ih"]
-    good = (sh > ih) and (sh >= WORDFIRE_PAGE_PRE_FIX)
-    detail = ("wordfire %dx%d: page %d px tall, scroll %d px (+%d px growth "
-              "stated and allowed; %d px pre-fix)"
-              % (vp[0], vp[1], sh, sh - ih, WORDFIRE_GROWTH_STATED,
-                 WORDFIRE_PAGE_PRE_FIX))
-    chrome_fold("wordfire", vp, good, detail)
-    if not good:
-        fails.append(detail)
     ctx["rects"][("chrome-wordfire", vp)] = {
         "viewport": list(vp), "touch": note, "metrics": m,
         "taps_used": taps.n}
@@ -1463,6 +1467,20 @@ def chrome_simon(page, cdp, vp, taps, ctx):
     chrome_overflow(page, vp, taps, "simon", fails)
     chrome_measure(page, "simon", vp, ctx, fails)
 
+    # Fold on the load state, before any tap (61 -> 76 px stated at 320).
+    m = page.evaluate(JS_PAGE_METRICS)
+    scroll = m["sh"] - m["ih"]
+    if vp[0] == 320:
+        good = scroll <= SIMON_SCROLL_FLOOR_320
+        detail = ("simon 320x568: page %d px, scroll %d px <= %d (61 -> 76 "
+                  "stated)" % (m["sh"], scroll, SIMON_SCROLL_FLOOR_320))
+        chrome_fold("simon", vp, good, detail)
+        if not good:
+            fails.append(detail)
+    else:
+        print("FOLD-INFO simon 375x667: page %d px, scroll %d px "
+              "(contract gates 320)" % (m["sh"], scroll), flush=True)
+
     def probe():
         return page.evaluate(JS_SIMON_ACTIVE)
 
@@ -1477,18 +1495,6 @@ def chrome_simon(page, cdp, vp, taps, ctx):
             "%s active class" % diff)
         chrome_record_tap("simon", sel, vp, good, detail, fails)
 
-    m = page.evaluate(JS_PAGE_METRICS)
-    scroll = m["sh"] - m["ih"]
-    if vp[0] == 320:
-        good = scroll <= SIMON_SCROLL_FLOOR_320
-        detail = ("simon 320x568: page %d px, scroll %d px <= %d (61 -> 76 "
-                  "stated)" % (m["sh"], scroll, SIMON_SCROLL_FLOOR_320))
-        chrome_fold("simon", vp, good, detail)
-        if not good:
-            fails.append(detail)
-    else:
-        print("FOLD-INFO simon 375x667: page %d px, scroll %d px "
-              "(contract gates 320)" % (m["sh"], scroll), flush=True)
     ctx["rects"][("chrome-simon", vp)] = {
         "viewport": list(vp), "touch": note, "metrics": m,
         "taps_used": taps.n}
