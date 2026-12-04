@@ -1,0 +1,17 @@
+{
+  "game": "2048",
+  "rect": {
+    "h": 36,
+    "hidden": false,
+    "text": "Classic 4\u00d74\nHard 5\u00d75",
+    "visible": true,
+    "w": 121,
+    "x": 62.15625,
+    "y": 164.5
+  },
+  "selector": "#size",
+  "viewport": [
+    375,
+    667
+  ]
+}

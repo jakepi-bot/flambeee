@@ -1,0 +1,16 @@
+{
+  "state0": {
+    "boardTop": 187,
+    "cells": 16,
+    "cols": "repeat(4, 1fr)",
+    "rowBottom": 175,
+    "rowH": 44,
+    "size": "4"
+  },
+  "taps_used": 1,
+  "touch": "maxTouchPoints=1, has_touch=True, is_mobile=True",
+  "viewport": [
+    320,
+    568
+  ]
+}

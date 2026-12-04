@@ -1,0 +1,17 @@
+{
+  "game": "wordfire",
+  "rect": {
+    "h": 15,
+    "hidden": false,
+    "text": "Colorblind mode (shape symbols)",
+    "visible": true,
+    "w": 209.625,
+    "x": 55.1875,
+    "y": 407.234375
+  },
+  "selector": "label.colorblind-toggle",
+  "viewport": [
+    320,
+    568
+  ]
+}

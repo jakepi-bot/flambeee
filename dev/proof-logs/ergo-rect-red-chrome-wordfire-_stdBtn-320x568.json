@@ -1,0 +1,19 @@
+{
+  "anchor": "57dceae",
+  "game": "wordfire",
+  "rect": {
+    "h": 40,
+    "hidden": false,
+    "text": "Standard",
+    "visible": true,
+    "w": 88.921875,
+    "x": 109,
+    "y": 111.234375
+  },
+  "selector": "#stdBtn",
+  "touch": "maxTouchPoints=1, has_touch=True, is_mobile=True",
+  "viewport": [
+    320,
+    568
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "game": "minesweeper",
+  "rect": {
+    "h": 29,
+    "hidden": false,
+    "text": "Hard (30x16)",
+    "visible": true,
+    "w": 109.34375,
+    "x": 105.328125,
+    "y": 104
+  },
+  "selector": "button[data-diff=\"hard\"]",
+  "viewport": [
+    320,
+    568
+  ]
+}

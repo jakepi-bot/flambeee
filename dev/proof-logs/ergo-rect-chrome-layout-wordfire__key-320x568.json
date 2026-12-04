@@ -1,0 +1,15 @@
+{
+  "ceiling": "h >= 44.0 and w >= 26.0 at 320x568 (10 x 44 + 9 x 5 = 485 > 375)",
+  "class": "wordfire .key",
+  "count": 28,
+  "sample": {
+    "h": 44,
+    "visible": true,
+    "w": 26.09375
+  },
+  "selector": "#keyboard .key",
+  "viewport": [
+    320,
+    568
+  ]
+}

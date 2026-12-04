@@ -1,0 +1,17 @@
+{
+  "game": "simon",
+  "rect": {
+    "h": 29,
+    "hidden": false,
+    "text": "Easy",
+    "visible": true,
+    "w": 60.234375,
+    "x": 57.234375,
+    "y": 189
+  },
+  "selector": "button[data-diff=\"easy\"]",
+  "viewport": [
+    320,
+    568
+  ]
+}

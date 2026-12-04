@@ -1,0 +1,15 @@
+{
+  "ceiling": "h >= 44.0 and w >= 26.0 (9 x 44 + 8 x 4 = 428 > 375; issue #265 stays open, coins are the third exception)",
+  "class": "empty-hands .coin.end",
+  "count": 2,
+  "sample": {
+    "h": 52,
+    "visible": true,
+    "w": 26
+  },
+  "selector": "#row .coin.end",
+  "viewport": [
+    320,
+    568
+  ]
+}
