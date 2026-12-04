@@ -1,17 +1,17 @@
 {
   "key_rect": {
-    "h": 42,
+    "h": 44,
     "hidden": false,
     "text": "Q",
     "visible": true,
     "w": 32,
     "x": 5,
-    "y": 469.546875
+    "y": 463.546875
   },
   "overflow": {
     "iw": 375,
     "sw": 375,
-    "sy": 382
+    "sy": 435
   },
   "viewport": [
     375,

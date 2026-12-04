@@ -13,7 +13,15 @@
     "sw": 320,
     "sy": 0
   },
-  "pushBtn": null,
+  "pushBtn": {
+    "h": 44,
+    "hidden": false,
+    "text": "PUSH",
+    "visible": true,
+    "w": 262,
+    "x": 29,
+    "y": 264
+  },
   "sea": {
     "h": 34,
     "hidden": false,
@@ -28,5 +36,14 @@
     320,
     568
   ],
-  "visible_buttons": []
+  "visible_buttons": [
+    {
+      "h": 44,
+      "id": "pushBtn",
+      "text": "PUSH",
+      "w": 262,
+      "x": 29,
+      "y": 264
+    }
+  ]
 }

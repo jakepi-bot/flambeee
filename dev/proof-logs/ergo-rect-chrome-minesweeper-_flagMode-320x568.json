@@ -1,13 +1,13 @@
 {
   "game": "minesweeper",
   "rect": {
-    "h": 29,
+    "h": 44,
     "hidden": false,
     "text": "\ud83d\udea9 Flag Mode: OFF",
     "visible": true,
     "w": 142.9375,
     "x": 88.53125,
-    "y": 145
+    "y": 175
   },
   "selector": "#flagMode",
   "viewport": [
