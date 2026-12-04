@@ -1,32 +1,32 @@
 [
   {
-    "audience": "Players who want a five-minute session with no install.",
-    "core_mechanic": "One polished mechanic, instant load, browser only.",
-    "monetization": "Free with optional support links.",
-    "retrieved_at": "2026-12-03T07:12:10Z",
-    "source_domain": "dinogame.gg",
-    "source_url": "https://dinogame.gg/blog/browser-game-renaissance-2026",
-    "title": "The 2026 browser renaissance and the single-mechanic format",
-    "why_hot": "A 2026 structural read: five growing categories and one clear format winner, single-mechanic browser games. It argues the browser is now a primary platform, which is the bet Flambeee already makes, and names the daily puzzle as the strongest browser-native shape."
+    "audience": "Desktop browser players who expect console-like presentation without a download.",
+    "core_mechanic": "3D action under a strong single visual identity (ink wash), plus familiar shooter and driving frames tuned for five-minute sessions.",
+    "monetization": "Free, portal-hosted on CrazyGames and Poki.",
+    "retrieved_at": "2026-12-04T07:15:37Z",
+    "source_domain": "gamebrief.net",
+    "source_url": "https://www.gamebrief.net/blog/best-new-browser-games-november-2026",
+    "title": "The November portal picks: ink-wash 3D brawler, solo tactical FPS, open-world driving",
+    "why_hot": "A mainstream browser portal's November list runs on real production values: a 3D ink-wash ninja brawler at 9.4 with 611 likes, a round-based tactical FPS played against bots, and an open-world off-road driver. All free, all instant, no install."
   },
   {
-    "audience": "Short-session players who retry on impulse.",
-    "core_mechanic": "One physics rule, readable failure, sub-second restart.",
-    "monetization": "Free browser portals.",
-    "retrieved_at": "2026-12-03T07:12:10Z",
-    "source_domain": "eovant.com",
-    "source_url": "https://eovant.com/news/viral-browser-physics-games-spotlight-2026",
-    "title": "Short restart loops as the viral physics pattern",
-    "why_hot": "A 2026 pattern claim that transfers to any genre: failure must be readable and restart must be instant. It gives a testable rule for our end states, which currently range from a retry button to a score screen."
+    "audience": "Daily-puzzle players and school-age competitive trivia crowds.",
+    "core_mechanic": "Same prompts worldwide once a day, scored by answer rarity rather than correctness, with a familiarity database plus manual review pricing each answer from 10 to 100",
+    "monetization": "Free browser game, no account.",
+    "retrieved_at": "2026-12-04T07:15:37Z",
+    "source_domain": "interfacewire.com",
+    "source_url": "https://interfacewire.com/articles/krillion-the-daily-trivia-game-rewarding-the-rarest-answer-not-the-right-one",
+    "title": "Rarity scoring: the rarest correct answer wins, seven prompts a day",
+    "why_hot": "Launched July 18 by a solo developer and called 2026's most viral game: seven daily prompts, 25-second answers, 10 points for the obvious answer and 100 for the one-in-a-krillion one, mapped to 7,000 meters of depth."
   },
   {
-    "audience": "Sports and casual fans arriving from a shared link.",
-    "core_mechanic": "One-sentence loop with instant visual and audio feedback and a visible short-term goal.",
-    "monetization": "Free browser play, sponsorship and ads.",
-    "retrieved_at": "2026-12-03T07:12:10Z",
-    "source_domain": "frvr.com",
-    "source_url": "https://frvr.com/blog/nuspeko-vladeta-marinkovic-reveals-secret-to-making-viral-browser-games",
-    "title": "Viral browser game ingredients from a football game CEO",
-    "why_hot": "A 2026 practitioner interview naming the exact ingredients: clear short-term goals, tight feedback loops, instant feedback, just-right difficulty ramp. It is a checklist we can test our twelve games against rather than another genre to copy."
+    "audience": "Short-attention browser players arriving from a social post.",
+    "core_mechanic": "One idea per page, one screen, no install: the constraint is a single-file game with a legible hook.",
+    "monetization": "Free, creator distribution.",
+    "retrieved_at": "2026-12-04T07:15:37Z",
+    "source_domain": "neongamewall.com",
+    "source_url": "https://neongamewall.com/news/kevin-ngo-browser-games-brushwild-voidlight",
+    "title": "Twelve browser games in 18 days, one of them 96 kilobytes",
+    "why_hot": "A solo creator shipped twelve browser games in 18 days and the posts pulled about 1.7 million views; four are a single web page, one a 165 KB dungeon crawler. Tiny scope is the format, not a limitation."
   }
 ]
