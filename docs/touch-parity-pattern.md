@@ -140,11 +140,59 @@ shipped formula gives floor((284 - 12 - 16) / 9) = floor(256 / 9) = 28,
 measured 28. Medium (16 columns) clamps to MIN_CELL 18 px and scrolls
 inside `.board-scroll` while the page keeps zero overflow.
 
-Chrome backlog, measured and left for a future chrome day (never a fail
-gate): Wordfire Standard/Hard 40 h, Daily/Practice 30 h, colorblind
-checkbox 13x13; Minesweeper difficulty 29 h, Flag Mode 29 h, Reset
-46x33; Simon difficulty 29 h; 2048 size select 36 h; EMPTY HANDS coin
-end buttons 26x52 (tied to open #265).
+Chrome day outcome (Session 81, Stories 194 and 196): the fourteen
+declared chrome controls on four pages (Wordfire, Minesweeper, Simon,
+2048) now measure a 44 px short axis with widths byte-identical, proven
+in Chromium touch contexts at 375x667 and 320x568 (identical at both),
+heights raised with min-height only. EMPTY HANDS is untouched (zero
+website bytes); its coin end buttons stay 26x52 as the third
+layout-bound exception, open under #265, not a quiet pass. The claim is
+the declared set, never "every control".
+
+Pre to post rects (CSS px, getBoundingClientRect, same at both
+viewports):
+
+| Control | Pre | Post | Delta h |
+|---|---|---|---|
+| Wordfire `#stdBtn` | 88.9x40 | 88.9x44 | +4 |
+| Wordfire `#hardBtn` | 59.5x40 | 59.5x44 | +4 |
+| Wordfire `#dailyBtn` | 68.4x30 | 68.4x44 | +14 |
+| Wordfire `#practiceBtn` | 86x30 | 86x44 | +14 |
+| Wordfire `label.colorblind-toggle` | 209.6x15 | 209.6x44 | +29 (label is the tap surface, inner input stays 13x13) |
+| Minesweeper `button[data-diff="easy"]` | 95x29 | 95x44 | +15 |
+| Minesweeper `button[data-diff="medium"]` | 128.2x29 | 128.2x44 | +15 |
+| Minesweeper `button[data-diff="hard"]` | 109.3x29 | 109.3x44 | +15 |
+| Minesweeper `#flagMode` | 142.9x29 | 142.9x44 | +15 |
+| Minesweeper `#resetBtn` | 46x33 | 46x44 | +11 |
+| Simon `button[data-diff="easy"]` | 60.2x29 | 60.2x44 | +15 |
+| Simon `button[data-diff="classic"]` | 73.8x29 | 73.8x44 | +15 |
+| Simon `button[data-diff="hard"]` | 59.5x29 | 59.5x44 | +15 |
+| 2048 `#size` | 121x36 | 121x44 | +8 (centred in the unchanged 44 px row, board top unmoved) |
+
+LAYOUT-BOUND exceptions, three rows, ceilings and arithmetic, zero CSS
+change. The harness enumerates the declared set, so these three classes
+are never claimed as 44:
+
+| Class | Measured ceiling | Arithmetic |
+|---|---|---|
+| Wordfire `.key` letters / `.key.wide` | 32x44 / 52.7x44 at 375, 26.1x44 / 38.2x44 at 320 | `10 x 44 + 9 x 5 = 485 > 375` |
+| Minesweeper `.cell` | 34x34 square at 375, 28x28 square at 320 | `9 x 44 = 396 > 375`; at 320 `floor((284 - 12 - 16) / 9) = 28` |
+| EMPTY HANDS `.coin.end` | 26x52, open under #265, not a quiet pass | `9 x 44 + 8 x 4 = 428 > 375` |
+
+Fold and overflow after the pass: Minesweeper 320 board bottom 564 of
+568 by contract arithmetic (508 + 56), measured 562 of 568 as the
+cell-grid extent (growth 54 px, 12 px margins and 6 px gaps
+byte-identical); 2048 control row unchanged at 44 with the board top
+unmoved; Simon 320 scroll 61 to 76 (page 629 to 644); Wordfire 1055 to
+1102 (+47), already scrolling with no fold promise broken; zero
+horizontal overflow on all five measured pages at both viewports
+(`scrollWidth == innerWidth`). `CACHE_VERSION` is 43 (was 42) and
+`PRECACHE_URLS` is unchanged at 25 entries.
+
+Enumeration rule: the harness enumerates the declared set (the fourteen
+selectors in code in `dev/ergonomics-proof.py`), so the release claim is
+whatever the harness measures. The harness reads the shipped tree, never
+this doc; a doc typo must never red a green game.
 
 Future-resize rule: 44 on both axes where the grid allows, 44 on the
 short axis plus layout-max on the long axis otherwise; never shrink gaps
