@@ -1,0 +1,180 @@
+Story 192/195 ergonomics + chrome proof harness [python: /home/jake/.hermes/flambeee/.venv/bin/python]
+mode: ergo + chrome
+red anchor: 57dceae; viewports: 375x667, 320x568 touch
+chrome set: 14 declared controls across 2048, empty-hands, minesweeper, simon, wordfire
+chrome controls: wordfire #stdBtn; wordfire #hardBtn; wordfire #dailyBtn; wordfire #practiceBtn; wordfire label.colorblind-toggle; minesweeper button[data-diff="easy"]; minesweeper button[data-diff="medium"]; minesweeper button[data-diff="hard"]; minesweeper #flagMode; minesweeper #resetBtn; simon button[data-diff="easy"]; simon button[data-diff="classic"]; simon button[data-diff="hard"]; 2048 #size
+chrome tap budgets: 2048 3/page, empty-hands 2/page, minesweeper 9/page, simon 6/page, wordfire 8/page
+tap budgets: 2048 4, afterglow 4, cinder 5, echo-rounds 0, empty-hands 0, lightfare 0, minesweeper 5, saltline 3, simon 0, trace 0, typewreck 4, wordfire 6
+touch veracity: real touchscreen.tap or CDP Input.dispatchTouchEvent only; page.mouse never used; maxTouchPoints > 0 asserted per context
+
+serve root: /home/jake/.hermes/flambeee/wt/s81-green/website
+server: http://127.0.0.1:8799 (port 8799)
+
+OVERFLOW-CLEAR 2048 375x667 scrollWidth == viewport width (375)
+TRUE-44 2048 #size 121.0x44.0 short axis 44.0 >= 44.0 at 375x667
+FOLD-INFO 2048 375x667: control row 44, board top 216.5 (contract gates 320)
+TAP-OK #size tap + change 4 -> 5: board geometry repeat(5, 1fr) cells 16 -> 25 cells, row 44.0 == 44.0, board top 216.5 unmoved
+CHECK chrome-2048-375x667: PASS chrome checks green; taps_used=1/3; maxTouchPoints=1, has_touch=True, is_mobile=True
+OVERFLOW-CLEAR 2048 320x568 scrollWidth == viewport width (320)
+TRUE-44 2048 #size 121.0x44.0 short axis 44.0 >= 44.0 at 320x568
+FOLD-OK 2048 320x568: control row 44.0 == 44.0, board top 187.0 (row bottom 175.0 + 12 margin, unmoved)
+TAP-OK #size tap + change 4 -> 5: board geometry repeat(5, 1fr) cells 16 -> 25 cells, row 44.0 == 44.0, board top 187.0 unmoved
+CHECK chrome-2048-320x568: PASS chrome checks green; taps_used=1/3; maxTouchPoints=1, has_touch=True, is_mobile=True
+OVERFLOW-CLEAR empty-hands 375x667 scrollWidth == viewport width (375)
+LAYOUT-BOUND empty-hands .coin.end 26.0x52.0 at 375x667 (h >= 44.0 and w >= 26.0 (9 x 44 + 8 x 4 = 428 > 375; issue #265 stays open, coins are the third exception))
+CHECK chrome-empty-hands-375x667: PASS chrome checks green; taps_used=0/2; maxTouchPoints=1, has_touch=True, is_mobile=True
+OVERFLOW-CLEAR empty-hands 320x568 scrollWidth == viewport width (320)
+LAYOUT-BOUND empty-hands .coin.end 26.0x52.0 at 320x568 (h >= 44.0 and w >= 26.0 (9 x 44 + 8 x 4 = 428 > 375; issue #265 stays open, coins are the third exception))
+CHECK chrome-empty-hands-320x568: PASS chrome checks green; taps_used=0/2; maxTouchPoints=1, has_touch=True, is_mobile=True
+OVERFLOW-CLEAR minesweeper 375x667 scrollWidth == viewport width (375)
+TRUE-44 minesweeper button[data-diff="easy"] 95.0x44.0 short axis 44.0 >= 44.0 at 375x667
+TRUE-44 minesweeper button[data-diff="medium"] 128.2x44.0 short axis 44.0 >= 44.0 at 375x667
+TRUE-44 minesweeper button[data-diff="hard"] 109.3x44.0 short axis 44.0 >= 44.0 at 375x667
+TRUE-44 minesweeper #flagMode 142.9x44.0 short axis 44.0 >= 44.0 at 375x667
+TRUE-44 minesweeper #resetBtn 46.0x44.0 short axis 44.0 >= 44.0 at 375x667
+LAYOUT-BOUND minesweeper .cell 34.0x34.0 at 375x667 (square |w-h| <= 1.0 and side >= 34.0 at 375x667 (9 x 44 = 396 > 375))
+FOLD-INFO minesweeper 375x667: board content bottom 566.0 <= 667 (top 244.0; 508 -> 564 stated at 320)
+TAP-OK clock setup: 1 tap(s), timer 1 (want a running clock)
+TAP-OK Reset tap: clock 1 -> 0, holds 0 after 1.3 s (want 0 then 0)
+TAP-OK medium difficulty (256 cells): state {"cells": 256, "flag": "\ud83d\udea9 Flag Mode: OFF", "timer": "0"} after 1 tap(s)
+TAP-OK hard difficulty (480 cells): state {"cells": 480, "flag": "\ud83d\udea9 Flag Mode: OFF", "timer": "0"} after 1 tap(s)
+TAP-OK easy difficulty (81 cells): state {"cells": 81, "flag": "\ud83d\udea9 Flag Mode: OFF", "timer": "0"} after 1 tap(s)
+TAP-OK Flag Mode text OFF -> ON: state {"cells": 81, "flag": "\ud83d\udea9 Flag Mode: ON", "timer": "0"} after 1 tap(s)
+CHECK chrome-minesweeper-375x667: PASS chrome checks green; taps_used=6/9; maxTouchPoints=1, has_touch=True, is_mobile=True
+OVERFLOW-CLEAR minesweeper 320x568 scrollWidth == viewport width (320)
+TRUE-44 minesweeper button[data-diff="easy"] 95.0x44.0 short axis 44.0 >= 44.0 at 320x568
+TRUE-44 minesweeper button[data-diff="medium"] 128.2x44.0 short axis 44.0 >= 44.0 at 320x568
+TRUE-44 minesweeper button[data-diff="hard"] 109.3x44.0 short axis 44.0 >= 44.0 at 320x568
+TRUE-44 minesweeper #flagMode 142.9x44.0 short axis 44.0 >= 44.0 at 320x568
+TRUE-44 minesweeper #resetBtn 46.0x44.0 short axis 44.0 >= 44.0 at 320x568
+LAYOUT-BOUND minesweeper .cell 28.0x28.0 at 320x568 (square |w-h| <= 1.0 and side >= 28.0 at 320x568 (9 x 44 = 396 > 375 and floor((284 - 12 - 16) / 9) = 28))
+FOLD-OK minesweeper 320x568: board content bottom 562.0 <= 568 (top 294.0; 508 -> 564 stated at 320)
+TAP-OK clock setup: 1 tap(s), timer 1 (want a running clock)
+TAP-OK Reset tap: clock 1 -> 0, holds 0 after 1.3 s (want 0 then 0)
+TAP-OK medium difficulty (256 cells): state {"cells": 256, "flag": "\ud83d\udea9 Flag Mode: OFF", "timer": "0"} after 1 tap(s)
+TAP-OK hard difficulty (480 cells): state {"cells": 480, "flag": "\ud83d\udea9 Flag Mode: OFF", "timer": "0"} after 1 tap(s)
+TAP-OK easy difficulty (81 cells): state {"cells": 81, "flag": "\ud83d\udea9 Flag Mode: OFF", "timer": "0"} after 1 tap(s)
+TAP-OK Flag Mode text OFF -> ON: state {"cells": 81, "flag": "\ud83d\udea9 Flag Mode: ON", "timer": "0"} after 1 tap(s)
+CHECK chrome-minesweeper-320x568: PASS chrome checks green; taps_used=6/9; maxTouchPoints=1, has_touch=True, is_mobile=True
+OVERFLOW-CLEAR simon 375x667 scrollWidth == viewport width (375)
+TRUE-44 simon button[data-diff="easy"] 60.2x44.0 short axis 44.0 >= 44.0 at 375x667
+TRUE-44 simon button[data-diff="classic"] 73.8x44.0 short axis 44.0 >= 44.0 at 375x667
+TRUE-44 simon button[data-diff="hard"] 59.5x44.0 short axis 44.0 >= 44.0 at 375x667
+FOLD-INFO simon 375x667: page 667 px, scroll 0 px (contract gates 320)
+TAP-OK easy active class: state {"classic": false, "easy": true, "hard": false} after 1 tap(s)
+TAP-OK hard active class: state {"classic": false, "easy": false, "hard": true} after 1 tap(s)
+TAP-OK classic active class: state {"classic": true, "easy": false, "hard": false} after 1 tap(s)
+CHECK chrome-simon-375x667: PASS chrome checks green; taps_used=3/6; maxTouchPoints=1, has_touch=True, is_mobile=True
+OVERFLOW-CLEAR simon 320x568 scrollWidth == viewport width (320)
+TRUE-44 simon button[data-diff="easy"] 60.2x44.0 short axis 44.0 >= 44.0 at 320x568
+TRUE-44 simon button[data-diff="classic"] 73.8x44.0 short axis 44.0 >= 44.0 at 320x568
+TRUE-44 simon button[data-diff="hard"] 59.5x44.0 short axis 44.0 >= 44.0 at 320x568
+FOLD-OK simon 320x568: page 644 px, scroll 76 px <= 76 (61 -> 76 stated)
+TAP-OK easy active class: state {"classic": false, "easy": true, "hard": false} after 1 tap(s)
+TAP-OK hard active class: state {"classic": false, "easy": false, "hard": true} after 1 tap(s)
+TAP-OK classic active class: state {"classic": true, "easy": false, "hard": false} after 1 tap(s)
+CHECK chrome-simon-320x568: PASS chrome checks green; taps_used=3/6; maxTouchPoints=1, has_touch=True, is_mobile=True
+OVERFLOW-CLEAR wordfire 375x667 scrollWidth == viewport width (375)
+TRUE-44 wordfire #stdBtn 88.9x44.0 short axis 44.0 >= 44.0 at 375x667
+TRUE-44 wordfire #hardBtn 59.5x44.0 short axis 44.0 >= 44.0 at 375x667
+TRUE-44 wordfire #dailyBtn 68.4x44.0 short axis 44.0 >= 44.0 at 375x667
+TRUE-44 wordfire #practiceBtn 86.0x44.0 short axis 44.0 >= 44.0 at 375x667
+TRUE-44 wordfire label.colorblind-toggle 209.6x44.0 short axis 44.0 >= 44.0 at 375x667
+LAYOUT-BOUND wordfire .key 32.0x44.0 at 375x667 (h >= 44.0 and w >= 32.0 at 375x667 (10 x 44 + 9 x 5 = 485 > 375))
+FOLD-OK wordfire 375x667: page 1102 px tall, scroll 435 px (+47 px growth stated and allowed; 1055 px pre-fix)
+TAP-OK Hard mode: state {"cb": false, "cbBody": false, "daily": true, "dist": "Your record (Hard)", "hard": true, "practice": false, "std": false} after 1 tap(s)
+TAP-OK Standard mode: state {"cb": false, "cbBody": false, "daily": true, "dist": "Your record", "hard": false, "practice": false, "std": true} after 1 tap(s)
+TAP-OK Practice mode: state {"cb": false, "cbBody": false, "daily": false, "dist": "Your record", "hard": false, "practice": true, "std": true} after 1 tap(s)
+TAP-OK Daily mode: state {"cb": false, "cbBody": false, "daily": true, "dist": "Your record", "hard": false, "practice": false, "std": true} after 1 tap(s)
+TAP-OK colorblind checkbox: state {"cb": true, "cbBody": true, "daily": true, "dist": "Your record", "hard": false, "practice": false, "std": true} after 1 tap(s)
+CHECK chrome-wordfire-375x667: PASS chrome checks green; taps_used=5/8; maxTouchPoints=1, has_touch=True, is_mobile=True
+OVERFLOW-CLEAR wordfire 320x568 scrollWidth == viewport width (320)
+TRUE-44 wordfire #stdBtn 88.9x44.0 short axis 44.0 >= 44.0 at 320x568
+TRUE-44 wordfire #hardBtn 59.5x44.0 short axis 44.0 >= 44.0 at 320x568
+TRUE-44 wordfire #dailyBtn 68.4x44.0 short axis 44.0 >= 44.0 at 320x568
+TRUE-44 wordfire #practiceBtn 86.0x44.0 short axis 44.0 >= 44.0 at 320x568
+TRUE-44 wordfire label.colorblind-toggle 209.6x44.0 short axis 44.0 >= 44.0 at 320x568
+LAYOUT-BOUND wordfire .key 26.1x44.0 at 320x568 (h >= 44.0 and w >= 26.0 at 320x568 (10 x 44 + 9 x 5 = 485 > 375))
+FOLD-OK wordfire 320x568: page 1102 px tall, scroll 534 px (+47 px growth stated and allowed; 1055 px pre-fix)
+TAP-OK Hard mode: state {"cb": false, "cbBody": false, "daily": true, "dist": "Your record (Hard)", "hard": true, "practice": false, "std": false} after 1 tap(s)
+TAP-OK Standard mode: state {"cb": false, "cbBody": false, "daily": true, "dist": "Your record", "hard": false, "practice": false, "std": true} after 1 tap(s)
+TAP-OK Practice mode: state {"cb": false, "cbBody": false, "daily": false, "dist": "Your record", "hard": false, "practice": true, "std": true} after 1 tap(s)
+TAP-OK Daily mode: state {"cb": false, "cbBody": false, "daily": true, "dist": "Your record", "hard": false, "practice": false, "std": true} after 1 tap(s)
+TAP-OK colorblind checkbox: state {"cb": true, "cbBody": true, "daily": true, "dist": "Your record", "hard": false, "practice": false, "std": true} after 1 tap(s)
+CHECK chrome-wordfire-320x568: PASS chrome checks green; taps_used=5/8; maxTouchPoints=1, has_touch=True, is_mobile=True
+NOT-A-CONTROL 2048 #grid .cell 70.8x63.8 (decorative surface, never a tap target)
+PASS 2048 #restart 97.6x44.0
+CHECK ergo-2048-375x667: PASS PASS 2048 #restart 97.6x44.0 >= 44x44; New Game tap changed board; no overflow; taps_used=1/4; maxTouchPoints=1, has_touch=True, is_mobile=True
+NOT-A-CONTROL 2048 #grid .cell 57.0x71.0 (decorative surface, never a tap target)
+PASS 2048 #restart 97.6x44.0
+CHECK ergo-2048-320x568: PASS PASS 2048 #restart 97.6x44.0 >= 44x44; New Game tap changed board; no overflow; taps_used=1/4; maxTouchPoints=1, has_touch=True, is_mobile=True
+PASS afterglow #btn-start 70.1x44.0
+CHECK ergo-afterglow-375x667: PASS PASS Afterglow #btn-start 70.1x44.0 >= 44x44; tap left TITLE; no overflow; taps_used=1/4; maxTouchPoints=1, has_touch=True, is_mobile=True
+PASS afterglow #btn-start 70.1x44.0
+CHECK ergo-afterglow-320x568: PASS PASS Afterglow #btn-start 70.1x44.0 >= 44x44; tap left TITLE; no overflow; taps_used=1/4; maxTouchPoints=1, has_touch=True, is_mobile=True
+PASS cinder #promptInput 334.6x44.0
+CHECK ergo-cinder-375x667: PASS PASS Cinder #promptInput 334.6x44.0 >= 44x44; typed string shown; Enter rendered 9 rows; row tap advanced; no overflow; taps_used=1/5; maxTouchPoints=1, has_touch=True, is_mobile=True
+PASS cinder #promptInput 279.6x44.0
+CHECK ergo-cinder-320x568: PASS PASS Cinder #promptInput 279.6x44.0 >= 44x44; typed string shown; Enter rendered 9 rows; row tap advanced; no overflow; taps_used=1/5; maxTouchPoints=1, has_touch=True, is_mobile=True
+NOT-A-CONTROL echo-rounds decorative surfaces absent-or-hidden (classified, never failed)
+PASS echo-rounds recorded (PASS echo-rounds recorded controls (#touchStartBtn 197.0x48.0, #touchFireBtn 144.0x48.0))
+CHECK ergo-echo-rounds-375x667: PASS PASS echo-rounds recorded controls (#touchStartBtn 197.0x48.0, #touchFireBtn 144.0x48.0); no overflow; taps_used=0; maxTouchPoints=1, has_touch=True, is_mobile=True
+NOT-A-CONTROL echo-rounds decorative surfaces absent-or-hidden (classified, never failed)
+PASS echo-rounds recorded (PASS echo-rounds recorded controls (#touchStartBtn 170.0x48.0, #touchFireBtn 116.0x48.0))
+CHECK ergo-echo-rounds-320x568: PASS PASS echo-rounds recorded controls (#touchStartBtn 170.0x48.0, #touchFireBtn 116.0x48.0); no overflow; taps_used=0; maxTouchPoints=1, has_touch=True, is_mobile=True
+NOT-A-CONTROL empty-hands #row .coin.end 26.0x52.0 (decorative surface, never a tap target)
+PASS empty-hands recorded (PASS empty-hands recorded controls (#startBtn 317.0x44.0))
+CHECK ergo-empty-hands-375x667: PASS PASS empty-hands recorded controls (#startBtn 317.0x44.0); no overflow; taps_used=0; maxTouchPoints=1, has_touch=True, is_mobile=True
+NOT-A-CONTROL empty-hands #row .coin.end 26.0x52.0 (decorative surface, never a tap target)
+PASS empty-hands recorded (PASS empty-hands recorded controls (#startBtn 262.0x44.0))
+CHECK ergo-empty-hands-320x568: PASS PASS empty-hands recorded controls (#startBtn 262.0x44.0); no overflow; taps_used=0; maxTouchPoints=1, has_touch=True, is_mobile=True
+NOT-A-CONTROL lightfare decorative surfaces absent-or-hidden (classified, never failed)
+PASS lightfare recorded (PASS lightfare recorded controls (#startBtn 333.0x44.0, #btnRight 48.0x48.0, #btnLook 110.0x44.0))
+CHECK ergo-lightfare-375x667: PASS PASS lightfare recorded controls (#startBtn 333.0x44.0, #btnRight 48.0x48.0, #btnLook 110.0x44.0); no overflow; taps_used=0; maxTouchPoints=1, has_touch=True, is_mobile=True
+NOT-A-CONTROL lightfare decorative surfaces absent-or-hidden (classified, never failed)
+PASS lightfare recorded (PASS lightfare recorded controls (#startBtn 278.0x44.0, #btnRight 48.0x48.0, #btnLook 110.0x44.0))
+CHECK ergo-lightfare-320x568: PASS PASS lightfare recorded controls (#startBtn 278.0x44.0, #btnRight 48.0x48.0, #btnLook 110.0x44.0); no overflow; taps_used=0; maxTouchPoints=1, has_touch=True, is_mobile=True
+LAYOUT-BOUND minesweeper 34.0x34.0 at 375x667
+CHECK ergo-minesweeper-375x667: LAYOUT-BOUND LAYOUT-BOUND 34.0x34.0 (square, side >= 34.0); tap revealed 22; long-press flagged 1; no overflow; taps_used=3/5; maxTouchPoints=1, has_touch=True, is_mobile=True
+LAYOUT-BOUND minesweeper 28.0x28.0 at 320x568
+CHECK ergo-minesweeper-320x568: LAYOUT-BOUND LAYOUT-BOUND 28.0x28.0 (square, side >= 28.0); tap revealed 49; long-press flagged 1; no overflow; taps_used=3/5; maxTouchPoints=1, has_touch=True, is_mobile=True
+NOT-A-CONTROL saltline #sea .cell 35.4x34.0 (decorative surface, never a tap target)
+PASS saltline #startBtn 131.8x44.0
+CHECK ergo-saltline-375x667: PASS PASS SALTLINE #startBtn 131.8x44.0 >= 44x44; tap entered RUN; no overflow; taps_used=1/3; maxTouchPoints=1, has_touch=True, is_mobile=True
+NOT-A-CONTROL saltline #sea .cell 29.3x34.0 (decorative surface, never a tap target)
+PASS saltline #startBtn 131.8x44.0
+CHECK ergo-saltline-320x568: PASS PASS SALTLINE #startBtn 131.8x44.0 >= 44x44; tap entered RUN; no overflow; taps_used=1/3; maxTouchPoints=1, has_touch=True, is_mobile=True
+NOT-A-CONTROL simon decorative surfaces absent-or-hidden (classified, never failed)
+PASS simon recorded (PASS simon recorded controls (#startBtn 143.8x44.0, .pad 100.0x100.0))
+CHECK ergo-simon-375x667: PASS PASS simon recorded controls (#startBtn 143.8x44.0, .pad 100.0x100.0); no overflow; taps_used=0; maxTouchPoints=1, has_touch=True, is_mobile=True
+NOT-A-CONTROL simon decorative surfaces absent-or-hidden (classified, never failed)
+PASS simon recorded (PASS simon recorded controls (#startBtn 143.8x44.0, .pad 100.0x100.0))
+CHECK ergo-simon-320x568: PASS PASS simon recorded controls (#startBtn 143.8x44.0, .pad 100.0x100.0); no overflow; taps_used=0; maxTouchPoints=1, has_touch=True, is_mobile=True
+NOT-A-CONTROL trace decorative surfaces absent-or-hidden (classified, never failed)
+PASS trace recorded (PASS trace recorded controls (5 visible buttons, min 58.0x58.0))
+CHECK ergo-trace-375x667: PASS PASS trace recorded controls (5 visible buttons, min 58.0x58.0); no overflow; taps_used=0; maxTouchPoints=1, has_touch=True, is_mobile=True
+NOT-A-CONTROL trace decorative surfaces absent-or-hidden (classified, never failed)
+PASS trace recorded (PASS trace recorded controls (5 visible buttons, min 58.0x58.0))
+CHECK ergo-trace-320x568: PASS PASS trace recorded controls (5 visible buttons, min 58.0x58.0); no overflow; taps_used=0; maxTouchPoints=1, has_touch=True, is_mobile=True
+PASS typewreck #startBtn 148.7x44.0
+CHECK ergo-typewreck-375x667: PASS PASS Typewreck #startBtn 148.7x44.0 >= 44x44; left setup (AIM); shotsFired=1; no overflow; taps_used=3/4; maxTouchPoints=1, has_touch=True, is_mobile=True
+PASS typewreck #startBtn 148.7x44.0
+CHECK ergo-typewreck-320x568: PASS PASS Typewreck #startBtn 148.7x44.0 >= 44x44; left setup (AIM); shotsFired=1; no overflow; taps_used=3/4; maxTouchPoints=1, has_touch=True, is_mobile=True
+LAYOUT-BOUND wordfire 32.0x44.0 (wide 52.7x44.0) at 375x667
+CHECK ergo-wordfire-375x667: LAYOUT-BOUND LAYOUT-BOUND 32.0x44.0 (letter 32.0x44.0, wide 52.7x44.0); key taps filled 3 tiles; no overflow; taps_used=3/6; maxTouchPoints=1, has_touch=True, is_mobile=True
+LAYOUT-BOUND wordfire 26.1x44.0 (wide 38.2x44.0) at 320x568
+CHECK ergo-wordfire-320x568: LAYOUT-BOUND LAYOUT-BOUND 26.1x44.0 (letter 26.1x44.0, wide 38.2x44.0); key taps filled 3 tiles; no overflow; taps_used=3/6; maxTouchPoints=1, has_touch=True, is_mobile=True
+server released on port 8799
+
+103/113 checks passed, 10 layout-bound, 0 failed, 0 skipped (wall 58s of 300 s)
+CHROME TRUE-44: 14/14 declared controls at both viewports (28/28 measurements, floor 44.0 px short axis)
+CHROME LAYOUT-BOUND: 3/3 classes inside their ceilings at both viewports (6/6 measurements); EMPTY HANDS .coin.end names #265
+CHROME OVERFLOW: 5/5 measured pages at both viewports (10/10, documentElement.scrollWidth == viewport width)
+CHROME TAP/STATE: 14/14 declared controls at both viewports (28/28 real touch taps with state assertions)
+CHROME FOLD PASS: 2048 320x568: control row 44.0 == 44.0, board top 187.0 (row bottom 175.0 + 12 margin, unmoved)
+CHROME FOLD PASS: minesweeper 320x568: board content bottom 562.0 <= 568 (top 294.0; 508 -> 564 stated at 320)
+CHROME FOLD PASS: simon 320x568: page 644 px, scroll 76 px <= 76 (61 -> 76 stated)
+CHROME FOLD PASS: wordfire 375x667: page 1102 px tall, scroll 435 px (+47 px growth stated and allowed; 1055 px pre-fix)
+CHROME FOLD PASS: wordfire 320x568: page 1102 px tall, scroll 534 px (+47 px growth stated and allowed; 1055 px pre-fix)
+STORY192 ERGO: PASS (103 checks, 10 layout-bound)
+RESULT: PASS (exit 0)

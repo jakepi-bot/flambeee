@@ -1,0 +1,3 @@
+FATAL: Playwright is not installed; cannot drive a real browser. No probes ran.
+probes: 0 ran, 0 passed
+RESULT: SKIP (exit 3)

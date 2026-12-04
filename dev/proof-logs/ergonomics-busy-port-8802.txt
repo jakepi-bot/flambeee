@@ -1,0 +1,11 @@
+Story 192/195 ergonomics + chrome proof harness [python: /home/jake/.hermes/flambeee/.venv/bin/python]
+mode: ergo + chrome
+red anchor: 57dceae; viewports: 375x667, 320x568 touch
+chrome set: 14 declared controls across 2048, empty-hands, minesweeper, simon, wordfire
+chrome controls: wordfire #stdBtn; wordfire #hardBtn; wordfire #dailyBtn; wordfire #practiceBtn; wordfire label.colorblind-toggle; minesweeper button[data-diff="easy"]; minesweeper button[data-diff="medium"]; minesweeper button[data-diff="hard"]; minesweeper #flagMode; minesweeper #resetBtn; simon button[data-diff="easy"]; simon button[data-diff="classic"]; simon button[data-diff="hard"]; 2048 #size
+chrome tap budgets: 2048 3/page, empty-hands 2/page, minesweeper 9/page, simon 6/page, wordfire 8/page
+tap budgets: 2048 4, afterglow 4, cinder 5, echo-rounds 0, empty-hands 0, lightfare 0, minesweeper 5, saltline 3, simon 0, trace 0, typewreck 4, wordfire 6
+touch veracity: real touchscreen.tap or CDP Input.dispatchTouchEvent only; page.mouse never used; maxTouchPoints > 0 asserted per context
+
+CHECK port-bind: FAIL preferred port 8802 is held by a stranger process ([Errno 98] Address already in use); refusing, spawning nothing, killing nothing
+RESULT: FAIL (exit 1)
