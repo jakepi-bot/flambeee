@@ -2184,7 +2184,8 @@ def run_red(repo, anchor, browser, base, selected):
         for vp in VP_MAIN:
             name = "red-%s-%s" % (game, vp)
             if (game, vp) not in selected:
-                skip(name, "filter flags")
+                print("SKIPPED: %s-%s (reason: filter flags)" % (game, vp),
+                      flush=True)
                 continue
             if game == "wordfire":
                 leg_wordfire(browser, base, vp, "red")
@@ -2437,6 +2438,11 @@ def main(argv=None):
     fails = [c for c in CHECKS if not c[1]]
     passes = [c for c in CHECKS if c[1]]
     wall = time.time() - t0
+    for n, p, d in CHECKS:
+        print("CHECK %s: %s (exit %d)%s"
+              % (n, "PASS" if p else "FAIL", 0 if p else 1,
+                 " " + d if d else ""), flush=True)
+    # SKIPPED lines were printed the moment each skip was recorded.
     print("%d/%d checks passed, %d failed, %d skipped (wall %.0fs of %d s)"
           % (len(passes), len(CHECKS), len(fails), len(SKIPS), wall,
              RUN_BUDGET_S), flush=True)
