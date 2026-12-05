@@ -1,32 +1,32 @@
 [
   {
-    "audience": "Desktop browser players who expect console-like presentation without a download.",
-    "core_mechanic": "3D action under a strong single visual identity (ink wash), plus familiar shooter and driving frames tuned for five-minute sessions.",
-    "monetization": "Free, portal-hosted on CrazyGames and Poki.",
-    "retrieved_at": "2026-12-04T07:15:37Z",
-    "source_domain": "gamebrief.net",
-    "source_url": "https://www.gamebrief.net/blog/best-new-browser-games-november-2026",
-    "title": "The November portal picks: ink-wash 3D brawler, solo tactical FPS, open-world driving",
-    "why_hot": "A mainstream browser portal's November list runs on real production values: a 3D ink-wash ninja brawler at 9.4 with 611 likes, a round-based tactical FPS played against bots, and an open-world off-road driver. All free, all instant, no install."
+    "audience": "Weekday lunch-break players on desktop.",
+    "core_mechanic": "One round is built to finish inside a lunch break: a visible clock, a hard stop at three minutes, and a result you can share before the break ends.",
+    "monetization": "Free.",
+    "retrieved_at": "2026-12-05T07:14:59Z",
+    "source_domain": "spritelo.com",
+    "source_url": "https://spritelo.com/blog/browser-games-comeback-2026",
+    "title": "The lunch-break window",
+    "why_hot": "1.74 billion sessions in a CrazyGames 2026 study peak at 1pm Eastern on weekdays, 22 percent above weekends, which names the exact slot a browser game should fit."
   },
   {
-    "audience": "Daily-puzzle players and school-age competitive trivia crowds.",
-    "core_mechanic": "Same prompts worldwide once a day, scored by answer rarity rather than correctness, with a familiarity database plus manual review pricing each answer from 10 to 100",
-    "monetization": "Free browser game, no account.",
-    "retrieved_at": "2026-12-04T07:15:37Z",
-    "source_domain": "interfacewire.com",
-    "source_url": "https://interfacewire.com/articles/krillion-the-daily-trivia-game-rewarding-the-rarest-answer-not-the-right-one",
-    "title": "Rarity scoring: the rarest correct answer wins, seven prompts a day",
-    "why_hot": "Launched July 18 by a solo developer and called 2026's most viral game: seven daily prompts, 25-second answers, 10 points for the obvious answer and 100 for the one-in-a-krillion one, mapped to 7,000 meters of depth."
+    "audience": "Desktop and phone players who want a sixty-second toy.",
+    "core_mechanic": "Each click adds one block to a tower that physically settles; the tower is also the level, so height is both score and risk.",
+    "monetization": "Free, ad-supported portals.",
+    "retrieved_at": "2026-12-05T07:14:59Z",
+    "source_domain": "dev.to",
+    "source_url": "https://dev.to/liza_18827c15bdd387c4cd9c/15-browser-games-trending-this-week-grouped-by-mechanic-dec-2026-2c8b",
+    "title": "Stack-and-fall physics as a one-screen toy",
+    "why_hot": "The December 2026 mechanic grouping puts physics stack-and-fall second only to idle: Obby +1 Jump per Click, Barrel Roller and Get Tall And Fall are all one-screen stacking toys with 2026 listings."
   },
   {
-    "audience": "Short-attention browser players arriving from a social post.",
-    "core_mechanic": "One idea per page, one screen, no install: the constraint is a single-file game with a legible hook.",
-    "monetization": "Free, creator distribution.",
-    "retrieved_at": "2026-12-04T07:15:37Z",
-    "source_domain": "neongamewall.com",
-    "source_url": "https://neongamewall.com/news/kevin-ngo-browser-games-brushwild-voidlight",
-    "title": "Twelve browser games in 18 days, one of them 96 kilobytes",
-    "why_hot": "A solo creator shipped twelve browser games in 18 days and the posts pulled about 1.7 million views; four are a single web page, one a 165 KB dungeon crawler. Tiny scope is the format, not a limitation."
+    "audience": "Desktop browser players who like idle games but want a place to stand in.",
+    "core_mechanic": "A first-person camera over a growing physical pile the player feeds by hand, then with machines, so the upgrade fantasy is visible in the room rather than in a number panel.",
+    "monetization": "Free browser build, paid sequel potential.",
+    "retrieved_at": "2026-12-05T07:14:59Z",
+    "source_domain": "discord.com",
+    "source_url": "https://discord.com/trending-games/category/indie/2026-12-03",
+    "title": "First-person incremental, camera doing non-combat work",
+    "why_hot": "Two of this week's fastest-rising indie games, SHRED A BILLION (+213 percent plays) and No Asteroids, are first-person incrementals: the FPS camera is used for scale and place, not shooting. 2026 Discord trending, week of December 3."
   }
 ]

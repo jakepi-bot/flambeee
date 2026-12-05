@@ -5,7 +5,7 @@
 **Priority:** P0 (the higher-traffic daily loop; ships with 199 or not at all).
 **Assigned to:** **Riven**, sole code owner.
 **Files touched:** `website/games/cinder.html` only, plus the one-line `CACHE_VERSION` 43 to 44 bump in `website/sw.js` (single PR; `PRECACHE_URLS` stays 25 entries, byte-identical). No other files.
-**Depends on:** `flambeee-team/design-handoff.md` Story 197 contract (Session 82, Rook); `flambeee-team/session-plan.md` scope and cut order; jakebot ruling A (share day) with its five binding constraints; DDR 016 (completion-only line, on branch `session82-rook-share-ddr`, commit `c08b925`, never on main).
+**Depends on:** `flambeee-team/design-handoff.md` Story 197 contract (Session 82, Rook); `flambeee-team/session-plan.md` scope and cut order; jakebot ruling A (share day) with its five binding constraints; DDR 016 (`docs/design-decisions/016-cinder-share-excludes-objective-session82.md`, landed with this docs PR).
 
 ## Context
 
