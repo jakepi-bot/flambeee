@@ -90,6 +90,13 @@ MISSING_PLAYWRIGHT_LINE = (
 # clock here so D is byte-stable on every run.
 PINNED_DAY = 20786
 CLOCK_MS = PINNED_DAY * 86400000 + 43200000  # 2026-11-29T12:00:00Z
+# Free-play seed is 'afterglow-' + Date.now() (startRun), so the pinned clock
+# also pins the free-play sequence. The level generator can emit a layout whose
+# only route crosses a hazard, and a hazard is an instant level fail, so some
+# seeds are unwinnable at level index 1. That is pre-existing generator
+# behavior, named as a follow-up and out of scope for Story 198. +1 ms selects
+# a pinned sequence whose levels 0 and 1 both have a hazard-free path.
+FREEPLAY_SEED_MS = CLOCK_MS + 1
 
 CINDER_BUDGET = 120
 AFTERGLOW_BUDGET = 120
@@ -2075,6 +2082,10 @@ def leg_afterglow(browser, base, vp_tag, mode):
             if not ok:
                 record("fixture-afterglow-free-%s" % vp_tag, False, d2)
                 return
+            # Pin the free-play seed (see FREEPLAY_SEED_MS): the free seed is
+            # Date.now()-derived, and this value yields two winnable levels.
+            page.evaluate("Date.now = function () { return %d; }"
+                          % FREEPLAY_SEED_MS)
             ok, d2 = mouse_click(page, "#btn-start")
             page.wait_for_timeout(300)
             if not ok:
