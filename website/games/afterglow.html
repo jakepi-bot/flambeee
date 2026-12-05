@@ -129,6 +129,8 @@
     <div class="stat"><span class="label">Best level</span><span class="value" id="stat-best">0</span></div>
   </div>
 
+  <div id="runShareBlock" hidden><p id="agShareLine" tabindex="0"></p><button id="agShareBtn" type="button">Copy result</button><p id="agShareStatus" aria-live="polite"></p></div>
+
   <div class="plays" id="plays">Plays on this browser: 0</div>
 
   <p class="hint">
@@ -462,6 +464,66 @@ function attemptMove(level, pos, dir) {
     document.getElementById('stat-best').textContent = s.bestLevel || 0;
   }
 
+  // === Story 198: shareable result line (TRACE Copy-result behavior) ===
+  // One plain result line, one Copy button, one clipboard fallback. The line
+  // is rebuilt only from the displayed cleared count and the run's pinned
+  // day/mode; the copy path reads neither the clock nor storage.
+  var AG_SHARE_CHAR_BUDGET = 120;
+  var COPY_STATUS_MS = 2000;
+  var agCopyTimer = null;
+
+  function refreshShareBlock() {
+    var block = document.getElementById('runShareBlock');
+    var line = document.getElementById('agShareLine');
+    var status = document.getElementById('agShareStatus');
+    if (!block || !line) return;
+    var show = !!(state.running && state.cleared >= 1);
+    block.hidden = !show;
+    if (!show) {
+      line.textContent = '';
+      if (status) status.textContent = '';
+      return;
+    }
+    var text = state.mode === 'daily'
+      ? 'AFTERGLOW Day ' + state.dayIndex + ': ' + hudCleared.textContent +
+        ' levels cleared. https://flambeee.com/games/afterglow.html'
+      : 'AFTERGLOW free play: ' + hudCleared.textContent +
+        ' levels cleared. https://flambeee.com/games/afterglow.html';
+    if (line.textContent !== text) line.textContent = text;
+  }
+
+  function copyAgShare() {
+    var line = document.getElementById('agShareLine');
+    var status = document.getElementById('agShareStatus');
+    if (!line || !status) return;
+    var text = line.textContent;
+    if (!text) return;
+    function denied() {
+      if (agCopyTimer !== null) { clearTimeout(agCopyTimer); agCopyTimer = null; }
+      status.textContent = 'Copy unavailable. Select the result text and copy it.';
+      try {
+        var range = document.createRange();
+        range.selectNodeContents(line);
+        var sel = window.getSelection();
+        if (sel) { sel.removeAllRanges(); sel.addRange(range); }
+      } catch (e) {}
+    }
+    if (!navigator.clipboard || !navigator.clipboard.writeText) { denied(); return; }
+    var p;
+    try {
+      p = navigator.clipboard.writeText(text);
+    } catch (e) { denied(); return; }
+    if (!p || !p.then) { denied(); return; }
+    p.then(function () {
+      if (agCopyTimer !== null) clearTimeout(agCopyTimer);
+      status.textContent = 'Copied';
+      agCopyTimer = setTimeout(function () {
+        status.textContent = '';
+        agCopyTimer = null;
+      }, COPY_STATUS_MS);
+    }, function () { denied(); });
+  }
+
   function startLevel(index) {
     state.levelIndex = index;
     state.level = generateLevel(state.seed, index);
@@ -582,6 +644,7 @@ function attemptMove(level, pos, dir) {
       ctx.fillStyle = 'rgba(255,179,122,0.10)';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
+    refreshShareBlock();
   }
 
   function startRun() {
@@ -623,6 +686,7 @@ function attemptMove(level, pos, dir) {
     restartRun();
     startRun();
   });
+  document.getElementById('agShareBtn').addEventListener('click', copyAgShare);
 
   // Mode entry (Story 064). In-game only: Daily and Free play share the
   // phase machine, grid, budget and input gating; only the seed source and
