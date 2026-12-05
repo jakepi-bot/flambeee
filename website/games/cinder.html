@@ -23,6 +23,9 @@
     .menu-row:hover { background: #2a2a3e; border-color: #555; }
     .menu-row:active { background: #3a3a4e; }
     .menu-row .num { color: #ffcc00; margin-right: 8px; }
+    #cinderShareBtn { min-height: 44px; min-width: 44px; }
+    #cinderShareBtn { background: #1a1a2e; border: 1px solid #333; color: #33ff33; padding: 10px 12px; }
+    #cinderShareLine { overflow-wrap: anywhere; }
     .log-entry { margin: 2px 0; }
     .log-entry.damage { color: #ff6666; }
     .log-entry.healing { color: #66ff66; }
@@ -907,8 +910,19 @@
     const statusText = q.completed ? 'COMPLETE - reward collected' : 'In progress';
     const statusClass = q.completed ? ' class="gold"' : '';
     let nextBlock = '';
+    let shareBlock = '';
     if (q.completed && q.rewarded) {
       nextBlock = renderQuestNextDayBlock();
+      // Story 197: pin D and S once for this render. The copy path reuses
+      // both verbatim: no fresh day call and no storage read, so a panel
+      // held across UTC midnight still copies the day on screen.
+      cinderShareDay = getDayIndex();
+      cinderShareStreak = computeQuestStreak(dayState);
+      shareBlock =
+        '<div class="divider"></div>' +
+        '<p id="cinderShareLine" tabindex="0"></p>' +
+        '<button id="cinderShareBtn" type="button">Copy result</button>' +
+        '<p id="cinderShareStatus" aria-live="polite"></p>';
     }
     display.innerHTML = '<div class="boxed-menu">' +
       '<div class="header">=== TODAY\'S QUEST ===</div>' +
@@ -919,11 +933,66 @@
       '<div class="divider"></div>' +
       '<div' + statusClass + '>[ Status: ' + statusText + ' ]</div>' +
       nextBlock +
+      shareBlock +
       '<div class="divider"></div>' +
       '<div class="menu-row" data-action="1"><span class="num">1.</span>Back to Town</div>' +
       '</div>';
+    if (shareBlock) {
+      document.getElementById('cinderShareLine').textContent = buildCinderShareText();
+      // No data-action on this button: the delegated #display listener only
+      // handles .menu-row rows, so a copy can never fire a menu action and
+      // digits 1-9 routed through promptInput can never fire a copy.
+      document.getElementById('cinderShareBtn').addEventListener('click', copyCinderShare);
+    }
     document.getElementById('promptInput').value = '';
     document.getElementById('promptInput').focus();
+  }
+
+  // === Story 197: shareable result line (TRACE Copy-result behavior) ===
+  // One plain result line, one Copy button, one clipboard fallback. The line
+  // is a pure function of the two integers pinned at render; the copy path
+  // reads neither localStorage nor the clock.
+  const CINDER_SHARE_CHAR_BUDGET = 120;
+  const COPY_STATUS_MS = 2000;
+  let cinderShareDay = null;
+  let cinderShareStreak = null;
+  let cinderShareTimer = null;
+
+  function buildCinderShareText() {
+    return 'CINDER Day ' + cinderShareDay + ': QUEST COMPLETE, streak ' +
+      cinderShareStreak + '. https://flambeee.com/games/cinder.html';
+  }
+
+  function copyCinderShare() {
+    const line = document.getElementById('cinderShareLine');
+    const status = document.getElementById('cinderShareStatus');
+    if (!line || !status) return;
+    const text = buildCinderShareText();
+    line.textContent = text;
+    function denied() {
+      if (cinderShareTimer !== null) { clearTimeout(cinderShareTimer); cinderShareTimer = null; }
+      status.textContent = 'Copy unavailable. Select the result text and copy it.';
+      try {
+        const range = document.createRange();
+        range.selectNodeContents(line);
+        const sel = window.getSelection();
+        if (sel) { sel.removeAllRanges(); sel.addRange(range); }
+      } catch (e) {}
+    }
+    if (!navigator.clipboard || !navigator.clipboard.writeText) { denied(); return; }
+    let p;
+    try {
+      p = navigator.clipboard.writeText(text);
+    } catch (e) { denied(); return; }
+    if (!p || !p.then) { denied(); return; }
+    p.then(function () {
+      if (cinderShareTimer !== null) clearTimeout(cinderShareTimer);
+      status.textContent = 'Copied';
+      cinderShareTimer = setTimeout(function () {
+        status.textContent = '';
+        cinderShareTimer = null;
+      }, COPY_STATUS_MS);
+    }, function () { denied(); });
   }
 
   // === STATE ===
