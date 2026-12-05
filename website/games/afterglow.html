@@ -502,6 +502,11 @@ function attemptMove(level, pos, dir) {
       if (agCopyTimer !== null) { clearTimeout(agCopyTimer); agCopyTimer = null; }
       status.textContent = 'Copy unavailable. Select the result text and copy it.';
       try {
+        // The page-wide user-select: none (body rule) would otherwise leave
+        // this line unselectable and the fallback dead. Scope text selection
+        // to this one element for the manual copy; no stylesheet byte moves.
+        line.style.userSelect = 'text';
+        line.style.webkitUserSelect = 'text';
         var range = document.createRange();
         range.selectNodeContents(line);
         var sel = window.getSelection();
