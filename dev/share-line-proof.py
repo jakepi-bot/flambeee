@@ -181,8 +181,9 @@ TAP_BUDGET = {"wordfire": 1, "trace": 1, "cinder": 1, "afterglow": 1}
 CINDER_SPOILER_SUBSTR = [
     # five objectives + five labels (QUEST_TYPES)
     "Defeat 3 monsters", "Defeat 5 monsters", "Earn 100 gold",
-    "Earn 100 gold from combat", "Defeat a boss",
-    "Defeat a boss (Shadow Knight or stronger)", "Earn 150 gold",
+    "Earn 100 gold from combat", "Earn 150 gold",
+    "Earn 150 gold from combat",
+    "Defeat a boss", "Defeat a boss (Shadow Knight or stronger)",
     # named monsters (MONSTERS[])
     "Mud Gremlin", "Forest Rat", "Goblin Scout", "Wild Boar", "Swamp Adder",
     "Orc Grunt", "Dark Cultist", "Stone Golem", "Wraith", "Ogre Brute",
