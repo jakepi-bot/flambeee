@@ -949,26 +949,40 @@ AG_KEYS = {"up": "ArrowUp", "down": "ArrowDown",
            "left": "ArrowLeft", "right": "ArrowRight"}
 
 
-def ag_clear_until(page, target_cleared, max_windows=10):
-    """Drive real arrow-key input through dark windows until the run has
-    cleared `target_cleared` levels. Returns (ok, detail)."""
-    for _ in range(max_windows):
+def ag_cleared(page):
+    """Levels cleared, read from the displayed #hud-cleared (the debug hook
+    does not expose state.cleared; the HUD is the displayed value the
+    contract's parity leg compares against anyway)."""
+    try:
+        return int(page.inner_text("#hud-cleared").strip())
+    except Exception:  # noqa: BLE001
+        return -1
+
+
+def ag_clear_until(page, target_cleared, timeout_s=60):
+    """Drive real arrow-key input through dark windows until the HUD shows
+    `target_cleared` levels cleared. Time-bounded: non-dark phases (reveal +
+    lit windows) must not burn the loop. Returns (ok, detail)."""
+    end = time.time() + timeout_s
+    while time.time() < end:
+        cleared = ag_cleared(page)
+        if cleared >= target_cleared:
+            return True, "cleared=%d" % cleared
         st = ag_state(page)
-        if st["cleared"] >= target_cleared:
-            return True, "cleared=%d" % st["cleared"]
         if st["phase"] == "dark":
             path = ag_path(page)
-            if not path:
-                return False, "no safe path (cleared=%d)" % st["cleared"]
-            for d in path:
-                page.keyboard.press(AG_KEYS[d])
-                page.wait_for_timeout(15)
+            if path:
+                for d in path:
+                    page.keyboard.press(AG_KEYS[d])
+                    page.wait_for_timeout(15)
+            else:
+                page.wait_for_timeout(120)
         else:
-            page.wait_for_timeout(80)
-    st = ag_state(page)
-    return (st["cleared"] >= target_cleared,
-            "gave up at cleared=%d (want %d)" % (st["cleared"],
-                                                 target_cleared))
+            page.wait_for_timeout(120)
+    cleared = ag_cleared(page)
+    return (cleared >= target_cleared,
+            "gave up at cleared=%d (want %d) after %.0fs"
+            % (cleared, target_cleared, timeout_s))
 
 
 def ag_wait_hud(page, value, timeout_ms=6000):
@@ -1003,8 +1017,8 @@ def ag_snapshot(page):
     except Exception:  # noqa: BLE001
         st = {}
     keep = {k: st.get(k) for k in ("running", "mode", "dayIndex", "seed",
-                                   "levelIndex", "cleared", "movesLeft",
-                                   "pos")}
+                                   "levelIndex", "movesLeft", "pos")}
+    keep["cleared"] = ag_cleared(page)
     try:
         keep["hud"] = [page.inner_text("#hud-level").strip(),
                        page.inner_text("#hud-moves").strip(),
