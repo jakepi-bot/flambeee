@@ -29,17 +29,23 @@ Wordfire, TRACE, Cinder, Afterglow. Four games.
 | Wordfire | header `Wordfire {G}/6`, then six rows of five glyphs (g = U+1F7E9, y = U+1F7E8, b = U+2B1B); the colorblind variant names `●` (U+25CF), `◇` (U+25C7), `✕` (U+2715) | grid shape, `ROWS` 6 and `COLS` 5 (no character budget) |
 
 Templates are byte-exact: ASCII, single spaces, no trailing space, no double
-space. The Wordfire grid fixture, as shipped (verbatim code, not prose):
+space. The Wordfire grid fixture, rendered at the pinned day (answer `other`;
+first guess `ybbgb`, second guess the answer), matching
+`wordfire_fixture()` in `dev/share-line-proof.py` byte for byte:
 
 ```
-Wordfire {G}/6
-🟩🟨⬛⬛🟩
-🟨🟩🟩⬛🟨
-⬛🟩🟨🟩⬛
-🟩🟨⬛🟩🟨
-⬛⬛🟩🟨⬛
+Wordfire 2/6
+🟨⬛⬛🟩⬛
+🟩🟩🟩🟩🟩
+⬛⬛⬛⬛⬛
+⬛⬛⬛⬛⬛
+⬛⬛⬛⬛⬛
 ⬛⬛⬛⬛⬛
 ```
+
+The header count and the row colors are the page's rendered output at that
+state. On any disagreement between this block and a harness fixture, the
+harness wins and this block is corrected to it.
 
 Status strings are not counted against any budget.
 
