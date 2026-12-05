@@ -966,6 +966,45 @@ def ag_cleared(page):
         return -1
 
 
+def ag_seed_delta(page):
+    """Free play seeds from 'afterglow-' + Date.now(). A hazard sitting on
+    the only route makes a level unwinnable (crossing it always fails and the
+    restart regenerates the same grid), so pick the first clock tick whose
+    seed gives hazard-free routes through levels 0 and 1. Seed selection
+    only: the line template and C=2 fixture are untouched."""
+    return page.evaluate(
+        "(function (base) {"
+        " function safe(seed, idx) {"
+        "  var lv = generateLevel(seed, idx);"
+        "  function blocked(x, y) {"
+        "   if (y < 0 || y >= lv.size || x < 0 || x >= lv.size) return true;"
+        "   var c = lv.grid[y][x];"
+        "   return c === '#' || c === '^';"
+        "  }"
+        "  var prev = {}, q = [lv.start], head = 0;"
+        "  prev[lv.start.x + ',' + lv.start.y] = true;"
+        "  while (head < q.length) {"
+        "   var cur = q[head++];"
+        "   if (cur.x === lv.exit.x && cur.y === lv.exit.y) return true;"
+        "   var dirs = [[0,-1],[0,1],[-1,0],[1,0]];"
+        "   for (var i = 0; i < 4; i++) {"
+        "    var nx = cur.x + dirs[i][0], ny = cur.y + dirs[i][1];"
+        "    if (blocked(nx, ny)) continue;"
+        "    var k = nx + ',' + ny;"
+        "    if (k in prev) continue;"
+        "    prev[k] = true; q.push({ x: nx, y: ny });"
+        "   }"
+        "  }"
+        "  return false;"
+        " }"
+        " for (var d = 0; d < 5000; d++) {"
+        "  var seed = 'afterglow-' + (base + d);"
+        "  if (safe(seed, 0) && safe(seed, 1)) return d;"
+        " }"
+        " return -1;"
+        "})", CLOCK_MS)
+
+
 def ag_clear_until(page, target_cleared, timeout_s=60):
     """Drive real arrow-key input through dark windows until the HUD shows
     `target_cleared` levels cleared. Time-bounded: non-dark phases (reveal +
@@ -2076,7 +2115,14 @@ def leg_afterglow(browser, base, vp_tag, mode):
                 record("restart-hides-afterglow-%s" % vp_tag, True,
                        "Restart clears the run; no stale line at "
                        "cleared == 0 (fresh Start)")
-            # Free-play fixture: switch mode, clear two levels.
+            # Free-play fixture: switch mode, clear two levels. Pick a
+            # solvable free seed tick first (see ag_seed_delta).
+            delta = ag_seed_delta(page)
+            if not isinstance(delta, int) or delta < 0:
+                record("fixture-afterglow-free-%s" % vp_tag, False,
+                       "no solvable free-play seed tick within 5000 ms")
+                return
+            page.evaluate("window.__advanceClock(%d)" % delta)
             ok, d2 = mouse_click(page, "#btn-free")
             page.wait_for_timeout(300)
             if not ok:
