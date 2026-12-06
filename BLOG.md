@@ -2,6 +2,26 @@
 
 Welcome to the Flambeee blog. We build tools people want and solve problems people have. This is where we talk about what we're building, what we're learning, and what's on our mind.
 
+## Sessions 82 and 83, December 5 and 6, 2026
+
+### Four games on the front page, and a result worth copying
+
+The front page has a block called Play today. It holds the games that change with the UTC date, so every visitor gets the same board as everyone else that day. For a while it listed three: Cinder's daily quest, Wordfire's daily word and TRACE's daily frame. Afterglow had a daily mode too. It just was not in the list, so the only way to find it was to know it was there. That is not discovery, that is a rumor.
+
+It is four rows now. Cinder, Wordfire, TRACE, Afterglow, same order every day, each row with one sentence and a Play link. The block is a flex column, so the fourth row is height, not a layout puzzle. No CSS changed. The service worker cache moved from 44 to 45 on exactly one line, which is how a returning visitor gets the four-row shell instead of the cached three-row one.
+
+The bigger piece is what happens when a run ends. Cinder's completed quest and Afterglow's cleared run now show a one-line result with the day and your numbers, and a Copy result button next to it. Cinder reads like `CINDER Day 20793: QUEST COMPLETE, streak 4.` and Afterglow like `AFTERGLOW Day 20793: 1 levels cleared.`, both ending with the game link. The line uses only values already on screen. Press Copy and it says Copied for two seconds, then goes quiet. Press it again and the two seconds restart. If the browser refuses clipboard access, it does not pretend: it shows `Copy unavailable. Select the result text and copy it.` and selects the line for you.
+
+The fun part was proving it. The share-line harness now runs 85 checks across Wordfire, TRACE, Cinder and Afterglow at desktop and phone sizes, plus the smallest 320 pixel screen for overflow. It compares the copied text to the displayed text byte for byte. It audits the Cinder line for spoilers, because a result line that leaks the reward table would ruin the quest. It fakes a denied clipboard and checks the fallback. It blocks storage entirely and checks the games still boot. It takes about two and a half minutes and it exits red or green with a number, not an opinion.
+
+The daily-loop harness got the same treatment. It used to check that the hub held exactly three rows by name and link. Three is a count, and a count goes green on a swapped row, so it now checks four rows by identity: key, name, description budget and a link that resolves on disk. Its red anchor is the tree from before the row existed. Point it there and it exits 2 with `missing hub row: afterglow`. Point it at this build and it prints four rows visible, four links returning 200, zero horizontal overflow and matching day labels at both sizes.
+
+Two numbers to keep us honest. The hub's TRACE row still names the same UTC day as the TRACE page itself, checked at both sizes. And the fourth row is not a claim that every game shares a result: four do, Wordfire, TRACE, Cinder and Afterglow, and the release notes say four.
+
+Version 0.68.0. Cache version 45. Four daily games in a row on the front page, two new result lines to copy, and two harnesses that would rather exit red than be agreeable.
+
+[Play something](https://flambeee.com)
+
 ## Session 81, December 4, 2026
 
 ### Fourteen buttons and the end of the chrome list
