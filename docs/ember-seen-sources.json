@@ -215,6 +215,14 @@
     "sourced_idea": "Rarity scoring: the rarest correct answer wins, seven prompts a day",
     "title_used": "Launched July 18 by a solo developer and called 2026's most viral game: seven da"
   },
+  "https://itch.io/event/40264305": {
+    "domain": "itch.io",
+    "first_seen": "2026-12-06",
+    "reuse_cooldown_sessions": 4,
+    "session": "Session 83",
+    "sourced_idea": "LOCK'IN: a chest lock you manipulate with mouse movement",
+    "title_used": "A 2026 jam award winner built in 16 hours around one physical verb: move the mou"
+  },
   "https://itch.io/jam/1-bit-jam-15": {
     "domain": "itch.io",
     "first_seen": "2026-11-29",
@@ -278,6 +286,14 @@
     "session": "Session 73, 2026-11-26",
     "sourced_idea": "Ghost Shift: one seeded track per UTC day, one rival, rank only against your own last run",
     "title_used": "PolyTrack is the largest rising gaming search term at 1,220,000 monthly searches"
+  },
+  "https://raxxo.shop/blogs/lab/how-i-built-a-viral-web-game-that-got-156k-views": {
+    "domain": "raxxo.shop",
+    "first_seen": "2026-12-06",
+    "reuse_cooldown_sessions": 4,
+    "session": "Session 83",
+    "sourced_idea": "Center the div: a viral web game with an unwinnable precision threshold",
+    "title_used": "156,000 views in 48 hours and 4,946 attempts from 14 countries in 2026, built on"
   },
   "https://salutgames.net/blog/browser-games-2026-instant-play": {
     "domain": "salutgames.net",
@@ -350,6 +366,14 @@
     "session": "Session 71",
     "sourced_idea": "SKYHOP: play starts at page load and every run ends with your best line replayed",
     "title_used": "Dated play counts behind a zero-friction start (play begins at load) and an auto"
+  },
+  "https://www.euronews.com/2026/12/05/krillion-whos-playing-the-online-trivia-game-thats-blowing-up-the-internet": {
+    "domain": "euronews.com",
+    "first_seen": "2026-12-06",
+    "reuse_cooldown_sessions": 4,
+    "session": "Session 83",
+    "sourced_idea": "Krillion: daily trivia scored by answer rarity",
+    "title_used": "Six million daily active users by December 2026 on a free browser game with no i"
   },
   "https://www.gamebrief.net/blog/best-new-browser-games-november-2026": {
     "domain": "gamebrief.net",
