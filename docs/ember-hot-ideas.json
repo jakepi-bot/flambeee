@@ -1,32 +1,32 @@
 [
   {
-    "audience": "Weekday lunch-break players on desktop.",
-    "core_mechanic": "One round is built to finish inside a lunch break: a visible clock, a hard stop at three minutes, and a result you can share before the break ends.",
+    "audience": "Jam game players and puzzle tinkerers.",
+    "core_mechanic": "Manipulate a chest lock by moving the mouse around the dial; discover the secret by feel rather than by typing a code.",
     "monetization": "Free.",
-    "retrieved_at": "2026-12-05T07:14:59Z",
-    "source_domain": "spritelo.com",
-    "source_url": "https://spritelo.com/blog/browser-games-comeback-2026",
-    "title": "The lunch-break window",
-    "why_hot": "1.74 billion sessions in a CrazyGames 2026 study peak at 1pm Eastern on weekdays, 22 percent above weekends, which names the exact slot a browser game should fit."
+    "retrieved_at": "2026-12-06T07:18:27Z",
+    "source_domain": "itch.io",
+    "source_url": "https://itch.io/event/40264305",
+    "title": "LOCK'IN: a chest lock you manipulate with mouse movement",
+    "why_hot": "A 2026 jam award winner built in 16 hours around one physical verb: move the mouse to manipulate a lock rather than click a combination."
   },
   {
-    "audience": "Desktop and phone players who want a sixty-second toy.",
-    "core_mechanic": "Each click adds one block to a tower that physically settles; the tower is also the level, so height is both score and risk.",
-    "monetization": "Free, ad-supported portals.",
-    "retrieved_at": "2026-12-05T07:14:59Z",
-    "source_domain": "dev.to",
-    "source_url": "https://dev.to/liza_18827c15bdd387c4cd9c/15-browser-games-trending-this-week-grouped-by-mechanic-dec-2026-2c8b",
-    "title": "Stack-and-fall physics as a one-screen toy",
-    "why_hot": "The December 2026 mechanic grouping puts physics stack-and-fall second only to idle: Obby +1 Jump per Click, Barrel Roller and Get Tall And Fall are all one-screen stacking toys with 2026 listings."
+    "audience": "Web developers and Reddit r/webdev, plus precision-challenge players.",
+    "core_mechanic": "Drag a div to the exact center of the screen; the score is pixel distance from perfect center, the pass threshold is 0.0001 px, and every attempt ends with a percentile rank.",
+    "monetization": "None stated.",
+    "retrieved_at": "2026-12-06T07:18:27Z",
+    "source_domain": "raxxo.shop",
+    "source_url": "https://raxxo.shop/blogs/lab/how-i-built-a-viral-web-game-that-got-156k-views",
+    "title": "Center the div: a viral web game with an unwinnable precision threshold",
+    "why_hot": "156,000 views in 48 hours and 4,946 attempts from 14 countries in 2026, built on one line of browser code: the impossible 0.0001 pixel threshold makes 'nobody has ever won' the shareable fact."
   },
   {
-    "audience": "Desktop browser players who like idle games but want a place to stand in.",
-    "core_mechanic": "A first-person camera over a growing physical pile the player feeds by hand, then with machines, so the upgrade fantasy is visible in the room rather than in a number panel.",
-    "monetization": "Free browser build, paid sequel potential.",
-    "retrieved_at": "2026-12-05T07:14:59Z",
-    "source_domain": "discord.com",
-    "source_url": "https://discord.com/trending-games/category/indie/2026-12-03",
-    "title": "First-person incremental, camera doing non-combat work",
-    "why_hot": "Two of this week's fastest-rising indie games, SHRED A BILLION (+213 percent plays) and No Asteroids, are first-person incrementals: the FPS camera is used for scale and place, not shooting. 2026 Discord trending, week of December 3."
+    "audience": "Gen Z and Gen Alpha daily-puzzle players and friend groups comparing scores.",
+    "core_mechanic": "Seven identical daily prompts; typing a correct but uncommon answer earns more points than an obvious one; points map to dive depth and a daily leaderboard ranks the deepest dive.",
+    "monetization": "None stated; free browser game.",
+    "retrieved_at": "2026-12-06T07:18:27Z",
+    "source_domain": "euronews.com",
+    "source_url": "https://www.euronews.com/2026/12/05/krillion-whos-playing-the-online-trivia-game-thats-blowing-up-the-internet",
+    "title": "Krillion: daily trivia scored by answer rarity",
+    "why_hot": "Six million daily active users by December 2026 on a free browser game with no install: seven identical prompts a day, a 25 second clock, and rarity-weighted scoring that turns knowledge into a shareable score."
   }
 ]
