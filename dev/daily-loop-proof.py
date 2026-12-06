@@ -8,8 +8,8 @@ Runs under:
     env -u PYTHONPATH /home/jake/.hermes/flambeee/.venv/bin/python dev/daily-loop-proof.py
 
 Legs (design-handoff Section 3.1, all normative):
-  static-hub     hub holds exactly three daily entries (Cinder, Wordfire,
-                 TRACE) with on-disk-resolvable links.
+  static-hub     hub holds exactly four daily entries (Cinder, Wordfire,
+                 TRACE, Afterglow) with on-disk-resolvable links.
   static-share   trace.html holds the exact Section 1.2 share strings
                  (byte match on both templates and the URL).
   static-pin     share builder pins triple.D, no fresh dayIndexNow() on
@@ -21,11 +21,12 @@ Legs (design-handoff Section 3.1, all normative):
                  loud SKIPPED + SKIP 3 for that leg, never a pass.
   browser LOSE   exactly 80 moves produces the exact lose share text
                  (both viewports).
-  hub browser    both viewports: three entries visible, links 200 over
+  hub browser    both viewports: four entries visible, links 200 over
                  local serve, hub TRACE day equals page Day label,
                  zero horizontal overflow.
-  --red-anchor   against base 0a0a121: exits 2 naming the missing share
-                 block (proves the harness goes red without the feature).
+  --red-anchor   against base 7628ba1: exits 2 naming the missing
+                 Afterglow row (proves the harness goes red without the
+                 feature).
 
 Exit discipline: PASS 0 / FAIL 1 / RED 2 / SKIP 3. FAIL dominates SKIP.
 Playwright absent exits 3 loudly before any check. Port busy refuses
@@ -63,7 +64,7 @@ if (not os.environ.get("FLAMBEEE_DAILY_LOOP_REEXEC")
 # ---------------------------------------------------------------------------
 # Tuning constants (design-handoff 3.3, all live here).
 # ---------------------------------------------------------------------------
-RED_BASE = "0a0a121"
+RED_BASE = "7628ba1"
 VIEWPORTS = (("desktop", 1280, 800), ("mobile", 375, 667))
 EXIT_PASS, EXIT_FAIL, EXIT_RED, EXIT_SKIP = 0, 1, 2, 3
 LOSE_MOVES_ASSERT = 80
@@ -87,6 +88,9 @@ HUB_ROWS = [
     ("trace", "TRACE daily frame",
      "Day {D}: one frame per UTC day. Draw the walls, then walk out.",
      "games/trace.html"),
+    ("afterglow", "Afterglow daily run",
+     "One seeded field per UTC day. Clear levels, then copy your result.",
+     "games/afterglow.html"),
 ]
 
 TRACE_FRAGMENTS = [
@@ -143,16 +147,19 @@ def check_static_hub(root):
     want_keys = [r[0] for r in HUB_ROWS]
     want_names = [r[1] for r in HUB_ROWS]
     want_links = [r[3] for r in HUB_ROWS]
-    ok = (len(objs) == 3 and keys == want_keys and names == want_names
-          and links == want_links)
+    ok = (len(objs) == len(HUB_ROWS) and keys == want_keys
+          and names == want_names and links == want_links)
     detail = "entries=%d keys=%s" % (len(objs), keys)
     if not ok:
         return record("static-hub", False,
-                      "want 3 rows %s, got %s (%s)"
+                      "want 4 rows %s, got %s (%s)"
                       % (want_keys, keys, detail))
-    # Exact row copy: first two descs are static literals; TRACE desc is
-    # computed with Day {D} so check its fixed fragments instead.
-    for _, want_name, want_desc, _ in HUB_ROWS[:2]:
+    # Exact row copy: cinder/wordfire/afterglow descs are static
+    # literals; TRACE desc is computed with Day {D} so check its fixed
+    # fragments instead.
+    for key, _, want_desc, _ in HUB_ROWS:
+        if key == "trace":
+            continue
         if want_desc not in text:
             return record("static-hub", False,
                           "hub desc missing: %r" % want_desc)
@@ -178,7 +185,7 @@ def check_static_hub(root):
             return record("static-hub", False,
                           "link missing on disk: %s" % link)
     return record("static-hub", True,
-                  "3 rows cinder/wordfire/trace, links on disk, "
+                  "4 rows cinder/wordfire/trace/afterglow, links on disk, "
                   "budgets ok (%s)" % detail)
 
 
@@ -798,7 +805,7 @@ def leg_hub(sync_playwright, base, vp, mobile, tag):
             try:
                 if not el.is_visible():
                     return record("hub-%s" % tag, False,
-                                  "#playToday hidden with 3 resolvable rows")
+                                  "#playToday hidden with 4 resolvable rows")
             except Exception as exc:  # noqa: BLE001
                 return record("hub-%s" % tag, False,
                               "visibility check threw: %s" % str(exc)[:120])
@@ -845,7 +852,7 @@ def leg_hub(sync_playwright, base, vp, mobile, tag):
                 return record("hub-%s" % tag, False,
                               "overflow scrollWidth-innerWidth=%s" % over)
             return record("hub-%s" % tag, True,
-                          "3 rows visible, links 200, Day %s parity, "
+                          "4 rows visible, links 200, Day %s parity, "
                           "overflow 0" % hub_d)
         except Exception as exc:  # noqa: BLE001
             return record("hub-%s" % tag, False,
@@ -861,7 +868,7 @@ def leg_hub(sync_playwright, base, vp, mobile, tag):
 # Red anchor.
 # ---------------------------------------------------------------------------
 def run_red_anchor(root):
-    print("daily-loop proof harness (Story 179) -- RED-anchor mode "
+    print("daily-loop proof harness (Story 202) -- RED-anchor mode "
           "[python: %s]" % sys.executable, flush=True)
     try:
         cp = subprocess.run(["git", "cat-file", "-e",
@@ -879,7 +886,7 @@ def run_red_anchor(root):
         return EXIT_SKIP
     try:
         cp = subprocess.run(["git", "show",
-                             RED_BASE + ":website/games/trace.html"],
+                             RED_BASE + ":website/index.html"],
                             cwd=str(root), stdout=subprocess.PIPE,
                             stderr=subprocess.PIPE, timeout=30)
     except Exception as exc:  # noqa: BLE001
@@ -892,15 +899,24 @@ def run_red_anchor(root):
         print("RESULT: FAIL (exit 1)", flush=True)
         return EXIT_FAIL
     old = cp.stdout.decode("utf-8", "replace")
-    missing = [f for f in TRACE_FRAGMENTS if f not in old]
-    if missing:
-        print("RED: base %s lacks the share block as expected."
-              % RED_BASE, flush=True)
-        print("DETAIL: missing share strings: %s" % missing, flush=True)
+    m = re.search(r"var\s+DAILY_ORDER\s*=\s*\[(.*?)\];", old, re.S)
+    if not m:
+        print("FAIL: RED anchor %s:website/index.html holds no "
+              "DAILY_ORDER block." % RED_BASE, flush=True)
+        print("RESULT: FAIL (exit 1)", flush=True)
+        return EXIT_FAIL
+    body = m.group(1)
+    keys = re.findall(r"key:\s*'([^']+)'", body)
+    if keys == ["cinder", "wordfire", "trace"] and "'afterglow'" not in body:
+        print("RED: base %s DAILY_ORDER holds exactly three keys %s "
+              "with no afterglow entry: the Afterglow daily row is "
+              "missing as expected." % (RED_BASE, keys), flush=True)
+        print("DETAIL: missing hub row: afterglow "
+              "('Afterglow daily run', 'games/afterglow.html')", flush=True)
         print("RESULT: RED (exit 2)", flush=True)
         return EXIT_RED
-    print("FAIL: RED anchor did not go RED: base %s already holds "
-          "the share block." % RED_BASE, flush=True)
+    print("FAIL: RED anchor did not go RED: base %s DAILY_ORDER keys=%s."
+          % (RED_BASE, keys), flush=True)
     print("RESULT: FAIL (exit 1)", flush=True)
     return EXIT_FAIL
 
@@ -994,7 +1010,7 @@ def main():
     finally:
         stop_child(srv)
 
-    print("daily-loop proof harness (Story 179) [python: %s]"
+    print("daily-loop proof harness (Story 202) [python: %s]"
           % sys.executable, flush=True)
     print("", flush=True)
     for name, passed, detail in CHECKS:
