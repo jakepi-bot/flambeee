@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TINT | Flambeee</title>
+<style>
+  /* TINT (Session 84, Stories 203 + 204). Single file, no build, no
+   * dependency, no network after load. See a swatch for a flash window,
+   * then mix it back from memory with three sliders.
+   * States TITLE / SHOW / MIX / REVEAL / SUMMARY / DONE on one screen.
+   * Tuning lives in CONFIG below, nowhere else. */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { max-width: 100%; overflow-x: hidden; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0b0d14;
+    color: #e8e4d8;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px;
+  }
+  .back-link { align-self: flex-start; color: #e8e4d8; text-decoration: none; font-size: 14px; opacity: 0.7; }
+  .back-link:hover { opacity: 1; }
+  h1 { margin: 12px 0 2px; font-size: 1.5rem; letter-spacing: 6px; color: #ffd97a; }
+  .tagline { font-size: 0.85rem; opacity: 0.75; margin-bottom: 10px; text-align: center; max-width: 560px; }
+  .hud { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 10px; font-size: 0.85rem; }
+  .hud .item { background: #141826; padding: 5px 10px; border-radius: 8px; border: 1px solid #2a3350; white-space: nowrap; }
+  #screen { width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; }
+  .panel { width: 100%; background: #141826; border: 1px solid #2a3350; border-radius: 10px; padding: 16px; text-align: center; }
+  .panel h2 { font-size: 1.2rem; letter-spacing: 2px; margin-bottom: 6px; color: #ffd97a; }
+  .panel p { font-size: 0.9rem; line-height: 1.6; margin-top: 8px; }
+  .panel .dayline { font-size: 0.85rem; color: #9aa7d8; }
+  button.action {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    background: #e94560;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 22px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 14px;
+    font-family: inherit;
+    touch-action: manipulation;
+  }
+  button.action:hover { background: #ff5a75; }
+  button.action:focus-visible { outline: 2px solid #ff5a75; outline-offset: 2px; }
+  button.action.secondary { background: #232840; border: 1px solid #2a3350; }
+  button.action.secondary:hover { background: #2c3350; }
+  button.action[disabled] { opacity: 0.45; cursor: default; }
+  #swatch, #preview, #targetSwatch, #guessSwatch {
+    width: 100%;
+    height: 120px;
+    border-radius: 8px;
+    border: 1px solid #2a3350;
+    margin-top: 10px;
+  }
+  #timerWrap { width: 100%; height: 8px; background: #05070d; border: 1px solid #2a3350; border-radius: 4px; margin-top: 10px; overflow: hidden; }
+  #timerBar { height: 100%; width: 100%; background: #ffd97a; }
+  #sliders { width: 100%; margin-top: 6px; }
+  .srow { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 6px; }
+  .srow label { width: 20px; font-weight: 700; font-size: 0.95rem; text-align: center; }
+  .srow output { width: 44px; text-align: right; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+  .srow input[type="range"] {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 44px;
+    height: 44px;
+    touch-action: pan-y;
+    accent-color: #e94560;
+  }
+  .duo { display: flex; gap: 10px; width: 100%; }
+  .duo > div { flex: 1 1 0; min-width: 0; }
+  .duo .cap { font-size: 0.8rem; opacity: 0.75; margin-top: 6px; }
+  #roundScore { font-size: 1rem; font-weight: 700; margin-top: 10px; }
+  #roundDelta { font-size: 0.9rem; opacity: 0.85; margin-top: 4px; }
+  #totalScore { font-size: 1.3rem; font-weight: 700; color: #ffd97a; margin-top: 8px; }
+  #avgLine { font-size: 0.95rem; margin-top: 4px; }
+  #shareLine {
+    font-size: 0.85rem;
+    line-height: 1.5;
+    margin-top: 12px;
+    padding: 10px;
+    background: #05070d;
+    border: 1px solid #2a3350;
+    border-radius: 8px;
+    word-break: break-all;
+    user-select: all;
+  }
+  #shareStatus { min-height: 22px; font-size: 0.9rem; color: #9aa7d8; text-align: center; margin: 8px 0 0; }
+  .keys { margin-top: 12px; font-size: 0.8rem; opacity: 0.6; text-align: center; max-width: 560px; }
+</style>
+</head>
+<body>
+<a class="back-link" href="../index.html">&larr; All games</a>
+<h1>TINT</h1>
+<p class="tagline">See the swatch for a moment, then mix it back from memory. Five rounds, one palette a day.</p>
+<div class="hud" id="hud">
+  <span class="item" id="hudDay">Day -</span>
+  <span class="item" id="hudRound">Round - of 5</span>
+</div>
+
+<div id="screen">
+  <div class="panel" id="titleBlock">
+    <h2>DAILY MIX</h2>
+    <p>One run a day. Each round flashes a swatch, then hides it. Mix it back with the sliders and lock in.</p>
+    <p class="dayline">Day <span id="dayLabel">-</span></p>
+    <button class="action" id="startBtn" type="button">Start (Enter)</button>
+  </div>
+
+  <div class="panel" id="showBlock" hidden>
+    <h2 id="showTitle">ROUND 1</h2>
+    <p>Tap Show, study the swatch, then it hides.</p>
+    <div id="swatch" hidden></div>
+    <div id="timerWrap" hidden><div id="timerBar"></div></div>
+    <button class="action" id="showBtn" type="button">Show (Enter)</button>
+  </div>
+
+  <div class="panel" id="mixBlock" hidden>
+    <h2 id="mixTitle">MIX 1</h2>
+    <p>Move the sliders until the preview matches your memory.</p>
+    <div id="sliders">
+      <div class="srow">
+        <label for="sliderR">R</label>
+        <input type="range" id="sliderR" min="0" max="255" step="1" value="128">
+        <output id="valR" for="sliderR">128</output>
+      </div>
+      <div class="srow">
+        <label for="sliderG">G</label>
+        <input type="range" id="sliderG" min="0" max="255" step="1" value="128">
+        <output id="valG" for="sliderG">128</output>
+      </div>
+      <div class="srow">
+        <label for="sliderB">B</label>
+        <input type="range" id="sliderB" min="0" max="255" step="1" value="128">
+        <output id="valB" for="sliderB">128</output>
+      </div>
+    </div>
+    <div id="preview"></div>
+    <button class="action" id="lockBtn" type="button">Lock in (Enter)</button>
+  </div>
+
+  <div class="panel" id="revealBlock" hidden>
+    <h2 id="revealTitle">ROUND 1</h2>
+    <div class="duo">
+      <div><div id="targetSwatch"></div><div class="cap">Shown</div></div>
+      <div><div id="guessSwatch"></div><div class="cap">Mixed</div></div>
+    </div>
+    <p id="roundScore"></p>
+    <p id="roundDelta"></p>
+    <button class="action" id="nextBtn" type="button">Next (Enter)</button>
+  </div>
+
+  <div class="panel" id="summary" hidden>
+    <h2 id="summaryTitle">DONE</h2>
+    <p id="totalScore"></p>
+    <p id="avgLine"></p>
+    <p id="shareLine" tabindex="0"></p>
+    <button class="action secondary" id="shareBtn" type="button">Copy result</button>
+    <p id="shareStatus" aria-live="polite"></p>
+  </div>
+</div>
+
+<p class="keys">Arrow keys adjust a focused slider. Enter starts, shows, locks in, and advances.</p>
+
+<script>
+'use strict';
+
+/* ---------- Tuning constants (contract section 3, all in one place) ---------- */
+var CONFIG = {
+  ROUNDS: 5,
+  FLASH_MS: [1500, 1200, 1000, 800, 600],
+  SCORE_DENOM: 50,
+  SLIDER_MIN: 0,
+  SLIDER_MAX: 255,
+  SLIDER_HIT: 44,
+  TARGET_DRAWS: 64,
+  COPIED_MS: 2000,
+  STORAGE_KEY: 'flambeee-tint-best',
+  AVG_DECIMALS: 1,
+  SHARE_URL: 'https://flambeee.com/games/tint.html'
+};
+
+/* ---------- Deterministic PRNG (exact contract formula) ---------- */
+function mulberry32(a) {
+  a = a >>> 0;
+  return function () {
+    a = (a + 0x6D2B79F5) >>> 0;
+    var t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function dayIndexOf(ms) {
+  if (typeof ms === 'undefined' || ms === null) ms = Date.now();
+  return Math.floor(ms / 86400000);
+}
+
+/* ---------- sRGB to Lab (D65), exact contract pipeline ---------- */
+function rgbToLab(rgb) {
+  var R, G, B;
+  if (rgb !== null && typeof rgb === 'object' && typeof rgb.length === 'number' && rgb.length >= 3) {
+    R = rgb[0]; G = rgb[1]; B = rgb[2];
+  } else if (rgb !== null && typeof rgb === 'object') {
+    R = (typeof rgb.r !== 'undefined') ? rgb.r : rgb.R;
+    G = (typeof rgb.g !== 'undefined') ? rgb.g : rgb.G;
+    B = (typeof rgb.b !== 'undefined') ? rgb.b : rgb.B;
+  } else {
+    R = 0; G = 0; B = 0;
+  }
+  function lin(v) {
+    var c = v / 255;
+    return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  }
+  var r = lin(R), g = lin(G), b = lin(B);
+  var X = 0.4124564 * r + 0.3575761 * g + 0.1804375 * b;
+  var Y = 0.2126729 * r + 0.7151522 * g + 0.0721750 * b;
+  var Z = 0.0193339 * r + 0.1191920 * g + 0.9503041 * b;
+  var Xn = 0.95047, Yn = 1.0, Zn = 1.08883;
+  function f(t) {
+    var e = 6 / 29;
+    return t > e * e * e ? Math.pow(t, 1 / 3) : t / (3 * e * e) + 4 / 29;
+  }
+  var fx = f(X / Xn), fy = f(Y / Yn), fz = f(Z / Zn);
+  return { L: 116 * fy - 16, a: 500 * (fx - fy), b: 200 * (fy - fz) };
+}
+
+/* ---------- CIEDE2000, full Sharma-Wu-Dal (2005), kL = kC = kH = 1 ---------- */
+function deltaE2000Lab(lab1, lab2) {
+  function comp(lab, i) {
+    if (lab !== null && typeof lab === 'object' && typeof lab.length === 'number' && lab.length >= 3) return lab[i];
+    if (i === 0) return (typeof lab.L !== 'undefined') ? lab.L : lab.l;
+    if (i === 1) return lab.a;
+    return lab.b;
+  }
+  var L1 = comp(lab1, 0), a1 = comp(lab1, 1), b1 = comp(lab1, 2);
+  var L2 = comp(lab2, 0), a2 = comp(lab2, 1), b2 = comp(lab2, 2);
+  var deg = 180 / Math.PI, rad = Math.PI / 180;
+  var C1 = Math.sqrt(a1 * a1 + b1 * b1);
+  var C2 = Math.sqrt(a2 * a2 + b2 * b2);
+  var Cbar = (C1 + C2) / 2;
+  var Cbar7 = Math.pow(Cbar, 7);
+  var G = 0.5 * (1 - Math.sqrt(Cbar7 / (Cbar7 + Math.pow(25, 7))));
+  var a1p = (1 + G) * a1, a2p = (1 + G) * a2;
+  var C1p = Math.sqrt(a1p * a1p + b1 * b1);
+  var C2p = Math.sqrt(a2p * a2p + b2 * b2);
+  function hp(ap, bb) {
+    if (ap === 0 && bb === 0) return 0;
+    var h = Math.atan2(bb, ap) * deg;
+    return h < 0 ? h + 360 : h;
+  }
+  var h1p = hp(a1p, b1), h2p = hp(a2p, b2);
+  var dLp = L2 - L1;
+  var dCp = C2p - C1p;
+  var dhp;
+  if (C1p * C2p === 0) {
+    dhp = 0;
+  } else {
+    dhp = h2p - h1p;
+    if (dhp > 180) dhp -= 360;
+    else if (dhp < -180) dhp += 360;
+  }
+  var dHp = 2 * Math.sqrt(C1p * C2p) * Math.sin(dhp * rad / 2);
+  var Lbarp = (L1 + L2) / 2;
+  var Cbarp = (C1p + C2p) / 2;
+  var Hbarp;
+  if (C1p * C2p === 0) {
+    Hbarp = h1p + h2p;
+  } else {
+    if (Math.abs(h1p - h2p) > 180) {
+      Hbarp = (h1p + h2p < 360) ? (h1p + h2p + 360) / 2 : (h1p + h2p - 360) / 2;
+    } else {
+      Hbarp = (h1p + h2p) / 2;
+    }
+  }
+  var T = 1 - 0.17 * Math.cos((Hbarp - 30) * rad) +
+    0.24 * Math.cos(2 * Hbarp * rad) +
+    0.32 * Math.cos((3 * Hbarp + 6) * rad) -
+    0.20 * Math.cos((4 * Hbarp - 63) * rad);
+  var dRo = 30 * Math.exp(-Math.pow((Hbarp - 275) / 25, 2));
+  var Cbarp7 = Math.pow(Cbarp, 7);
+  var Rc = 2 * Math.sqrt(Cbarp7 / (Cbarp7 + Math.pow(25, 7)));
+  var SL = 1 + 0.015 * Math.pow(Lbarp - 50, 2) / Math.sqrt(20 + Math.pow(Lbarp - 50, 2));
+  var SC = 1 + 0.045 * Cbarp;
+  var SH = 1 + 0.015 * Cbarp * T;
+  var RT = -Math.sin(2 * dRo * rad) * Rc;
+  var dL = dLp / SL, dC = dCp / SC, dH = dHp / SH;
+  return Math.sqrt(dL * dL + dC * dC + dH * dH + RT * dC * dH);
+}
+
+/* ---------- Day targets with the 64-attempt retry (mirrored in Python) ---------- */
+function channelOK(c) { return c >= 24 && c <= 231; }
+
+function generateTargets(D) {
+  var out = [];
+  for (var r = 0; r < CONFIG.ROUNDS; r++) {
+    var seed = ((D * 5 + r) >>> 0);
+    var rng = mulberry32(seed);
+    var cand = { r: 0, g: 0, b: 0 };
+    var picked = null;
+    for (var attempt = 0; attempt < CONFIG.TARGET_DRAWS; attempt++) {
+      cand = {
+        r: Math.floor(rng() * 256),
+        g: Math.floor(rng() * 256),
+        b: Math.floor(rng() * 256)
+      };
+      if (!channelOK(cand.r) || !channelOK(cand.g) || !channelOK(cand.b)) {
+        if (attempt === CONFIG.TARGET_DRAWS - 1) picked = cand;
+        continue;
+      }
+      var mx = Math.max(cand.r, cand.g, cand.b);
+      var mn = Math.min(cand.r, cand.g, cand.b);
+      if (mx - mn < 60) {
+        if (attempt === CONFIG.TARGET_DRAWS - 1) picked = cand;
+        continue;
+      }
+      var ok = true;
+      if (out.length > 0) {
+        var labC = rgbToLab(cand);
+        for (var k = 0; k < out.length; k++) {
+          if (deltaE2000Lab(labC, rgbToLab(out[k])) < 10) { ok = false; break; }
+        }
+      }
+      if (ok) { picked = cand; break; }
+      if (attempt === CONFIG.TARGET_DRAWS - 1) picked = cand;
+    }
+    out.push(picked);
+  }
+  return out;
+}
+
+function scoreOf(dE) {
+  return Math.round(100 * Math.max(0, 1 - dE / CONFIG.SCORE_DENOM));
+}
+
+function css(c) { return 'rgb(' + c.r + ',' + c.g + ',' + c.b + ')'; }
+
+/* ---------- Run state ---------- */
+var state = 'TITLE'; /* TITLE | SHOW | MIX | REVEAL | SUMMARY | DONE */
+var runD = 0;        /* pinned UTC day for this run */
+var roundIdx = 0;    /* 0-based */
+var targetsArr = [];
+var roundScores = [];
+var roundDEs = [];
+var shownOnce = false;
+var flashTimer = null;
+var shareTimer = null;
+var memBest = null;  /* in-memory fallback when storage is blocked */
+
+function loadBest(todayD) {
+  try {
+    var raw = localStorage.getItem(CONFIG.STORAGE_KEY);
+    if (raw === null || typeof raw === 'undefined') return memBest;
+    var parsed;
+    try { parsed = JSON.parse(raw); } catch (e) { return memBest; }
+    if (parsed === null || typeof parsed !== 'object') return memBest;
+    if (parsed.day !== todayD) return null;
+    if (typeof parsed.score !== 'number' || !isFinite(parsed.score) ||
+        Math.floor(parsed.score) !== parsed.score || parsed.score < 0 || parsed.score > 500) return null;
+    if (typeof parsed.avg !== 'number' || !isFinite(parsed.avg) || parsed.avg < 0) return null;
+    return parsed;
+  } catch (e) { return memBest; }
+}
+
+function saveBest(rec) {
+  memBest = rec;
+  try { localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(rec)); } catch (e) {}
+}
+
+/* ---------- DOM ---------- */
+var elHudDay = document.getElementById('hudDay');
+var elHudRound = document.getElementById('hudRound');
+var elDayLabel = document.getElementById('dayLabel');
+var elTitle = document.getElementById('titleBlock');
+var elShow = document.getElementById('showBlock');
+var elShowTitle = document.getElementById('showTitle');
+var elSwatch = document.getElementById('swatch');
+var elTimerWrap = document.getElementById('timerWrap');
+var elTimerBar = document.getElementById('timerBar');
+var elShowBtn = document.getElementById('showBtn');
+var elMix = document.getElementById('mixBlock');
+var elMixTitle = document.getElementById('mixTitle');
+var elSliders = document.getElementById('sliders');
+var elR = document.getElementById('sliderR');
+var elG = document.getElementById('sliderG');
+var elB = document.getElementById('sliderB');
+var elValR = document.getElementById('valR');
+var elValG = document.getElementById('valG');
+var elValB = document.getElementById('valB');
+var elPreview = document.getElementById('preview');
+var elLockBtn = document.getElementById('lockBtn');
+var elReveal = document.getElementById('revealBlock');
+var elRevealTitle = document.getElementById('revealTitle');
+var elTargetSwatch = document.getElementById('targetSwatch');
+var elGuessSwatch = document.getElementById('guessSwatch');
+var elRoundScore = document.getElementById('roundScore');
+var elRoundDelta = document.getElementById('roundDelta');
+var elNextBtn = document.getElementById('nextBtn');
+var elSummary = document.getElementById('summary');
+var elSummaryTitle = document.getElementById('summaryTitle');
+var elTotalScore = document.getElementById('totalScore');
+var elAvgLine = document.getElementById('avgLine');
+var elShareLine = document.getElementById('shareLine');
+var elShareBtn = document.getElementById('shareBtn');
+var elShareStatus = document.getElementById('shareStatus');
+
+function hideAll() {
+  elTitle.hidden = true;
+  elShow.hidden = true;
+  elMix.hidden = true;
+  elReveal.hidden = true;
+  elSummary.hidden = true;
+}
+
+function currentGuess() {
+  return { r: Number(elR.value), g: Number(elG.value), b: Number(elB.value) };
+}
+
+function renderPreview() {
+  var g = currentGuess();
+  elValR.textContent = String(g.r);
+  elValG.textContent = String(g.g);
+  elValB.textContent = String(g.b);
+  elPreview.style.backgroundColor = css(g);
+}
+
+function totalOf() {
+  var t = 0;
+  for (var i = 0; i < roundScores.length; i++) t += roundScores[i];
+  return t;
+}
+
+function avgOf() {
+  if (roundDEs.length === 0) return 0;
+  var s = 0;
+  for (var i = 0; i < roundDEs.length; i++) s += roundDEs[i];
+  return s / roundDEs.length;
+}
+
+function buildShareText() {
+  return 'TINT Day ' + runD + ': ' + totalOf() + '/500. ' + CONFIG.SHARE_URL;
+}
+
+function setHud() {
+  elHudDay.textContent = 'Day ' + runD;
+  elHudRound.textContent = (state === 'TITLE' || state === 'DONE') ?
+    'Round - of 5' : ('Round ' + Math.min(roundIdx + 1, 5) + ' of 5');
+}
+
+/* ---------- Transitions ---------- */
+function enterShow() {
+  state = 'SHOW';
+  shownOnce = false;
+  hideAll();
+  elShow.hidden = false;
+  elShowTitle.textContent = 'ROUND ' + (roundIdx + 1);
+  elSwatch.hidden = true;
+  elSwatch.style.backgroundColor = css(targetsArr[roundIdx]);
+  elTimerWrap.hidden = true;
+  elTimerBar.style.transition = 'none';
+  elTimerBar.style.width = '100%';
+  elShowBtn.disabled = false;
+  elShowBtn.textContent = 'Show (Enter)';
+  setHud();
+  elShowBtn.focus();
+}
+
+function doShow() {
+  if (state !== 'SHOW' || shownOnce) return;
+  shownOnce = true;
+  elSwatch.hidden = false;
+  elTimerWrap.hidden = false;
+  elShowBtn.disabled = true;
+  var ms = CONFIG.FLASH_MS[roundIdx];
+  void elTimerBar.offsetWidth;
+  elTimerBar.style.transition = 'width ' + ms + 'ms linear';
+  elTimerBar.style.width = '0%';
+  if (flashTimer !== null) clearTimeout(flashTimer);
+  flashTimer = setTimeout(function () {
+    flashTimer = null;
+    enterMix();
+  }, ms);
+}
+
+function enterMix() {
+  state = 'MIX';
+  hideAll();
+  elMix.hidden = false;
+  elMixTitle.textContent = 'MIX ' + (roundIdx + 1);
+  elR.value = '128'; elG.value = '128'; elB.value = '128';
+  renderPreview();
+  setHud();
+  elR.focus();
+}
+
+function lockGuess() {
+  if (state !== 'MIX') return;
+  var target = targetsArr[roundIdx];
+  var g = currentGuess();
+  var dE = deltaE2000Lab(rgbToLab(target), rgbToLab(g));
+  var sc = scoreOf(dE);
+  roundDEs.push(dE);
+  roundScores.push(sc);
+  state = 'REVEAL';
+  hideAll();
+  elReveal.hidden = false;
+  elRevealTitle.textContent = 'ROUND ' + (roundIdx + 1);
+  elTargetSwatch.style.backgroundColor = css(target);
+  elGuessSwatch.style.backgroundColor = css(g);
+  elRoundScore.textContent = 'Score ' + sc + ' / 100';
+  elRoundDelta.textContent = 'Off by ' + dE.toFixed(1) + ' dE';
+  elNextBtn.textContent = (roundIdx === CONFIG.ROUNDS - 1) ? 'Results (Enter)' : 'Next (Enter)';
+  setHud();
+  elNextBtn.focus();
+}
+
+function nextRound() {
+  if (state !== 'REVEAL') return;
+  if (roundIdx === CONFIG.ROUNDS - 1) { enterSummary(); return; }
+  roundIdx++;
+  enterShow();
+}
+
+function enterSummary() {
+  state = 'SUMMARY';
+  var total = totalOf();
+  var avg = avgOf();
+  saveBest({ day: runD, score: total, avg: Math.round(avg * 10) / 10 });
+  hideAll();
+  elSummary.hidden = false;
+  elSummaryTitle.textContent = 'DONE';
+  elTotalScore.textContent = 'Total ' + total + ' / 500';
+  elAvgLine.textContent = 'Average off by ' + avg.toFixed(CONFIG.AVG_DECIMALS) + ' dE';
+  elShareLine.textContent = buildShareText();
+  if (shareTimer !== null) { clearTimeout(shareTimer); shareTimer = null; }
+  elShareStatus.textContent = '';
+  setHud();
+}
+
+function enterDone(rec) {
+  state = 'DONE';
+  roundScores = [];
+  roundDEs = [];
+  hideAll();
+  elSummary.hidden = false;
+  elSummaryTitle.textContent = 'DONE';
+  elTotalScore.textContent = 'Total ' + rec.score + ' / 500';
+  elAvgLine.textContent = 'Average off by ' + Number(rec.avg).toFixed(CONFIG.AVG_DECIMALS) + ' dE';
+  elShareLine.textContent = 'TINT Day ' + rec.day + ': ' + rec.score + '/500. ' + CONFIG.SHARE_URL;
+  if (shareTimer !== null) { clearTimeout(shareTimer); shareTimer = null; }
+  elShareStatus.textContent = '';
+  setHud();
+}
+
+function startGame() {
+  if (state !== 'TITLE') return;
+  roundIdx = 0;
+  roundScores = [];
+  roundDEs = [];
+  enterShow();
+}
+
+/* ---------- Share ---------- */
+function copyShare() {
+  if (state !== 'SUMMARY' && state !== 'DONE') return;
+  var text = elShareLine.textContent;
+  function denied() {
+    if (shareTimer !== null) { clearTimeout(shareTimer); shareTimer = null; }
+    elShareStatus.textContent = 'Copy unavailable. Select the result text and copy it.';
+    try {
+      var range = document.createRange();
+      range.selectNodeContents(elShareLine);
+      var sel = window.getSelection();
+      if (sel) { sel.removeAllRanges(); sel.addRange(range); }
+    } catch (e) {}
+  }
+  if (!navigator.clipboard || !navigator.clipboard.writeText) { denied(); return; }
+  var p;
+  try {
+    p = navigator.clipboard.writeText(text);
+  } catch (e) { denied(); return; }
+  if (!p || !p.then) { denied(); return; }
+  p.then(function () {
+    if (shareTimer !== null) clearTimeout(shareTimer);
+    elShareStatus.textContent = 'Copied';
+    shareTimer = setTimeout(function () { elShareStatus.textContent = ''; shareTimer = null; }, CONFIG.COPIED_MS);
+  }, function () { denied(); });
+}
+
+/* ---------- Input ---------- */
+elShowBtn.addEventListener('click', function () { doShow(); });
+elLockBtn.addEventListener('click', function () { lockGuess(); });
+elNextBtn.addEventListener('click', function () { nextRound(); });
+document.getElementById('startBtn').addEventListener('click', function () { startGame(); });
+elShareBtn.addEventListener('click', function () { copyShare(); });
+
+function onSlider() { if (state === 'MIX') renderPreview(); }
+elR.addEventListener('input', onSlider);
+elG.addEventListener('input', onSlider);
+elB.addEventListener('input', onSlider);
+elR.addEventListener('change', onSlider);
+elG.addEventListener('change', onSlider);
+elB.addEventListener('change', onSlider);
+
+document.addEventListener('keydown', function (e) {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  var k = e.key;
+  var t = e.target;
+  var onButton = !!(t && t.tagName === 'BUTTON');
+  var onSliderEl = !!(t && t.tagName === 'INPUT' && t.type === 'range');
+  if (k === 'Enter') {
+    /* A focused button activates natively; never fire twice. */
+    if (onButton) return;
+    if (e.repeat) return;
+    e.preventDefault();
+    if (onSliderEl) {
+      if (state === 'MIX') lockGuess();
+      return;
+    }
+    if (state === 'TITLE') startGame();
+    else if (state === 'SHOW') doShow();
+    else if (state === 'MIX') lockGuess();
+    else if (state === 'REVEAL') nextRound();
+    return;
+  }
+  /* Arrows adjust a focused slider natively; nothing to intercept. */
+});
+
+/* Gameplay-neutral test surface: reads state only, writes nothing. */
+window.__tint = {
+  dayIndex: function (ms) { return dayIndexOf(ms); },
+  targets: function (day) {
+    return generateTargets(day).map(function (c) { return { r: c.r, g: c.g, b: c.b }; });
+  },
+  roundTarget: function () {
+    var c = targetsArr[roundIdx];
+    return c ? { r: c.r, g: c.g, b: c.b } : null;
+  },
+  guess: function () { return currentGuess(); },
+  state: function () { return state; },
+  roundIndex: function () { return roundIdx; },
+  scores: function () { return roundScores.slice(); },
+  total: function () { return totalOf(); },
+  avgDeltaE: function () { return avgOf(); },
+  deltaE2000Lab: function (lab1, lab2) { return deltaE2000Lab(lab1, lab2); },
+  rgbToLab: function (rgb) { return rgbToLab(rgb); },
+  shareText: function () { return buildShareText(); }
+};
+
+/* ---------- Boot ---------- */
+runD = dayIndexOf(Date.now());
+targetsArr = generateTargets(runD);
+elDayLabel.textContent = String(runD);
+renderPreview();
+var stored = loadBest(runD);
+if (stored) {
+  enterDone(stored);
+} else {
+  state = 'TITLE';
+  hideAll();
+  elTitle.hidden = false;
+  setHud();
+}
+</script>
+</body>
+</html>
