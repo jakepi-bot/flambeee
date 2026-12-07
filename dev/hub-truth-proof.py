@@ -8,11 +8,11 @@ the truth, and it goes red on the pre-session build.
 
 Five legs, each reported as CHECK <leg>: PASS or FAIL:
 
-  leg A  catalog counts     12 .game-card in #games, 6 in #apps, the About
+  leg A  catalog counts     13 .game-card in #games, 6 in #apps, the About
                             stats equal those counts, and every card name,
                             description, Play href and order matches the base
                             3f18607 registry.
-  leg B  real screenshots   12 img.game-shot in #games, non-empty alt on all,
+  leg B  real screenshots   13 img.game-shot in #games, non-empty alt on all,
                             naturalWidth > 0 at both viewports, 0 .game-icon
                             modulo OPEN_GLYPH_SLUGS (Story 184 Plan B, empty).
   leg C  Apps navigation    one #apps anchor, one nav href="#apps" directly
@@ -23,7 +23,7 @@ Five legs, each reported as CHECK <leg>: PASS or FAIL:
   leg D  offline fallback   network genuinely blocked at the request layer,
                             browser HTTP cache cleared first, a direct image
                             fetch must fail before the page loads, service
-                            worker fresh at CACHE_VERSION 40, all 16 hub image
+                            worker fresh at CACHE_VERSION 46, all 17 hub image
                             slots fire data-fallback="true" with a placeholder
                             currentSrc, no broken-image icon, card height
                             within 2 px of online, Echo modal offline usable,
@@ -73,7 +73,7 @@ import urllib.request
 # ---------------------------------------------------------------------------
 # Tuning constants (design contract Story 187 section d; single-file location)
 # ---------------------------------------------------------------------------
-GAMES_EXPECTED = 12
+GAMES_EXPECTED = 13
 APPS_EXPECTED = 6
 RED_ANCHOR_BASE = "3f18607"
 VIEWPORTS = (("v1", 375, 667), ("v2", 1280, 800))
@@ -81,12 +81,12 @@ EXIT_PASS = 0
 EXIT_FAIL = 1
 EXIT_RED = 2
 EXIT_SKIP = 3
-OFFLINE_SLOTS_EXPECTED = 16          # 12 cards + banner + modal + 2 brand marks
-OFFLINE_LOAD_SLOTS = 15              # same, minus the modal (src set on open)
-ONLINE_IMAGES_WITH_SRC = 15
+OFFLINE_SLOTS_EXPECTED = 17          # 13 cards + banner + modal + 2 brand marks
+OFFLINE_LOAD_SLOTS = 16              # same, minus the modal (src set on open)
+ONLINE_IMAGES_WITH_SRC = 16
 RUN_BUDGET_S = 300
-CACHE_VERSION_EXPECTED = 40
-PRECACHE_EXPECTED = 25
+CACHE_VERSION_EXPECTED = 46
+PRECACHE_EXPECTED = 26
 DEFAULT_PORT = 8977
 NAV_TIMEOUT_MS = 20000
 MARKER_TIMEOUT_MS = 10000
@@ -177,6 +177,9 @@ BASE_GAMES = (
     ("TRACE",
      "Draw the walls. Walk them.",
      "games/trace.html"),
+    ("TINT",
+     "See a color, then mix it back from memory. Five rounds, one palette a day.",
+     "games/tint.html"),
 )
 
 BASE_APPS = (
@@ -708,7 +711,7 @@ def leg_a(page, fails, notes):
 
 
 # ---------------------------------------------------------------------------
-# Leg B: twelve real screenshots (FR-3)
+# Leg B: thirteen real screenshots (FR-3)
 # ---------------------------------------------------------------------------
 def leg_b(page, fails, notes):
     data = page.evaluate(LEG_B_JS)
@@ -851,7 +854,7 @@ def leg_c(page, server, tag, w, h, fails, notes):
 # Leg D: offline fallback, the red leg (FR-5, Plan B in FR-10)
 # ---------------------------------------------------------------------------
 def leg_d(browser, server, tag, w, h, fails, notes):
-    """Block proven first, cache cleared, then load and assert 16 slots."""
+    """Block proven first, cache cleared, then load and assert 17 slots."""
     ctx = browser.new_context(viewport={"width": w, "height": h})
     page_errors = []
     console_errors = []

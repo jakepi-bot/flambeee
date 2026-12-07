@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Flambeee live-site smoke harness (Story 175, Session 75).
 
-Proves the deployed copy is the repo copy: a STATIC leg over all 19 pages
-(hub, 12 games, 6 app pages) plus a headless-Chromium desktop leg over all 19
+Proves the deployed copy is the repo copy: a STATIC leg over all 20 pages
+(hub, 13 games, 6 app pages) plus a headless-Chromium desktop leg over all 20
 and a mobile leg over the hub plus 3 fixed sampled games.
 
 Modes: --base (default https://flambeee.com), --local (serve website/ on
@@ -29,8 +29,8 @@ import time
 import urllib.request
 import urllib.error
 
-PAGE_COUNT = 19
-PRECACHE_EXPECTED = 25
+PAGE_COUNT = 20
+PRECACHE_EXPECTED = 26
 
 GAME_PAGES = [
     "games/2048.html",
@@ -42,6 +42,7 @@ GAME_PAGES = [
     "games/minesweeper.html",
     "games/saltline.html",
     "games/simon.html",
+    "games/tint.html",
     "games/trace.html",
     "games/typewreck.html",
     "games/wordfire.html",
@@ -335,6 +336,7 @@ GAME_ANCHORS = {
     "games/minesweeper.html": ("#board", "none"),
     "games/saltline.html": ("#screen", "buttons"),
     "games/simon.html": (".game-board", "pads"),
+    "games/tint.html": ("#screen", "buttons"),
     "games/trace.html": ("canvas", "none"),
     "games/typewreck.html": ("canvas", "none"),
     "games/wordfire.html": ("#board", "none"),
@@ -659,7 +661,7 @@ def main(argv=None):
             print("FAIL (subset: %s)" % names)
             return 1
 
-        print("PAGES %d/19 STATIC %d/19 BROWSER %d/19 MOBILE %d/4"
+        print("PAGES %d/20 STATIC %d/20 BROWSER %d/20 MOBILE %d/4"
               % (static_ok, static_ok, desk_ok, mob_ok))
         if not failing and static_ok == PAGE_COUNT and desk_ok == PAGE_COUNT \
                 and mob_ok == len(MOBILE_PAGES):

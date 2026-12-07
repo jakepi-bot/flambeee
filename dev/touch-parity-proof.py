@@ -27,7 +27,7 @@ for assertions only.
 Per-game tap budgets, first screen to core verb (a tap is one
 touchscreen.tap call or one CDP touch event):
   2048 4, afterglow 4, cinder 5, echo-rounds 8, empty-hands 5,
-  lightfare 5, minesweeper 5, saltline 3, simon 4, trace 8,
+  lightfare 5, minesweeper 5, saltline 3, simon 4, tint 12, trace 8,
   typewreck 4, wordfire 6. Over budget FAILs even if the verb fires.
 
 Cinder methodology note: the name is typed into the real #promptInput
@@ -39,8 +39,8 @@ forge uses the keyboard Enter key (genuine user input; TRACE ships no
 forge button) after the CDP touch draw.
 
 Exit discipline (Story 152): PASS 0 / FAIL 1 / RED 2 / SKIP 3.
-Full matrix is 12 games x 2 viewports = 24 touch probes plus 3 keyboard
-assertions plus 1 frozen-span check = 28 checks. Green is 28/28 PASS,
+Full matrix is 13 games x 2 viewports = 26 touch probes plus 3 keyboard
+assertions plus 1 frozen-span check = 30 checks. Green is 30/30 PASS,
 or TRACE UNPROVEN-with-reason with the rest PASS. Red-anchor mode runs
 the SALTLINE legs against the base and exits 2 when both viewports FAIL
 with the named finding. Filter flags print SKIPPED for every
@@ -97,7 +97,8 @@ MISSING_PLAYWRIGHT_LINE = (
     "No probes ran."
 )
 
-# Per-game tap budgets, table 189.2 (3..8 taps).
+# Per-game tap budgets, table 189.2 (3..12 taps). TINT costs 2 taps plus
+# 3 slider drags at 3 CDP events each (touchStart/touchMove/touchEnd).
 TAP_BUDGET = {
     "2048": 4,
     "afterglow": 4,
@@ -108,6 +109,7 @@ TAP_BUDGET = {
     "minesweeper": 5,
     "saltline": 3,
     "simon": 4,
+    "tint": 12,
     "trace": 8,
     "typewreck": 4,
     "wordfire": 6,
@@ -123,6 +125,7 @@ GAME_FILE = {
     "minesweeper": "website/games/minesweeper.html",
     "saltline": "website/games/saltline.html",
     "simon": "website/games/simon.html",
+    "tint": "website/games/tint.html",
     "trace": "website/games/trace.html",
     "typewreck": "website/games/typewreck.html",
     "wordfire": "website/games/wordfire.html",
@@ -941,6 +944,100 @@ def leg_trace(page, cdp, vp, counter, ctx):
     return "PASS", detail
 
 
+def leg_tint(page, cdp, vp, counter, ctx):
+    """Core verb mix-from-memory: Start, Show, then CDP touch drags on
+    #sliderR/#sliderG/#sliderB. Each drag must change the slider value
+    and the preview swatch; zero overflow at both mobile viewports."""
+    ok, note = check_touch_context(page)
+    if not ok:
+        return "FAIL", "touch context missing: " + note
+    try:
+        sx, sy = button_center(page, "#startBtn")
+    except RuntimeError as exc:
+        return "FAIL", "start button missing: %s" % exc
+    tap(page, counter, sx, sy)
+    time.sleep(0.4)
+    try:
+        show = button_center(page, "#showBtn")
+    except RuntimeError as exc:
+        return "FAIL", "SHOW not reached (show button missing): %s" % exc
+    tap(page, counter, show[0], show[1])
+    shown = poll(lambda: page.evaluate(
+        "!!document.querySelector('#sliderR') && "
+        "!document.querySelector('#sliderR').hidden && "
+        "document.querySelector('#sliderR').getBoundingClientRect().width > 0"
+    ), 12.0, 0.2)
+    if not shown:
+        return "FAIL", "MIX sliders never appeared after Show"
+    try:
+        prev0 = page.evaluate(
+            "() => getComputedStyle(document.querySelector('#preview'))."
+            "backgroundColor")
+    except Exception as exc:
+        return "FAIL", "preview unreadable: %s" % exc
+    deltas = []
+    for sel in ("#sliderR", "#sliderG", "#sliderB"):
+        try:
+            el = page.query_selector(sel)
+            box = el.bounding_box()
+            v0 = page.evaluate(
+                "(function(s){return document.querySelector(s).value;})"
+                "(%s)" % repr(sel))
+        except Exception as exc:
+            return "FAIL", "%s unreadable: %s" % (sel, exc)
+        try:
+            v0f = float(v0)
+        except Exception:
+            return "FAIL", "%s value %r not numeric" % (sel, v0)
+        cx = box["x"] + box["width"] / 2.0
+        cy = box["y"] + box["height"] / 2.0
+        span = max(20.0, box["width"] / 2.0 - 4.0)
+        if v0f < 200:
+            x0, x1 = cx - span / 2.0, cx + span / 2.0
+        else:
+            x0, x1 = cx + span / 2.0, cx - span / 2.0
+        cdp_event(cdp, counter, "touchStart",
+                  [{"x": x0, "y": cy, "id": 1}])
+        time.sleep(0.05)
+        cdp_event(cdp, counter, "touchMove",
+                  [{"x": x1, "y": cy, "id": 1}])
+        time.sleep(0.05)
+        cdp_event(cdp, counter, "touchEnd", [])
+        time.sleep(0.3)
+        try:
+            v1 = page.evaluate(
+                "(function(s){return document.querySelector(s).value;})"
+                "(%s)" % repr(sel))
+        except Exception as exc:
+            return "FAIL", "%s re-read failed: %s" % (sel, exc)
+        try:
+            dv = abs(float(v1) - v0f)
+        except Exception:
+            return "FAIL", "%s value %r not numeric after drag" % (sel, v1)
+        deltas.append("%s %.0f->%s" % (sel, v0f, v1))
+        if dv <= 0:
+            return "FAIL", ("%s CDP touch drag changed nothing "
+                            "(%.0f stays; %s); taps_used=%d/12"
+                            % (sel, v0f, "; ".join(deltas), counter.n))
+    try:
+        prev1 = page.evaluate(
+            "() => getComputedStyle(document.querySelector('#preview'))."
+            "backgroundColor")
+    except Exception as exc:
+        return "FAIL", "preview re-read failed: %s" % exc
+    ov = page.evaluate(JS_OVERFLOW)
+    ctx["rects"][("tint", vp)] = {"viewport": list(vp), "overflow": ov}
+    detail = ("start-show-drag at %dx%d: drags %s; preview %s -> %s; "
+              "taps_used=%d/12; %s"
+              % (vp[0], vp[1], "; ".join(deltas), prev0, prev1,
+                 counter.n, note))
+    if prev1 == prev0:
+        return "FAIL", detail + " PREVIEW-UNCHANGED"
+    if ov["sw"] > ov["iw"]:
+        return "FAIL", detail + " OVERFLOW"
+    return "PASS", detail
+
+
 def leg_typewreck(page, cdp, vp, counter, ctx):
     ok, note = check_touch_context(page)
     if not ok:
@@ -1030,14 +1127,15 @@ LEG_FNS = {
     "minesweeper": leg_minesweeper,
     "saltline": leg_saltline,
     "simon": leg_simon,
+    "tint": leg_tint,
     "trace": leg_trace,
     "typewreck": leg_typewreck,
     "wordfire": leg_wordfire,
 }
 
 GAME_ORDER = ["2048", "afterglow", "cinder", "echo-rounds", "empty-hands",
-              "lightfare", "minesweeper", "saltline", "simon", "trace",
-              "typewreck", "wordfire"]
+              "lightfare", "minesweeper", "saltline", "simon", "tint",
+              "trace", "typewreck", "wordfire"]
 
 
 # ---------------------------------------------------------------------------
@@ -1173,7 +1271,8 @@ def frozen_span_check(repo):
         if tc.get(name) != want:
             problems.append("%s target=%r want %r"
                             % (name, tc.get(name), want))
-    # Precaches: 25 entries in both base and target sw.js, read-only.
+    # Precaches: 25 entries in the base sw.js, 26 in the target (TINT
+    # appended). Read-only on both sides.
     def precount(ref):
         try:
             cp = subprocess.run(
@@ -1196,8 +1295,9 @@ def frozen_span_check(repo):
         pt = (len(re.findall(r"['\"][^'\"]+['\"]", m.group(1))) if m else None)
     except Exception:
         pt = None
-    if pb != 25 or pt != 25:
-        problems.append("PRECACHE count base=%s target=%s want 25" % (pb, pt))
+    if pb != 25 or pt != 26:
+        problems.append("PRECACHE count base=%s want 25 target=%s want 26"
+                        % (pb, pt))
     ok = not problems
     detail = ("frozen span vs base %s: keydown handler %s; 10 constants %s; "
               "PRECACHE base=%s target=%s; first divergent=%s"
