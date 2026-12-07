@@ -15,7 +15,7 @@ harness fixture, the harness fixture wins and this doc is corrected to it.
 
 ## Games that ship it today
 
-Wordfire, TRACE, Cinder, Afterglow. Four games.
+Wordfire, TRACE, Cinder, Afterglow, TINT. Five games.
 
 ## Per-game rows: exact template and budget
 
@@ -27,6 +27,7 @@ Wordfire, TRACE, Cinder, Afterglow. Four games.
 | TRACE, win | `TRACE Day {D}: EXIT REACHED in {M} moves, {P}% brushed. https://flambeee.com/games/trace.html` | `SHARE_CHAR_BUDGET` 120 characters |
 | TRACE, lose | `TRACE Day {D}: OUT OF MOVES after 80 moves, {P}% brushed. https://flambeee.com/games/trace.html` | `SHARE_CHAR_BUDGET` 120 characters |
 | Wordfire | header `Wordfire {G}/6`, then six rows of five glyphs (g = U+1F7E9, y = U+1F7E8, b = U+2B1B); the colorblind variant names `●` (U+25CF), `◇` (U+25C7), `✕` (U+2715) | grid shape, `ROWS` 6 and `COLS` 5 (no character budget) |
+| TINT | `TINT Day {D}: {total}/500. https://flambeee.com/games/tint.html` | no character budget; covered by `dev/tint-proof.py` (Story 205), not `dev/share-line-proof.py` |
 
 Templates are byte-exact: ASCII, single spaces, no trailing space, no double
 space. The Wordfire grid fixture, rendered at the pinned day (answer `other`;
