@@ -734,11 +734,17 @@ def play_exact_run(page, flash_extra=10.0):
         if r < ROUNDS - 1:
             if not poll_vis(page, "#nextBtn", "visible", 10.0):
                 return False, ("round %d: REVEAL without visible #nextBtn"
-                                % (r + 1)), day, None
+                               % (r + 1)), day, None
             page.click("#nextBtn", timeout=8000)
             if not poll_vis(page, "#showBtn", "visible", 10.0):
                 return False, ("round %d: Next did not reach SHOW"
-                                % (r + 1)), day, None
+                               % (r + 1)), day, None
+        else:
+            # Round 5 REVEAL carries Results: one more Next to SUMMARY.
+            if not poll_vis(page, "#nextBtn", "visible", 10.0):
+                return False, ("round 5: REVEAL without visible Results "
+                               "button"), day, None
+            page.click("#nextBtn", timeout=8000)
     if not poll_vis(page, "#summary", "visible", 10.0):
         return False, "SUMMARY never rendered after round 5", day, None
     try:
@@ -961,7 +967,9 @@ def leg_mirror(page):
 
 def leg_browser(browser, origin, w, h):
     tag = "%dx%d" % (w, h)
-    ctx = browser.new_context(viewport={"width": w, "height": h})
+    ctx = browser.new_context(viewport={"width": w, "height": h},
+                              permissions=["clipboard-read",
+                                           "clipboard-write"])
     try:
         page = ctx.new_page()
         page.goto(origin + "/games/tint.html", wait_until="load",
