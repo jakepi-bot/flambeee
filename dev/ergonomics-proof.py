@@ -4,7 +4,7 @@
 Proves in a real touch browser at both phone viewports that the five
 resized controls are truly 44x44, the two layout-bound classes sit at 44
 on the short axis inside measured ceilings, decorative cells classify
-rather than fail, all 12 pages are overflow-free, and one real tap (or
+rather than fail, all 13 pages are overflow-free, and one real tap (or
 typed input for Cinder) per resized control changes game state.
 
 Runs under:
@@ -104,6 +104,7 @@ TAP_BUDGET = {
     "minesweeper": 5,
     "saltline": 3,
     "simon": 0,
+    "tint": 0,
     "trace": 0,
     "typewreck": 4,
     "wordfire": 6,
@@ -119,14 +120,15 @@ GAME_FILE = {
     "minesweeper": "website/games/minesweeper.html",
     "saltline": "website/games/saltline.html",
     "simon": "website/games/simon.html",
+    "tint": "website/games/tint.html",
     "trace": "website/games/trace.html",
     "typewreck": "website/games/typewreck.html",
     "wordfire": "website/games/wordfire.html",
 }
 
 GAME_ORDER = ["2048", "afterglow", "cinder", "echo-rounds", "empty-hands",
-              "lightfare", "minesweeper", "saltline", "simon", "trace",
-              "typewreck", "wordfire"]
+              "lightfare", "minesweeper", "saltline", "simon", "tint",
+              "trace", "typewreck", "wordfire"]
 
 # ---------------------------------------------------------------------------
 # Chrome-set leg (Story 195, Session 81, Kai). Zero website bytes.
@@ -1067,6 +1069,31 @@ def leg_recorded(page, cdp, vp, counter, ctx, game):
     return "PASS", detail
 
 
+# ---------------------------------------------------------------------------
+# TINT leg (Story 206, Session 84): overflow scan only. TINT carries no
+# sub-44 chrome control, so there is no declared chrome tap for it; the
+# gate is the 189.5 overflow rule at both phone viewports, zero taps.
+# ---------------------------------------------------------------------------
+def leg_tint(page, cdp, vp, counter, ctx):
+    ok, note = check_touch_context(page)
+    if not ok:
+        return "FAIL", "touch context missing: " + note
+    screen = rect_of(page, "#screen")
+    if not screen or not screen.get("visible"):
+        return "FAIL", ("tint #screen missing at %dx%d (game page not "
+                        "served)" % (vp[0], vp[1]))
+    tripped, finding = overflow_gate(page, vp, counter)
+    ctx["rects"][("tint", vp)] = {"viewport": list(vp),
+                                  "touch": note,
+                                  "overflow": page.evaluate(JS_OVERFLOW)}
+    detail = ("OVERFLOW %s %dx%d: no horizontal overflow; taps_used=%d; %s"
+              % ("tint", vp[0], vp[1], counter.n, note))
+    if tripped:
+        return "FAIL", finding + " || " + detail
+    print("PASS tint overflow (%s)" % detail.split(";")[0], flush=True)
+    return "PASS", detail
+
+
 LEG_FNS = {
     "2048": leg_2048,
     "afterglow": leg_afterglow,
@@ -1080,6 +1107,7 @@ LEG_FNS = {
     "minesweeper": leg_minesweeper,
     "saltline": leg_saltline,
     "simon": lambda p, c, v, n, x: leg_recorded(p, c, v, n, x, "simon"),
+    "tint": leg_tint,
     "trace": lambda p, c, v, n, x: leg_recorded(p, c, v, n, x, "trace"),
     "typewreck": leg_typewreck,
     "wordfire": leg_wordfire,
