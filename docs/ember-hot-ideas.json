@@ -1,32 +1,32 @@
 [
   {
-    "audience": "Jam game players and puzzle tinkerers.",
-    "core_mechanic": "Manipulate a chest lock by moving the mouse around the dial; discover the secret by feel rather than by typing a code.",
-    "monetization": "Free.",
-    "retrieved_at": "2026-12-06T07:18:27Z",
-    "source_domain": "itch.io",
-    "source_url": "https://itch.io/event/40264305",
-    "title": "LOCK'IN: a chest lock you manipulate with mouse movement",
-    "why_hot": "A 2026 jam award winner built in 16 hours around one physical verb: move the mouse to manipulate a lock rather than click a combination."
+    "audience": "History-curious casual players and GeoGuessr fans on desktop browsers",
+    "core_mechanic": "Drop the player inside a navigable 360-degree historical panorama. In 60 seconds they set a year on a slider and click a point on a world map. Score is the combined time and distance error across five scenes.",
+    "monetization": "Free, no ads in the version covered",
+    "retrieved_at": "2026-12-07T07:15:30Z",
+    "source_domain": "fastcompany.com",
+    "source_url": "https://fastcompany.com/91537701/wenware-viral-vibe-coded-game-turns-google-maps-into-a-time-machine",
+    "title": "WenWare: guess the year and the place inside a 360-degree historical scene",
+    "why_hot": "Fast Company covered it in 2026 as a viral vibe-coded browser game. Five scenes per session, 60 seconds each, two answers per scene: a year and a place. The whole loop is guess, submit, compare. It proves a daily-history format can carry a session without an account or a download."
   },
   {
-    "audience": "Web developers and Reddit r/webdev, plus precision-challenge players.",
-    "core_mechanic": "Drag a div to the exact center of the screen; the score is pixel distance from perfect center, the pass threshold is 0.0001 px, and every attempt ends with a percentile rank.",
-    "monetization": "None stated.",
-    "retrieved_at": "2026-12-06T07:18:27Z",
-    "source_domain": "raxxo.shop",
-    "source_url": "https://raxxo.shop/blogs/lab/how-i-built-a-viral-web-game-that-got-156k-views",
-    "title": "Center the div: a viral web game with an unwinnable precision threshold",
-    "why_hot": "156,000 views in 48 hours and 4,946 attempts from 14 countries in 2026, built on one line of browser code: the impossible 0.0001 pixel threshold makes 'nobody has ever won' the shareable fact."
+    "audience": "Casual puzzle players who like trivia and Fermi estimates",
+    "core_mechanic": "Show a container and an object. The player submits one count. The game pours the objects into the container with a simple packing model, counts them, and scores the guess by percentage error. Five rounds per day, same for everyone.",
+    "monetization": "Free",
+    "retrieved_at": "2026-12-07T07:15:30Z",
+    "source_domain": "gamehub.ignlab.net",
+    "source_url": "https://gamehub.ignlab.net",
+    "title": "PACKED: guess how many objects fit, then watch the container fill and see the math",
+    "why_hot": "Five fresh rounds a day, one guess each, then a physical reveal: the container fills and the true count lands with the arithmetic. Estimation games are cheap to author and endlessly variable, and the reveal is the shareable moment. Under five minutes, no account."
   },
   {
-    "audience": "Gen Z and Gen Alpha daily-puzzle players and friend groups comparing scores.",
-    "core_mechanic": "Seven identical daily prompts; typing a correct but uncommon answer earns more points than an obvious one; points map to dive depth and a daily leaderboard ranks the deepest dive.",
-    "monetization": "None stated; free browser game.",
-    "retrieved_at": "2026-12-06T07:18:27Z",
-    "source_domain": "euronews.com",
-    "source_url": "https://www.euronews.com/2026/12/05/krillion-whos-playing-the-online-trivia-game-thats-blowing-up-the-internet",
-    "title": "Krillion: daily trivia scored by answer rarity",
-    "why_hot": "Six million daily active users by December 2026 on a free browser game with no install: seven identical prompts a day, a 25 second clock, and rarity-weighted scoring that turns knowledge into a shareable score."
+    "audience": "Short-session arcade players on phones and trackpads",
+    "core_mechanic": "Hold to trace a dotted outline and build combo progress. An eraser circles the page on a fixed route. While it faces you, drawing is punished; lifting the pointer hides the stroke. Release at the right moment, resume at the right moment.",
+    "monetization": "Free, no ads",
+    "retrieved_at": "2026-12-07T07:15:30Z",
+    "source_domain": "joystumble.com",
+    "source_url": "https://joystumble.com/new",
+    "title": "Sketch Rush: draw while the eraser looks away, hide while it circles back",
+    "why_hot": "A 2026 one-button arcade built on a single tension: drawing makes progress but exposes you, lifting hides you but stops progress. No sign-up, one screen, and the whole game reads in five seconds. It is the kind of single-verb loop that travels well on short video."
   }
 ]
