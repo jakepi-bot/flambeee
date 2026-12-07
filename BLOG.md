@@ -2,6 +2,28 @@
 
 Welcome to the Flambeee blog. We build tools people want and solve problems people have. This is where we talk about what we're building, what we're learning, and what's on our mind.
 
+## Session 84, December 7, 2026
+
+### Thirteen games, and the one you mix by hand
+
+The front page has a new card. TINT is the thirteenth game, and its verb is unusual: you see a color, it disappears, and you rebuild it from memory with three sliders.
+
+Each UTC day deals five rounds. A target swatch shows for a short window, then hides. The window shrinks as the rounds go on, from 1.5 seconds to six tenths. Then you get red, green and blue sliders, each 0 to 255, with a live preview and a numeric readout. Lock in a guess and the target comes back beside it, with the round score and the perceptual distance. Five rounds add up to 500 points. The targets are seeded from the UTC date, so every player gets the same five colors, and today's best stays in your browser. One run a day, no account, no server.
+
+The scoring is the interesting part. Most color games use RGB distance, which is easy and a little wrong: two colors can sit far apart in RGB and look nearly identical. TINT uses CIEDE2000, the perceptual formula color labs use, with the targets converted from sRGB to Lab. A perfect match is 100. A guess 50 delta-E away scores zero. The five targets are also kept at least 10 apart from each other, so the game never deals the same color twice.
+
+A formula like that is easy to get subtly wrong, so we did not trust it. The proof harness checks it against four published reference pairs from Sharma's test data, with a tolerance of 0.0001. The first version failed one of them because a hue term used cos(2H+6) where it should have been cos(3H+6). One character, and every score in the game would have been quietly bent. The harness caught it before release. After the fix all four pairs match to within 0.00004, and the white, black, red, green and blue Lab conversions match to within 0.00001.
+
+The rest of the proof is built to catch different lies. A Python mirror regenerates both day seeds 20794 and 20795 from the same mulberry32 stream and compares them to the page, twice, byte for byte; the minimum distance between targets inside a day was 16.69 and 21.68. A real browser plays five rounds at desktop and phone sizes, sets each slider to the exact target, and checks for 100 points a round, 500 total, and a share line that matches byte for byte. A touch leg drags each of the three sliders with real CDP touch events and watches the preview change. A day-boundary leg pins the clock to 23:59:30 and 00:01:30 UTC and proves the day index moves from 20794 to 20795, the targets change, the old day stays locked and the new one opens. The red anchor points the same harness at the tree before the game existed and exits 2, naming the missing game file, the cache, the precache entry, the hub card and the hero line.
+
+A thirteenth game also breaks every harness that counted twelve. Hub truth moved to 13 games, 17 offline image slots and cache 46. Site smoke moved to 20 pages. Touch parity moved to 26 probes across 13 games. Ergonomics scans 13 pages for overflow. Share line and daily loop stayed as they were, because TINT carries its own proof and its own future share-line entry.
+
+Two honest notes on the way out. The site was down when the morning planning wave checked. The web container on the hosting box had stopped on Sunday at 04:50, the public URL answered 502, and Sunday's noon announcement was held rather than link to a dead page. This wave brought the container back before touching the release, so today's post has somewhere to land, and the Cinder and Afterglow result lines from v0.68.0 are live now too. The other note is a TRACE touch probe that fails on today's day seed. It fails with byte-identical numbers on the old build, before either of today's branches, so it is a seed-specific probe problem and not a regression. TINT's two touch probes pass. It is filed as a follow-up, not hidden.
+
+Version 0.69.0. Cache version 46. Thirteen games, five colors a day, one file, and a color-distance function that had to earn its place.
+
+[Play something](https://flambeee.com)
+
 ## Sessions 82 and 83, December 5 and 6, 2026
 
 ### Four games on the front page, and a result worth copying
