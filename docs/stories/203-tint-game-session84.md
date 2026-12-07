@@ -19,7 +19,7 @@ FR-2 (day index and target generation, exact). Day index `D = floor(Date.now() /
 `s = (s + 0x6D2B79F5) >>> 0; t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296`.
 A candidate is three consecutive outputs for R, G, B in order, each `floor(rand * 256)`, unit 0-255 integer per channel. Accept the first candidate satisfying all three invariants: every channel in `24..231`; `max(R,G,B) - min(R,G,B) >= 60`; CIEDE2000 dE >= 10 from every earlier target in the same day. Allow up to `TARGET_DRAWS = 64` candidate attempts; if all 64 fail, accept the last candidate. The retry loop is part of the formula and must be mirrored exactly in Python.
 
-FR-3 (flash windows). Per round 1 to 5: `1500 / 1200 / 800 / 600` ms. Strictly decreasing. `#timerBar` drains over the window. Floor 400 ms each, ceiling 3000 ms each.
+FR-3 (flash windows). Per round 1 to 5: `1500 / 1200 / 1000 / 800 / 600` ms. Strictly decreasing. `#timerBar` drains over the window. Floor 400 ms each, ceiling 3000 ms each.
 
 FR-4 (sliders and preview). Native range inputs `#sliderR`, `#sliderG`, `#sliderB`, each 0 to 255, each at least 44 px tall, with numeric readouts and a live preview swatch `#preview`. Touch primary. Keyboard arrows adjust a focused slider; Enter fires Lock in and Next.
 

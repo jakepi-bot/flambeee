@@ -21,7 +21,7 @@ FR-3 (hero copy, exact). Line 675 `Twelve games, one arcade.` becomes `Thirteen 
 
 FR-4 (rotation and rows frozen). No GAMES modal entry for TINT. No `GAME_ORDER` change (stays six entries cinder, wordfire, minesweeper, simon, 2048, afterglow). No Play today row for TINT this release. Any of these fails review.
 
-FR-5 (service worker, exact). `website/sw.js`: `CACHE_VERSION` 45 to 46 on exactly one line; `PRECACHE_URLS` 25 to 26 entries with one new entry `'./games/tint.html'` appended after the trace line. `git diff main -- website/sw.js` must show the version line plus the one added precache line and nothing else. Card image stays network-only by design: precache gains no image entry, the hub fallback placeholder covers it offline.
+FR-5 (service worker, exact). `website/sw.js`: `CACHE_VERSION` 45 to 46 on exactly one line; `PRECACHE_URLS` 25 to 26 entries with one new entry `'./games/tint.html'` appended after the trace line (the trace line gains a trailing comma as part of that append). `git diff main -- website/sw.js` must show the version line, the trace comma, and the one added precache line, and nothing else. Card image stays network-only by design: precache gains no image entry, the hub fallback placeholder covers it offline.
 
 FR-6 (docs rider). `docs/share-line-pattern.md` forward-corrected to name TINT as the fifth game with a share line, covered by `dev/tint-proof.py`. `dev/share-line-proof.py` stays the four-game 85-check regression suite, unchanged. `dev/daily-loop-proof.py` stays four rows, unchanged.
 
