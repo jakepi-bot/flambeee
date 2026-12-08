@@ -1,0 +1,62 @@
+[
+  {
+    "source_domain": "me.mashable.com",
+    "why_hot": "A viral browser daily with roughly 6 million daily players as of November 2026. Seven prompts a day, 25 seconds each, and the score rewards the least obvious valid answer, so the same prompt plays differently for every player. It shows a daily format can be competitive without an account and without a single right answer.",
+    "core_mechanic": "Serve seven open-ended prompts per UTC day. The player types one answer per prompt under a 25 second timer. Each answer is scored by rarity tier, from Miss at 0 to One in a Krillion at 100, and the day's total maps to depth in a sea theme.",
+    "audience": "Gen Z and Gen Alpha daily players on phones, driven by streamers and TikTok clips",
+    "monetization": "Free daily dive, paid archive and alternate modes",
+    "retrieved_at": "2026-12-08T07:15:00Z",
+    "url": "https://me.mashable.com/games/78929/what-is-krillion-the-daily-trivia-game-where-obvious-answers-lose",
+    "idea_title": "Krillion: the daily trivia game where the rarest correct answer wins"
+  },
+  {
+    "source_domain": "brainplay.makayis.com",
+    "why_hot": "An itch.io 2026 release in a roundup of new browser games. The loop is physical craft, not a quiz: choose paints, mix them with a knife, and the payoff is the name of the resulting color. It is the same memory-and-mix territory TINT occupies, executed as a toy rather than a scored daily, which suggests players want the mixing itself to feel good.",
+    "core_mechanic": "Present a palette of paint blobs. The player drags two or more onto a mixing surface and stirs with a palette knife. The game computes the resulting color, then reveals its name. No timer, no score in the version described.",
+    "audience": "Casual creative players on itch.io, five to fifteen minute sessions",
+    "monetization": "Free itch.io build",
+    "retrieved_at": "2026-12-08T07:16:00Z",
+    "url": "https://www.brainplay.makayis.com/en/blog/new-browser-games-november-2026",
+    "idea_title": "Colormixing: pick paints, stir with a palette knife, and the game names the color you made"
+  },
+  {
+    "source_domain": "dexerto.com",
+    "why_hot": "A 2026 browser game that went viral for a URL-to-level mechanic: the player enters any website address and the live page layout becomes a destructible arena for a stick figure with eight weapons. The content problem disappears because the player supplies the level. It is a genuinely original input, not a reskin.",
+    "core_mechanic": "Take a user-supplied URL, load the page as a level geometry layer, and let the player move, shoot, and destroy page elements until a destruction percentage is reached. The remote site is never modified.",
+    "audience": "Desktop players who want a two minute destructive sandbox, shared through screenshots and clips",
+    "monetization": "Free, tied to a sprite authoring tool",
+    "retrieved_at": "2026-12-08T07:17:00Z",
+    "url": "https://dexerto.com/gaming/this-browser-game-lets-you-destroy-any-website-as-a-stick-figure-3413214",
+    "idea_title": "Destroy Any Website: type a URL, and that page becomes the level"
+  },
+  {
+    "source_domain": "foundplay.io",
+    "why_hot": "The most played new browser game on Foundplay for the week of November 28 to December 5, 2026, with a phone-friendly multiplayer strategy format. It takes a familiar piece vocabulary and scales the board into a war, which is the kind of one-line pitch that travels.",
+    "core_mechanic": "Command chess-like units across a larger battlefield with terrain and objectives rather than a single duel. Multiplayer matches, phone-friendly controls.",
+    "audience": "Strategy players who know chess and want a longer skirmish in a browser tab",
+    "monetization": "Free browser build",
+    "retrieved_at": "2026-12-08T07:18:00Z",
+    "url": "https://foundplay.io/best-new-games",
+    "idea_title": "Belhelm: chess as the skirmish, war as the game"
+  },
+  {
+    "source_domain": "dev.to",
+    "why_hot": "156,000 views and 4,946 attempts in 48 hours from one Reddit post. The mechanic is a single draggable div, a target, and a precision readout to six decimals, with a win threshold below what a screen can render. The hook is the impossibility claim, and the build is pure DOM with no engine.",
+    "core_mechanic": "Drag a div toward the exact center of the viewport. Show the offset in pixels to six decimals in real time. Score is the distance from perfect center against a 0.0001 px threshold, so a perfect score is effectively unreachable.",
+    "audience": "Web developers and precision-challenge players on desktop, driven by Reddit and developer social feeds",
+    "monetization": "Free, no ads",
+    "retrieved_at": "2026-12-08T07:19:00Z",
+    "url": "https://dev.to/raxxostudios/how-i-built-a-viral-web-game-that-got-156k-views-bgd",
+    "idea_title": "Center This Div: a drag game with a 0.0001 pixel win threshold nobody has hit"
+  },
+  {
+    "source_domain": "brainplay.makayis.com",
+    "why_hot": "A one-verb precision game in a 2026 browser roundup. The whole game is a single slice and a percentage error, which is the smallest possible skill loop and reads instantly in a clip. It is the kind of format that can be authored in one file with no dependencies.",
+    "core_mechanic": "Show a shape. The player draws one cut line. The game splits the shape along the line and reports how close the two halves are to equal area, scored by percentage error.",
+    "audience": "Short-session skill players on phones and trackpads",
+    "monetization": "Free itch.io build",
+    "retrieved_at": "2026-12-08T07:20:00Z",
+    "url": "https://www.brainplay.makayis.com/en/blog/new-browser-games-november-2026",
+    "idea_title": "Halv3d: cut a shape in half as precisely as you can"
+  }
+]
