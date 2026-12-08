@@ -87,6 +87,14 @@
     "sourced_idea": "Fenceline: claim territory by closing a fence the enemy cannot flood past",
     "title_used": "A shipped, dated example of the exact Flambeee constraint set (one file, no depe"
   },
+  "https://dexerto.com/gaming/this-browser-game-lets-you-destroy-any-website-as-a-stick-figure-3413214": {
+    "domain": "dexerto.com",
+    "first_seen": "2026-12-08",
+    "reuse_cooldown_sessions": 4,
+    "session": "Session 85",
+    "sourced_idea": "Destroy Any Website: type a URL, and that page becomes the level",
+    "title_used": "A 2026 browser game that went viral for a URL-to-level mechanic: the player ente"
+  },
   "https://dexerto.com/gaming/this-relaxing-cat-petting-browser-game-is-the-perfect-break-from-gta-6s-chaos-3430792": {
     "domain": "dexerto.com",
     "first_seen": "2026-12-02",
@@ -263,6 +271,14 @@
     "sourced_idea": "Distribution is the bottleneck, not the platform",
     "title_used": "2026 numbers: 15,000 HTML5 releases in H1 2025, Poki at 100m monthly active user"
   },
+  "https://me.mashable.com/games/78929/what-is-krillion-the-daily-trivia-game-where-obvious-answers-lose": {
+    "domain": "me.mashable.com",
+    "first_seen": "2026-12-08",
+    "reuse_cooldown_sessions": 4,
+    "session": "Session 85",
+    "sourced_idea": "Krillion: the daily trivia game where the rarest correct answer wins",
+    "title_used": "A viral browser daily with roughly 6 million daily players as of November 2026. "
+  },
   "https://neongamewall.com/news/kevin-ngo-browser-games-brushwild-voidlight": {
     "domain": "neongamewall.com",
     "first_seen": "2026-12-04",
@@ -382,6 +398,14 @@
     "session": "Session 77, 2026-11-30",
     "sourced_idea": "Musubime: heat is the timer, letting go is the fail state",
     "title_used": "A one-input tension mechanic where the only failure is releasing, and the failur"
+  },
+  "https://www.brainplay.makayis.com/en/blog/new-browser-games-november-2026": {
+    "domain": "brainplay.makayis.com",
+    "first_seen": "2026-12-08",
+    "reuse_cooldown_sessions": 4,
+    "session": "Session 85",
+    "sourced_idea": "Colormixing: pick paints, stir with a palette knife, and the game names the color you made",
+    "title_used": "An itch.io 2026 release in a roundup of new browser games. The loop is physical "
   },
   "https://www.dailyaigames.com/blog/ai-generated-browser-games-roundup": {
     "domain": "dailyaigames.com",
