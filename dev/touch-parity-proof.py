@@ -923,23 +923,69 @@ def leg_trace(page, cdp, vp, counter, ctx):
     # button); then move via the on-screen pad.
     page.keyboard.press("Enter")
     time.sleep(0.5)
-    walls = page.evaluate("window.__trace.walls().length")
+    walls_list = page.evaluate("window.__trace.walls()")
     state2 = page.evaluate("window.__trace.state()")
+    probe = page.evaluate(
+        "({pos: window.__trace.pos(), grid: window.__trace.config().GRID})")
+    p0 = probe["pos"]
+    grid = probe["grid"]
+    wall_keys = set(walls_list)
+    # Story 208: the level is day-seeded, so the probe picks its direction
+    # from live state, never a fixed Up tap. Fixed candidate order
+    # (DIRECTION_ORDER): up, right, down, left. Skip out-of-bounds and
+    # wall keys; first survivor wins. No Up preference, no fallback.
+    pin_day = ctx.get("pin_day")
+    pin_note = ""
+    if pin_day is not None:
+        clock_day = page.evaluate("Math.floor(Date.now() / 86400000)")
+        pin_note = "; pinned day=%d clock_day=%d" % (pin_day, clock_day)
+        if clock_day != pin_day:
+            return ("FAIL", "draw-forge-move at %dx%d: clock freeze did not "
+                    "apply (expected day %d, page reads day %s); no pad tap "
+                    "issued; taps_used=%d/8; %s%s"
+                    % (vp[0], vp[1], pin_day, clock_day, counter.n, note,
+                       pin_note))
+    chosen = None
+    for dir_name, dr, dc in (("up", -1, 0), ("right", 0, 1),
+                             ("down", 1, 0), ("left", 0, -1)):
+        nr = p0["r"] + dr
+        nc = p0["c"] + dc
+        if nr < 0 or nc < 0 or nr >= grid or nc >= grid:
+            continue
+        if ("%d,%d" % (nr, nc)) in wall_keys:
+            continue
+        chosen = (dir_name, nr, nc)
+        break
+    if chosen is None:
+        # Unreachable in practice (dev/trace-proof.py owns unwinnable
+        # levels); never tap blind, never fall back to a fixed direction.
+        return ("FAIL", "draw-forge-move at %dx%d: CDP draw inkCells=%s; "
+                "Enter forge walls=%d state=%s; NO OPEN NEIGHBOR of pos %s "
+                "(GRID=%d); full wall list %s; no pad tap issued; "
+                "taps_used=%d/8; %s%s"
+                % (vp[0], vp[1], ink.get("c"), len(walls_list), state2, p0,
+                   grid, sorted(wall_keys), counter.n, note, pin_note))
+    dir_name, cr, cc = chosen
+    pad_id = {"up": "#btnUp", "right": "#btnRight",
+              "down": "#btnDown", "left": "#btnLeft"}[dir_name]
     try:
-        ux, uy = button_center(page, "#btnUp")
+        bx, by = button_center(page, pad_id)
     except RuntimeError as exc:
         return "FAIL", "draw ok but pad button missing: %s" % exc
-    p0 = page.evaluate("window.__trace.pos()")
-    tap(page, counter, ux, uy)
+    tap(page, counter, bx, by)
     time.sleep(0.5)
     p1 = page.evaluate("window.__trace.pos()")
     moved = (p1 != p0)
+    # Gate is exact cell equality (r and c), stronger than p0 != p1; a
+    # wall tap is a silent no-op in the game and must FAIL here.
+    exact = (p1["r"] == cr and p1["c"] == cc)
     detail = ("draw-forge-move at %dx%d: CDP draw inkCells=%s; Enter forge "
-              "walls=%s state=%s; pad tap pos %s->%s (moved=%s); "
-              "taps_used=%d/8; %s"
-              % (vp[0], vp[1], ink.get("c"), walls, state2, p0, p1, moved,
-                 counter.n, note))
-    if not moved:
+              "walls=%d state=%s; chosen dir=%s dest (%d,%d); pad tap pos "
+              "%s->%s (moved=%s, exact_cell=%s); taps_used=%d/8; %s%s"
+              % (vp[0], vp[1], ink.get("c"), len(walls_list), state2,
+                 dir_name, cr, cc, p0, p1, moved, exact, counter.n, note,
+                 pin_note))
+    if not exact:
         return "FAIL", detail
     return "PASS", detail
 
@@ -1332,6 +1378,14 @@ def run_touch_matrix(browser, base_url, selected, ctx, deadline):
             bctx = browser.new_context(
                 viewport={"width": vp[0], "height": vp[1]},
                 has_touch=True, is_mobile=True)
+            # Story 208 clock freeze (TRACE leg only): Date.now is pinned
+            # before any page script runs, so dayIndexNow() derives the
+            # level from D; noon offset keeps floor(t/86400000) == D.
+            pin_day = ctx.get("pin_day")
+            if pin_day is not None and game == "trace":
+                bctx.add_init_script(
+                    "Date.now = function () { return %d; };"
+                    % (pin_day * 86400000 + 43200000))
             cdp = None
             try:
                 page = bctx.new_page()
@@ -1401,6 +1455,10 @@ def main():
     ap.add_argument("--game", default=None, help="narrow to one game")
     ap.add_argument("--viewport", default=None,
                     help="narrow to one viewport WxH")
+    ap.add_argument("--pin-day", type=int, default=None,
+                    help="Story 208: freeze the page clock to UTC day index D "
+                         "for the TRACE leg only; default (unpinned) run is "
+                         "unchanged")
     ap.add_argument("--port", type=int, default=DEFAULT_PORT,
                     help="preferred loopback port")
     args = ap.parse_args()
@@ -1424,6 +1482,12 @@ def main():
           % sys.executable, flush=True)
     print("mode: %s" % ("RED-ANCHOR vs %s" % args.red_anchor
                         if red_mode else "green"), flush=True)
+    if args.pin_day is not None:
+        print("pin-day: D=%d (page clock frozen at %d; expected day derived "
+              "from the same D; TRACE leg only; other legs and the unpinned "
+              "default unchanged)"
+              % (args.pin_day,
+                 args.pin_day * 86400000 + 43200000), flush=True)
     print("red anchor: %s; viewports: 375x667, 320x568 touch; "
           "desktop 1280x800 non-touch" % RED_ANCHOR, flush=True)
     print("tap budgets: %s" % ", ".join(
@@ -1522,7 +1586,10 @@ def main():
         return EXIT_FAIL
 
     ctx = {"rects": {},
-           "saltline_url": base_url + "/games/saltline.html"}
+           "saltline_url": base_url + "/games/saltline.html",
+           # Story 208: --pin-day rides on the context so the TRACE leg can
+           # verify the frozen clock; every other leg ignores it.
+           "pin_day": args.pin_day}
     try:
         with sync_playwright() as pw:
             try:

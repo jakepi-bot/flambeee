@@ -1,0 +1,42 @@
+Story 189 touch-parity proof harness [python: /home/jake/.hermes/flambeee/.venv/bin/python]
+mode: green
+pin-day: D=20813 (page clock frozen at 1798286400000; expected day derived from the same D; TRACE leg only; other legs and the unpinned default unchanged)
+red anchor: f20c9c3; viewports: 375x667, 320x568 touch; desktop 1280x800 non-touch
+tap budgets: 2048 4, afterglow 4, cinder 5, echo-rounds 8, empty-hands 5, lightfare 5, minesweeper 5, saltline 3, simon 4, tint 12, trace 8, typewreck 4, wordfire 6
+touch veracity: real touchscreen.tap or CDP Input.dispatchTouchEvent only; page.mouse never used; maxTouchPoints > 0 asserted per context
+no dev hooks on any path: start/step/push/reset forbidden; read-only probes for assertions only
+
+serve root: /home/jake/.hermes/profiles/flambeee/cache/scratch/session85-kai/website
+server: http://127.0.0.1:8932 (port 8932)
+
+SKIPPED: touch-2048-375x667 (reason: filter flags)
+SKIPPED: touch-2048-320x568 (reason: filter flags)
+SKIPPED: touch-afterglow-375x667 (reason: filter flags)
+SKIPPED: touch-afterglow-320x568 (reason: filter flags)
+SKIPPED: touch-cinder-375x667 (reason: filter flags)
+SKIPPED: touch-cinder-320x568 (reason: filter flags)
+SKIPPED: touch-echo-rounds-375x667 (reason: filter flags)
+SKIPPED: touch-echo-rounds-320x568 (reason: filter flags)
+SKIPPED: touch-empty-hands-375x667 (reason: filter flags)
+SKIPPED: touch-empty-hands-320x568 (reason: filter flags)
+SKIPPED: touch-lightfare-375x667 (reason: filter flags)
+SKIPPED: touch-lightfare-320x568 (reason: filter flags)
+SKIPPED: touch-minesweeper-375x667 (reason: filter flags)
+SKIPPED: touch-minesweeper-320x568 (reason: filter flags)
+SKIPPED: touch-saltline-375x667 (reason: filter flags)
+SKIPPED: touch-saltline-320x568 (reason: filter flags)
+SKIPPED: touch-simon-375x667 (reason: filter flags)
+SKIPPED: touch-simon-320x568 (reason: filter flags)
+SKIPPED: touch-tint-375x667 (reason: filter flags)
+SKIPPED: touch-tint-320x568 (reason: filter flags)
+CHECK touch-trace-375x667: PASS (exit 0) draw-forge-move at 375x667: CDP draw inkCells=6; Enter forge walls=41 state=RUN; chosen dir=right dest (6,3); pad tap pos {'r': 6, 'c': 2}->{'r': 6, 'c': 3} (moved=True, exact_cell=True); taps_used=7/8; maxTouchPoints=1, has_touch=True, is_mobile=True; pinned day=20813 clock_day=20813
+SKIPPED: touch-trace-320x568 (reason: filter flags)
+SKIPPED: touch-typewreck-375x667 (reason: filter flags)
+SKIPPED: touch-typewreck-320x568 (reason: filter flags)
+SKIPPED: touch-wordfire-375x667 (reason: filter flags)
+SKIPPED: touch-wordfire-320x568 (reason: filter flags)
+server released on port 8932
+
+1/26 checks passed, 0 failed, 0 unproven, 25 skipped (wall 4s of 300 s)
+STORY189 FILTERED: subset ran; every non-selected probe printed SKIPPED; never a full PASS
+RESULT: SKIP (exit 3)

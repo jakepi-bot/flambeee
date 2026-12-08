@@ -977,7 +977,6 @@ def check08(page, ctx):
         return False, 'round did not start with Space/Enter; keyboard-only win not possible'
     if page.evaluate('window.__echo.gamepadConnected') is True:
         return False, 'a gamepad reported connected on the keyboard-only leg'
-    pad_seen = False
 
     def run_state():
         return page.evaluate(
@@ -1091,6 +1090,10 @@ def check08(page, ctx):
     time.sleep(0.3)
     fin = run_state()
     errs = list(ctx.get('errors', []))
+    # Story 209: the gamepadConnected slot prints the live probe read at
+    # detail time (the same probe the frozen guard above enforces), not the
+    # old always-False pad_seen local. Label text only; guard unchanged.
+    live_pad = page.evaluate('window.__echo.gamepadConnected')
     ok = (bool(fin['over']) and fin['outcome'] == 'win'
           and fin['rooms'] == expect_rooms and fin['cleared'] == expect_targets
           and expect_rooms == 3 and expect_targets == 15 and not errs)
@@ -1100,7 +1103,7 @@ def check08(page, ctx):
               'gamepadConnected=%s; %s; page errors=%d%s'
               % (WIN_SCRIPT_AMMO, fin['outcome'], fin['over'], fin['rooms'], expect_rooms,
                  fin['cleared'], expect_targets, fin['shots'], fin['ammo'], fin['lit'],
-                 pad_seen,
+                 live_pad,
                  '; '.join(carry_notes), len(errs),
                  (' | ' + errs[0][:200]) if errs else ''))
     if not ok and not errs:

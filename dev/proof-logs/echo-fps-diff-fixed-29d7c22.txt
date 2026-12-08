@@ -1,0 +1,37 @@
+Story 129 FPS proof harness
+label: FIXED | seed: 7 (label only)
+target: /home/jake/.hermes/profiles/flambeee/cache/scratch/session85-kai/website/games/echo-rounds.html
+viewports: desktop 1280x800, mobile 375x667
+NOT HARDWARE: gamepad legs inject a synthetic navigator.getGamepads before page scripts. Structural proof only. This run does not verify any pad on real hardware and makes no controller-support claim.
+LIMITATION: device-level movementX stays 0 under Playwright while the pointer is locked; look is proven with an injected synthetic MouseEvent and that leg proves handler math only.
+instruments: ?ammo=24 on the keyboard-win leg only; no harness flag changes a game constant.
+
+port 8933 in use, fell back to ephemeral port
+serve root: /home/jake/.hermes/profiles/flambeee/cache/scratch/session85-kai
+server: http://127.0.0.1:48947/website/games/echo-rounds.html (port 48947)
+--- check-00-probe-surface
+--- check-02-floor-coverage-horizon
+--- check-01-projection-300-frames
+--- check-04-yaw-relative-movement
+--- check-05-lit-hit-gate
+--- check-06-pointer-lock-cycle
+--- check-03-camera-upright-pitch-sweep
+--- check-08-keyboard-only-win
+--- check-07-lock-denied-fallback
+--- check-09-synthetic-pad-structural
+--- check-10-fps-p95-and-mobile
+server released on port 48947
+
+== FIXED results ==
+PASS check-00-probe-surface               | window.__echo complete: 28 required fields, target(0) shape ok
+PASS check-01-projection-300-frames       | 300 counted frames (warmup 30 excluded), projectedNaNCount=0 over game frames=360, nonFiniteCanvasArgs=0, non-finite probe numbers=0, p95=16.7 ms (see check-10)
+PASS check-02-floor-coverage-horizon      | floorCoverage=0.448 in [0.25, 0.90]=True; horizonPresent=True; horizon pixel-row: predicted y=300.0 at pitch 0, strongest horizontal luma step 46.6 at y=296 (threshold 2.0)=True
+PASS check-03-camera-upright-pitch-sweep  | handler sens=0.00250 rad/px (expect 0.00250, 1% band=True, clean window lookEvents delta=1); pitch sweep [-1.200, 1.200] reached +clamp=True -clamp=True, within +-1.2 rad=True; up-dot-world-up=cos(pitch) min 0.362 > 0=True; yaw wrap -0.190 -> 2.952 expected 2.952 (2.5 turns, lookEvents delta=1)=True; synthetic MouseEvent legs prove handler math only (device movementX stays 0 under Playwright while locked)
+PASS check-04-yaw-relative-movement       | leg yaw 0 (+x): dx=+180.0 dy=+0.0 dominant axis x (want x)=True; leg yaw pi/2 (+y): dx=+1.9 dy=+180.0 dominant axis y (want y)=True; dominant axis swapped=True
+PASS check-05-lit-hit-gate                | scripted shot at probe-dark in-cone target 0 (pre-fire ang=0.0026 rad <= 0.06): unlitShots +1, target stood, ammo 40->39; scripted shot inside the lit window: cleared=True litHits +1; unlitHits canary delta 0 (want 0); totals shots +2, ammo -2
+PASS check-06-pointer-lock-cycle          | trusted click acquires lock (pointerLockElement=canvas)=True, pointerlockchange fired=True, probe locked=True; injected MouseEvent movementX=100 -> yaw delta 0.2500 rad (100*MOUSE_SENS=0.2500, 1% band)=True [LIMITATION: device-level movementX is 0 under Playwright while locked, handler math only]; lock release: Escape keydown delivered 3 time(s), release mechanism: LIMITATION: Playwright synthetic Escape did not release pointer lock in headless chromium 156 (environment limitation, not a game defect); lock loss driven with document.exitPointerLock(); pointerlockchange count=2 (>=2)=True, round continues=True, probe reports unlocked=True; click re-locks=True without restart=True; page errors=0
+PASS check-07-lock-denied-fallback        | requestPointerLock overridden to reject: lockDenied=True, stays unlocked=True, pointerlockerror fired=True; exact fallback line present=True ('Pointer lock unavailable. Arrow keys look.'); arrows look: yaw +0.900 rad=True; F fires: shots 0->1 ammo 40->39=True; WASD moved=True; page errors=0
+PASS check-08-keyboard-only-win           | keyboard-only full run (Space start, arrow aim, F fire, Space TRANSITION skip; no mouse and no pad input issued by the harness, ?ammo=24 instrument): outcome=win over=True, rooms=3/3 cleared=15/15 shots=20 ammoLeft=4 litHits=15 gamepadConnected=False; room 1 exit ammo=17 entry ammo=17; room 2 exit ammo=11 entry ammo=11; WIN after room 3; page errors=0
+PASS check-09-synthetic-pad-structural    | NOT HARDWARE: synthetic navigator.getGamepads injected before page scripts, structural only; axes [0, -1, 0.8, 0] -> connected=True, status line "Controller detected"=True, moved 101.6 units=True, yaw changed 1.200 rad=True; button 7 fire: shots 0->1 ammo 40->39=True; mid-round disconnect: disconnect handled, gamepadConnected now false=True, position drift 0.00 units and yaw drift 0.0000 rad (no stuck intent)=True; non-standard mapping line=True; controller-claim string absent from page text=True; page errors=0
+PASS check-10-fps-p95-and-mobile          | 60 fps headless p95=16.7 ms over 300 counted frames (warmup 30 excluded) <= 20.0 ms=True; frame distribution min=16.5 p50=16.7 p90=16.7 p95=16.7 p99=16.8 max=16.8 (n=300); mobile 375x667: scrollWidth=375 (<= 375)=True, clientWidth=375, no horizontal overflow=True; mobile lock denial degrades without throw: lockDenied=True, stays unlocked=True, fallback line=True; page errors=0
+FIXED: 11/11 checks passed
