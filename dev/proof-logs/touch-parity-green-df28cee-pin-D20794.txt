@@ -1,0 +1,46 @@
+Story 189 touch-parity proof harness [python: /home/jake/.hermes/flambeee/.venv/bin/python]
+mode: green
+pin-day: D=20794 (page clock frozen at 1796644800000; expected day derived from the same D; TRACE leg only; other legs and the unpinned default unchanged)
+red anchor: f20c9c3; viewports: 375x667, 320x568 touch; desktop 1280x800 non-touch
+tap budgets: 2048 4, afterglow 4, cinder 5, echo-rounds 8, empty-hands 5, lightfare 5, minesweeper 5, saltline 3, simon 4, tint 12, trace 8, typewreck 4, wordfire 6
+touch veracity: real touchscreen.tap or CDP Input.dispatchTouchEvent only; page.mouse never used; maxTouchPoints > 0 asserted per context
+no dev hooks on any path: start/step/push/reset forbidden; read-only probes for assertions only
+
+serve root: /home/jake/.hermes/flambeee/flambeee/website
+server: http://127.0.0.1:8935 (port 8935)
+
+CHECK touch-2048-375x667: PASS (exit 0) swipe-merge at 375x667 (right): matrix changed=True after 3 CDP events; scrollWidth=375/innerWidth=375; taps_used=3/4; maxTouchPoints=1, has_touch=True, is_mobile=True
+CHECK touch-2048-320x568: PASS (exit 0) swipe-merge at 320x568 (right): matrix changed=True after 3 CDP events; scrollWidth=320/innerWidth=320; taps_used=3/4; maxTouchPoints=1, has_touch=True, is_mobile=True
+CHECK touch-afterglow-375x667: PASS (exit 0) tap-to-act at 375x667: start tap entered run; dark-phase board tap movesLeft 24->23 pos {'x': 1, 'y': 1}->{'x': 2, 'y': 1} (acted=True); taps_used=2/4; maxTouchPoints=1, has_touch=True, is_mobile=True
+CHECK touch-afterglow-320x568: PASS (exit 0) tap-to-act at 320x568: start tap entered run; dark-phase board tap movesLeft 24->23 pos {'x': 1, 'y': 1}->{'x': 2, 'y': 1} (acted=True); taps_used=2/4; maxTouchPoints=1, has_touch=True, is_mobile=True
+CHECK touch-cinder-375x667: PASS (exit 0) open-menu-row at 375x667: name entry (text, 0 taps) rendered 9 rows; row tap advanced menu=True; taps_used=1/5; maxTouchPoints=1, has_touch=True, is_mobile=True
+CHECK touch-cinder-320x568: PASS (exit 0) open-menu-row at 320x568: name entry (text, 0 taps) rendered 9 rows; row tap advanced menu=True; taps_used=1/5; maxTouchPoints=1, has_touch=True, is_mobile=True
+CHECK touch-echo-rounds-375x667: PASS (exit 0) stick-move-and-fire at 375x667: START entered play; stick drag displacement 111.0 world units (want > 0); FIRE tap shots 0->1 ammo 40->39 (want +1/-1)=True; inputMode='touch'; taps_used=5/8; maxTouchPoints=1, has_touch=True, is_mobile=True
+CHECK touch-echo-rounds-320x568: PASS (exit 0) stick-move-and-fire at 320x568: START entered play; stick drag displacement 111.0 world units (want > 0); FIRE tap shots 0->1 ammo 40->39 (want +1/-1)=True; inputMode='touch'; taps_used=5/8; maxTouchPoints=1, has_touch=True, is_mobile=True
+CHECK touch-empty-hands-375x667: PASS (exit 0) choose-ending at 375x667: start dealt row len 8 purse 14; end tap row len 7 purse 9 (changed=True); taps_used=2/5; maxTouchPoints=1, has_touch=True, is_mobile=True
+CHECK touch-empty-hands-320x568: PASS (exit 0) choose-ending at 320x568: start dealt row len 8 purse 24; end tap row len 7 purse 17 (changed=True); taps_used=2/5; maxTouchPoints=1, has_touch=True, is_mobile=True
+CHECK touch-lightfare-375x667: PASS (exit 0) pad-move at 375x667: start entered level; pad tap pos {'r': 1, 'c': 1}->{'r': 1, 'c': 2} (moved=True); taps_used=2/5; maxTouchPoints=1, has_touch=True, is_mobile=True
+CHECK touch-lightfare-320x568: PASS (exit 0) pad-move at 320x568: start entered level; pad tap pos {'r': 1, 'c': 1}->{'r': 1, 'c': 2} (moved=True); taps_used=2/5; maxTouchPoints=1, has_touch=True, is_mobile=True
+CHECK touch-minesweeper-375x667: PASS (exit 0) reveal-and-flag at 375x667: tap revealed 6 cells (want >= 1); long-press flagged 1 cells (want >= 1); taps_used=3/5; maxTouchPoints=1, has_touch=True, is_mobile=True
+CHECK touch-minesweeper-320x568: PASS (exit 0) reveal-and-flag at 320x568: tap revealed 35 cells (want >= 1); long-press flagged 1 cells (want >= 1); taps_used=3/5; maxTouchPoints=1, has_touch=True, is_mobile=True
+CHECK touch-saltline-375x667: PASS (exit 0) PUSH tap at 375x667: pushes 0->1 (delta 1, want 1); rect 317.0x44.0; no sea/HUD overlap; no overflow; taps_used=2/3; maxTouchPoints=1, has_touch=True, is_mobile=True
+CHECK touch-saltline-320x568: PASS (exit 0) PUSH tap at 320x568: pushes 0->1 (delta 1, want 1); rect 262.0x44.0; no sea/HUD overlap; no overflow; taps_used=2/3; maxTouchPoints=1, has_touch=True, is_mobile=True
+CHECK touch-simon-375x667: PASS (exit 0) pad-press at 375x667: start began round 1; tapped pad lit=True; round now 1; pad rect {'x': 80, 'y': 299, 'w': 100, 'h': 100, 'visible': True, 'hidden': False, 'text': ''}; taps_used=2/4; maxTouchPoints=1, has_touch=True, is_mobile=True
+CHECK touch-simon-320x568: PASS (exit 0) pad-press at 320x568: start began round 1; tapped pad lit=True; round now 1; pad rect {'x': 52.5, 'y': 267, 'w': 100, 'h': 100, 'visible': True, 'hidden': False, 'text': ''}; taps_used=2/4; maxTouchPoints=1, has_touch=True, is_mobile=True
+CHECK touch-tint-375x667: PASS (exit 0) start-show-drag at 375x667: drags #sliderR 128->194; #sliderG 128->194; #sliderB 128->194; preview rgb(128, 128, 128) -> rgb(194, 194, 194); taps_used=11/12; maxTouchPoints=1, has_touch=True, is_mobile=True
+CHECK touch-tint-320x568: PASS (exit 0) start-show-drag at 320x568: drags #sliderR 128->194; #sliderG 128->194; #sliderB 128->194; preview rgb(128, 128, 128) -> rgb(194, 194, 194); taps_used=11/12; maxTouchPoints=1, has_touch=True, is_mobile=True
+CHECK touch-trace-375x667: PASS (exit 0) draw-forge-move at 375x667: CDP draw inkCells=6; Enter forge walls=41 state=RUN; chosen dir=down dest (3,1); pad tap pos {'r': 2, 'c': 1}->{'r': 3, 'c': 1} (moved=True, exact_cell=True); taps_used=7/8; maxTouchPoints=1, has_touch=True, is_mobile=True; pinned day=20794 clock_day=20794
+CHECK touch-trace-320x568: PASS (exit 0) draw-forge-move at 320x568: CDP draw inkCells=6; Enter forge walls=41 state=RUN; chosen dir=down dest (3,1); pad tap pos {'r': 2, 'c': 1}->{'r': 3, 'c': 1} (moved=True, exact_cell=True); taps_used=7/8; maxTouchPoints=1, has_touch=True, is_mobile=True; pinned day=20794 clock_day=20794
+CHECK touch-typewreck-375x667: PASS (exit 0) aim-and-fire at 375x667: start entered AIM; canvas tap shotsFired=1 (want >= 1); taps_used=3/4; maxTouchPoints=1, has_touch=True, is_mobile=True
+CHECK touch-typewreck-320x568: PASS (exit 0) aim-and-fire at 320x568: start entered AIM; canvas tap shotsFired=1 (want >= 1); taps_used=3/4; maxTouchPoints=1, has_touch=True, is_mobile=True
+CHECK touch-wordfire-375x667: PASS (exit 0) key-letters at 375x667: live board + 3 key taps filled 3 tiles (want >= 3); key rect {'x': 5, 'y': 463.546875, 'w': 32, 'h': 44, 'visible': True, 'hidden': False, 'text': 'Q'}; taps_used=3/6; maxTouchPoints=1, has_touch=True, is_mobile=True
+CHECK touch-wordfire-320x568: PASS (exit 0) key-letters at 320x568: live board + 3 key taps filled 3 tiles (want >= 3); key rect {'x': 16, 'y': 364.546875, 'w': 26.09375, 'h': 44, 'visible': True, 'hidden': False, 'text': 'Q'}; taps_used=3/6; maxTouchPoints=1, has_touch=True, is_mobile=True
+CHECK kbd-saltline-enter-start: PASS (exit 0) Enter on TITLE entered RUN (seed 787236431)
+CHECK kbd-saltline-space-push: PASS (exit 0) Space in RUN (pushBtn present=True, focused='pushBtn'): pushes 0->1 (delta 1, want exactly 1)
+CHECK kbd-saltline-r-restart: PASS (exit 0) R from LOSE (tick 9): state=RUN tick=0 (want RUN/0)
+CHECK frozen-span-saltline: PASS (exit 0) frozen span vs base f20c9c3: keydown handler byte-identical; 10 constants all pinned; PRECACHE base=25 target=26; first divergent=none
+server released on port 8935
+
+30/30 checks passed, 0 failed, 0 unproven, 0 skipped (wall 75s of 300 s)
+STORY189 GREEN: PASS (30 checks, 0 unproven with reason)
+RESULT: PASS (exit 0)
