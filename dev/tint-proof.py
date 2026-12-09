@@ -54,8 +54,9 @@ Legs (design-handoff Story 205 plus Story 211 contract, all normative):
   countdown-overflow SUMMARY at 375x667: zero horizontal overflow.
   countdown-offline page with the line and the network cut: after two
                 ticks the line re-renders with zero fetch/XHR requests.
-  countdown-timers SUMMARY then a restart: zero live countdown timer
-                handles remain and #nextPalette is gone.
+  countdown-timers SUMMARY then a fresh-day rollover in place: zero
+                live countdown timer handles remain and #nextPalette
+                is gone.
   red-anchor    static checks against base 92f8c2f must name every static
                 mismatch: the missing game file, the missing hub card, the
                 missing precache entry, cache 45 vs 47, hero Twelve vs
@@ -367,11 +368,13 @@ def static_checks(tint_exists, tint_text, sw_text, index_text):
         m = re.search(r"ROUNDS\s*[:=]\s*(\d+)", tint_text or "")
         if not m or int(m.group(1)) != ROUNDS:
             # Fallback: the flash list must still name five rounds.
-            flashes = re.findall(r"\b(1500|1200|1000|800|600)\b",
-                                 tint_text or "")
+            fbm = re.search(r"FLASH_MS\s*[:=]\s*\[([^\]]*)\]",
+                            tint_text or "")
+            flashes = (re.findall(r"\b\d+\b", fbm.group(1)) if fbm else [])
             if flashes != ["1500", "1200", "1000", "800", "600"]:
                 findings.append("ROUNDS 5 not found in website/games/tint.html")
-        flashes = re.findall(r"\b(1500|1200|1000|800|600)\b", tint_text or "")
+        fm = re.search(r"FLASH_MS\s*[:=]\s*\[([^\]]*)\]", tint_text or "")
+        flashes = re.findall(r"\b\d+\b", fm.group(1)) if fm else []
         if flashes != ["1500", "1200", "1000", "800", "600"]:
             findings.append("FLASH_MS 1500/1200/1000/800/600 not found "
                             "in order in website/games/tint.html")
@@ -411,6 +414,21 @@ def static_checks(tint_exists, tint_text, sw_text, index_text):
                 findings.append("probe method %s missing from "
                                 "website/games/tint.html" % name)
         for dom_id in DOM_IDS:
+            if dom_id == "nextPalette":
+                # Story 211: the node is created dynamically in
+                # startCountdown (SUMMARY/DONE only). The static page must
+                # carry the creation path and never a static node.
+                if 'id="nextPalette"' in (tint_text or ""):
+                    findings.append("static #nextPalette node present in "
+                                    "website/games/tint.html; the node must "
+                                    "be created dynamically in SUMMARY/DONE "
+                                    "only")
+                elif ("getElementById('nextPalette')" not in (tint_text or "")
+                      or ".id = 'nextPalette'" not in (tint_text or "")):
+                    findings.append("countdown element #nextPalette creation "
+                                    "path missing from "
+                                    "website/games/tint.html")
+                continue
             if ('id="%s"' % dom_id) not in (tint_text or ""):
                 findings.append("DOM id #%s missing from "
                                 "website/games/tint.html" % dom_id)
@@ -1547,11 +1565,14 @@ def leg_countdown_offline(browser, origin):
 
 
 def leg_countdown_timers(browser, origin):
-    """SUMMARY then a restart via the startGame path: every timer handle
-    live at SUMMARY is cleared, and #nextPalette is gone."""
+    """SUMMARY with a live countdown timer, then a fresh-day rollover
+    in place: renderCountdown boots the new day (the page restart path
+    out of SUMMARY), clearing the timer. Every handle live at SUMMARY
+    must be gone and #nextPalette must be gone too. (startGame is
+    TITLE-gated, so midnight rollover is the reachable leave path.)"""
     ctx = browser.new_context(viewport={"width": 1280, "height": 800})
     try:
-        ctx.add_init_script(TIMER_TRACK_JS)
+        ctx.add_init_script("(" + TIMER_TRACK_JS + ")()")
         ctx.add_init_script(NEXT_PIN_JS % NEXT_PIN_A)
         page = ctx.new_page()
         page.goto(origin + "/games/tint.html", wait_until="load",
@@ -1568,39 +1589,14 @@ def leg_countdown_timers(browser, origin):
             live_before = page.evaluate(LIVE_TIMERS_JS)
         except Exception as exc:
             return ("FAIL", "live-handle snapshot failed: %s" % exc)
-        restarted = False
+        if not live_before:
+            return ("FAIL", "no live timer handle at SUMMARY; nothing to "
+                    "prove cleared")
+        # Roll past UTC midnight in place: next tick boots the fresh day.
         try:
-            btns = page.query_selector_all("#summary button")
+            page.evaluate(NEXT_PIN_JS % (NEXT_PIN_MID + 5000))
         except Exception as exc:
-            return ("FAIL", "SUMMARY buttons unreadable: %s" % exc)
-        for btn in btns:
-            try:
-                if not btn.is_visible():
-                    continue
-                txt = (btn.inner_text() or "").strip()
-                bid = btn.get_attribute("id") or ""
-            except Exception:
-                continue
-            if bid == "shareBtn":
-                continue
-            if not re.search(r"again|restart|replay|new|start|play",
-                             txt, re.IGNORECASE):
-                continue
-            try:
-                btn.click(timeout=8000)
-                restarted = True
-                break
-            except Exception:
-                continue
-        if not restarted:
-            # No restart affordance found: Enter with focus off buttons is
-            # the page keyboard path; never fake a restart.
-            try:
-                page.evaluate("document.activeElement && "
-                              "document.activeElement.blur()")
-                page.keyboard.press("Enter")
-            except Exception as exc:
-                return ("FAIL", "restart fallback threw: %s" % exc)
+            return ("FAIL", "midnight re-pin threw: %s" % exc)
         t0 = time.time()
         state = None
         while time.time() - t0 < 10.0:
@@ -1612,22 +1608,22 @@ def leg_countdown_timers(browser, origin):
                 break
             page.wait_for_timeout(200)
         if state in ("SUMMARY", "DONE", None):
-            return ("FAIL", "no restart path: state stayed %s after "
-                    "restart attempt (live handles at SUMMARY: %s)"
+            return ("FAIL", "fresh-day rollover never left SUMMARY/DONE "
+                    "(state %s; live handles at SUMMARY: %s)"
                     % (state, live_before))
         try:
             live_after = page.evaluate(LIVE_TIMERS_JS)
             n_now = page.evaluate(NEXT_COUNT_JS)
         except Exception as exc:
-            return ("FAIL", "post-restart reads failed: %s" % exc)
+            return ("FAIL", "post-rollover reads failed: %s" % exc)
         stale = [h for h in live_before if h in live_after]
         if stale:
-            return ("FAIL", "%d timer handle(s) still live after restart: "
+            return ("FAIL", "%d timer handle(s) still live after rollover: "
                     "%s" % (len(stale), stale[:6]))
         if n_now != 0:
-            return ("FAIL", "#nextPalette nodes=%s after restart, want 0"
+            return ("FAIL", "#nextPalette nodes=%s after rollover, want 0"
                     % (n_now,))
-        return ("PASS", "restart left SUMMARY/DONE for %s; %d live "
+        return ("PASS", "rollover left SUMMARY/DONE for %s; %d live "
                 "handle(s) at SUMMARY all cleared; #nextPalette gone"
                 % (state, len(live_before)))
     finally:
