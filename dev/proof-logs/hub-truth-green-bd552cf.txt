@@ -1,0 +1,19 @@
+hub-truth-proof (Story 187, Session 78) [python: /home/jake/.hermes/flambeee/.venv/bin/python]
+RUN_BUDGET_S 300
+VIEWPORTS 375x667,1280x800
+ROOT /home/jake/.hermes/profiles/flambeee/cache/scratch/s86-kai
+SITE /home/jake/.hermes/profiles/flambeee/cache/scratch/s86-kai/website
+PLAYWRIGHT ok (chromium launched)
+PORT 8977 (spawned by this run)
+
+CHECK leg-A@375x667: PASS (exit 0) registry_games=13/13 registry_apps=6/6 games_cards=13 apps_cards=6 games_stat=13 apps_stat=6 accounts_stat=0 stat_source=label
+CHECK leg-A@1280x800: PASS (exit 0) registry_games=13/13 registry_apps=6/6 games_cards=13 apps_cards=6 games_stat=13 apps_stat=6 accounts_stat=0 stat_source=label
+CHECK leg-B@375x667: PASS (exit 0) shots=13/13 alt_empty=0 natural_ok=13 glyphs=0 open_flags=[] images_total=17
+CHECK leg-B@1280x800: PASS (exit 0) shots=13/13 alt_empty=0 natural_ok=13 glyphs=0 open_flags=[] images_total=17
+CHECK leg-C@375x667: PASS (exit 0) apps_anchor=1 nav_apps=1 nav_order=Games->Apps nav_links_rect={'w': 0, 'h': 0, 'top': 0} footer_apps=1 overflow=0px direct_load=apps_top=445 click_footer=apps_top=-645
+CHECK leg-C@1280x800: PASS (exit 0) apps_anchor=1 nav_apps=1 nav_order=Games->Apps nav_links_rect={'w': 466, 'h': 24, 'top': 20} footer_apps=1 overflow=0px direct_load=apps_top=714 click_nav=apps_top=534
+CHECK leg-D@375x667: PASS (exit 0) cache_version=47 precache=26 sw_controlled=True block=http-503 cache_cleared=True sw_cached_images=0 online_markers=0 markers=13/13 modal=ok heights_max_delta=0px broken=0 page_errors=0 doc_width=375
+CHECK leg-D@1280x800: PASS (exit 0) cache_version=47 precache=26 sw_controlled=True block=http-503 cache_cleared=True sw_cached_images=0 online_markers=0 markers=13/13 modal=ok heights_max_delta=0px broken=0 page_errors=0 doc_width=1280
+CHECK leg-E: PASS (exit 0) auth_markers=0 files_scanned=21 exempt_text_hits=4 patterns=8
+WALL_CLOCK_S 8.2 (budget 300)
+RESULT: PASS (exit 0)

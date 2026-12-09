@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Daily-loop proof harness (Story 179, Session 76).
+"""Daily-loop proof harness (Story 212, Session 86, Kai).
 
 Proves the TRACE share line and the hub daily block with zero website
 bytes: this file is the only touch.
@@ -7,9 +7,9 @@ bytes: this file is the only touch.
 Runs under:
     env -u PYTHONPATH /home/jake/.hermes/flambeee/.venv/bin/python dev/daily-loop-proof.py
 
-Legs (design-handoff Section 3.1, all normative):
-  static-hub     hub holds exactly four daily entries (Cinder, Wordfire,
-                 TRACE, Afterglow) with on-disk-resolvable links.
+Legs (design-handoff Section 3.1 plus Story 212 contract, all normative):
+  static-hub     hub holds exactly five daily entries (Cinder, Wordfire,
+                 TRACE, Afterglow, TINT) with on-disk-resolvable links.
   static-share   trace.html holds the exact Section 1.2 share strings
                  (byte match on both templates and the URL).
   static-pin     share builder pins triple.D, no fresh dayIndexNow() on
@@ -21,11 +21,11 @@ Legs (design-handoff Section 3.1, all normative):
                  loud SKIPPED + SKIP 3 for that leg, never a pass.
   browser LOSE   exactly 80 moves produces the exact lose share text
                  (both viewports).
-  hub browser    both viewports: four entries visible, links 200 over
+  hub browser    both viewports: five entries visible, links 200 over
                  local serve, hub TRACE day equals page Day label,
                  zero horizontal overflow.
-  --red-anchor   against base 7628ba1: exits 2 naming the missing
-                 Afterglow row (proves the harness goes red without the
+  --red-anchor   against base 0b5ebef: exits 2 naming the missing fifth
+                 TINT row (proves the harness goes red without the
                  feature).
 
 Exit discipline: PASS 0 / FAIL 1 / RED 2 / SKIP 3. FAIL dominates SKIP.
@@ -64,7 +64,7 @@ if (not os.environ.get("FLAMBEEE_DAILY_LOOP_REEXEC")
 # ---------------------------------------------------------------------------
 # Tuning constants (design-handoff 3.3, all live here).
 # ---------------------------------------------------------------------------
-RED_BASE = "7628ba1"
+RED_BASE = "0b5ebef"
 VIEWPORTS = (("desktop", 1280, 800), ("mobile", 375, 667))
 EXIT_PASS, EXIT_FAIL, EXIT_RED, EXIT_SKIP = 0, 1, 2, 3
 LOSE_MOVES_ASSERT = 80
@@ -91,6 +91,9 @@ HUB_ROWS = [
     ("afterglow", "Afterglow daily run",
      "One seeded field per UTC day. Clear levels, then copy your result.",
      "games/afterglow.html"),
+    ("tint", "TINT daily mix",
+     "Five colors a day. Mix each one back from memory and score it.",
+     "games/tint.html"),
 ]
 
 TRACE_FRAGMENTS = [
@@ -152,9 +155,9 @@ def check_static_hub(root):
     detail = "entries=%d keys=%s" % (len(objs), keys)
     if not ok:
         return record("static-hub", False,
-                      "want 4 rows %s, got %s (%s)"
+                      "want 5 rows %s, got %s (%s)"
                       % (want_keys, keys, detail))
-    # Exact row copy: cinder/wordfire/afterglow descs are static
+    # Exact row copy: cinder/wordfire/afterglow/tint descs are static
     # literals; TRACE desc is computed with Day {D} so check its fixed
     # fragments instead.
     for key, _, want_desc, _ in HUB_ROWS:
@@ -185,7 +188,7 @@ def check_static_hub(root):
             return record("static-hub", False,
                           "link missing on disk: %s" % link)
     return record("static-hub", True,
-                  "4 rows cinder/wordfire/trace/afterglow, links on disk, "
+                  "5 rows cinder/wordfire/trace/afterglow/tint, links on disk, "
                   "budgets ok (%s)" % detail)
 
 
@@ -805,7 +808,7 @@ def leg_hub(sync_playwright, base, vp, mobile, tag):
             try:
                 if not el.is_visible():
                     return record("hub-%s" % tag, False,
-                                  "#playToday hidden with 4 resolvable rows")
+                                  "#playToday hidden with 5 resolvable rows")
             except Exception as exc:  # noqa: BLE001
                 return record("hub-%s" % tag, False,
                               "visibility check threw: %s" % str(exc)[:120])
@@ -852,7 +855,7 @@ def leg_hub(sync_playwright, base, vp, mobile, tag):
                 return record("hub-%s" % tag, False,
                               "overflow scrollWidth-innerWidth=%s" % over)
             return record("hub-%s" % tag, True,
-                          "4 rows visible, links 200, Day %s parity, "
+                          "5 rows visible, links 200, Day %s parity, "
                           "overflow 0" % hub_d)
         except Exception as exc:  # noqa: BLE001
             return record("hub-%s" % tag, False,
@@ -868,7 +871,7 @@ def leg_hub(sync_playwright, base, vp, mobile, tag):
 # Red anchor.
 # ---------------------------------------------------------------------------
 def run_red_anchor(root):
-    print("daily-loop proof harness (Story 202) -- RED-anchor mode "
+    print("daily-loop proof harness (Story 212, Session 86) -- RED-anchor mode "
           "[python: %s]" % sys.executable, flush=True)
     try:
         cp = subprocess.run(["git", "cat-file", "-e",
@@ -907,12 +910,13 @@ def run_red_anchor(root):
         return EXIT_FAIL
     body = m.group(1)
     keys = re.findall(r"key:\s*'([^']+)'", body)
-    if keys == ["cinder", "wordfire", "trace"] and "'afterglow'" not in body:
-        print("RED: base %s DAILY_ORDER holds exactly three keys %s "
-              "with no afterglow entry: the Afterglow daily row is "
+    if (keys == ["cinder", "wordfire", "trace", "afterglow"]
+            and "'tint'" not in body):
+        print("RED: base %s DAILY_ORDER holds exactly four keys %s "
+              "with no tint entry: the fifth TINT daily row is "
               "missing as expected." % (RED_BASE, keys), flush=True)
-        print("DETAIL: missing hub row: afterglow "
-              "('Afterglow daily run', 'games/afterglow.html')", flush=True)
+        print("DETAIL: missing hub row: tint "
+              "('TINT daily mix', 'games/tint.html')", flush=True)
         print("RESULT: RED (exit 2)", flush=True)
         return EXIT_RED
     print("FAIL: RED anchor did not go RED: base %s DAILY_ORDER keys=%s."
@@ -1010,7 +1014,7 @@ def main():
     finally:
         stop_child(srv)
 
-    print("daily-loop proof harness (Story 202) [python: %s]"
+    print("daily-loop proof harness (Story 212, Session 86) [python: %s]"
           % sys.executable, flush=True)
     print("", flush=True)
     for name, passed, detail in CHECKS:

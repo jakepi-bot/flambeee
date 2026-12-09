@@ -1,0 +1,4 @@
+daily-loop proof harness (Story 212, Session 86) -- RED-anchor mode [python: /home/jake/.hermes/flambeee/.venv/bin/python]
+RED: base 0b5ebef DAILY_ORDER holds exactly four keys ['cinder', 'wordfire', 'trace', 'afterglow'] with no tint entry: the fifth TINT daily row is missing as expected.
+DETAIL: missing hub row: tint ('TINT daily mix', 'games/tint.html')
+RESULT: RED (exit 2)

@@ -1,0 +1,7 @@
+BASE http://127.0.0.1:49152 (local)
+CACHE_VERSION served=47 repo=47
+TAG newest=v0.69.0 heading-match=yes
+INDEX sha256 served=34ae93d32949 repo=34ae93d32949 match=yes
+PRECACHE entries=26 expected=26
+PAGES 20/20 STATIC 20/20 BROWSER 20/20 MOBILE 4/4
+PASS
