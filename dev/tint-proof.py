@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""TINT proof harness (Story 205, Session 84, Kai).
+"""TINT proof harness (Story 211, Session 86, Kai).
 
 Proves the thirteenth game on the shipped page, never from the mirror
 alone. Leg order: static, instrument, deterministic mirror, browser
-(1280x800, 375x667), touch (375x667, 320x568), day-boundary, red anchor.
+(1280x800, 375x667), touch (375x667, 320x568), day-boundary, countdown
+pins/absence/single/overflow/offline/timers (Story 211), red anchor.
 
 Runs under:
     env -u PYTHONPATH /home/jake/.hermes/flambeee/.venv/bin/python \
@@ -14,12 +15,13 @@ python so the browser legs reach PASS even when launched with the system
 python3 (which has no playwright). Guarded by FLAMBEEE_TINT_PROOF_REEXEC,
 never loops.
 
-Legs (design-handoff Story 205, all normative):
+Legs (design-handoff Story 205 plus Story 211 contract, all normative):
   static        website/games/tint.html exists; every contract constant
                 reads its required value; all twelve __tint probe methods;
-                all twenty DOM ids; sw.js cache 46 with 26 precache entries
+                all twenty-one DOM ids; sw.js cache 47 with 26 precache entries
                 and ./games/tint.html after trace; hub TINT card after TRACE
-                with exact name/desc/link; hero reads thirteen.
+                with exact name/desc/link; hero reads thirteen. Page unique id
+                count is reported, never conflated with the 21-entry roster.
   instrument    four Sharma-Wu-Dal (2005) reference pairs through
                 __tint.deltaE2000Lab at 0.0001, plus sRGB white/black/red/
                 green/blue through __tint.rgbToLab at 0.01.
@@ -40,9 +42,23 @@ Legs (design-handoff Story 205, all normative):
                 2026-12-08T00:00:30Z (D 20795): indices differ, target sets
                 differ, a completed run locks on reload the same day and
                 unlocks the next day.
+  countdown-pins exact-epoch Date.now() injection via add_init_script
+                (never --pin-day): 1796688030000 renders exactly
+                `Next palette in 23:59:30`; 1796687970000 renders
+                `Next palette in 00:00:30`; 1796774400000 renders
+                `Next palette in 23:59:59` with no `24` substring (clamp).
+  countdown-absence zero nodes match #nextPalette in TITLE, SHOW, MIX and
+                REVEAL (4/4 absent).
+  countdown-single exactly one #nextPalette node in SUMMARY and in DONE
+                (same-day reload), with the exact pinned text.
+  countdown-overflow SUMMARY at 375x667: zero horizontal overflow.
+  countdown-offline page with the line and the network cut: after two
+                ticks the line re-renders with zero fetch/XHR requests.
+  countdown-timers SUMMARY then a restart: zero live countdown timer
+                handles remain and #nextPalette is gone.
   red-anchor    static checks against base 92f8c2f must name every static
                 mismatch: the missing game file, the missing hub card, the
-                missing precache entry, cache 45 vs 46, hero Twelve vs
+                missing precache entry, cache 45 vs 47, hero Twelve vs
                 Thirteen. A silent exit 2 is a FAIL.
 
 Exit discipline: PASS 0 / FAIL 1 / RED 2 / SKIP 3. Missing Playwright
@@ -50,8 +66,8 @@ prints the exact line, runs zero browser probes, and exits 3, never
 green. Port-scoped servers with child-PID-only cleanup on port 8932.
 RUN_BUDGET_S 300 s wall clock.
 
-Normative source: flambeee-team/design-handoff.md Story 205 and
-docs/stories/205-tint-proof-session84.md (Quinn).
+Normative source: flambeee-team/design-handoff.md Stories 205/211 and
+docs/stories/211-tint-next-run-countdown-session85.md (Quinn).
 """
 
 import argparse
@@ -101,7 +117,7 @@ SLIDER_HIT_PX = 44
 COPIED_MS = 2000
 STORAGE_KEY = "flambeee-tint-best"
 AVG_DECIMALS = 1
-EXPECTED_CACHE = 46
+EXPECTED_CACHE = 47
 EXPECTED_PRECACHE = 26
 TINT_NAME = "TINT"
 TINT_DESC = ("See a color, then mix it back from memory. Five rounds, "
@@ -118,7 +134,8 @@ PROBE_METHODS = ("dayIndex", "targets", "roundTarget", "guess", "state",
 DOM_IDS = ("screen", "startBtn", "showBtn", "swatch", "timerBar", "sliders",
            "sliderR", "sliderG", "sliderB", "preview", "lockBtn",
            "targetSwatch", "guessSwatch", "roundScore", "nextBtn", "summary",
-           "totalScore", "shareLine", "shareBtn", "shareStatus")
+           "totalScore", "shareLine", "shareBtn", "shareStatus",
+           "nextPalette")
 
 # Sharma-Wu-Dal (2005) reference pairs: (lab1, lab2, expected dE).
 SHARMA_PAIRS = (
@@ -138,6 +155,48 @@ SRGB_VECTORS = {
 
 DAY_T1_ISO = "2026-12-07T23:59:30Z"
 DAY_T2_ISO = "2026-12-08T00:00:30Z"
+
+# Story 211 exact-epoch countdown pins (Date.now override via
+# add_init_script, never --pin-day). Expected text is exact.
+NEXT_PIN_A = 1796688030000  # 2026-12-08T00:00:30Z -> 23:59:30
+NEXT_PIN_B = 1796687970000  # 2026-12-07T23:59:30Z -> 00:00:30
+NEXT_PIN_MID = 1796774400000  # 2026-12-09T00:00:00Z -> 23:59:59 (clamp)
+NEXT_WANT_A = "Next palette in 23:59:30"
+NEXT_WANT_B = "Next palette in 00:00:30"
+NEXT_WANT_MID = "Next palette in 23:59:59"
+NEXT_LINE_RE = re.compile(r"^Next palette in [0-2][0-9]:[0-5][0-9]:[0-5][0-9]$")
+NEXT_PIN_JS = "Date.now = function () { return %d; };"
+
+# Timer-handle tracker: wraps setInterval/setTimeout before page scripts
+# run so every live handle is observable; firing timeouts untag
+# themselves so the live set holds only truly pending handles.
+TIMER_TRACK_JS = """() => {
+  if (window.__liveTimers) return;
+  window.__liveTimers = { live: {} };
+  var _si = window.setInterval, _ci = window.clearInterval;
+  var _st = window.setTimeout, _ct = window.clearTimeout;
+  function tag(k, id) { window.__liveTimers.live[k + ':' + id] = 1; }
+  function untag(k, id) { delete window.__liveTimers.live[k + ':' + id]; }
+  window.setInterval = function (fn, ms) {
+    var id = _si.apply(this, arguments); tag('i', id); return id;
+  };
+  window.clearInterval = function (id) {
+    untag('i', id); return _ci.apply(this, arguments);
+  };
+  window.setTimeout = function (fn, ms) {
+    var rest = Array.prototype.slice.call(arguments, 2);
+    var id = _st.call(this, function () {
+      untag('t', id); return fn.apply(this, rest);
+    }, ms);
+    tag('t', id); return id;
+  };
+  window.clearTimeout = function (id) {
+    untag('t', id); return _ct.apply(this, arguments);
+  };
+}"""
+LIVE_TIMERS_JS = ("() => Object.keys(window.__liveTimers ? "
+                  "window.__liveTimers.live : {})")
+NEXT_COUNT_JS = "() => document.querySelectorAll('#nextPalette').length"
 
 MISSING_PLAYWRIGHT_LINE = (
     "FATAL: Playwright is not installed; cannot drive a real browser. "
@@ -868,9 +927,11 @@ def leg_static(site):
     if findings:
         return ("FAIL", "%d static finding(s): %s"
                 % (len(findings), "; ".join(findings)))
-    return ("PASS", "game file, 9 constants, 12 probes, 20 DOM ids, "
-                    "cache 46, precache 26 with tint after trace, hub card "
-                    "after TRACE, hero thirteen")
+    page_ids = len(set(re.findall(r'id="([^"]+)"', texts[1] or "")))
+    return ("PASS", "game file, 9 constants, 12 probes, 21 DOM ids, "
+                    "cache 47, precache 26 with tint after trace, hub card "
+                    "after TRACE, hero thirteen; page ids=%d unique (roster "
+                    "vs page, never conflated)" % page_ids)
 
 
 def leg_instrument(page):
@@ -1230,11 +1291,357 @@ def leg_day_boundary(browser, origin):
             pass
 
 
+def read_next_line(page, want, timeout_s=6.0):
+    """Poll #nextPalette text until it reads exactly want (pinned clocks
+    render once; the first tick may lag). Returns the last text seen."""
+    line = ""
+    t0 = time.time()
+    while time.time() - t0 < timeout_s:
+        try:
+            line = (page.text_content("#nextPalette") or "").strip()
+        except Exception:
+            line = ""
+        if line == want:
+            break
+        page.wait_for_timeout(200)
+    return line
+
+
+def leg_countdown_pins(browser, origin):
+    """Exact-epoch pins via add_init_script: A/B exact text, MID clamped
+    with no `24` substring. One node each."""
+    cases = ((NEXT_PIN_A, NEXT_WANT_A, False),
+             (NEXT_PIN_B, NEXT_WANT_B, False),
+             (NEXT_PIN_MID, NEXT_WANT_MID, True))
+    notes = []
+    for pin, want, clamp in cases:
+        ctx = browser.new_context(viewport={"width": 1280, "height": 800})
+        try:
+            ctx.add_init_script(NEXT_PIN_JS % pin)
+            page = ctx.new_page()
+            page.goto(origin + "/games/tint.html", wait_until="load",
+                      timeout=20000)
+            settle(page)
+            ok, detail, _day, _total = play_exact_run(page)
+            if not ok:
+                return ("FAIL", "pin %d: setup run failed: %s" % (pin, detail))
+            try:
+                n = page.evaluate(NEXT_COUNT_JS)
+            except Exception as exc:
+                return ("FAIL", "pin %d: #nextPalette count unreadable: %s"
+                        % (pin, exc))
+            if n != 1:
+                return ("FAIL", "pin %d: #nextPalette nodes=%s, want "
+                        "exactly 1" % (pin, n))
+            line = read_next_line(page, want)
+            if line != want:
+                return ("FAIL", "pin %d: line %r != exact %r"
+                        % (pin, line[:80], want))
+            if clamp and "24" in line:
+                return ("FAIL", "pin %d: clamp violated, line %r holds "
+                        "`24`" % (pin, line[:80]))
+            notes.append("pin %d reads %r" % (pin, line))
+        finally:
+            try:
+                ctx.close()
+            except Exception:
+                pass
+    return ("PASS", "; ".join(notes))
+
+
+def leg_countdown_absence(browser, origin):
+    """Zero #nextPalette nodes in TITLE, SHOW, MIX and REVEAL (4/4)."""
+    ctx = browser.new_context(viewport={"width": 1280, "height": 800})
+    try:
+        ctx.add_init_script(NEXT_PIN_JS % NEXT_PIN_A)
+        page = ctx.new_page()
+        page.goto(origin + "/games/tint.html", wait_until="load",
+                  timeout=20000)
+        settle(page)
+
+        def count():
+            return page.evaluate(NEXT_COUNT_JS)
+
+        try:
+            seen = [("TITLE", count())]
+        except Exception as exc:
+            return ("FAIL", "TITLE count unreadable: %s" % exc)
+        if not poll_vis(page, "#startBtn", "visible", 10.0):
+            return ("FAIL", "TITLE without visible #startBtn")
+        page.click("#startBtn", timeout=8000)
+        if not poll_vis(page, "#showBtn", "visible", 10.0):
+            return ("FAIL", "SHOW never rendered")
+        try:
+            seen.append(("SHOW", count()))
+        except Exception as exc:
+            return ("FAIL", "SHOW count unreadable: %s" % exc)
+        page.click("#showBtn", timeout=8000)
+        if not poll_vis(page, "#sliderR", "visible",
+                        FLASH_MS[0] / 1000.0 + 10.0):
+            return ("FAIL", "MIX sliders never appeared after Show")
+        try:
+            seen.append(("MIX", count()))
+        except Exception as exc:
+            return ("FAIL", "MIX count unreadable: %s" % exc)
+        try:
+            raw = page.evaluate(ROUND_TARGET_JS)
+        except Exception as exc:
+            return ("FAIL", "roundTarget unreadable: %s" % exc)
+        tgt = norm_triple(raw)
+        if not tgt:
+            return ("FAIL", "roundTarget shape bad: %r" % (raw,))
+        tgt = [int(tgt[0]), int(tgt[1]), int(tgt[2])]
+        try:
+            page.evaluate(
+                "(function(rgb){var ids=['sliderR','sliderG','sliderB'];"
+                "for(var i=0;i<3;i++){var el=document.getElementById(ids[i]);"
+                "el.value=rgb[i];el.dispatchEvent(new Event('input',"
+                "{bubbles:true}));el.dispatchEvent(new Event('change',"
+                "{bubbles:true}));}})(%s)" % tgt)
+        except Exception as exc:
+            return ("FAIL", "slider set failed: %s" % exc)
+        page.click("#lockBtn", timeout=8000)
+        if not poll_vis(page, "#roundScore", "visible", 10.0):
+            return ("FAIL", "REVEAL never rendered")
+        try:
+            seen.append(("REVEAL", count()))
+        except Exception as exc:
+            return ("FAIL", "REVEAL count unreadable: %s" % exc)
+        bad = [(s, n) for (s, n) in seen if n != 0]
+        if bad:
+            return ("FAIL", "nextPalette present outside SUMMARY/DONE: %s"
+                    % bad)
+        return ("PASS", "0 nodes in TITLE/SHOW/MIX/REVEAL (4/4 absent)")
+    finally:
+        try:
+            ctx.close()
+        except Exception:
+            pass
+
+
+def leg_countdown_single(browser, origin):
+    """Exactly one #nextPalette node in SUMMARY and in DONE (same-day
+    reload), both reading the exact pinned text."""
+    ctx = browser.new_context(viewport={"width": 1280, "height": 800})
+    try:
+        ctx.add_init_script(NEXT_PIN_JS % NEXT_PIN_A)
+        page = ctx.new_page()
+        page.goto(origin + "/games/tint.html", wait_until="load",
+                  timeout=20000)
+        settle(page)
+        ok, detail, _day, _total = play_exact_run(page)
+        if not ok:
+            return ("FAIL", "setup run failed: %s" % detail)
+        try:
+            n_sum = page.evaluate(NEXT_COUNT_JS)
+        except Exception as exc:
+            return ("FAIL", "SUMMARY count unreadable: %s" % exc)
+        if n_sum != 1:
+            return ("FAIL", "SUMMARY #nextPalette nodes=%s, want exactly 1"
+                    % (n_sum,))
+        line = read_next_line(page, NEXT_WANT_A)
+        if line != NEXT_WANT_A:
+            return ("FAIL", "SUMMARY line %r != exact %r"
+                    % (line[:80], NEXT_WANT_A))
+        page.reload(wait_until="load", timeout=20000)
+        settle(page)
+        try:
+            state = page.evaluate("() => window.__tint.state()")
+            n_done = page.evaluate(NEXT_COUNT_JS)
+        except Exception as exc:
+            return ("FAIL", "DONE reads failed: %s" % exc)
+        if state != "DONE":
+            return ("FAIL", "same-day reload state=%s, want DONE" % (state,))
+        if n_done != 1:
+            return ("FAIL", "DONE #nextPalette nodes=%s, want exactly 1"
+                    % (n_done,))
+        line_d = read_next_line(page, NEXT_WANT_A)
+        if line_d != NEXT_WANT_A:
+            return ("FAIL", "DONE line %r != exact %r"
+                    % (line_d[:80], NEXT_WANT_A))
+        return ("PASS", "exactly 1 node in SUMMARY and DONE, both read %r"
+                % NEXT_WANT_A)
+    finally:
+        try:
+            ctx.close()
+        except Exception:
+            pass
+
+
+def leg_countdown_overflow(browser, origin):
+    """SUMMARY at 375x667: zero horizontal overflow with the line up."""
+    ctx = browser.new_context(viewport={"width": 375, "height": 667})
+    try:
+        ctx.add_init_script(NEXT_PIN_JS % NEXT_PIN_A)
+        page = ctx.new_page()
+        page.goto(origin + "/games/tint.html", wait_until="load",
+                  timeout=20000)
+        settle(page)
+        ok, detail, _day, _total = play_exact_run(page)
+        if not ok:
+            return ("FAIL", "375x667 setup run failed: %s" % detail)
+        line = read_next_line(page, NEXT_WANT_A)
+        if line != NEXT_WANT_A:
+            return ("FAIL", "375x667 line %r != exact %r"
+                    % (line[:80], NEXT_WANT_A))
+        try:
+            overflow = page.evaluate(OVERFLOW_JS)
+        except Exception as exc:
+            return ("FAIL", "overflow unreadable: %s" % exc)
+        if overflow:
+            return ("FAIL", "overflow in SUMMARY at 375x667: %s" % overflow)
+        return ("PASS", "375x667 SUMMARY reads %r, overflow 0" % line)
+    finally:
+        try:
+            ctx.close()
+        except Exception:
+            pass
+
+
+def leg_countdown_offline(browser, origin):
+    """Network cut after load: two 1000 ms ticks elapse, the line
+    re-renders in the HH:MM:SS shape, zero fetch/XHR requests."""
+    ctx = browser.new_context(viewport={"width": 1280, "height": 800})
+    try:
+        page = ctx.new_page()
+        seen = []
+        page.on("request",
+                lambda req: seen.append((req.url, req.resource_type)))
+        page.goto(origin + "/games/tint.html", wait_until="load",
+                  timeout=20000)
+        settle(page)
+        ok, detail, _day, _total = play_exact_run(page)
+        if not ok:
+            return ("FAIL", "setup run failed: %s" % detail)
+        try:
+            line0 = (page.text_content("#nextPalette") or "").strip()
+        except Exception as exc:
+            return ("FAIL", "#nextPalette unreadable before cut: %s" % exc)
+        if not NEXT_LINE_RE.match(line0):
+            return ("FAIL", "pre-cut line %r not in countdown shape"
+                    % line0[:80])
+        del seen[:]
+        try:
+            ctx.route("**/*", lambda route: route.abort())
+        except Exception as exc:
+            return ("FAIL", "route install failed: %s" % exc)
+        page.wait_for_timeout(2600)  # two 1000 ms ticks, wall clock
+        try:
+            line1 = (page.text_content("#nextPalette") or "").strip()
+        except Exception as exc:
+            return ("FAIL", "#nextPalette unreadable after ticks: %s" % exc)
+        if not NEXT_LINE_RE.match(line1):
+            return ("FAIL", "post-tick line %r not in countdown shape"
+                    % line1[:80])
+        net = [u for (u, t) in seen if t in ("fetch", "xhr")]
+        if net:
+            return ("FAIL", "%d fetch/XHR request(s) during blocked ticks, "
+                    "first %r" % (len(net), net[0][:120]))
+        return ("PASS", "line %r -> %r across two blocked ticks, "
+                "fetch/XHR 0 (other %d)" % (line0, line1, len(seen)))
+    finally:
+        try:
+            ctx.close()
+        except Exception:
+            pass
+
+
+def leg_countdown_timers(browser, origin):
+    """SUMMARY then a restart via the startGame path: every timer handle
+    live at SUMMARY is cleared, and #nextPalette is gone."""
+    ctx = browser.new_context(viewport={"width": 1280, "height": 800})
+    try:
+        ctx.add_init_script(TIMER_TRACK_JS)
+        ctx.add_init_script(NEXT_PIN_JS % NEXT_PIN_A)
+        page = ctx.new_page()
+        page.goto(origin + "/games/tint.html", wait_until="load",
+                  timeout=20000)
+        settle(page)
+        ok, detail, _day, _total = play_exact_run(page)
+        if not ok:
+            return ("FAIL", "setup run failed: %s" % detail)
+        line = read_next_line(page, NEXT_WANT_A)
+        if line != NEXT_WANT_A:
+            return ("FAIL", "SUMMARY line %r != exact %r"
+                    % (line[:80], NEXT_WANT_A))
+        try:
+            live_before = page.evaluate(LIVE_TIMERS_JS)
+        except Exception as exc:
+            return ("FAIL", "live-handle snapshot failed: %s" % exc)
+        restarted = False
+        try:
+            btns = page.query_selector_all("#summary button")
+        except Exception as exc:
+            return ("FAIL", "SUMMARY buttons unreadable: %s" % exc)
+        for btn in btns:
+            try:
+                if not btn.is_visible():
+                    continue
+                txt = (btn.inner_text() or "").strip()
+                bid = btn.get_attribute("id") or ""
+            except Exception:
+                continue
+            if bid == "shareBtn":
+                continue
+            if not re.search(r"again|restart|replay|new|start|play",
+                             txt, re.IGNORECASE):
+                continue
+            try:
+                btn.click(timeout=8000)
+                restarted = True
+                break
+            except Exception:
+                continue
+        if not restarted:
+            # No restart affordance found: Enter with focus off buttons is
+            # the page keyboard path; never fake a restart.
+            try:
+                page.evaluate("document.activeElement && "
+                              "document.activeElement.blur()")
+                page.keyboard.press("Enter")
+            except Exception as exc:
+                return ("FAIL", "restart fallback threw: %s" % exc)
+        t0 = time.time()
+        state = None
+        while time.time() - t0 < 10.0:
+            try:
+                state = page.evaluate("() => window.__tint.state()")
+            except Exception:
+                state = None
+            if state not in ("SUMMARY", "DONE", None):
+                break
+            page.wait_for_timeout(200)
+        if state in ("SUMMARY", "DONE", None):
+            return ("FAIL", "no restart path: state stayed %s after "
+                    "restart attempt (live handles at SUMMARY: %s)"
+                    % (state, live_before))
+        try:
+            live_after = page.evaluate(LIVE_TIMERS_JS)
+            n_now = page.evaluate(NEXT_COUNT_JS)
+        except Exception as exc:
+            return ("FAIL", "post-restart reads failed: %s" % exc)
+        stale = [h for h in live_before if h in live_after]
+        if stale:
+            return ("FAIL", "%d timer handle(s) still live after restart: "
+                    "%s" % (len(stale), stale[:6]))
+        if n_now != 0:
+            return ("FAIL", "#nextPalette nodes=%s after restart, want 0"
+                    % (n_now,))
+        return ("PASS", "restart left SUMMARY/DONE for %s; %d live "
+                "handle(s) at SUMMARY all cleared; #nextPalette gone"
+                % (state, len(live_before)))
+    finally:
+        try:
+            ctx.close()
+        except Exception:
+            pass
+
+
 # ---------------------------------------------------------------------------
 # Modes.
 # ---------------------------------------------------------------------------
 def run_red_mode(repo, anchor):
-    print("tint-proof (Story 205, Session 84) RED-ANCHOR mode "
+    print("tint-proof (Story 211, Session 86) RED-ANCHOR mode "
           "[python: %s]" % sys.executable)
     try:
         texts = read_base_texts(repo, anchor)
@@ -1253,7 +1660,7 @@ def run_red_mode(repo, anchor):
 def run_full(repo, port):
     t_start = time.time()
     deadline = t_start + RUN_BUDGET_S
-    print("tint-proof (Story 205, Session 84) [python: %s]"
+    print("tint-proof (Story 211, Session 86) [python: %s]"
           % sys.executable)
     print("RUN_BUDGET_S %d RED_ANCHOR %s PORT %d"
           % (RUN_BUDGET_S, RED_ANCHOR, port))
@@ -1291,7 +1698,9 @@ def run_full(repo, port):
     if not have_pw:
         for name in ("instrument", "mirror-page", "browser-1280x800", "browser-375x667",
                      "touch-375x667", "touch-320x568", "day-boundary",
-                     "copy-denied"):
+                     "copy-denied", "countdown-pins", "countdown-absence",
+                     "countdown-single", "countdown-overflow",
+                     "countdown-offline", "countdown-timers"):
             record(name, "SKIP", "SKIPPED: no playwright")
             print("SKIPPED: %s (reason: no playwright)" % name)
         print("probes: 0 ran, 0 passed")
@@ -1392,6 +1801,21 @@ def run_full(repo, port):
             st, det = leg_day_boundary(browser, origin)
             record("day-boundary", st, det)
             print("CHECK day-boundary: %s %s" % (st, det))
+
+        # Story 211 countdown legs.
+        for name, fn in (("countdown-pins", leg_countdown_pins),
+                         ("countdown-absence", leg_countdown_absence),
+                         ("countdown-single", leg_countdown_single),
+                         ("countdown-overflow", leg_countdown_overflow),
+                         ("countdown-offline", leg_countdown_offline),
+                         ("countdown-timers", leg_countdown_timers)):
+            if time.time() > deadline:
+                record(name, "FAIL", "RUN_BUDGET_S exceeded; aborted")
+                print("CHECK %s: FAIL (RUN_BUDGET_S exceeded)" % name)
+                continue
+            st, det = fn(browser, origin)
+            record(name, st, det)
+            print("CHECK %s: %s %s" % (name, st, det))
     finally:
         try:
             if browser is not None:
@@ -1430,7 +1854,7 @@ def run_full(repo, port):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(
-        description="TINT proof harness (Story 205, Session 84).")
+        description="TINT proof harness (Story 211, Session 86).")
     ap.add_argument("--red-anchor", nargs="?", const=RED_ANCHOR,
                     default=None,
                     help="run the red-anchor leg against a base commit "
