@@ -1,32 +1,32 @@
 [
   {
-    "audience": "Desktop players who want a two minute destructive sandbox, shared through screenshots and clips",
-    "core_mechanic": "Take a user-supplied URL, load the page as a level geometry layer, and let the player move, shoot, and destroy page elements until a destruction percentage is reached. The remote site is never modified.",
-    "monetization": "Free, tied to a sprite authoring tool",
-    "retrieved_at": "2026-12-08T07:15:37Z",
-    "source_domain": "dexerto.com",
-    "source_url": "https://dexerto.com/gaming/this-browser-game-lets-you-destroy-any-website-as-a-stick-figure-3413214",
-    "title": "Destroy Any Website: type a URL, and that page becomes the level",
-    "why_hot": "A 2026 browser game that went viral for a URL-to-level mechanic: the player enters any website address and the live page layout becomes a destructible arena for a stick figure with eight weapons. The content problem disappears because the player supplies the level. It is a genuinely original input, not a reskin."
+    "audience": "Narrative simulation players who want a browser life story in ten minutes",
+    "core_mechanic": "Born into a fantasy world, the character auto-explores line-art dungeons and auto-battles. The player makes only event choices, and those choices decide fame, fortune or death. An autopilot option plays the whole life without input.",
+    "monetization": "Free browser build",
+    "retrieved_at": "2026-12-09T07:13:24Z",
+    "source_domain": "en.gamespark.jp",
+    "source_url": "https://en.gamespark.jp/article/2026/12/02/2903.html",
+    "title": "Adventurers of the Labyrinth City: a whole adventurer life decided only at event choices",
+    "why_hot": "A browser RPG launched December 1, 2026 in the 1 in 8 Billion mold: the dungeon explores and battles itself and the player only makes event choices. The life-sim framing removes twitch input entirely, which is a strong contrast with the rest of the daily arcade slate."
   },
   {
-    "audience": "Gen Z and Gen Alpha daily players on phones, driven by streamers and TikTok clips",
-    "core_mechanic": "Serve seven open-ended prompts per UTC day. The player types one answer per prompt under a 25 second timer. Each answer is scored by rarity tier, from Miss at 0 to One in a Krillion at 100, and the day's total maps to depth in a sea theme.",
-    "monetization": "Free daily dive, paid archive and alternate modes",
-    "retrieved_at": "2026-12-08T07:15:37Z",
-    "source_domain": "me.mashable.com",
-    "source_url": "https://me.mashable.com/games/78929/what-is-krillion-the-daily-trivia-game-where-obvious-answers-lose",
-    "title": "Krillion: the daily trivia game where the rarest correct answer wins",
-    "why_hot": "A viral browser daily with roughly 6 million daily players as of November 2026. Seven prompts a day, 25 seconds each, and the score rewards the least obvious valid answer, so the same prompt plays differently for every player. It shows a daily format can be competitive without an account and without a single right answer."
+    "audience": "Casual puzzle and browser players, plus small studios building for them",
+    "core_mechanic": "No single mechanic; the article documents the web-game layer's return around static hosting, small catalogues, adjustable input timing and colour-blind palettes.",
+    "monetization": "Mixed: Patreon, sponsorship, small purchases",
+    "retrieved_at": "2026-12-09T07:13:24Z",
+    "source_domain": "jayisgames.com",
+    "source_url": "https://jayisgames.com/review/casual-browser-and-puzzle-games-in-2026-how-the-web-game-layer-g.php",
+    "title": "The 2026 web-game layer: static hosting, small catalogues, accessibility as baseline",
+    "why_hot": "A May 2026 survey of the casual web layer argues the durable 2026 shape is static-site hosting, human-scale studios, and accessibility as a baseline expectation rather than a feature. Useful direction-of-travel evidence for a no-account, no-download daily arcade."
   },
   {
-    "audience": "Casual creative players on itch.io, five to fifteen minute sessions",
-    "core_mechanic": "Present a palette of paint blobs. The player drags two or more onto a mixing surface and stirs with a palette knife. The game computes the resulting color, then reveals its name. No timer, no score in the version described.",
-    "monetization": "Free itch.io build",
-    "retrieved_at": "2026-12-08T07:15:37Z",
-    "source_domain": "brainplay.makayis.com",
-    "source_url": "https://www.brainplay.makayis.com/en/blog/new-browser-games-november-2026",
-    "title": "Colormixing: pick paints, stir with a palette knife, and the game names the color you made",
-    "why_hot": "An itch.io 2026 release in a roundup of new browser games. The loop is physical craft, not a quiz: choose paints, mix them with a knife, and the payoff is the name of the resulting color. It is the same memory-and-mix territory TINT occupies, executed as a toy rather than a scored daily, which suggests players want the mixing itself to feel good."
+    "audience": "Casual arcade players on phones, 30 second sessions",
+    "core_mechanic": "Tap to keep the plane airborne. Fly as low as possible over the stadium; lower clearance scores higher. Clip the roof and the run ends; a hadeda bird is a second hazard. A second-plane power-up doubles points and adds a life.",
+    "monetization": "Free browser build",
+    "retrieved_at": "2026-12-09T07:13:24Z",
+    "source_domain": "glucode.com",
+    "source_url": "https://www.glucode.com/blog/posts/flappy-link-how-glucode-turned-a-viral-flyover-into-a-very-south-african-game",
+    "title": "Flappy Link: the lower you fly, the higher you score",
+    "why_hot": "A 2026 browser game with a scoring twist that makes every near-miss a better idea than it should be: fly as low as possible over a stadium, and the lower your clearance the higher the score. One tap, one risk number, instantly readable in a clip."
   }
 ]
