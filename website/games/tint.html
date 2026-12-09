@@ -184,7 +184,10 @@ var CONFIG = {
   COPIED_MS: 2000,
   STORAGE_KEY: 'flambeee-tint-best',
   AVG_DECIMALS: 1,
-  SHARE_URL: 'https://flambeee.com/games/tint.html'
+  SHARE_URL: 'https://flambeee.com/games/tint.html',
+  COUNTDOWN_TICK_MS: 1000,
+  MS_PER_DAY: 86400000,
+  DISPLAY_CLAMP_MS: 86399999
 };
 
 /* ---------- Deterministic PRNG (exact contract formula) ---------- */
@@ -353,6 +356,7 @@ var roundDEs = [];
 var shownOnce = false;
 var flashTimer = null;
 var shareTimer = null;
+var countdownTimer = null;
 var memBest = null;  /* in-memory fallback when storage is blocked */
 
 function loadBest(todayD) {
@@ -455,9 +459,66 @@ function setHud() {
     'Round - of 5' : ('Round ' + Math.min(roundIdx + 1, 5) + ' of 5');
 }
 
+/* ---------- Next-run countdown (Story 211, SUMMARY/DONE only) ---------- */
+function pad2(n) {
+  return (n < 10 ? '0' : '') + n;
+}
+
+function countdownText(nowMs) {
+  var nextMidnightMs = (Math.floor(nowMs / CONFIG.MS_PER_DAY) + 1) * CONFIG.MS_PER_DAY;
+  var remainingMs = nextMidnightMs - nowMs;
+  var displayMs = Math.min(remainingMs, CONFIG.DISPLAY_CLAMP_MS);
+  var hh = Math.floor(displayMs / 3600000);
+  var mm = Math.floor((displayMs % 3600000) / 60000);
+  var ss = Math.floor((displayMs % 60000) / 1000);
+  return 'Next palette in ' + pad2(hh) + ':' + pad2(mm) + ':' + pad2(ss);
+}
+
+function clearCountdown() {
+  if (countdownTimer !== null) { clearInterval(countdownTimer); countdownTimer = null; }
+  var el = document.getElementById('nextPalette');
+  if (el && el.parentNode) { el.parentNode.removeChild(el); }
+}
+
+function bootFreshDay() {
+  clearCountdown();
+  runD = dayIndexOf(Date.now());
+  targetsArr = generateTargets(runD);
+  elDayLabel.textContent = String(runD);
+  var s = loadBest(runD);
+  if (s) { enterDone(s); return; }
+  state = 'TITLE';
+  hideAll();
+  elTitle.hidden = false;
+  setHud();
+}
+
+function renderCountdown() {
+  var el = document.getElementById('nextPalette');
+  if (!el) return;
+  var nowMs = Date.now();
+  if (dayIndexOf(nowMs) !== runD) { bootFreshDay(); return; }
+  try { el.textContent = countdownText(nowMs); } catch (e) {}
+}
+
+function startCountdown() {
+  clearCountdown();
+  try {
+    var el = document.getElementById('nextPalette');
+    if (!el) {
+      el = document.createElement('p');
+      el.id = 'nextPalette';
+      elSummary.appendChild(el);
+    }
+    el.textContent = countdownText(Date.now());
+  } catch (e) { return; }
+  countdownTimer = setInterval(renderCountdown, CONFIG.COUNTDOWN_TICK_MS);
+}
+
 /* ---------- Transitions ---------- */
 function enterShow() {
   state = 'SHOW';
+  clearCountdown();
   shownOnce = false;
   hideAll();
   elShow.hidden = false;
@@ -492,6 +553,7 @@ function doShow() {
 
 function enterMix() {
   state = 'MIX';
+  clearCountdown();
   hideAll();
   elMix.hidden = false;
   elMixTitle.textContent = 'MIX ' + (roundIdx + 1);
@@ -510,6 +572,7 @@ function lockGuess() {
   roundDEs.push(dE);
   roundScores.push(sc);
   state = 'REVEAL';
+  clearCountdown();
   hideAll();
   elReveal.hidden = false;
   elRevealTitle.textContent = 'ROUND ' + (roundIdx + 1);
@@ -543,6 +606,7 @@ function enterSummary() {
   if (shareTimer !== null) { clearTimeout(shareTimer); shareTimer = null; }
   elShareStatus.textContent = '';
   setHud();
+  try { startCountdown(); } catch (e) {}
 }
 
 function enterDone(rec) {
@@ -558,10 +622,12 @@ function enterDone(rec) {
   if (shareTimer !== null) { clearTimeout(shareTimer); shareTimer = null; }
   elShareStatus.textContent = '';
   setHud();
+  try { startCountdown(); } catch (e) {}
 }
 
 function startGame() {
   if (state !== 'TITLE') return;
+  clearCountdown();
   roundIdx = 0;
   roundScores = [];
   roundDEs = [];
