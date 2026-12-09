@@ -1,0 +1,14 @@
+daily-loop proof harness (Story 212, Session 86) [python: /home/jake/.hermes/flambeee/.venv/bin/python]
+
+CHECK static-hub: PASS (exit 0) 5 rows cinder/wordfire/trace/afterglow/tint, links on disk, budgets ok (entries=5 keys=['cinder', 'wordfire', 'trace', 'afterglow', 'tint'])
+CHECK static-share: PASS (exit 0) WIN/LOSE templates + URL + Copy states byte-present, worst LOSE 97 chars <= 120
+CHECK static-pin: PASS (exit 0) share pins triple.D, no fresh dayIndexNow() on copy path
+CHECK win-desktop: PASS (exit 0) D=20796 M=6 P=0 copied==displayed (desktop: walked 6 steps to WIN)
+CHECK denied-desktop: PASS (exit 0) fallback shown, 'Copied' never appeared, result selectable
+CHECK lose-desktop: PASS (exit 0) D=20796 exactly 80 moves, copied==lose template P=0
+CHECK hub-desktop: PASS (exit 0) 5 rows visible, links 200, Day 20796 parity, overflow 0
+CHECK win-mobile: PASS (exit 0) D=20796 M=6 P=0 copied==displayed (mobile: walked 6 steps to WIN)
+CHECK denied-mobile: PASS (exit 0) fallback shown, 'Copied' never appeared, result selectable
+CHECK lose-mobile: PASS (exit 0) D=20796 exactly 80 moves, copied==lose template P=0
+CHECK hub-mobile: PASS (exit 0) 5 rows visible, links 200, Day 20796 parity, overflow 0
+RESULT: PASS (exit 0)

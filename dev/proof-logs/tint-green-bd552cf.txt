@@ -1,0 +1,47 @@
+tint-proof (Story 211, Session 86) [python: /home/jake/.hermes/flambeee/.venv/bin/python]
+RUN_BUDGET_S 300 RED_ANCHOR 92f8c2f PORT 8932
+MIRROR_DAYS [20794, 20795] DREF_TOL 0.0001 LAB_TOL 0.01
+CHECK static: PASS game file, 9 constants, 12 probes, 21 DOM ids, cache 47, precache 26 with tint after trace, hub card after TRACE, hero thirteen; page ids=38 unique (roster vs page, never conflated)
+RED-ANCHOR base=92f8c2f static findings=6
+RED FINDING: missing game file website/games/tint.html
+RED FINDING: CACHE_VERSION 45 served, expected 47
+RED FINDING: PRECACHE_URLS has 25 entries, expected 26
+RED FINDING: missing precache entry './games/tint.html'
+RED FINDING: missing hub card (no games/tint.html link in #games)
+RED FINDING: hero reads Twelve games, one arcade., expected Thirteen
+RED ANCHOR CONFIRMED: all 5 named findings present base=92f8c2f
+PLAYWRIGHT ok (chromium launched)
+PORT 8932 (spawned by this run)
+CHECK instrument: PASS pair1 2.0425 vs 2.0425 err 0.000040; pair2 2.8615 vs 2.8615 err 0.000010; pair3 3.4412 vs 3.4412 err 0.000009; pair4 1.0000 vs 1.0000 err 0.000001; white Lab [100.000,-0.000,0.000] err max 0.00000; black Lab [0.000,0.000,0.000] err max 0.00000; red Lab [53.241,80.092,67.203] err max 0.00000; green Lab [87.735,-86.183,83.179] err max 0.00000; blue Lab [32.297,79.188,-107.860] err max 0.00000
+CHECK mirror-page: PASS D 20794 byte-identical x2, no dups, min dE 16.69; D 20795 byte-identical x2, no dups, min dE 21.68
+CHECK browser-1280x800: PASS 1280x800: 5/5 rounds 100 each, total 500, share byte-exact; start above fold=False; overflow 0; Copied shown, clipboard holds the share line, repeat tap restarted the 2000 ms window, then cleared
+CHECK browser-375x667: PASS 375x667: 5/5 rounds 100 each, total 500, share byte-exact; start above fold=True; overflow 0; Copied shown, clipboard holds the share line, repeat tap restarted the 2000 ms window, then cleared
+CHECK copy-denied: PASS exact fallback shown, share line selected, never Copied
+CHECK touch-375x667: PASS 375x667: maxTouchPoints=1, drags #sliderR 128->194; #sliderG 128->194; #sliderB 128->194, preview rgb(128, 128, 128) -> rgb(194, 194, 194), overflow 0
+CHECK touch-320x568: PASS 320x568: maxTouchPoints=1, drags #sliderR 128->194; #sliderG 128->194; #sliderB 128->194, preview rgb(128, 128, 128) -> rgb(194, 194, 194), overflow 0
+CHECK day-boundary: PASS D 20794 vs 20795 differ, target sets differ, same-day reload locked (share persists), next day unlocked with new Start
+CHECK countdown-pins: PASS pin 1796688030000 reads 'Next palette in 23:59:30'; pin 1796687970000 reads 'Next palette in 00:00:30'; pin 1796774400000 reads 'Next palette in 23:59:59'
+CHECK countdown-absence: PASS 0 nodes in TITLE/SHOW/MIX/REVEAL (4/4 absent)
+CHECK countdown-single: PASS exactly 1 node in SUMMARY and DONE, both read 'Next palette in 23:59:30'
+CHECK countdown-overflow: PASS 375x667 SUMMARY reads 'Next palette in 23:59:30', overflow 0
+CHECK countdown-offline: PASS line 'Next palette in 15:51:41' -> 'Next palette in 15:51:39' across two blocked ticks, fetch/XHR 0 (other 0)
+CHECK countdown-timers: PASS rollover left SUMMARY/DONE for TITLE; 1 live handle(s) at SUMMARY all cleared; #nextPalette gone
+
+CHECK static: PASS  game file, 9 constants, 12 probes, 21 DOM ids, cache 47, precache 26 with tint after trace, hub card after TRACE, hero thirteen; page ids=38 unique (roster vs page, never conflated)
+CHECK red-anchor: PASS  base 92f8c2f goes red with all 5 named findings
+CHECK instrument: PASS  pair1 2.0425 vs 2.0425 err 0.000040; pair2 2.8615 vs 2.8615 err 0.000010; pair3 3.4412 vs 3.4412 err 0.000009; pair4 1.0000 vs 1.0000 err 0.000001; white Lab [100.000,-0.000,0.000] err max 0.00000; black Lab [0.000,0.000,0.000] err max 0.00000; red Lab [53.241,80.092,67.203] err max 0.00000; green Lab [87.735,-86.183,83.179] err max 0.00000; blue Lab [32.297,79.188,-107.860] err max 0.00000
+CHECK mirror-page: PASS  D 20794 byte-identical x2, no dups, min dE 16.69; D 20795 byte-identical x2, no dups, min dE 21.68
+CHECK browser-1280x800: PASS  1280x800: 5/5 rounds 100 each, total 500, share byte-exact; start above fold=False; overflow 0; Copied shown, clipboard holds the share line, repeat tap restarted the 2000 ms window, then cleared
+CHECK browser-375x667: PASS  375x667: 5/5 rounds 100 each, total 500, share byte-exact; start above fold=True; overflow 0; Copied shown, clipboard holds the share line, repeat tap restarted the 2000 ms window, then cleared
+CHECK copy-denied: PASS  exact fallback shown, share line selected, never Copied
+CHECK touch-375x667: PASS  375x667: maxTouchPoints=1, drags #sliderR 128->194; #sliderG 128->194; #sliderB 128->194, preview rgb(128, 128, 128) -> rgb(194, 194, 194), overflow 0
+CHECK touch-320x568: PASS  320x568: maxTouchPoints=1, drags #sliderR 128->194; #sliderG 128->194; #sliderB 128->194, preview rgb(128, 128, 128) -> rgb(194, 194, 194), overflow 0
+CHECK day-boundary: PASS  D 20794 vs 20795 differ, target sets differ, same-day reload locked (share persists), next day unlocked with new Start
+CHECK countdown-pins: PASS  pin 1796688030000 reads 'Next palette in 23:59:30'; pin 1796687970000 reads 'Next palette in 00:00:30'; pin 1796774400000 reads 'Next palette in 23:59:59'
+CHECK countdown-absence: PASS  0 nodes in TITLE/SHOW/MIX/REVEAL (4/4 absent)
+CHECK countdown-single: PASS  exactly 1 node in SUMMARY and DONE, both read 'Next palette in 23:59:30'
+CHECK countdown-overflow: PASS  375x667 SUMMARY reads 'Next palette in 23:59:30', overflow 0
+CHECK countdown-offline: PASS  line 'Next palette in 15:51:41' -> 'Next palette in 15:51:39' across two blocked ticks, fetch/XHR 0 (other 0)
+CHECK countdown-timers: PASS  rollover left SUMMARY/DONE for TITLE; 1 live handle(s) at SUMMARY all cleared; #nextPalette gone
+WALL_CLOCK_S 95.4 (budget 300)
+RESULT: PASS (exit 0)
