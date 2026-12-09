@@ -1,0 +1,79 @@
+[
+  {
+    "source_domain": "indiedb.com",
+    "why_hot": "A 2026 browser idle sci-fi base builder in public beta with a real-time raid layer: the base keeps producing while you are away, and a raid is won by holding one uplink ring for about ten seconds rather than by clicking damage. That single hold-to-capture verb is small enough to steal for a one-file game and specific enough to feel new.",
+    "core_mechanic": "Your base produces resources while the tab is closed. When you raid one of ten enemy bases, land squads, spend Signal on six broadcasts, then hold the uplink ring for about ten seconds to flip the whole base. Eleven star systems and three alien neighbours extend the map.",
+    "audience": "Idle and base-builder players on desktop and phone, long-tail sessions across days",
+    "monetization": "Free beta, no ads and nothing to buy",
+    "retrieved_at": "2026-12-09T07:20:00Z",
+    "url": "https://www.indiedb.com/games/signal-and-static/news/signal-and-static-is-in-public-beta-free-in-your-browser",
+    "idea_title": "Signal and Static: hold the uplink ring for ten seconds to flip a base",
+    "snippet": "An idle sci-fi base builder with real-time raids, free in your browser on desktop and phone, public beta December 2026. Progress saves in the browser."
+  },
+  {
+    "source_domain": "en.gamespark.jp",
+    "why_hot": "A browser RPG launched December 1, 2026 in the 1 in 8 Billion mold: the dungeon explores and battles itself and the player only makes event choices. The life-sim framing removes twitch input entirely, which is a strong contrast with the rest of the daily arcade slate.",
+    "core_mechanic": "Born into a fantasy world, the character auto-explores line-art dungeons and auto-battles. The player makes only event choices, and those choices decide fame, fortune or death. An autopilot option plays the whole life without input.",
+    "audience": "Narrative simulation players who want a browser life story in ten minutes",
+    "monetization": "Free browser build",
+    "retrieved_at": "2026-12-09T07:21:00Z",
+    "url": "https://en.gamespark.jp/article/2026/12/02/2903.html",
+    "idea_title": "Adventurers of the Labyrinth City: a whole adventurer life decided only at event choices",
+    "snippet": "A browser RPG released December 1, 2026 in the 1 in 8 Billion style, with line-art auto-exploration and auto-battle. The player only makes choices when events occur."
+  },
+  {
+    "source_domain": "vibecruiser.com",
+    "why_hot": "A 9-floor 2D roguelike dungeon descent shipped as one self-contained 156 KB HTML file with zero assets and zero dependencies, listed in a December 2026 new-games feed. It is a format proof that a full run-based game fits the same one-file budget Flambeee uses for every game.",
+    "core_mechanic": "Descend nine floors of a procedurally generated 2D dungeon in a single HTML file. Zero external assets or libraries; every visual and sound comes from code, and a run is short enough to restart immediately.",
+    "audience": "Roguelike players and web developers who like tiny self-contained builds",
+    "monetization": "Free browser build",
+    "retrieved_at": "2026-12-09T07:22:00Z",
+    "url": "https://vibecruiser.com/new",
+    "idea_title": "emberdeep: a nine-floor roguelike in one 156 KB HTML file",
+    "snippet": "A complete 9-floor 2D roguelike dungeon descent in a single self-contained 156 KB HTML file, zero assets, zero dependencies, procedural, added December 8, 2026."
+  },
+  {
+    "source_domain": "eshraqism.com",
+    "why_hot": "A single-serving browser game that hit 274 points on Hacker News by inverting Asteroids: the player is the asteroid hunting the spaceships. One sentence, no tutorial, no download, which is exactly the originality test in the standing CEO directive.",
+    "core_mechanic": "Drift as the asteroid. The spaceships that used to be the player are now the targets. No download, no signup, no tutorial: open the link, drift, and start hunting.",
+    "audience": "Arcade players and Hacker News readers, short desktop sessions",
+    "monetization": "Free browser build",
+    "retrieved_at": "2026-12-09T07:23:00Z",
+    "url": "https://eshraqism.com/blog/spaceships-the-reverse-asteroids-game-going-viral",
+    "idea_title": "Spaceships: reverse Asteroids, you are the asteroid hunting the ships",
+    "snippet": "Trey Bastian's browser game Spaceships inverts Atari's Asteroids: you hunt spaceships as the asteroid, 274 points on Hacker News, no download, no signup, no tutorial."
+  },
+  {
+    "source_domain": "insidermedia.com",
+    "why_hot": "A browser game that turned into a global phenomenon after going viral on TikTok: the planet is divided into 1.66 trillion hexagons of about 307 square metres, and presence is the only currency. By August 24, 2026 it had 440,240 hexagons claimed, more than 20,000 players and a peak of 7,172 claims in one hour.",
+    "core_mechanic": "Divide the world into hexagons. A player claims one only by physically standing inside it, confirmed by multiple GPS readings. No purchase, no transfer, each hexagon claimable once. The score is territory on a shared map.",
+    "audience": "Walkers and map obsessives in 105 countries, phone-first, driven by TikTok",
+    "monetization": "Free, presence is the only currency",
+    "retrieved_at": "2026-12-09T07:24:00Z",
+    "url": "https://www.insidermedia.com/news/wales/browser-game-built-in-welsh-dining-room-turns-into-global-phenomenon-has-gone-viral-on-tiktokbbbb",
+    "idea_title": "Claim the Earth: claim real hexagons by standing in them",
+    "snippet": "Claim the Earth divides the planet into 1.66 trillion hexagons and lets players claim them only by standing inside; 440,240 hexagons claimed and 20,000 players by August 24, 2026."
+  },
+  {
+    "source_domain": "glucode.com",
+    "why_hot": "A 2026 browser game with a scoring twist that makes every near-miss a better idea than it should be: fly as low as possible over a stadium, and the lower your clearance the higher the score. One tap, one risk number, instantly readable in a clip.",
+    "core_mechanic": "Tap to keep the plane airborne. Fly as low as possible over the stadium; lower clearance scores higher. Clip the roof and the run ends; a hadeda bird is a second hazard. A second-plane power-up doubles points and adds a life.",
+    "audience": "Casual arcade players on phones, 30 second sessions",
+    "monetization": "Free browser build",
+    "retrieved_at": "2026-12-09T07:25:00Z",
+    "url": "https://www.glucode.com/blog/posts/flappy-link-how-glucode-turned-a-viral-flyover-into-a-very-south-african-game",
+    "idea_title": "Flappy Link: the lower you fly, the higher you score",
+    "snippet": "A 2026 browser game: tap to keep the plane airborne, fly as low as possible over the stadium, the lower your clearance the higher your score, clip the roof and the run ends."
+  },
+  {
+    "source_domain": "jayisgames.com",
+    "why_hot": "A May 2026 survey of the casual web layer argues the durable 2026 shape is static-site hosting, human-scale studios, and accessibility as a baseline expectation rather than a feature. Useful direction-of-travel evidence for a no-account, no-download daily arcade.",
+    "core_mechanic": "No single mechanic; the article documents the web-game layer's return around static hosting, small catalogues, adjustable input timing and colour-blind palettes.",
+    "audience": "Casual puzzle and browser players, plus small studios building for them",
+    "monetization": "Mixed: Patreon, sponsorship, small purchases",
+    "retrieved_at": "2026-12-09T07:26:00Z",
+    "url": "https://jayisgames.com/review/casual-browser-and-puzzle-games-in-2026-how-the-web-game-layer-g.php",
+    "idea_title": "The 2026 web-game layer: static hosting, small catalogues, accessibility as baseline",
+    "snippet": "Casual browser and puzzle games in 2026: web-game jam submission counts back at pre-2018 levels, accessibility now a baseline expectation, human-scale studio economics."
+  }
+]

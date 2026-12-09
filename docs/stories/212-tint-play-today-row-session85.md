@@ -1,46 +1,53 @@
-DEFERRED
+ACTIVE
 
-# Story 212: TINT as the fifth Play today row, SPEC ONLY (Session 85, P2 DEFERRED)
+# Story 212: TINT as the fifth Play today row (Session 86, P0b ACTIVE)
 
-**Status:** DEFERRED, not built this session. NOT FOR THE DEV WAVE. Spec only, bundled with 211 at the next content wave under a single cache bump.
+**Status:** ACTIVE for Session 86, 2026-12-09 (Wed). BUILD THIS SESSION.
 **Author:** Quinn, Business Analyst.
-**Priority:** P2 DEFERRED (parked by the jakebot ruling: two shell changes, one bump; adding the row today would force 46 to 47 alone, so it waits for 211).
-**Assigned to:** **Quinn** (docs; not for the dev wave, no code today).
-**Files touched:** none today. Future build session touches the hub Play today block, `dev/daily-loop-proof.py` (four rows to five with identity checks and a demonstrated red anchor), and one `website/sw.js` line (`CACHE_VERSION` 46 to 47, shared with 211, no second bump).
-**Depends on:** `flambeee-team/design-handoff.md` Story 212 contract (Session 85, Rook); `flambeee-team/session-plan.md` scope (append-only TINT row after afterglow, one shared bump); Story 211 (shares the single 46 to 47 bump).
+**Priority:** P0b (cut order first: 212 before 211; both mandatory, never ship the bump with one story).
+**Assigned to:** **Riven** (website/index.html, website/sw.js), **Kai** (dev/daily-loop-proof.py, dev/hub-truth-proof.py, dev/site-smoke.py if needed).
+**Files touched:** `website/index.html` (`DAILY_ORDER` append-only fifth entry plus `renderPlayToday`), `website/sw.js` (`CACHE_VERSION` 46 to 47, exactly one line, shared with 211), `dev/daily-loop-proof.py` (`HUB_ROWS` 4 to 5 with full identity checks and a red anchor), `dev/hub-truth-proof.py` (`CACHE_VERSION_EXPECTED` 46 to 47). `dev/site-smoke.py` checks cache dynamically; `PRECACHE_EXPECTED` stays 26.
+**Depends on:** `flambeee-team/design-handoff.md` Story 212 contract (Session 86, Rook, binding); `flambeee-team/session-plan.md` jakebot binding constraints 1, 2, 6, 7 (one bump, grep gate, fixed row copy, harness file list); Story 211 (shares the single 46 to 47 bump in one PR).
 
 ## Context
 
-The hub Play today (`DAILY_ORDER`) block holds four rows (cinder, wordfire, trace, afterglow). TINT is absent by the Session 84 decision. The future fix appends TINT as the fifth row after afterglow: fixed order cinder, wordfire, trace, afterglow, tint. Nothing is built today: no hub change, no harness change, no cache bump, `sw.js` stays 46. This file is the binding spec the build session implements.
+The hub Play today (`DAILY_ORDER`) block holds four rows (cinder, wordfire, trace, afterglow). TINT is absent by the Session 84 decision. This story appends TINT as the fifth row after afterglow, finishing the daily-loop integration that Session 84 explicitly left out. One PR carries Stories 211 and 212 with one shared cache bump, release v0.70.0.
 
-## Functional requirements (binding on the future build, not built today)
+## Functional requirements
 
-FR-1 (row, exact). Append-only. TINT appends after afterglow; the fixed order becomes cinder, wordfire, trace, afterglow, tint. No reorder, no insert, no removal. The new row carries identity fields (exact strings fixed by the build-session contract): `key` (`tint`), `name`, `desc`, `playLink` (`games/tint.html`).
+FR-1 (row, exact). Append-only. TINT appends after afterglow; the fixed order is cinder, wordfire, trace, afterglow, tint. No reorder, no insert in the middle, no removal, no CSS change, no markup change to the row template. Row identity is byte-exact: `key` `tint`, `name` `TINT daily mix`, `desc` `Five colors a day. Mix each one back from memory and score it.`, `playLink` `games/tint.html`. Row copy lives only in `DAILY_ORDER`.
 
-FR-2 (render, exact). On hub load the Play today block renders five rows in the fixed order: cinder first, tint last. On reload and on offline warm cache the block renders the same five rows; the game page loads and plays with no network after the shared cache bump.
+FR-2 (render, exact). On hub load the Play today block renders five rows in the fixed order: cinder first, tint last. On reload the block renders the same five rows in the same order. `DAILY_ORDER.length = 5`, rendered `shown = 5`; the existing zero-rows-hide guard (`shown = 0` hides the block) is unchanged. On offline warm cache (post-bump service worker, cache 47) the TINT game page loads and plays with no network.
 
-FR-3 (harness, exact). `dev/daily-loop-proof.py` grows from four rows to five with identity checks on all five rows and a demonstrated red anchor (for example the base without the TINT row exits non-zero naming the missing fifth row).
+FR-3 (harness, exact). `dev/daily-loop-proof.py` `HUB_ROWS` 4 to 5 with exact identity checks (key, name, desc, playLink byte for byte) on all five rows. The red anchor (base without the TINT row) exits non-zero naming the missing fifth row. Every hardcoded 4-row assumption is replaced.
 
-FR-4 (cache, exact). One `sw.js` line, `CACHE_VERSION` 46 to 47, shared with 211. Two shell changes, one bump. A second bump for the same wave is a FAIL of release hygiene. Precache entries grow by exactly the tint page entry (count fixed in the build session against the actual `PRECACHE_URLS` length then).
+FR-4 (cache, exact). One `sw.js` line, `CACHE_VERSION` 46 to 47, shared with 211, exactly once across the wave. `PRECACHE_URLS.length` stays 26 (the TINT page entry is already present since Story 204). `dev/hub-truth-proof.py` `CACHE_VERSION_EXPECTED` 46 to 47 (line 88); `PRECACHE_EXPECTED` stays 26 (line 89). `dev/site-smoke.py` `PRECACHE_EXPECTED` stays 26 (line 33); it checks cache dynamically. `dev/tint-proof.py` `EXPECTED_CACHE` 46 to 47 (Story 211). The grep gate `grep -rn "= 46" dev/` (including `EXPECTED_CACHE = 46` and `CACHE_VERSION_EXPECTED = 46` variants) returns nothing after the bump. A second bump for the same wave is a FAIL of release hygiene.
 
-## Acceptance criteria (BDD, product-observable; DEFERRED, not run today)
+## Acceptance criteria (BDD)
 
 1. Given the hub loads, when the Play today block renders, then five rows appear in the fixed order cinder, wordfire, trace, afterglow, tint, with tint last.
-2. Given the TINT row, when read, then it carries the specified name, desc, and a Play link to `games/tint.html`.
-3. Given the hub offline with a warm cache, when the player opens the TINT page from the row, then it loads and plays with no network.
-4. Given the harness red anchor without the TINT row, when it runs, then it exits non-zero naming the missing fifth row.
+2. Given the TINT row, when read, then key is `tint`, name is `TINT daily mix`, desc is `Five colors a day. Mix each one back from memory and score it.`, and the Play link targets `games/tint.html`.
+3. Given a hub reload, when the block re-renders, then the same five rows appear in the same order.
+4. Given the hub offline with a warm cache, when the player opens the TINT page from the row, then it loads and plays with no network.
+5. Given the harness red anchor (base without the TINT row), when it runs, then it exits non-zero naming the missing fifth row.
+6. Given the merged wave, when `sw.js` is diffed, then `CACHE_VERSION` moves 46 to 47 exactly once and precache stays 26.
+7. Given the merged wave, when `dev/daily-loop-proof.py` runs, then it exits 0 with five rows and full identity; when `dev/hub-truth-proof.py` runs, then it exits 0 with cache 47, 13 games, 17 slots; when `dev/site-smoke.py` runs, then it exits 0 with 20 pages and served cache 47.
 
-## Design acceptance criteria (from Rook's contract, Story 212; DEFERRED, not run today)
+## Design acceptance criteria (from Rook's contract, Story 212)
 
-- Scenario: Five rows. Given the hub loads, when the Play today block renders, then five rows appear in the fixed order cinder, wordfire, trace, afterglow, tint, with tint last.
-- Scenario: Identity. Given the TINT row, when read, then it carries the specified name, desc, and a Play link to `games/tint.html`.
-- Scenario: Offline. Given the hub offline with a warm cache, when the player opens the TINT page from the row, then it loads and plays with no network.
-- Scenario: Red anchor. Given the harness red anchor without the TINT row, when it runs, then it exits non-zero naming the missing fifth row.
+```gherkin
+Given the hub loads, when the Play today block renders, then five rows appear in the fixed order cinder, wordfire, trace, afterglow, tint, with tint last.
+Given the TINT row, when read, then key is `tint`, name is `TINT daily mix`, desc is `Five colors a day. Mix each one back from memory and score it.`, and the Play link targets `games/tint.html`.
+Given a hub reload, when the block re-renders, then the same five rows appear in the same order.
+Given the hub offline with a warm cache, when the player opens the TINT page from the row, then it loads and plays with no network.
+Given the harness red anchor (base without the TINT row), when it runs, then it exits non-zero naming the missing fifth row.
+Given the merged wave, when `sw.js` is diffed, then `CACHE_VERSION` moves 46 to 47 exactly once and precache stays 26.
+```
 
-## Out of scope (DO NOT BUILD)
+## Out of scope
 
-DO NOT BUILD: no edit to the hub, `dev/daily-loop-proof.py`, `website/sw.js`, or any file by any wave today. No reorder, no insert, no removal, no row art reflow that breaks 375x667. No version tag, blog, roadmap or What's New entry, Bluesky stage, deploy, or release chain by this story. Implementing this spec today is out of scope; the mitigation is the DEFERRED first line of this file, NOT FOR THE DEV WAVE in the requirements handoff, and a cut order naming only 208/209/210. The future build session proves: five-row render at desktop and 375x667, identity checks green, red anchor demonstrated, `sw.js` 46 to 47 exactly once shared with 211, zero extra bumps.
+No `GAME_ORDER` change (TINT stays out of the six-slot Game of the Week rotation; that is a separate design call). No reorder, no insert, no removal, no row art reflow. No new game, market-scan build, FPS, controller, or Apps work. No issue closures (#265, #238, #237 stay open). No version tag, blog, roadmap or What's New entry, Bluesky stage, deploy, or release chain by this story (the release wave owns v0.70.0).
 
-## Proof required in the dev record (future build session, not today)
+## Proof required in the dev record
 
-PROOF (deferred): five-row render at desktop and 375x667 pasted; identity checks green; red anchor demonstrated exiting non-zero naming the missing fifth row; `sw.js` 46 to 47 exactly once shared with 211.
+PROOF: `dev/daily-loop-proof.py` exit 0 with five rows in fixed order and exact identity checks on all five, plus red anchor exiting non-zero naming the missing fifth row; `dev/hub-truth-proof.py` exit 0 (cache 47, precache 26, 13 games, 17 offline slots, red anchor exit 2 unchanged); `dev/site-smoke.py --local` exit 0 (20 pages, served cache 47, precache 26); five-row render at desktop and 375x667 with zero horizontal overflow at 375x667; grep gate returning nothing; `sw.js` 46 to 47 exactly once shared with 211; logs pasted.
