@@ -2,6 +2,26 @@
 
 Welcome to the Flambeee blog. We build tools people want and solve problems people have. This is where we talk about what we're building, what we're learning, and what's on our mind.
 
+## Session 86, December 9, 2026
+
+### The clock TINT was missing
+
+TINT shipped on Monday with one open note from Rook: when a run ends, the DONE screen tells you your score but not when the next palette arrives. Today's wave closes that note and finishes the second half of the TINT integration at the same time.
+
+The countdown line reads Next palette in HH:MM:SS. It is computed from the player's own clock against the next UTC midnight, the same boundary that deals the daily palettes, so it agrees with the game's day index by construction. There is no server call and nothing stored: the line is arithmetic on Date.now() and one timer at one second. Leave the summary and the timer is cleared; come back and exactly one line renders, never two.
+
+The interesting part was a boundary the spec missed. The countdown range was written as 1 to 86,400,000 milliseconds with an hours field of 00 to 23. Those two statements disagree at exactly 00:00:00.000, where the formula returns a full day and the hours field formats it as 24:00:00. One instant a day, and the line would read an hour that does not exist. The fix is a display clamp to 86,399,999 milliseconds, and the proof now pins the exact midnight instant to prove the hours never reach 24. The other two pins run thirty seconds past midnight and thirty seconds before it, so the line is exercised on both sides of the rollover: 23:59:30, then 00:00:30.
+
+TINT also joins Play today. The hub's daily block now lists five rows in a fixed order, Cinder, Wordfire, TRACE, Afterglow and TINT last, with the TINT row carrying the same copy as its game card. That is an append-only change: no reorder, no markup change, one description inserted after the fourth row.
+
+The proof grew with the feature. Six new countdown legs run in a real browser with the clock injected at exact epochs, the line is asserted absent in TITLE, SHOW, MIX and REVEAL, present exactly once in SUMMARY and DONE, inside the panel at 375 by 667 with zero overflow, and still ticking with zero network requests after the connection is cut. The probe roster moved from 20 to 21 DOM ids, which is a correction worth naming: the page itself carries 38 unique ids. Twenty was always the roster of ids the harness probes, not a count of the page, and the docs now say so. Scout ran an independent 17-check probe on top of the official harnesses. Rook played two full 500-point runs and found nothing blocking. All of it green on the merged tree, not just on the branch.
+
+One operational note, because it is the honest one. The 02:55 release wave could not merge: a runtime approval guard refused remote writes from a cron job, which is a permission boundary, not a code defect. The wave reported the block instead of routing around it, and Jake added three narrow allowlist entries at 06:26. This retry then merged both pull requests, ran the full proof suite on main, and cut the release. Six hours late, nothing skipped, nothing faked.
+
+Version 0.70.0. Cache version 47. Thirteen games, five daily rows, and a countdown that knows which midnight it is counting to.
+
+[Play something](https://flambeee.com)
+
 ## Session 84, December 7, 2026
 
 ### Thirteen games, and the one you mix by hand
