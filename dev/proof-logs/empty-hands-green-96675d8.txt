@@ -1,0 +1,49 @@
+ADVISORY gate6-substring: clean (0 hits, informational only)
+TOUCH-CONTEXT 375: maxTouchPoints=1 has_touch=True
+COIN-RECT 375: n=12 min_short=44.0 max_short=44.0 [[44, 44], [44, 44], [44, 44], [44, 44], [44, 44], [44, 44], [44, 44], [44, 44], [44, 44], [44, 44], [44, 44], [44, 44]]
+TOUCH-CONTEXT 320: maxTouchPoints=1 has_touch=True
+COIN-RECT 320: n=12 min_short=44.0 max_short=44.0 [[44, 44], [44, 44], [44, 44], [44, 44], [44, 44], [44, 44], [44, 44], [44, 44], [44, 44], [44, 44], [44, 44], [44, 44]]
+EMPTY HANDS gate (Story 144)  interpreter: team venv python
+seed set: SEED_BASE 3000, L*1000+s, 200 runs/level
+
+ L | n | slack | solver | greedy | random | gap_pts | mean_opt | solv/monotone
+ L1 |  8 |   3 | 1.00 | 0.96 | 0.520 |    4.0 |    17.35 | 200/200 200/200
+ L2 |  9 |   2 | 1.00 | 0.83 | 0.258 |   16.5 |    17.68 | 200/200 200/200
+ L3 | 10 |   1 | 1.00 | 0.73 | 0.135 |   26.5 |    18.47 | 200/200 200/200
+ L4 | 11 |   0 | 1.00 | 0.59 | 0.025 |   41.0 |    20.04 | 200/200 200/200
+ L5 | 12 |   0 | 1.00 | 0.56 | 0.022 |   44.5 |    20.63 | 200/200 200/200
+ L6 | 12 |   0 | 1.00 | 0.58 | 0.030 |   41.5 |    20.75 | 200/200 200/200
+
+CHECK manifest-schedule: PASS (exit 0) SEED_BASE 3000, L*1000+s, 200/level
+CHECK config-drift: PASS (exit 0) CONFIG matches M.3
+CHECK gate1-solvable: PASS (exit 0) L1 200/200,L2 200/200,L3 200/200,L4 200/200,L5 200/200,L6 200/200
+CHECK gate2-greedy-band: PASS (exit 0) L6 greedy 0.58 in [0.15,0.60]
+CHECK gate3-skill-gap: PASS (exit 0) L6 solver-greedy gap 41.5 pts
+CHECK gate4-random-cap: PASS (exit 0) L6 random 0.030 <= 0.10
+CHECK gate5-monotone: PASS (exit 0) L1 200/200,L2 200/200,L3 200/200,L4 200/200,L5 200/200,L6 200/200
+CHECK gate6-substring-advisory: PASS (exit 0) informational; 0 legacy hits, never PASS/FAIL alone
+CHECK fixture-split: PASS (exit 0) old substring 0 hits (want 0, evasion proven); new structural 1 hits ['defer'] (want >=1)
+CHECK cache-version: PASS (exit 0) CACHE_VERSION=48 want 48, precache=26 want 26
+CHECK gate7-browser: PASS (exit 0) desktop TITLE scrollWidth=1280 vw=1280; desktop clear gifts=8 score=8; desktop advance L1->L2; desktop middle-tap no-op ok; desktop deliberate BUST ok; desktop best=15 persists; desktop console errors 0; desktop post-load net 0; mobile TITLE scrollWidth=375 vw=375; mobile clear gifts=8 score=8; mobile advance L1->L2; mobile middle-tap no-op ok; mobile deliberate BUST ok; mobile best=13 persists; mobile console errors 0; mobile post-load net 0
+CHECK gate8-plays-counter: PASS (exit 0) desktop fresh 0 ok; desktop start 1 ok; desktop reload keeps 1 ok; desktop reload-flow console errors 0; desktop win-advance no-op at 1 ok; desktop deliberate BUST ok; desktop bust-restart +1 to 2 ok; desktop storage 2 matches probe ok; desktop win-flow console errors 0; desktop corrupt 'abc' -> 0 ok; desktop corrupt '-1' -> 0 ok; desktop corrupt '1.5' -> 0 ok; desktop corrupt 'null' -> 0 ok; desktop corrupt '{bad json' -> 0 ok; desktop corrupt-flow console errors 0; desktop blocked-storage in-memory 1 ok; desktop blocked-storage silent ok; mobile fresh 0 ok; mobile start 1 ok; mobile reload keeps 1 ok; mobile reload-flow console errors 0; mobile win-advance no-op at 1 ok; mobile deliberate BUST ok; mobile bust-restart +1 to 2 ok; mobile storage 2 matches probe ok; mobile win-flow console errors 0; mobile corrupt 'abc' -> 0 ok; mobile corrupt '-1' -> 0 ok; mobile corrupt '1.5' -> 0 ok; mobile corrupt 'null' -> 0 ok; mobile corrupt '{bad json' -> 0 ok; mobile corrupt-flow console errors 0; mobile blocked-storage in-memory 1 ok; mobile blocked-storage silent ok
+CHECK end-tap-375: PASS (exit 0) 2/2 end taps exact (left then right on fresh L1)
+CHECK coin-rect-375: PASS (exit 0) 12/12 rects short>=44 min=44.0 max=44.0
+CHECK accepts-throws-375: PASS (exit 0) 10/10 RangeError level out of range
+CHECK accepts-lengths-375: PASS (exit 0) 6/6 lengths 8,9,10,11,12,12 + 7/99 clamp 12
+CHECK crosscheck-375: PASS (exit 0) 8/8 boards x 4 fields = 64/64 match
+CHECK arbitration-375: PASS (exit 0) 12/12 taps exact, 0 steals (ends in solver order)
+CHECK double-fire-375: PASS (exit 0) 1 gesture = exactly 1 gift
+CHECK touch-flow-375: PASS (exit 0) 375 left end gifted exactly; 375 right end gifted exactly; 375 structural hits=[]; 375 one gesture one gift; 375 last coin via key -> WIN; 375 BUST title 'OUT OF COINS'
+CHECK end-tap-320: PASS (exit 0) 2/2 end taps exact (left then right on fresh L1)
+CHECK coin-rect-320: PASS (exit 0) 12/12 rects short>=44 min=44.0 max=44.0
+CHECK accepts-throws-320: PASS (exit 0) 10/10 RangeError level out of range
+CHECK accepts-lengths-320: PASS (exit 0) 6/6 lengths 8,9,10,11,12,12 + 7/99 clamp 12
+CHECK crosscheck-320: PASS (exit 0) 8/8 boards x 4 fields = 64/64 match
+CHECK arbitration-320: PASS (exit 0) 12/12 taps exact, 0 steals (ends in solver order)
+CHECK double-fire-320: PASS (exit 0) 1 gesture = exactly 1 gift
+CHECK touch-flow-320: PASS (exit 0) 320 left end gifted exactly; 320 right end gifted exactly; 320 structural hits=[]; 320 one gesture one gift; 320 last coin via key -> WIN; 320 BUST title 'OUT OF COINS'
+CHECK overflow-pairs: PASS (exit 0) 8/8 state-viewport pairs 0px overflow
+CHECK end-counts: PASS (exit 0) 12/12 readings; RUN 2/2, one-coin 1, WIN 0; locked-state observations BUST=2, TITLE=2
+CHECK structural-scan: PASS (exit 0) bound-surface clean: 0 waiting tokens on controls, click/keydown handlers and __empty keys
+CHECK gate6-no-waiting: PASS (exit 0) L1 0/200 never,L2 0/200 never,L3 0/200 never,L4 0/200 never,L5 0/200 never,L6 0/200 never; structural hits=[]
+RESULT: PASS (exit 0)
