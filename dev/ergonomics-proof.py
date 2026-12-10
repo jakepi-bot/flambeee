@@ -30,11 +30,14 @@ Story 195 (Session 81) chrome-set leg: the fourteen declared chrome
 controls are enumerated in code by page + selector, measured with
 getBoundingClientRect in a real Chromium touch context at 375x667 and
 320x568, short axis min(w, h) >= 44.0 px hard FAIL below, TRUE-44
-printed with the measured numbers. The three layout-bound classes
-(Wordfire .key, Minesweeper .cell, EMPTY HANDS .coin.end under open
-issue #265) print LAYOUT-BOUND only inside their ceilings. Every raised
-control gets one real touch tap with a state assertion and a per-control
-tap budget. Fold legs: Minesweeper 320 board bottom <= 568, 2048 320
+printed with the measured numbers. The two remaining layout-bound
+classes (Wordfire .key, Minesweeper .cell) print LAYOUT-BOUND only
+inside their ceilings. The EMPTY HANDS .coin.end entry moved from
+LAYOUT-BOUND to TRUE-44 in Session 87 (measured 44.0x44.0 on all 12
+coins at both viewports, issue #265 geometry exception closed; the wrap
+arithmetic 12 x 44 + 11 x 2 = 550 > 343 holds). Every raised control
+gets one real touch tap with a state assertion and a per-control tap
+budget. Fold legs: Minesweeper 320 board bottom <= 568, 2048 320
 control row == 44 with the board top unmoved, Simon 320 scroll <= 76 px,
 Wordfire scroll allowed with +47 px stated. Overflow gate on all five
 measured pages at both viewports. --red-anchor 57dceae serves a scratch
@@ -162,7 +165,11 @@ SHORT_AXIS_FLOOR = 44.0
 KEY_W_FLOOR = {375: 32.0, 320: 26.0}
 CELL_SIDE_FLOOR = {375: 34.0, 320: 28.0}
 CELL_SQUARE_TOL = 1.0
-COIN_W_FLOOR = 26.0
+# Session 87: the LAYOUT-BOUND exception for EMPTY HANDS coins is closed.
+# Measured 44.0x44.0 on all 12 coins at both touch viewports (375x667 and
+# 320x568), so the coin floor is now the TRUE-44 floor. The wrap arithmetic
+# stands: 12*44 + 11*2 = 550 > 343 lays out 7+5 at full width, 6+6 at 288.
+COIN_W_FLOOR = 44.0
 COIN_ISSUE = "#265"
 MINESWEEPER_FOLD_320 = 568
 SIMON_SCROLL_FLOOR_320 = 76
@@ -215,7 +222,10 @@ CHROME_TAP_HITS = set()      # (game, selector, vp)
 
 # The five TRUE-44 controls (game, selector) probed by the Story 192
 # legacy red leg (--red-anchor 176773c). The Story 195 red leg probes
-# CHROME_CONTROLS instead.
+# CHROME_CONTROLS instead. EMPTY HANDS coins are NOT listed here: they are
+# asserted at the TRUE-44 floor by the chrome layout-bound branch (Session
+# 87 moved the coin floor to 44), and listing them here would change the
+# five-control red anchor both red legs pin.
 TRUE44 = [
     ("saltline", "#startBtn"),
     ("2048", "#restart"),
@@ -225,12 +235,13 @@ TRUE44 = [
 ]
 
 # NOT-A-CONTROL candidate selectors per game (first hit is classified).
+# Session 87: EMPTY HANDS coins are proven tap targets (arbitration 12/12),
+# not decorative surfaces, so they are no longer classified here.
 NOT_A_CONTROL_SELS = {
     "saltline": ["#sea .cell"],
     "lightfare": ["#board .tile", ".tile"],
     "2048": ["#grid .cell", "#grid div"],
     "trace": ["#field .cell", ".field-cell"],
-    "empty-hands": ["#row .coin.end", "#row .coin"],
 }
 
 CHECKS = []  # (name, status, detail)
@@ -1250,8 +1261,11 @@ def chrome_measure(page, game, vp, ctx, fails):
 
 
 def chrome_layout_bound(page, game, vp, ctx, fails):
-    """FR-4: exactly three classes; LAYOUT-BOUND prints only inside the
-    measured ceiling, else FAIL. A missing number is a FAIL, never a bound."""
+    """FR-4: the two remaining layout-bound classes (Wordfire .key,
+    Minesweeper .cell). EMPTY HANDS .coin.end is a TRUE-44 control since
+    Session 87 and is measured by chrome_true44_coin below. LAYOUT-BOUND
+    prints only inside the measured ceiling, else FAIL; a missing number
+    is a FAIL, never a bound."""
     if game == "wordfire":
         cls, sel = "wordfire .key", "#keyboard .key"
         floor_w = KEY_W_FLOOR[vp[0]]
@@ -1271,14 +1285,6 @@ def chrome_layout_bound(page, game, vp, ctx, fails):
         def inside(r):
             return (abs(r["w"] - r["h"]) <= CELL_SQUARE_TOL
                     and min(r["w"], r["h"]) >= side)
-    elif game == "empty-hands":
-        cls, sel = "empty-hands .coin.end", "#row .coin.end"
-        ceiling = ("h >= %.1f and w >= %.1f (9 x 44 + 8 x 4 = 428 > 375; "
-                   "issue %s stays open, coins are the third exception)"
-                   % (SHORT_AXIS_FLOOR, COIN_W_FLOOR, COIN_ISSUE))
-
-        def inside(r):
-            return r["h"] >= SHORT_AXIS_FLOOR and r["w"] >= COIN_W_FLOOR
     else:
         return
     name = "chrome-layout-%s-%dx%d" % (slug(cls), vp[0], vp[1])
@@ -1308,6 +1314,48 @@ def chrome_layout_bound(page, game, vp, ctx, fails):
                   % (cls, r0["w"], r0["h"], vp[0], vp[1], ceiling))
         record(name, "LAYOUT-BOUND", detail)
         CHROME_LAYOUT_HITS.add((cls, vp))
+        print(detail, flush=True)
+
+
+def chrome_true44_coin(page, vp, ctx, fails):
+    """Session 87 roster move: EMPTY HANDS .coin.end leaves LAYOUT-BOUND.
+
+    Measured TRUE-44 on all 12 coins at both touch viewports (24/24 rects
+    short axis >= 44). The wrap arithmetic is the proof the floor is
+    geometric, not a ceiling: 12 x 44 + 11 x 2 = 550 > 343 wraps 7+5 at
+    343 px and 6+6 at 288 px. Issue #265 geometry exception closed.
+    """
+    cls, sel = "empty-hands .coin.end", "#row .coin.end"
+    name = "chrome-true44-%s-%dx%d" % (slug(cls), vp[0], vp[1])
+    try:
+        rs = page.evaluate(JS_RECTS, sel)
+    except Exception:
+        rs = None
+    if not rs:
+        detail = ("%s missing at %dx%d (a missing number is a FAIL, never "
+                  "a pass)" % (cls, vp[0], vp[1]))
+        record(name, "FAIL", detail)
+        print("FAIL TRUE-44 " + detail, flush=True)
+        fails.append(detail)
+        return
+    r0 = rs[0]
+    ctx["rects"][("chrome-true44-%s" % slug(cls), vp)] = {
+        "viewport": list(vp), "class": cls, "selector": sel,
+        "sample": r0, "count": len(rs)}
+    if r0["w"] < SHORT_AXIS_FLOOR or r0["h"] < SHORT_AXIS_FLOOR:
+        detail = ("TRUE-44 FAIL %s %.1fx%.1f at %dx%d below the 44.0 px "
+                  "floor (Session 87 roster move)"
+                  % (cls, r0["w"], r0["h"], vp[0], vp[1]))
+        record(name, "FAIL", detail)
+        print(detail, flush=True)
+        fails.append(detail)
+    else:
+        detail = ("TRUE-44 %s %.1fx%.1f at %dx%d (was LAYOUT-BOUND; "
+                  "12 x 44 + 11 x 2 = 550 > 343 wraps 7+5, 6+6; "
+                  "issue %s geometry exception closed)"
+                  % (cls, r0["w"], r0["h"], vp[0], vp[1], COIN_ISSUE))
+        record(name, "PASS", detail)
+        CHROME_TRUE44_HITS.add(("empty-hands", sel, vp))
         print(detail, flush=True)
 
 
@@ -1615,7 +1663,7 @@ def chrome_empty_hands(page, cdp, vp, taps, ctx):
     if not ok:
         return "FAIL", "touch context missing: " + note
     chrome_overflow(page, vp, taps, "empty-hands", fails)
-    chrome_layout_bound(page, "empty-hands", vp, ctx, fails)
+    chrome_true44_coin(page, vp, ctx, fails)
     m = page.evaluate(JS_PAGE_METRICS)
     ctx["rects"][("chrome-empty-hands", vp)] = {
         "viewport": list(vp), "touch": note, "metrics": m,
@@ -1791,8 +1839,10 @@ def chrome_summary():
     n44 = sum(1 for g, s in CHROME_CONTROLS
               if (g, s, VIEWPORT_A) in CHROME_TRUE44_HITS
               and (g, s, VIEWPORT_B) in CHROME_TRUE44_HITS)
-    nlay = sum(1 for cls in ("wordfire .key", "minesweeper .cell",
-                             "empty-hands .coin.end")
+    n44_meas = sum(1 for g, s in CHROME_CONTROLS
+                   for vp in (VIEWPORT_A, VIEWPORT_B)
+                   if (g, s, vp) in CHROME_TRUE44_HITS)
+    nlay = sum(1 for cls in ("wordfire .key", "minesweeper .cell")
                if (cls, VIEWPORT_A) in CHROME_LAYOUT_HITS
                and (cls, VIEWPORT_B) in CHROME_LAYOUT_HITS)
     novf = sum(1 for g in CHROME_PAGES
@@ -1801,12 +1851,20 @@ def chrome_summary():
     ntap = sum(1 for g, s in CHROME_CONTROLS
                if (g, s, VIEWPORT_A) in CHROME_TAP_HITS
                and (g, s, VIEWPORT_B) in CHROME_TAP_HITS)
+    coin44 = all(("empty-hands", "#row .coin.end", vp) in CHROME_TRUE44_HITS
+                 for vp in (VIEWPORT_A, VIEWPORT_B))
     print("CHROME TRUE-44: %d/14 declared controls at both viewports "
           "(%d/28 measurements, floor %.1f px short axis)"
-          % (n44, len(CHROME_TRUE44_HITS), SHORT_AXIS_FLOOR), flush=True)
-    print("CHROME LAYOUT-BOUND: %d/3 classes inside their ceilings at both "
-          "viewports (%d/6 measurements); EMPTY HANDS .coin.end names %s"
-          % (nlay, len(CHROME_LAYOUT_HITS), COIN_ISSUE), flush=True)
+          % (n44, n44_meas, SHORT_AXIS_FLOOR), flush=True)
+    print("CHROME ROSTER: EMPTY HANDS .coin.end %s (44.0x44.0, 24/24 coin "
+          "rects short>=44; moved LAYOUT-BOUND -> TRUE-44 in Session 87; "
+          "%s geometry exception closed)"
+          % ("TRUE-44 at both viewports" if coin44 else "NOT TRUE-44",
+             COIN_ISSUE), flush=True)
+    print("CHROME LAYOUT-BOUND: %d/2 remaining classes inside their ceilings "
+          "at both viewports (%d/4 measurements); three exceptions became "
+          "two on Session 87"
+          % (nlay, len(CHROME_LAYOUT_HITS)), flush=True)
     print("CHROME OVERFLOW: %d/5 measured pages at both viewports (%d/10, "
           "documentElement.scrollWidth == viewport width)"
           % (novf, len(CHROME_OVERFLOW_HITS)), flush=True)

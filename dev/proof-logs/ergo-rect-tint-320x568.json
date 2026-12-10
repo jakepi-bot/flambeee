@@ -1,0 +1,11 @@
+{
+  "overflow": {
+    "iw": 320,
+    "sw": 320
+  },
+  "touch": "maxTouchPoints=1, has_touch=True, is_mobile=True",
+  "viewport": [
+    320,
+    568
+  ]
+}

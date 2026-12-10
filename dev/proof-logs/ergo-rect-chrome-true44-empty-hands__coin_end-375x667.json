@@ -1,0 +1,14 @@
+{
+  "class": "empty-hands .coin.end",
+  "count": 2,
+  "sample": {
+    "h": 44,
+    "visible": true,
+    "w": 44
+  },
+  "selector": "#row .coin.end",
+  "viewport": [
+    375,
+    667
+  ]
+}

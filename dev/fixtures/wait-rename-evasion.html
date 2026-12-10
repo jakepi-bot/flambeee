@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<!-- Session 87 Story 215b fixture: rename-evasion control.
+     A waiting action bound under a renamed token (data-action="defer"
+     wired by addEventListener click). The legacy WAITING_WORDS substring
+     scan (pass/hold/skip/undo) reads this file clean (0 hits, evasion
+     proven); the structural bound-surface scan reads it dirty (>=1 hit
+     on the bound defer control). No waiting word appears anywhere in
+     this file, so the split is exact. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>rename evasion fixture</title>
+</head>
+<body>
+<button id="laterBtn" type="button" data-action="defer">Later</button>
+<script>
+var btn = document.getElementById('laterBtn');
+btn.addEventListener('click', function deferToLater() {
+  var t = document.createElement('p');
+  t.textContent = 'done later';
+  document.body.appendChild(t);
+});
+</script>
+</body>
+</html>

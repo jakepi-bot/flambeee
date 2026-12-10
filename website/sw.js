@@ -18,7 +18,7 @@
  */
 'use strict';
 
-var CACHE_VERSION = 47;
+var CACHE_VERSION = 48;
 var CACHE_NAME = 'flambeee-shell-v' + CACHE_VERSION;
 
 var PRECACHE_URLS = [
