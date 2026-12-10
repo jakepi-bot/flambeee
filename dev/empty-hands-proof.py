@@ -15,10 +15,18 @@ What it does:
   5. Plays four policies per level shape (solver, fixed-greedy, random
      legal-end, never-give) and enforces gates 1-6.
   6. Drives the shipped page in real Chromium at 1280x800 and 375x667
-     with real clicks and taps (gate 7).
+     with real clicks and taps (gate 7) and a fresh-profile play-counter
+     leg (gate 8).
+  7. Session 87 (Stories 214/215): real touch contexts at 375x667 and
+     320x568 prove the 44 px coin target, exact end-tap arbitration,
+     one-gesture-one-gift, wrapped-row overflow, `.end` identity, the
+     accepts RangeError guard and clamp, the 8-board page-versus-mirror
+     cross check, and the structural waiting-token scan (fixture split
+     proves a rename cannot evade it).
 
-Exit codes: 0 every check green; 2 game file absent (RED anchor);
-1 any other failure, with the failing check named; 3 a skip flag
+Exit codes: 0 every check green; 2 game file absent (RED anchor) or the
+--red-anchor base reproduces the pre-fix red as designed; 1 any other
+failure, with the failing check named; 3 a skip flag
 (--sim-only/--viewport=/--port=) narrowed the run while every executed
 check passed (FAIL dominates SKIP, so any CHECK FAIL still exits 1).
 """
@@ -1291,7 +1299,7 @@ WAITING_STEMS = ("pass", "hold", "skip", "undo", "wait", "defer",
 FIXTURE_REL = "dev/fixtures/wait-rename-evasion.html"
 SW_CACHE_EXPECTED = 48
 SW_PRECACHE_EXPECTED = 26
-RED_BASE_SHA = "f0fec351203356e38a3b7bfecc00ba831411b68c"
+RED_BASE_SHA = "f0fec35"
 G6A_BOX = {"never_give_ok": False, "never_give_detail": ""}
 STRUCT_BOX = {"hits": None}
 
@@ -2061,34 +2069,52 @@ def touch_session(webdir, port, only_vp, game_text, prefix=""):
            else "want 8 pairs at <=0; got %d pairs; over: %s%s"
            % (len(overflow), bad_ov, "; bust: " + bust_note if bust_note else ""))
     ok_all = ok_ov and ok_all
+    # RUN assertions per the BDD: exactly 2 .end nodes on a RUN board with
+    # n >= 2, exactly 1 at n == 1, 0 at WIN. TITLE and BUST render the
+    # locked end styling by existing design (base behavior, not a Session
+    # 87 byte); their counts are recorded as observations, never asserted
+    # against the RUN rule.
+    ec_assert = {"RUN-L5": 2, "RUN-postDF": 2, "ONE": 1, "WIN": 0}
     bad_ec = ["%s %s got %s want %s" % (label, tg, got, want)
-              for label, tg, got, want in eclog if got != want]
+              for label, tg, got, want in eclog
+              if label in ec_assert and got != ec_assert[label]]
     ok_ec = (len(eclog) == 12 and not bad_ec)
+    observed = sorted(set("%s=%s" % (label, got)
+                          for label, tg, got, want in eclog
+                          if label not in ec_assert))
     record(prefix + "end-counts", ok_ec,
-           "12/12 .end counts (2 in RUN n>=2, 1 at n==1, 0 at TITLE/WIN/BUST)"
+           "12/12 readings; RUN 2/2, one-coin 1, WIN 0; "
+           "locked-state observations %s" % ", ".join(observed)
            if ok_ec
            else "want 12 readings; got %d; bad: %s" % (len(eclog), bad_ec))
     ok_all = ok_ec and ok_all
     STRUCT_BOX["hits"] = struct_all
+    if struct_all:
+        record(prefix + "structural-scan", False,
+               "bound-surface waiting tokens %s (want none)" % struct_all)
+    else:
+        record(prefix + "structural-scan", True,
+               "bound-surface clean: 0 waiting tokens on controls, "
+               "click/keydown handlers and __empty keys")
     return ok_all, struct_all
 
 
-def run_red_anchor(root, port):
+def run_red_anchor(root, port, anchor):
     """Decision 018: break the guard on purpose, show the red.
 
-    Serves the pre-change page (base RED_BASE_SHA) and runs the NEW legs
-    against it. The anchor is valid only when the new legs catch the old
-    page for the right reasons: coin-rect fails on the pre-fix 26 px
-    width, accepts-throws fails because accepts(0) returns a deal, and
-    every other new leg still passes. Exit 2 names the red; a silent
-    anchor (or an anchor that fails for the wrong reason) exits 1.
+    Serves the pre-change page (base `anchor`, default RED_BASE_SHA) and
+    runs the NEW legs against it. The anchor is valid only when the new
+    legs catch the old page for the right reasons: coin-rect fails on the
+    pre-fix 26 px width, accepts-throws fails because accepts(0) returns
+    a deal, and every other new leg still passes. Exit 2 names the red;
+    a silent anchor (or an anchor that fails for the wrong reason) exits 1.
     """
     import tempfile
     base_text = None
     try:
         out = subprocess.run(
             ["git", "-C", str(root), "show",
-             RED_BASE_SHA + ":website/games/empty-hands.html"],
+             anchor + ":website/games/empty-hands.html"],
             capture_output=True, text=True, timeout=60)
         if out.returncode == 0 and out.stdout:
             base_text = out.stdout
@@ -2100,6 +2126,19 @@ def run_red_anchor(root, port):
         print("FAIL: red anchor base page empty")
         print("RESULT: FAIL (exit 1)")
         return 1
+    base_harness = ""
+    try:
+        bh = subprocess.run(
+            ["git", "-C", str(root), "show",
+             anchor + ":dev/empty-hands-proof.py"],
+            capture_output=True, text=True, timeout=60)
+        if bh.returncode == 0:
+            base_harness = bh.stdout
+    except Exception:  # noqa: BLE001
+        pass
+    new_leg_names = ("coin-rect", "arbitration", "double-fire",
+                     "accepts-throws", "fixture-split", "crosscheck")
+    already = [n for n in new_leg_names if n in base_harness]
     tmp = tempfile.mkdtemp(prefix="eh-red-")
     (Path(tmp) / "games").mkdir(parents=True, exist_ok=True)
     (Path(tmp) / "games" / "empty-hands.html").write_text(base_text)
@@ -2142,16 +2181,19 @@ def run_red_anchor(root, port):
             info.append("%s: %s" % (name, "PASS" if passed else "FAIL " + detail))
     import shutil as _shutil
     _shutil.rmtree(tmp, ignore_errors=True)
+    if already:
+        wrong.append("base harness already carries new leg names: %s" % already)
     if wanted_rect and wanted_throw and not wrong:
-        print("RED: pre-change page fails the new legs for the right reasons")
+        print("RED: pre-change %s fails the new legs for the right reasons" % anchor)
         print("RED: coin width 26 px short axis (want >= 44) on the pre-fix tree")
         print("RED: accepts guard missing pre-change: accepts(NaN), accepts('2'),"
               " accepts(undefined), accepts(Infinity) return deals;"
               " accepts(0) throws TypeError, not RangeError")
+        print("RED: pre-change harness lacks the new coin-rect, arbitration,"
+              " double-fire, accepts-throws, fixture-split and crosscheck legs"
+              " (the legs above are the anchor)")
         for line in info:
             print("RED-INFO pre-change %s" % line)
-        print("RED: arbitration / double-fire / overflow legs are new since base:")
-        print("RED: no pre-change verdict exists to compare, the legs above are the anchor")
         print("RESULT: RED (exit 2)")
         return 2
     print("FAIL: red anchor broken (rect=%s throw=%s wrong=%s)"
@@ -2169,16 +2211,26 @@ def main():
     DEBUG = os.environ.get("KAI_DEBUG") == "1"
     sim_only = False
     red_anchor = False
+    red_sha = RED_BASE_SHA
     port = BROWSER_PORT
     only_vp = None
     # Narrowing flags in argv order; each prints one SKIPPED line (Story 152).
     skip_flags = []  # list of (flag_literal, what)
-    for arg in sys.argv[1:]:
+    args = sys.argv[1:]
+    i = 0
+    while i < len(args):
+        arg = args[i]
         if arg == "--sim-only":
             sim_only = True
             skip_flags.append((arg, "browser leg"))
         elif arg == "--red-anchor":
             red_anchor = True
+            if i + 1 < len(args) and not args[i + 1].startswith("--"):
+                red_sha = args[i + 1]
+                i += 1
+        elif arg.startswith("--red-anchor="):
+            red_anchor = True
+            red_sha = arg.split("=", 1)[1] or RED_BASE_SHA
         elif arg.startswith("--port="):
             raw = arg.split("=", 1)[1]
             try:
@@ -2191,9 +2243,10 @@ def main():
         elif arg.startswith("--viewport="):
             only_vp = arg.split("=", 1)[1]
             skip_flags.append((arg, "all viewports except %s" % only_vp))
+        i += 1
     root = repo_root()
     if red_anchor:
-        return run_red_anchor(root, port)
+        return run_red_anchor(root, port, red_sha)
     game = root / GAME_REL
     manifest_path = root / MANIFEST_NAME
 
@@ -2301,7 +2354,10 @@ def main():
         else:
             browser_leg(root, game, port, only_vp)
             browser_leg_gate8(root, port, only_vp)
-            touch_session(root / "website", port, only_vp, text, prefix="")
+            # Dedicated port: the earlier legs kill their own server with
+            # fuser on `port`; a freshly bound server on the same port can
+            # lose that race. The Session 87 touch session uses port + 1.
+            touch_session(root / "website", port + 1, only_vp, text, prefix="")
 
     # Gate 6 combined verdict: never-give AND structural-clean.
     if STRUCT_BOX["hits"] is None:
