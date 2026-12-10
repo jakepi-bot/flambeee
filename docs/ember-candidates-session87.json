@@ -1,0 +1,62 @@
+[
+  {
+    "url": "https://gamerurge.com/brush-jjaemu-cat-game-viral-2026",
+    "title": "Brush Jjaemu: The Viral Cat Game Breaking The Internet",
+    "snippet": "A free browser game on itch.io where players brush a cat by swiping on screen, stopping before it gets angry. 32,000 search results, one of the most viral indie games of 2026.",
+    "idea_title": "Brush Jjaemu: the stop-before-the-tell timing loop",
+    "why_hot": "Launched on itch.io 2026-04-15, viral two days later, 32,000 search results by April; the loop is one gesture and the tension is entirely in deciding when to stop.",
+    "core_mechanic": "Hold or swipe to accumulate score, read the character's warning tell, release before the punish window opens. Random tell position each run.",
+    "audience": "Casual browser players on phone and desktop, clip-driven social traffic",
+    "monetization": "None, free browser game"
+  },
+  {
+    "url": "https://pokeindie.com/blog/fastest-rising-indie-games-2026-so-far",
+    "title": "Fastest Rising Indie Games of 2026 So Far",
+    "snippet": "MECCHA CHAMELEON: 15 million copies in under a month. Players paint their white bodies so they blend into a map. It is prop hunt with manual camouflage.",
+    "idea_title": "Manual camouflage: the player paints their own blend",
+    "why_hot": "15 million copies announced in under a month; the readability test is whether a disguised player can be spotted in a ten-second clip.",
+    "core_mechanic": "The player paints their own shape to match a background, then a scanner or another player looks for the mismatch. Accuracy of the paint job is the score.",
+    "audience": "Multiplayer party players, streamers, clip audiences",
+    "monetization": "Paid Steam title"
+  },
+  {
+    "url": "https://statkraken.com/articles/bloxd-io",
+    "title": "Viral Breakdown #1: Bloxd.io: why a Roblox-shaped sandbox went huge on browser portals",
+    "snippet": "A voxel world that loads in under 5 seconds with no login, no tutorial gate, no ad pre-roll. Players are often on a school computer or a phone for 10 minutes. Optimize for the 10-second clip test.",
+    "idea_title": "Zero skill floor as the retention lever",
+    "why_hot": "Browser portal traffic data: the games that keep players front-load the game itself and make the first minute impossible to fail; 10-second clip test as the discovery filter.",
+    "core_mechanic": "No tutorial, no gate: the player is in control of the real game within five seconds, and losing is cheap and instant.",
+    "audience": "School and commute browser players, 5 to 15 minute sessions",
+    "monetization": "Portal ad revenue"
+  },
+  {
+    "url": "https://trendintel.io/trends/1126-frictionless-browser-microgames",
+    "title": "Frictionless Browser Microgames Trend: Steady Since Nov 9",
+    "snippet": "A new wave of lightweight puzzle and casual games that run instantly in web browsers, no downloads, no accounts, no ads, built around daily habits, social sharing and accessible play. 21 signals this week.",
+    "idea_title": "Frictionless microgames as a tracked, steady trend",
+    "why_hot": "Trend tracker measures 21 signals this week across 6 sources over 7 weeks; the format is daily habits, no accounts, no ads, shareable results.",
+    "core_mechanic": "One screen, one daily unit, zero setup, result shareable as text.",
+    "audience": "All ages, commuters, daily-puzzle habit players",
+    "monetization": "None"
+  },
+  {
+    "url": "https://oreumgames.com/en/news/indiegame",
+    "title": "Indie games with no install: why a small Korean studio put 50 games on the web",
+    "snippet": "Oreum Games released close to 50 games on its own website in a little over a month. No install and no sign-up. Each game is a web page, and the page is the game. A game you open for a quick round and are still playing two hours later.",
+    "idea_title": "The website is the platform: a catalogue, not a title",
+    "why_hot": "A small studio shipped close to 50 browser games in a little over a month and made its own site the first platform instead of a store page.",
+    "core_mechanic": "One page per game, no install, progress in the browser, the same address on PC and phone.",
+    "audience": "Casual web players who never install anything",
+    "monetization": "None stated"
+  },
+  {
+    "url": "https://steamindiexp.com/",
+    "title": "Steam Indie XP Issue 9: three times the games, two-thirds more hits",
+    "snippet": "Cleaning and Organizing still hit almost three times as often as average; Story Rich at almost twice the average on nearly 400 releases. SteamDB counted 3,765 releases in October, against about 2,000 a year earlier.",
+    "idea_title": "Under-served tags: tidying and story-rich beat the median",
+    "why_hot": "Measured hit rates by tag: Cleaning and Organizing hits almost three times as often as average, Story Rich twice, while overall release volume tripled.",
+    "core_mechanic": "Sorting and arranging a bounded set of objects until the state is clean, with no timer pressure.",
+    "audience": "Relaxation players, short-session desktop players",
+    "monetization": "Paid titles"
+  }
+]

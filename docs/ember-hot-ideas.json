@@ -1,32 +1,32 @@
 [
   {
-    "audience": "Narrative simulation players who want a browser life story in ten minutes",
-    "core_mechanic": "Born into a fantasy world, the character auto-explores line-art dungeons and auto-battles. The player makes only event choices, and those choices decide fame, fortune or death. An autopilot option plays the whole life without input.",
-    "monetization": "Free browser build",
-    "retrieved_at": "2026-12-09T07:13:24Z",
-    "source_domain": "en.gamespark.jp",
-    "source_url": "https://en.gamespark.jp/article/2026/12/02/2903.html",
-    "title": "Adventurers of the Labyrinth City: a whole adventurer life decided only at event choices",
-    "why_hot": "A browser RPG launched December 1, 2026 in the 1 in 8 Billion mold: the dungeon explores and battles itself and the player only makes event choices. The life-sim framing removes twitch input entirely, which is a strong contrast with the rest of the daily arcade slate."
+    "audience": "Casual browser players on phone and desktop, clip-driven social traffic",
+    "core_mechanic": "Hold or swipe to accumulate score, read the character's warning tell, release before the punish window opens. Random tell position each run.",
+    "monetization": "None, free browser game",
+    "retrieved_at": "2026-12-10T07:13:26Z",
+    "source_domain": "gamerurge.com",
+    "source_url": "https://gamerurge.com/brush-jjaemu-cat-game-viral-2026",
+    "title": "Brush Jjaemu: the stop-before-the-tell timing loop",
+    "why_hot": "Launched on itch.io 2026-04-15, viral two days later, 32,000 search results by April; the loop is one gesture and the tension is entirely in deciding when to stop."
   },
   {
-    "audience": "Casual puzzle and browser players, plus small studios building for them",
-    "core_mechanic": "No single mechanic; the article documents the web-game layer's return around static hosting, small catalogues, adjustable input timing and colour-blind palettes.",
-    "monetization": "Mixed: Patreon, sponsorship, small purchases",
-    "retrieved_at": "2026-12-09T07:13:24Z",
-    "source_domain": "jayisgames.com",
-    "source_url": "https://jayisgames.com/review/casual-browser-and-puzzle-games-in-2026-how-the-web-game-layer-g.php",
-    "title": "The 2026 web-game layer: static hosting, small catalogues, accessibility as baseline",
-    "why_hot": "A May 2026 survey of the casual web layer argues the durable 2026 shape is static-site hosting, human-scale studios, and accessibility as a baseline expectation rather than a feature. Useful direction-of-travel evidence for a no-account, no-download daily arcade."
+    "audience": "School and commute browser players, 5 to 15 minute sessions",
+    "core_mechanic": "No tutorial, no gate: the player is in control of the real game within five seconds, and losing is cheap and instant.",
+    "monetization": "Portal ad revenue",
+    "retrieved_at": "2026-12-10T07:13:26Z",
+    "source_domain": "statkraken.com",
+    "source_url": "https://statkraken.com/articles/bloxd-io",
+    "title": "Zero skill floor as the retention lever",
+    "why_hot": "Browser portal traffic data: the games that keep players front-load the game itself and make the first minute impossible to fail; 10-second clip test as the discovery filter."
   },
   {
-    "audience": "Casual arcade players on phones, 30 second sessions",
-    "core_mechanic": "Tap to keep the plane airborne. Fly as low as possible over the stadium; lower clearance scores higher. Clip the roof and the run ends; a hadeda bird is a second hazard. A second-plane power-up doubles points and adds a life.",
-    "monetization": "Free browser build",
-    "retrieved_at": "2026-12-09T07:13:24Z",
-    "source_domain": "glucode.com",
-    "source_url": "https://www.glucode.com/blog/posts/flappy-link-how-glucode-turned-a-viral-flyover-into-a-very-south-african-game",
-    "title": "Flappy Link: the lower you fly, the higher you score",
-    "why_hot": "A 2026 browser game with a scoring twist that makes every near-miss a better idea than it should be: fly as low as possible over a stadium, and the lower your clearance the higher the score. One tap, one risk number, instantly readable in a clip."
+    "audience": "Casual web players who never install anything",
+    "core_mechanic": "One page per game, no install, progress in the browser, the same address on PC and phone.",
+    "monetization": "None stated",
+    "retrieved_at": "2026-12-10T07:13:26Z",
+    "source_domain": "oreumgames.com",
+    "source_url": "https://oreumgames.com/en/news/indiegame",
+    "title": "The website is the platform: a catalogue, not a title",
+    "why_hot": "A small studio shipped close to 50 browser games in a little over a month and made its own site the first platform instead of a store page."
   }
 ]
