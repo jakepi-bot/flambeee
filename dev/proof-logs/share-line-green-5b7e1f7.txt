@@ -1,0 +1,102 @@
+share-line proof harness (Story 199, Session 82) [python: /home/jake/.hermes/flambeee/.venv/bin/python]
+mode: green matrix
+viewports: 1280x800, 375x667 (+320x568 overflow); budget 300 s; pinned day 20786
+STATE: SERVE
+serve root: /home/jake/.hermes/flambeee/flambeee/website
+server: http://127.0.0.1:8932 (port 8932)
+release claim: sharing games = wordfire, trace, cinder, afterglow (4)
+STATE: FIXTURE
+STATE: DISPLAY-PARITY
+STATE: STATUS
+STATE: SPOILER
+STATE: TAP
+server released on port 8932
+
+CHECK fixture-wordfire-std-1280x800: PASS (exit 0) byte-exact 115 bytes
+CHECK structure-wordfire-std-1280x800: PASS (exit 0) header exact, six rows of five
+CHECK answer-absent-wordfire-1280x800: PASS (exit 0) live answer 'other' absent from share text
+CHECK fixture-wordfire-cb-1280x800: PASS (exit 0) byte-exact 108 bytes
+CHECK spoiler-wordfire-1280x800: PASS (exit 0) 5 tokens + 0 patterns absent
+CHECK answer-absent-wordfire-cb-1280x800: PASS (exit 0) live answer absent from colorblind text
+CHECK tap-wordfire-1280x800: PASS (exit 0) 1 touch tap, board/overlay/storage identical (budget 1)
+CHECK tap-budget-wordfire-1280x800: PASS (exit 0) 1 tap <= budget 1
+CHECK fixture-wordfire-std-375x667: PASS (exit 0) byte-exact 115 bytes
+CHECK structure-wordfire-std-375x667: PASS (exit 0) header exact, six rows of five
+CHECK answer-absent-wordfire-375x667: PASS (exit 0) live answer 'other' absent from share text
+CHECK fixture-wordfire-cb-375x667: PASS (exit 0) byte-exact 108 bytes
+CHECK spoiler-wordfire-375x667: PASS (exit 0) 5 tokens + 0 patterns absent
+CHECK answer-absent-wordfire-cb-375x667: PASS (exit 0) live answer absent from colorblind text
+CHECK tap-wordfire-375x667: PASS (exit 0) 1 touch tap, board/overlay/storage identical (budget 1)
+CHECK tap-budget-wordfire-375x667: PASS (exit 0) 1 tap <= budget 1
+CHECK overflow-wordfire-320x568: PASS (exit 0) zero horizontal overflow with share overlay open
+CHECK parity-trace-win-1280x800: PASS (exit 0) D=20786==pinned, M=7 and P=56 equal the displayed move/cover values
+CHECK fixture-trace-win-1280x800: PASS (exit 0) byte-exact 92 bytes
+CHECK budget-trace-win-1280x800: PASS (exit 0) 92 chars <= budget 120
+CHECK spoiler-trace-1280x800: PASS (exit 0) 7 tokens + 2 patterns absent
+CHECK status-trace-win-1280x800: PASS (exit 0) 'Copied' at +100ms, held past +1950ms, empty at +2300ms; repeat tap restarted the 2000 ms window
+CHECK copied-trace-win-1280x800: PASS (exit 0) writeText arg 'TRACE Day 20786: EXIT REACHED in 7 moves, 56% brushed. https://flambeee.com/games/trace.html' == line 'TRACE Day 20786: EXIT REACHED in 7 moves, 56% brushed. https://flambeee.com/games/trace.html'
+CHECK tap-trace-1280x800: PASS (exit 0) 1 touch tap, run state identical (budget 1)
+CHECK fixture-trace-lose-1280x800: PASS (exit 0) byte-exact 95 bytes
+CHECK parity-trace-lose-1280x800: PASS (exit 0) D=20786 pinned, M=80, P=0 displayed
+CHECK spoiler-trace-lose-1280x800: PASS (exit 0) 7 tokens + 2 patterns absent
+CHECK denied-trace-1280x800: PASS (exit 0) exact denied string, line selected, 'Copied' never appeared across 2200ms
+CHECK parity-trace-win-375x667: PASS (exit 0) D=20786==pinned, M=7 and P=56 equal the displayed move/cover values
+CHECK fixture-trace-win-375x667: PASS (exit 0) byte-exact 92 bytes
+CHECK budget-trace-win-375x667: PASS (exit 0) 92 chars <= budget 120
+CHECK spoiler-trace-375x667: PASS (exit 0) 7 tokens + 2 patterns absent
+CHECK status-trace-win-375x667: PASS (exit 0) 'Copied' at +100ms, held past +1950ms, empty at +2300ms; repeat tap restarted the 2000 ms window
+CHECK copied-trace-win-375x667: PASS (exit 0) writeText arg 'TRACE Day 20786: EXIT REACHED in 7 moves, 56% brushed. https://flambeee.com/games/trace.html' == line 'TRACE Day 20786: EXIT REACHED in 7 moves, 56% brushed. https://flambeee.com/games/trace.html'
+CHECK tap-trace-375x667: PASS (exit 0) 1 touch tap, run state identical (budget 1)
+CHECK fixture-trace-lose-375x667: PASS (exit 0) byte-exact 95 bytes
+CHECK parity-trace-lose-375x667: PASS (exit 0) D=20786 pinned, M=80, P=0 displayed
+CHECK spoiler-trace-lose-375x667: PASS (exit 0) 7 tokens + 2 patterns absent
+CHECK denied-trace-375x667: PASS (exit 0) exact denied string, line selected, 'Copied' never appeared across 2200ms
+CHECK overflow-trace-320x568: PASS (exit 0) zero horizontal overflow with end block visible
+CHECK fixture-cinder-1280x800: PASS (exit 0) byte-exact 82 bytes, budget 82/120
+CHECK parity-cinder-1280x800: PASS (exit 0) D=20786==dayState.dayIndex==pinned, S=4==computeQuestStreak, Progress 3/3
+CHECK spoiler-cinder-1280x800: PASS (exit 0) 28 tokens + 3 patterns absent
+CHECK status-cinder-1280x800: PASS (exit 0) 'Copied' at +100ms, held past +1950ms, empty at +2300ms; repeat tap restarted the 2000 ms window
+CHECK repeated-tap-cinder-1280x800: PASS (exit 0) progress, rewards, streak, log and both saves identical across two taps
+CHECK tap-cinder-1280x800: PASS (exit 0) 1 touch tap, panel/saves identical (budget 1)
+CHECK cinder-errors-1280x800: PASS (exit 0) no page errors in granted session
+CHECK denied-cinder-1280x800: PASS (exit 0) exact denied string, line selected, 'Copied' never appeared across 2200ms
+CHECK blocked-storage-cinder-1280x800: PASS (exit 0) byte-exact line and copy path clean with reads and writes blocked, no page errors
+CHECK fixture-cinder-375x667: PASS (exit 0) byte-exact 82 bytes, budget 82/120
+CHECK parity-cinder-375x667: PASS (exit 0) D=20786==dayState.dayIndex==pinned, S=4==computeQuestStreak, Progress 3/3
+CHECK spoiler-cinder-375x667: PASS (exit 0) 28 tokens + 3 patterns absent
+CHECK status-cinder-375x667: PASS (exit 0) 'Copied' at +100ms, held past +1950ms, empty at +2300ms; repeat tap restarted the 2000 ms window
+CHECK repeated-tap-cinder-375x667: PASS (exit 0) progress, rewards, streak, log and both saves identical across two taps
+CHECK tap-cinder-375x667: PASS (exit 0) 1 touch tap, panel/saves identical (budget 1)
+CHECK cinder-errors-375x667: PASS (exit 0) no page errors in granted session
+CHECK denied-cinder-375x667: PASS (exit 0) exact denied string, line selected, 'Copied' never appeared across 2200ms
+CHECK blocked-storage-cinder-375x667: PASS (exit 0) byte-exact line and copy path clean with reads and writes blocked, no page errors
+CHECK overflow-cinder-320x568: PASS (exit 0) zero horizontal overflow with share block visible
+CHECK hidden-cleared0-afterglow-1280x800: PASS (exit 0) share block hidden at cleared == 0 (idle and running)
+CHECK fixture-afterglow-daily-1280x800: PASS (exit 0) byte-exact 80 bytes, budget 80/120
+CHECK parity-afterglow-daily-1280x800: PASS (exit 0) C=2==#hud-cleared, D=20786==run dayIndex==pinned, mode=daily
+CHECK spoiler-afterglow-1280x800: PASS (exit 0) 11 tokens + 3 patterns absent
+CHECK status-afterglow-daily-1280x800: PASS (exit 0) 'Copied' at +100ms, held past +1950ms, empty at +2300ms; repeat tap restarted the 2000 ms window
+CHECK tap-afterglow-1280x800: PASS (exit 0) 1 touch tap, run state identical (budget 1)
+CHECK timers-afterglow-1280x800: PASS (exit 0) banner advanced and a dark-phase move was accepted
+CHECK restart-hides-afterglow-1280x800: PASS (exit 0) Restart clears the run; no stale line at cleared == 0 (fresh Start)
+CHECK fixture-afterglow-free-1280x800: PASS (exit 0) byte-exact 80 bytes, budget 80/120
+CHECK parity-afterglow-free-1280x800: PASS (exit 0) mode=free, C=2==#hud-cleared
+CHECK afterglow-errors-1280x800: PASS (exit 0) no page errors in session
+CHECK denied-afterglow-1280x800: PASS (exit 0) exact denied string, line selected, 'Copied' never appeared across 2200ms
+CHECK hidden-cleared0-afterglow-375x667: PASS (exit 0) share block hidden at cleared == 0 (idle and running)
+CHECK fixture-afterglow-daily-375x667: PASS (exit 0) byte-exact 80 bytes, budget 80/120
+CHECK parity-afterglow-daily-375x667: PASS (exit 0) C=2==#hud-cleared, D=20786==run dayIndex==pinned, mode=daily
+CHECK spoiler-afterglow-375x667: PASS (exit 0) 11 tokens + 3 patterns absent
+CHECK status-afterglow-daily-375x667: PASS (exit 0) 'Copied' at +100ms, held past +1950ms, empty at +2300ms; repeat tap restarted the 2000 ms window
+CHECK tap-afterglow-375x667: PASS (exit 0) 1 touch tap, run state identical (budget 1)
+CHECK timers-afterglow-375x667: PASS (exit 0) banner advanced and a dark-phase move was accepted
+CHECK restart-hides-afterglow-375x667: PASS (exit 0) Restart clears the run; no stale line at cleared == 0 (fresh Start)
+CHECK fixture-afterglow-free-375x667: PASS (exit 0) byte-exact 80 bytes, budget 80/120
+CHECK parity-afterglow-free-375x667: PASS (exit 0) mode=free, C=2==#hud-cleared
+CHECK afterglow-errors-375x667: PASS (exit 0) no page errors in session
+CHECK denied-afterglow-375x667: PASS (exit 0) exact denied string, line selected, 'Copied' never appeared across 2200ms
+CHECK overflow-afterglow-320x568: PASS (exit 0) zero horizontal overflow with share block visible
+CHECK midnight-trace-1280x800: PASS (exit 0) rollover 20786->20787 mid-run; line and #dayLabel keep boot day 20786
+85/85 checks passed, 0 failed, 0 skipped (wall 153s of 300 s)
+STORY199: PASS (85 checks, sharing games: wordfire, trace, cinder, afterglow, wall 153s)
+RESULT: PASS (exit 0)

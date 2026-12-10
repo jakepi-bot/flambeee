@@ -1,0 +1,32 @@
+TOUCH-CONTEXT 375: maxTouchPoints=1 has_touch=True
+COIN-RECT 375: n=12 min_short=26.0 max_short=26.0 [[26, 52], [26, 52], [26, 52], [26, 52], [26, 52], [26, 52], [26, 52], [26, 52], [26, 52], [26, 52], [26, 52], [26, 52]]
+TOUCH-CONTEXT 320: maxTouchPoints=1 has_touch=True
+COIN-RECT 320: n=12 min_short=26.0 max_short=26.0 [[26, 52], [26, 52], [26, 52], [26, 52], [26, 52], [26, 52], [26, 52], [26, 52], [26, 52], [26, 52], [26, 52], [26, 52]]
+CHECK red-end-tap-375: PASS (exit 0) 2/2 end taps exact (left then right on fresh L1)
+CHECK red-coin-rect-375: FAIL (exit 1) want 12/12 short>=44; got n=12 min=26.0 rects=[[26, 52], [26, 52], [26, 52], [26, 52], [26, 52], [26, 52], [26, 52], [26, 52], [26, 52], [26, 52], [26, 52], [26, 52]]
+CHECK red-accepts-throws-375: FAIL (exit 1) accepts(0) -> "THROW:TypeError:Cannot read properties of undefined (reading '-1')" want 'THROW:RangeError:level out of range: 0' | accepts(-1) -> "THROW:TypeError:Cannot read properties of undefined (reading '-1')" want 'THROW:RangeError:level out of range: -1' | accepts(1.5) -> "THROW:TypeError:Cannot read properties of undefined (reading '-1')" want 'THROW:RangeError:level out of range: 1.5' | accepts(NaN) -> 'DEAL:{"row":[3,1,3,2,5,5,6,6,5,6,3,1],"optimal":13,"purse":13}' want 'THROW:RangeError:level out of range: NaN' | accepts('2') -> 'DEAL:{"row":[2,2,2,8,7,6,8,4,2],"optimal":12,"purse":14}' want 'THROW:RangeError:level out of range: 2' | accepts(undefined) -> 'DEAL:{"row":[3,1,3,2,5,5,6,6,5,6,3,1],"optimal":13,"purse":13}' want 'THROW:RangeError:level out of range: undefined' | accepts(0.5) -> "THROW:TypeError:Cannot read properties of undefined (reading '-1')" want 'THROW:RangeError:level out of range: 0.5' | accepts(null) -> "THROW:TypeError:Cannot read properties of undefined (reading '-1')" want 'THROW:RangeError:level out of range: null' | accepts(Infinity) -> 'DEAL:{"row":[3,1,3,2,5,5,6,6,5,6,3,1],"optimal":13,"purse":13}' want 'THROW:RangeError:level out of range: Infinity' | accepts(-5) -> "THROW:TypeError:Cannot read properties of undefined (reading '-1')" want 'THROW:RangeError:level out of range: -5'
+CHECK red-accepts-lengths-375: PASS (exit 0) 6/6 lengths 8,9,10,11,12,12 + 7/99 clamp 12
+CHECK red-crosscheck-375: PASS (exit 0) 8/8 boards x 4 fields = 64/64 match
+CHECK red-arbitration-375: PASS (exit 0) 12/12 taps exact, 0 steals (ends in solver order)
+CHECK red-double-fire-375: PASS (exit 0) 1 gesture = exactly 1 gift
+CHECK red-touch-flow-375: FAIL (exit 1) 375: coin rect short axis 26.0 < 44 | 375: accepts(0) -> "THROW:TypeError:Cannot read properties of undefined (reading '-1')" want 'THROW:RangeError:level out of range: 0'
+CHECK red-end-tap-320: PASS (exit 0) 2/2 end taps exact (left then right on fresh L1)
+CHECK red-coin-rect-320: FAIL (exit 1) want 12/12 short>=44; got n=12 min=26.0 rects=[[26, 52], [26, 52], [26, 52], [26, 52], [26, 52], [26, 52], [26, 52], [26, 52], [26, 52], [26, 52], [26, 52], [26, 52]]
+CHECK red-accepts-throws-320: FAIL (exit 1) accepts(0) -> "THROW:TypeError:Cannot read properties of undefined (reading '-1')" want 'THROW:RangeError:level out of range: 0' | accepts(-1) -> "THROW:TypeError:Cannot read properties of undefined (reading '-1')" want 'THROW:RangeError:level out of range: -1' | accepts(1.5) -> "THROW:TypeError:Cannot read properties of undefined (reading '-1')" want 'THROW:RangeError:level out of range: 1.5' | accepts(NaN) -> 'DEAL:{"row":[3,1,3,2,5,5,6,6,5,6,3,1],"optimal":13,"purse":13}' want 'THROW:RangeError:level out of range: NaN' | accepts('2') -> 'DEAL:{"row":[2,2,2,8,7,6,8,4,2],"optimal":12,"purse":14}' want 'THROW:RangeError:level out of range: 2' | accepts(undefined) -> 'DEAL:{"row":[3,1,3,2,5,5,6,6,5,6,3,1],"optimal":13,"purse":13}' want 'THROW:RangeError:level out of range: undefined' | accepts(0.5) -> "THROW:TypeError:Cannot read properties of undefined (reading '-1')" want 'THROW:RangeError:level out of range: 0.5' | accepts(null) -> "THROW:TypeError:Cannot read properties of undefined (reading '-1')" want 'THROW:RangeError:level out of range: null' | accepts(Infinity) -> 'DEAL:{"row":[3,1,3,2,5,5,6,6,5,6,3,1],"optimal":13,"purse":13}' want 'THROW:RangeError:level out of range: Infinity' | accepts(-5) -> "THROW:TypeError:Cannot read properties of undefined (reading '-1')" want 'THROW:RangeError:level out of range: -5'
+CHECK red-accepts-lengths-320: PASS (exit 0) 6/6 lengths 8,9,10,11,12,12 + 7/99 clamp 12
+CHECK red-crosscheck-320: PASS (exit 0) 8/8 boards x 4 fields = 64/64 match
+CHECK red-arbitration-320: PASS (exit 0) 12/12 taps exact, 0 steals (ends in solver order)
+CHECK red-double-fire-320: PASS (exit 0) 1 gesture = exactly 1 gift
+CHECK red-touch-flow-320: FAIL (exit 1) 320: coin rect short axis 26.0 < 44 | 320: accepts(0) -> "THROW:TypeError:Cannot read properties of undefined (reading '-1')" want 'THROW:RangeError:level out of range: 0'
+CHECK red-overflow-pairs: PASS (exit 0) 8/8 state-viewport pairs 0px overflow
+CHECK red-end-counts: PASS (exit 0) 12/12 readings; RUN 2/2, one-coin 1, WIN 0; locked-state observations BUST=2, TITLE=2
+CHECK red-structural-scan: PASS (exit 0) bound-surface clean: 0 waiting tokens on controls, click/keydown handlers and __empty keys
+RED: pre-change f0fec35 fails the new legs for the right reasons
+RED: coin width 26 px short axis (want >= 44) on the pre-fix tree
+RED: accepts guard missing pre-change: accepts(NaN), accepts('2'), accepts(undefined), accepts(Infinity) return deals; accepts(0) throws TypeError, not RangeError
+RED: pre-change harness lacks the new coin-rect, arbitration, double-fire, accepts-throws, fixture-split and crosscheck legs (the legs above are the anchor)
+RED-INFO pre-change red-touch-flow-375: FAIL 375: coin rect short axis 26.0 < 44 | 375: accepts(0) -> "THROW:TypeError:Cannot read properties of undefined (reading '-1')" want 'THROW:RangeError:level out of range: 0'
+RED-INFO pre-change red-touch-flow-320: FAIL 320: coin rect short axis 26.0 < 44 | 320: accepts(0) -> "THROW:TypeError:Cannot read properties of undefined (reading '-1')" want 'THROW:RangeError:level out of range: 0'
+RED-INFO pre-change red-overflow-pairs: PASS
+RED-INFO pre-change red-end-counts: PASS
+RESULT: RED (exit 2)
