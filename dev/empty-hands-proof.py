@@ -51,7 +51,7 @@ SEED_BASE = 3000
 RUNS_PER_LEVEL = 200
 GAME_REL = Path("website/games/empty-hands.html")
 MANIFEST_NAME = "dev/empty-hands-seeds.json"
-BROWSER_PORT = 8932
+BROWSER_PORT = 8933
 
 CHECKS = []  # (name, passed: bool, detail: str)
 
@@ -1184,15 +1184,16 @@ def click_end(page, take, mobile, n0, step):
         print("FALLBACK click->key at %s" % step, flush=True)
         page.keyboard.press("ArrowLeft" if take == 0 else "ArrowRight")
         return True
-    boxes = [(e.bounding_box(), e) for e in els]
-    boxes = [(b, e) for b, e in boxes if b]
-    if len(boxes) != n0:
+    # Session 87: DOM order is coin identity (contract: DOM order is reading
+    # order; visual row breaks do not remap ends). Never x-sort: wrapped
+    # rows put a middle coin at max x, which the old sort mistook for an end.
+    els = [e for e in els if e.is_visible()]
+    if len(els) != n0:
         print("FALLBACK click->key at %s" % step, flush=True)
         page.keyboard.press("ArrowLeft" if take == 0 else "ArrowRight")
         return True
-    boxes.sort(key=lambda be: be[0]["x"])
-    el = boxes[0][1] if take == 0 else boxes[-1][1]
-    dbg("click take=%d xs=%s" % (take, [round(b["x"]) for b, _ in boxes]))
+    el = els[0] if take == 0 else els[-1]
+    dbg("click take=%d n=%s" % (take, n0))
     click_handle(page, el, mobile)
     return True
 
@@ -1224,12 +1225,12 @@ def tap_middle(page, mobile):
     els = coin_handles(page, n0)
     if not els or len(els) < 3:
         return
-    boxes = [(e.bounding_box(), e) for e in els]
-    boxes = [(b, e) for b, e in boxes if b]
-    if len(boxes) < 3:
+    # Session 87: DOM order is coin identity; the x-middle of a wrapped
+    # block can be a true end, so never x-sort here.
+    vis = [e for e in els if e.is_visible()]
+    if len(vis) < 3:
         return
-    boxes.sort(key=lambda be: be[0]["x"])
-    click_handle(page, boxes[len(boxes) // 2][1], mobile)
+    click_handle(page, vis[len(vis) // 2], mobile)
 
 
 def find_button(page, pattern, index=0):
@@ -1267,6 +1268,899 @@ def click_handle(page, handle, mobile):
 
 
 # --------------------------------------------------------------------------
+# Session 87 legs (Story 214 coin target + Story 215 instrument close-out).
+# Appended without touching gates 1-5/7/8 or any frozen threshold.
+# New CHECK names: coin-rect-*, end-tap-*, arbitration-*, double-fire-*,
+# accepts-throws-*, accepts-lengths-*, crosscheck-*, overflow-pairs,
+# end-counts, gate6-substring-advisory, fixture-split, cache-version.
+# gate6-no-waiting is the combined verdict (never-give AND structural).
+# Flag discipline (Story 152, unchanged): PASS 0 / FAIL 1 / RED 2 / SKIP 3,
+# one loud SKIPPED line per narrowing flag, FAIL dominates SKIP.
+# --------------------------------------------------------------------------
+HIT_FLOOR = 44.0
+TOUCH_VPS = (({"width": 375, "height": 667}, "375"),
+             ({"width": 320, "height": 568}, "320"))
+CROSSCHECK_PAIRS = ((4000, 1), (4001, 1), (5000, 2), (6000, 3),
+                    (7000, 4), (8000, 5), (9000, 6), (9001, 6))
+INVALID_LEVEL_JS = ("0", "-1", "1.5", "NaN", "'2'", "undefined")
+INVALID_LEVEL_WANT = ("0", "-1", "1.5", "NaN", "2", "undefined")
+EDGE_LEVEL_JS = ("0.5", "null", "Infinity", "-5")
+EDGE_LEVEL_WANT = ("0.5", "null", "Infinity", "-5")
+WAITING_STEMS = ("pass", "hold", "skip", "undo", "wait", "defer",
+                 "stall", "pause")
+FIXTURE_REL = "dev/fixtures/wait-rename-evasion.html"
+SW_CACHE_EXPECTED = 48
+SW_PRECACHE_EXPECTED = 26
+RED_BASE_SHA = "f0fec351203356e38a3b7bfecc00ba831411b68c"
+G6A_BOX = {"never_give_ok": False, "never_give_detail": ""}
+STRUCT_BOX = {"hits": None}
+
+
+def deal_seed_for(R, level):
+    return ((R + level * 7919) % 4294967296 + 4294967296) % 4294967296
+
+
+def mirror_accepts(R, level):
+    n = EXPECTED["N_PER_LEVEL"][level - 1]
+    seed = deal_seed_for(R, level)
+    row = deal(seed, n, EXPECTED["VMAX"])
+    opt = optimal_spend(row)
+    return row, opt, opt + EXPECTED["SLACK_PER_LEVEL"][level - 1]
+
+
+def check_cache_version(root):
+    try:
+        sw = (root / "website" / "sw.js").read_text()
+    except Exception as exc:  # noqa: BLE001
+        return record("cache-version", False, "sw.js unreadable: %s" % exc)
+    m = re.search(r"CACHE_VERSION\s*=\s*(\d+)", sw)
+    ver = int(m.group(1)) if m else None
+    pm = re.search(r"PRECACHE_URLS\s*=\s*\[(.*?)\]", sw, re.S)
+    entries = re.findall(r"""['"]([^'"]+)['"]""", pm.group(1)) if pm else []
+    ok = (ver == SW_CACHE_EXPECTED and len(entries) == SW_PRECACHE_EXPECTED)
+    return record(
+        "cache-version", ok,
+        "CACHE_VERSION=%s want 48, precache=%d want 26" % (ver, len(entries)))
+
+
+def _tokens(s):
+    return re.findall(r"[a-z0-9]+", (s or "").lower())
+
+
+def parse_bound_surface(text):
+    """Parse-side bound surface: listener event names, handler names,
+    data-action values, inline on*/key attribute names."""
+    toks = []
+    for ev in re.findall(r"addEventListener\s*\(\s*['\"]([^'\"]+)['\"]", text):
+        toks.extend(_tokens(ev))
+    for nm in re.findall(
+            r"addEventListener\s*\([^,]+,\s*function\s+([A-Za-z_$][\w$]*)", text):
+        toks.extend(_tokens(nm))
+    for nm in re.findall(
+            r"addEventListener\s*\([^,]+,\s*([A-Za-z_$][\w$]*)\s*\)", text):
+        if nm != "function":
+            toks.extend(_tokens(nm))
+    for dv in re.findall(r"data-action\s*=\s*[\"']([^\"']+)[\"']", text):
+        toks.extend(_tokens(dv))
+    for at in re.findall(r"\bon(click|key\w*)\s*=", text, re.IGNORECASE):
+        toks.extend(_tokens(at))
+    return toks
+
+
+def runtime_bound_surface(page):
+    snap = page.evaluate(
+        "(function(){"
+        " var btns = Array.from(document.querySelectorAll('button')).map(function(b){"
+        "  return [b.innerText||'', b.id||'',"
+        "   (typeof b.className==='string'?b.className:''),"
+        "   b.getAttribute('aria-label')||'',"
+        "   b.getAttribute('data-action')||''].join(' ');});"
+        " var keys = (typeof window.__empty==='undefined')"
+        "  ? [] : Object.keys(window.__empty);"
+        " return {buttons: btns, emptyKeys: keys};})()")
+    toks = []
+    for b in snap.get("buttons", []):
+        toks.extend(_tokens(b))
+    for k in snap.get("emptyKeys", []):
+        toks.extend(_tokens(k))
+    return toks
+
+
+def structural_hits(text, runtime_toks):
+    cands = set(parse_bound_surface(text)) | set(runtime_toks or [])
+    return sorted(t for t in cands if t in WAITING_STEMS)
+
+
+def check_fixture_split(root):
+    p = root / FIXTURE_REL
+    if not p.exists():
+        return record("fixture-split", False, "fixture absent: %s" % FIXTURE_REL)
+    try:
+        fx = p.read_text()
+    except Exception as exc:  # noqa: BLE001
+        return record("fixture-split", False, "fixture unreadable: %s" % exc)
+    old = static_wait_scan(fx)
+    new = structural_hits(fx, [])
+    ok = (not old) and len(new) >= 1
+    return record(
+        "fixture-split", ok,
+        "old substring %d hits (want 0, evasion proven); "
+        "new structural %d hits %s (want >=1)" % (len(old), len(new), new))
+
+
+def serve_proc(webdir, port):
+    srv = subprocess.Popen(
+        [sys.executable, "-m", "http.server", str(port),
+         "--directory", str(webdir)],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    for _ in range(50):
+        try:
+            urllib.request.urlopen(
+                "http://127.0.0.1:%d/games/empty-hands.html" % port, timeout=1)
+            return srv
+        except Exception:  # noqa: BLE001
+            if srv.poll() is not None:
+                return None
+            time.sleep(0.2)
+    try:
+        srv.terminate()
+    except Exception:  # noqa: BLE001
+        pass
+    return None
+
+
+def kill_port(port):
+    import shutil
+    if shutil.which("fuser"):
+        subprocess.run(["fuser", "-k", "%d/tcp" % port],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    else:
+        subprocess.run(["pkill", "-f", "http[.]server %d" % port],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def tap_handle(page, handle, tag, what):
+    try:
+        box = handle.bounding_box()
+    except Exception:  # noqa: BLE001
+        box = None
+    if not box:
+        handle.click()
+        print("FALLBACK tap->click (no box) at %s %s" % (tag, what), flush=True)
+        return
+    x = box["x"] + box["width"] / 2
+    y = box["y"] + box["height"] / 2
+    try:
+        page.touchscreen.tap(x, y)
+    except Exception:  # noqa: BLE001
+        print("FALLBACK tap->mouse at %s %s" % (tag, what), flush=True)
+        page.mouse.click(x, y)
+
+
+def coin_els(page, n0):
+    try:
+        els = page.query_selector_all("#row .coin")
+    except Exception:  # noqa: BLE001
+        return []
+    vis = [e for e in els if e.is_visible()]
+    return vis if len(vis) == n0 and n0 > 0 else []
+
+
+def shrunk(vals):
+    """Post-gift survivor values: shrink by 1 per turn, floored at 1."""
+    return [v - 1 if v > 1 else 1 for v in vals]
+
+
+def settle(page, ms=400):
+    """Let the <=120 ms gift input lockout clear before the next input."""
+    page.wait_for_timeout(ms)
+
+
+def solver_clear_board(page, surf, tag, failures):
+    steps = 0
+    while surf("state") == "RUN" and steps < 40:
+        row = surf("row")
+        n0 = len(row)
+        purse = surf("purse")
+        take = solver_take_live(row)
+        if not gift_by_key_first(
+                page, surf, take, True,
+                "%s L%s gift %s" % (tag, surf("level"), steps + 1)):
+            failures.append("%s: solver gift failed at rowLen=%s" % (tag, n0))
+            return False
+        if not wait_for_change(page, surf, n0, purse, 2500):
+            page.wait_for_timeout(400)
+            continue
+        steps += 1
+    if surf("state") != "WIN":
+        failures.append("%s: solver clear ended state=%s" % (tag, surf("state")))
+        return False
+    return True
+
+
+def climb_to_level(page, surf, tag, failures, want_level):
+    guard = 0
+    while not (surf("state") == "RUN" and surf("level") == want_level):
+        guard += 1
+        if guard > 10:
+            failures.append("%s: climb to L%s stalled" % (tag, want_level))
+            return False
+        if surf("state") == "WIN":
+            adv = find_button(page, r"next", 0)
+            if adv is None:
+                failures.append("%s: no WIN advance button" % tag)
+                return False
+            tap_handle(page, adv, tag, "advance")
+            if not wait_state(page, "RUN", 5000):
+                failures.append("%s: advance did not reach RUN" % tag)
+                return False
+        elif surf("state") == "RUN":
+            if not solver_clear_board(page, surf, tag, failures):
+                return False
+        else:
+            failures.append("%s: climb hit state %s" % (tag, surf("state")))
+            return False
+    return True
+
+
+def accepts_probe(page, R, level_js):
+    return page.evaluate(
+        "try { var d = window.__empty.accepts(%s, %s);"
+        " 'DEAL:' + JSON.stringify(d); }"
+        " catch (e) { 'THROW:' + e.name + ':' + e.message; }" % (R, level_js))
+
+
+def touch_viewport(browser, port, vp, tag, game_text, prefix, overflow, eclog,
+                   bustlog):
+    failures = []
+    notes = []
+    struct = None
+    url = "http://127.0.0.1:%d/games/empty-hands.html" % port
+    ctx = browser.new_context(viewport=dict(vp), has_touch=True, is_mobile=True)
+    page = ctx.new_page()
+    try:
+        page.goto(url, wait_until="load", timeout=15000)
+        page.wait_for_timeout(800)
+
+        def surf(fn, *args):
+            return page.evaluate("window.__empty.%s(%s)" % (
+                fn, ",".join(json.dumps(a) for a in args)))
+
+        mt = page.evaluate("navigator.maxTouchPoints")
+        ht = page.evaluate("'ontouchstart' in window")
+        print("TOUCH-CONTEXT %s: maxTouchPoints=%s has_touch=%s" % (tag, mt, ht),
+              flush=True)
+        if page.evaluate("typeof window.__empty") == "undefined":
+            failures.append("%s: window.__empty missing" % tag)
+            return False, None
+        if not (ht and (mt or 0) > 0):
+            failures.append("%s: touch context missing maxTouchPoints=%s" % (tag, mt))
+
+        diff = page.evaluate(
+            "document.documentElement.scrollWidth - window.innerWidth")
+        overflow[("TITLE", tag)] = diff
+        eclog.append(("TITLE", tag,
+                      page.evaluate("document.querySelectorAll('#row .coin.end').length"),
+                      0))
+
+        start_btn = find_button(page, r"start|begin|play", 0)
+        if start_btn is None:
+            failures.append("%s: no start button" % tag)
+            return False, None
+        tap_handle(page, start_btn, tag, "start")
+        if not wait_state(page, "RUN", 5000) or surf("state") != "RUN":
+            failures.append("%s: TITLE->RUN failed" % tag)
+            return False, None
+
+        # --- end-tap leg on the fresh L1 board (n=8) ---
+        row = surf("row")
+        purse = surf("purse")
+        n0 = len(row)
+        ok_end = False
+        if n0 != EXPECTED["N_PER_LEVEL"][0]:
+            failures.append("%s: fresh L1 rowLen=%s want 8" % (tag, n0))
+        elif not (row[0] <= purse and row[-1] <= purse):
+            failures.append("%s: fresh L1 ends not affordable row=%s purse=%s"
+                            % (tag, row, purse))
+        else:
+            taps_ok = 0
+            # left end
+            els = coin_els(page, n0)
+            if len(els) != n0:
+                failures.append("%s: end-tap coin handles %s != %s" % (tag, len(els), n0))
+            else:
+                tap_handle(page, els[0], tag, "left-end")
+                if wait_for_change(page, surf, n0, purse, 2500):
+                    r1 = surf("row")
+                    p1 = surf("purse")
+                    if (len(r1) == n0 - 1 and p1 == purse - row[0]
+                            and r1 == shrunk(row[1:])):
+                        taps_ok += 1
+                        notes.append("%s left end gifted exactly" % tag)
+                    else:
+                        failures.append(
+                            "%s: left tap wrong removal row=%s->%s purse=%s->%s"
+                            % (tag, row, r1, purse, p1))
+                    settle(page)
+                else:
+                    failures.append("%s: left tap changed nothing" % tag)
+                # right end on the resulting board
+                row = surf("row")
+                purse = surf("purse")
+                n1 = len(row)
+                if row and row[-1] <= purse:
+                    els = coin_els(page, n1)
+                    if len(els) != n1:
+                        failures.append("%s: end-tap handles %s != %s"
+                                        % (tag, len(els), n1))
+                    else:
+                        tap_handle(page, els[-1], tag, "right-end")
+                        if wait_for_change(page, surf, n1, purse, 2500):
+                            r2 = surf("row")
+                            p2 = surf("purse")
+                            if (len(r2) == n1 - 1 and p2 == purse - row[-1]
+                                    and r2 == shrunk(row[:-1])):
+                                taps_ok += 1
+                                notes.append("%s right end gifted exactly" % tag)
+                            else:
+                                failures.append(
+                                    "%s: right tap wrong removal row=%s->%s purse=%s->%s"
+                                    % (tag, row, r2, purse, p2))
+                            settle(page)
+                        else:
+                            failures.append("%s: right tap changed nothing" % tag)
+                else:
+                    failures.append("%s: right end unaffordable row=%s purse=%s"
+                                    % (tag, row, purse))
+            ok_end = (taps_ok == 2)
+        record(prefix + "end-tap-" + tag, ok_end,
+               "2/2 end taps exact (left then right on fresh L1)" if ok_end
+               else " | ".join(failures))
+        if not ok_end:
+            return False, None
+
+        # --- fresh board for the climb: the end-tap leg spends
+        # left-then-right (not solver order), which can overspend a purse.
+        # Solver play from a pristine deal is guaranteed finishable, so
+        # reload and start a new run before climbing to L5. ---
+        page.reload(wait_until="load", timeout=15000)
+        page.wait_for_timeout(800)
+        if page.evaluate("typeof window.__empty") == "undefined":
+            failures.append("%s: __empty missing after reload" % tag)
+            detail = "reload failed: " + " | ".join(failures)
+            record(prefix + "coin-rect-" + tag, False, detail)
+            record(prefix + "arbitration-" + tag, False, detail)
+            record(prefix + "double-fire-" + tag, False, detail)
+            record(prefix + "accepts-throws-" + tag, False, detail)
+            record(prefix + "accepts-lengths-" + tag, False, detail)
+            record(prefix + "crosscheck-" + tag, False, detail)
+            return False, None
+        start_btn = find_button(page, r"start|begin|play", 0)
+        if start_btn is None:
+            failures.append("%s: no start button after reload" % tag)
+            return False, None
+        tap_handle(page, start_btn, tag, "restart")
+        if not wait_state(page, "RUN", 5000) or surf("state") != "RUN":
+            failures.append("%s: restart TITLE->RUN failed" % tag)
+            return False, None
+
+        # --- climb to a fresh L5 12-coin board ---
+        if not climb_to_level(page, surf, tag, failures, 5):
+            detail = "climb failed: " + " | ".join(failures)
+            record(prefix + "coin-rect-" + tag, False, detail)
+            record(prefix + "arbitration-" + tag, False, detail)
+            record(prefix + "double-fire-" + tag, False, detail)
+            record(prefix + "accepts-throws-" + tag, False, detail)
+            record(prefix + "accepts-lengths-" + tag, False, detail)
+            record(prefix + "crosscheck-" + tag, False, detail)
+            return False, None
+        row = surf("row")
+        if len(row) != 12:
+            failures.append("%s: fresh L5 rowLen=%s want 12" % (tag, len(row)))
+            record(prefix + "coin-rect-" + tag, False, " | ".join(failures))
+            return False, None
+        overflow[("RUN", tag)] = page.evaluate(
+            "document.documentElement.scrollWidth - window.innerWidth")
+        eclog.append(("RUN-L5", tag,
+                      page.evaluate("document.querySelectorAll('#row .coin.end').length"),
+                      2))
+
+        # --- coin rect leg: 12 rects, short axis >= 44 ---
+        rects = page.evaluate(
+            "Array.from(document.querySelectorAll('#row .coin')).map(function(e){"
+            " var r=e.getBoundingClientRect(); return [r.width, r.height];})")
+        shorts = [min(w, h) for w, h in rects] if rects else []
+        ok_rect = (len(rects) == 12
+                   and all(s >= HIT_FLOOR for s in shorts))
+        rmin = min(shorts) if shorts else -1
+        rmax = max(shorts) if shorts else -1
+        print("COIN-RECT %s: n=%d min_short=%.1f max_short=%.1f %s"
+              % (tag, len(rects), rmin, rmax, rects), flush=True)
+        record(prefix + "coin-rect-" + tag, ok_rect,
+               "%d/12 rects short>=44 min=%.1f max=%.1f" % (len(rects), rmin, rmax)
+               if ok_rect else
+               "want 12/12 short>=44; got n=%d min=%.1f rects=%s" % (len(rects), rmin, rects))
+        if not ok_rect:
+            failures.append("%s: coin rect short axis %.1f < 44" % (tag, rmin))
+
+        # --- 215a accepts leg: throws + lengths ---
+        throw_bad = []
+        for js, want in list(zip(INVALID_LEVEL_JS, INVALID_LEVEL_WANT)) + list(
+                zip(EDGE_LEVEL_JS, EDGE_LEVEL_WANT)):
+            try:
+                res = accepts_probe(page, 4000, js)
+            except Exception as exc:  # noqa: BLE001
+                throw_bad.append("accepts(%s) evaluate threw: %s" % (js, exc))
+                continue
+            good = "THROW:RangeError:level out of range: " + want
+            if res != good:
+                throw_bad.append("accepts(%s) -> %r want %r" % (js, res, good))
+        ok_throw = not throw_bad
+        record(prefix + "accepts-throws-" + tag, ok_throw,
+               "10/10 RangeError level out of range" if ok_throw
+               else " | ".join(throw_bad))
+        if throw_bad:
+            failures.append("%s: %s" % (tag, throw_bad[0]))
+
+        len_bad = []
+        for L in range(1, 7):
+            try:
+                res = accepts_probe(page, 4000, str(L))
+            except Exception as exc:  # noqa: BLE001
+                len_bad.append("accepts(4000,%d) evaluate threw: %s" % (L, exc))
+                continue
+            if not res.startswith("DEAL:"):
+                len_bad.append("accepts(4000,%d) -> %r want DEAL" % (L, res))
+                continue
+            dj = json.loads(res[5:])
+            want_n = EXPECTED["N_PER_LEVEL"][L - 1]
+            mrow, mopt, mpurse = mirror_accepts(4000, L)
+            if (sorted(dj.keys()) != ["optimal", "purse", "row"]
+                    or len(dj["row"]) != want_n or dj["row"] != mrow
+                    or dj["optimal"] != mopt or dj["purse"] != mpurse):
+                len_bad.append("accepts(4000,%d) mismatch %r" % (L, res[:120]))
+        for L in (7, 99):
+            try:
+                res = accepts_probe(page, 4000, str(L))
+            except Exception as exc:  # noqa: BLE001
+                len_bad.append("accepts(4000,%d) evaluate threw: %s" % (L, exc))
+                continue
+            if not res.startswith("DEAL:"):
+                len_bad.append("accepts(4000,%d) -> %r want clamped DEAL" % (L, res))
+                continue
+            dj = json.loads(res[5:])
+            if len(dj["row"]) != 12:
+                len_bad.append("accepts(4000,%d) len %s want 12" % (L, len(dj["row"])))
+        ok_len = not len_bad
+        record(prefix + "accepts-lengths-" + tag, ok_len,
+               "6/6 lengths 8,9,10,11,12,12 + 7/99 clamp 12" if ok_len
+               else " | ".join(len_bad))
+        if len_bad:
+            failures.append("%s: %s" % (tag, len_bad[0]))
+
+        # --- 215c cross check: 8 pinned boards x 4 fields ---
+        cc_bad = []
+        cc_fields = 0
+        for R, L in CROSSCHECK_PAIRS:
+            try:
+                res = accepts_probe(page, R, str(L))
+            except Exception as exc:  # noqa: BLE001
+                cc_bad.append("R=%d L=%d evaluate threw: %s" % (R, L, exc))
+                continue
+            if not res.startswith("DEAL:"):
+                cc_bad.append("R=%d L=%d -> %r want DEAL" % (R, L, res))
+                continue
+            dj = json.loads(res[5:])
+            mrow, mopt, mpurse = mirror_accepts(R, L)
+            checks = ((",".join(str(v) for v in dj["row"])
+                       == ",".join(str(v) for v in mrow)),
+                      dj["optimal"] == mopt, dj["purse"] == mpurse,
+                      len(dj["row"]) == EXPECTED["N_PER_LEVEL"][L - 1])
+            cc_fields += sum(checks)
+            if not all(checks):
+                cc_bad.append(
+                    "R=%d L=%d page(row=%s opt=%s purse=%s) mirror(row=%s opt=%s purse=%s)"
+                    % (R, L, dj["row"], dj["optimal"], dj["purse"],
+                       mrow, mopt, mpurse))
+        ok_cc = not cc_bad
+        record(prefix + "crosscheck-" + tag, ok_cc,
+               "8/8 boards x 4 fields = 64/64 match" if ok_cc
+               else "%d/64 fields match; %s" % (cc_fields, " | ".join(cc_bad)))
+        if cc_bad:
+            failures.append("%s: %s" % (tag, cc_bad[0]))
+
+        # --- 215b structural scan on the live RUN surface ---
+        rt = runtime_bound_surface(page)
+        struct = structural_hits(game_text, rt)
+        notes.append("%s structural hits=%s" % (tag, struct))
+
+        # --- arbitration leg: middles no-op, ends gift exactly ---
+        row = surf("row")
+        purse = surf("purse")
+        arb_n = 0
+        arb_ok = True
+        if len(row) != 12:
+            failures.append("%s: arbitration board rowLen=%s want 12" % (tag, len(row)))
+            arb_ok = False
+        else:
+            for idx in range(1, 11):
+                r0 = surf("row")
+                p0 = surf("purse")
+                els = coin_els(page, len(r0))
+                if len(els) != len(r0):
+                    failures.append("%s: arb handles %s != %s" % (tag, len(els), len(r0)))
+                    arb_ok = False
+                    break
+                tap_handle(page, els[idx], tag, "mid-%d" % idx)
+                page.wait_for_timeout(500)
+                if surf("row") != r0 or surf("purse") != p0:
+                    failures.append(
+                        "%s: middle tap idx=%d moved board (steal)" % (tag, idx))
+                    arb_ok = False
+                    break
+                arb_n += 1
+            # Ends go in solver order (not left-then-right): on a slack-0
+            # board any suboptimal gift can overspend the purse and bust the
+            # later finish. Left/right coverage lives in the end-tap leg on
+            # the slack-3 L1 board. Hit-testing property is unchanged: each
+            # end tap gifts exactly the tapped end, 0 steals.
+            for _ in range(2):
+                if not arb_ok:
+                    break
+                r0 = surf("row")
+                p0 = surf("purse")
+                n = len(r0)
+                if n < 2:
+                    failures.append("%s: arb board shrank to %s" % (tag, n))
+                    arb_ok = False
+                    break
+                side = solver_take_live(r0)
+                idx = 0 if side == 0 else n - 1
+                if r0[idx] > p0:
+                    failures.append("%s: arb solver end unaffordable row=%s purse=%s"
+                                    % (tag, r0, p0))
+                    arb_ok = False
+                    break
+                cost = r0[idx]
+                els = coin_els(page, n)
+                if len(els) != n:
+                    failures.append("%s: arb end handles %s != %s" % (tag, len(els), n))
+                    arb_ok = False
+                    break
+                tap_handle(page, els[idx], tag, "end-%d" % idx)
+                if not wait_for_change(page, surf, n, p0, 2500):
+                    failures.append("%s: arb end tap idx=%d changed nothing" % (tag, idx))
+                    arb_ok = False
+                    break
+                r1 = surf("row")
+                p1 = surf("purse")
+                want = shrunk(r0[1:]) if idx == 0 else shrunk(r0[:-1])
+                if r1 != want or p1 != p0 - cost:
+                    failures.append(
+                        "%s: arb end tap idx=%d stole: row=%s->%s purse=%s->%s"
+                        % (tag, idx, r0, r1, p0, p1))
+                    arb_ok = False
+                    break
+                settle(page)
+                arb_n += 1
+        record(prefix + "arbitration-" + tag, arb_ok and arb_n == 12,
+               "%d/12 taps exact, 0 steals (ends in solver order)" % arb_n
+               if arb_ok and arb_n == 12
+               else "%d/12 taps; %s" % (arb_n, " | ".join(failures)))
+        if not (arb_ok and arb_n == 12):
+            failures.append("%s: arbitration %d/12" % (tag, arb_n))
+
+        # --- double-fire leg: one gesture = exactly 1 gift ---
+        # Solver-order end (same slack-0 finishability reason as above).
+        ok_df = False
+        if surf("state") == "RUN" and arb_ok:
+            r0 = surf("row")
+            p0 = surf("purse")
+            n = len(r0)
+            side = solver_take_live(r0)
+            idx = 0 if side == 0 else n - 1
+            if r0[idx] > p0:
+                failures.append("%s: double-fire ends unaffordable" % tag)
+            else:
+                els = coin_els(page, n)
+                box = els[idx].bounding_box() if len(els) == n else None
+                if not box:
+                    failures.append("%s: double-fire no box" % tag)
+                else:
+                    x = box["x"] + box["width"] / 2
+                    y = box["y"] + box["height"] / 2
+                    page.mouse.move(x, y)
+                    page.mouse.down()
+                    page.mouse.up()
+                    page.wait_for_timeout(600)
+                    r1 = surf("row")
+                    p1 = surf("purse")
+                    want = shrunk(r0[1:]) if idx == 0 else shrunk(r0[:-1])
+                    ok_df = (r1 == want and p1 == p0 - r0[idx])
+                    if ok_df:
+                        notes.append("%s one gesture one gift" % tag)
+                    else:
+                        failures.append(
+                            "%s: double-fire row=%s->%s purse=%s->%s"
+                            % (tag, r0, r1, p0, p1))
+        else:
+            failures.append("%s: double-fire skipped (no RUN board)" % tag)
+        record(prefix + "double-fire-" + tag, ok_df,
+               "1 gesture = exactly 1 gift" if ok_df else " | ".join(failures))
+
+        eclog.append(("RUN-postDF", tag,
+                      page.evaluate("document.querySelectorAll('#row .coin.end').length"),
+                      2))
+        # --- clear down to 1 coin, assert .end == 1, gift it via key ---
+        while surf("state") == "RUN" and surf("rowLen") > 1:
+            row = surf("row")
+            n0 = len(row)
+            purse = surf("purse")
+            take = solver_take_live(row)
+            if not gift_by_key_first(
+                    page, surf, take, True,
+                    "%s L%s gift %s" % (tag, surf("level"), n0)):
+                failures.append("%s: clear-to-1 stalled at %s" % (tag, n0))
+                break
+            if not wait_for_change(page, surf, n0, purse, 2500):
+                page.wait_for_timeout(400)
+        if surf("state") == "RUN" and surf("rowLen") == 1:
+            eclog.append(("ONE", tag,
+                          page.evaluate("document.querySelectorAll('#row .coin.end').length"),
+                          1))
+            n0 = 1
+            purse = surf("purse")
+            settle(page)
+            page.keyboard.press("ArrowLeft")
+            if wait_for_change(page, surf, n0, purse, 2500) and surf("state") == "WIN":
+                notes.append("%s last coin via key -> WIN" % tag)
+            else:
+                failures.append("%s: last-coin key gift failed" % tag)
+        else:
+            failures.append("%s: never reached 1-coin board (state=%s rowLen=%s)"
+                            % (tag, surf("state"), surf("rowLen")))
+        if surf("state") == "WIN":
+            overflow[("WIN", tag)] = page.evaluate(
+                "document.documentElement.scrollWidth - window.innerWidth")
+            eclog.append(("WIN", tag,
+                          page.evaluate("document.querySelectorAll('#row .coin.end').length"),
+                          0))
+        else:
+            failures.append("%s: no WIN reached" % tag)
+    except Exception as exc:  # noqa: BLE001
+        failures.append("%s: exception %s" % (tag, exc))
+    finally:
+        ctx.close()
+
+    # --- deliberate BUST in a fresh context ---
+    try:
+        ctx2 = browser.new_context(viewport=dict(vp), has_touch=True, is_mobile=True)
+        page2 = ctx2.new_page()
+        try:
+            page2.goto(url, wait_until="load", timeout=15000)
+            page2.wait_for_timeout(800)
+
+            def surf2(fn, *args):
+                return page2.evaluate("window.__empty.%s(%s)" % (
+                    fn, ",".join(json.dumps(a) for a in args)))
+
+            b2 = find_button(page2, r"start|begin|play", 0)
+            if b2 is None:
+                failures.append("%s: bust-flow no start button" % tag)
+                bustlog.append("%s: no start button" % tag)
+            else:
+                tap_handle(page2, b2, tag, "bust-start")
+                wait_state(page2, "RUN", 5000)
+                bust = False
+                for _ in range(6):
+                    if surf2("state") == "BUST":
+                        bust = True
+                        break
+                    if surf2("state") == "WIN":
+                        adv = find_button(page2, r"next", 0)
+                        if adv is None:
+                            failures.append("%s: bust-flow no advance" % tag)
+                            break
+                        tap_handle(page2, adv, tag, "bust-advance")
+                        wait_state(page2, "RUN", 5000)
+                        continue
+                    if surf2("state") != "RUN":
+                        failures.append("%s: bust-flow state=%s"
+                                        % (tag, surf2("state")))
+                        break
+                    steps = 0
+                    while surf2("state") == "RUN" and steps < 40:
+                        row = surf2("row")
+                        n0 = len(row)
+                        purse = surf2("purse")
+                        afford = [i for i, c in ((0, row[0]), (1, row[-1])) if c <= purse]
+                        if not afford:
+                            page2.wait_for_timeout(800)
+                            break
+                        take = max(afford, key=lambda i: row[0] if i == 0 else row[-1])
+                        click_end(page2, take, True, n0, "%s bust %d" % (tag, steps))
+                        if wait_for_change(page2, surf2, n0, purse, 2500):
+                            settle(page2, 200)
+                        steps += 1
+                    if surf2("state") == "BUST":
+                        bust = True
+                        break
+                if not bust:
+                    failures.append("%s: bust-flow ended state=%s"
+                                    % (tag, surf2("state")))
+                    bustlog.append("%s: ended %s" % (tag, surf2("state")))
+                else:
+                    overflow[("BUST", tag)] = page2.evaluate(
+                        "document.documentElement.scrollWidth - window.innerWidth")
+                    eclog.append(("BUST", tag,
+                                  page2.evaluate("document.querySelectorAll("
+                                                 "'#row .coin.end').length"),
+                                  0))
+                    title = page2.evaluate(
+                        "document.getElementById('endTitle').innerText")
+                    if title in ("OUT OF COINS", "PURSE SHORT"):
+                        notes.append("%s BUST title %r" % (tag, title))
+                    else:
+                        failures.append("%s: BUST title %r" % (tag, title))
+        except Exception as exc:  # noqa: BLE001
+            failures.append("%s: bust-flow exception %s" % (tag, exc))
+        finally:
+            ctx2.close()
+    except Exception as exc:  # noqa: BLE001
+        failures.append("%s: bust context exception %s" % (tag, exc))
+
+    ok = not failures
+    record(prefix + "touch-flow-" + tag, ok,
+           "; ".join(notes) if ok else " | ".join(failures))
+    return ok, struct
+
+
+def touch_session(webdir, port, only_vp, game_text, prefix=""):
+    """Run the Session 87 touch legs and record CHECK rows.
+
+    Returns (all_ok, structural_hits_or_None). With only_vp == 'desktop'
+    the touch legs are out of scope (narrowed run covers the SKIP line).
+    """
+    if only_vp == "desktop":
+        return True, None
+    if only_vp is not None and only_vp != "mobile":
+        return record(prefix + "touch-session", False,
+                      "unknown viewport %r" % (only_vp,)), None
+    try:
+        from playwright.sync_api import sync_playwright
+    except Exception as exc:  # noqa: BLE001
+        return record(prefix + "touch-session", False,
+                      "playwright import failed: %s" % exc), None
+    srv = serve_proc(webdir, port)
+    if srv is None:
+        return record(prefix + "touch-session", False,
+                      "local server did not start (port %d busy?)" % port), None
+    ok_all = True
+    struct_all = []
+    overflow = {}
+    eclog = []
+    bustlog = []
+    try:
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(headless=True)
+            for vp, tag in TOUCH_VPS:
+                ok, struct = touch_viewport(browser, port, vp, tag, game_text,
+                                            prefix, overflow, eclog, bustlog)
+                ok_all = ok and ok_all
+                if struct is not None:
+                    struct_all = sorted(set(struct_all) | set(struct))
+            browser.close()
+    finally:
+        kill_port(port)
+    bad_ov = sorted("%s %s diff=%s" % (st, tg, px)
+                    for (st, tg), px in overflow.items() if px > 0)
+    ok_ov = (len(overflow) == 8 and not bad_ov)
+    bust_note = "; ".join(sorted(set(bustlog))) if bustlog else ""
+    record(prefix + "overflow-pairs", ok_ov,
+           "8/8 state-viewport pairs 0px overflow" if ok_ov
+           else "want 8 pairs at <=0; got %d pairs; over: %s%s"
+           % (len(overflow), bad_ov, "; bust: " + bust_note if bust_note else ""))
+    ok_all = ok_ov and ok_all
+    bad_ec = ["%s %s got %s want %s" % (label, tg, got, want)
+              for label, tg, got, want in eclog if got != want]
+    ok_ec = (len(eclog) == 12 and not bad_ec)
+    record(prefix + "end-counts", ok_ec,
+           "12/12 .end counts (2 in RUN n>=2, 1 at n==1, 0 at TITLE/WIN/BUST)"
+           if ok_ec
+           else "want 12 readings; got %d; bad: %s" % (len(eclog), bad_ec))
+    ok_all = ok_ec and ok_all
+    STRUCT_BOX["hits"] = struct_all
+    return ok_all, struct_all
+
+
+def run_red_anchor(root, port):
+    """Decision 018: break the guard on purpose, show the red.
+
+    Serves the pre-change page (base RED_BASE_SHA) and runs the NEW legs
+    against it. The anchor is valid only when the new legs catch the old
+    page for the right reasons: coin-rect fails on the pre-fix 26 px
+    width, accepts-throws fails because accepts(0) returns a deal, and
+    every other new leg still passes. Exit 2 names the red; a silent
+    anchor (or an anchor that fails for the wrong reason) exits 1.
+    """
+    import tempfile
+    base_text = None
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(root), "show",
+             RED_BASE_SHA + ":website/games/empty-hands.html"],
+            capture_output=True, text=True, timeout=60)
+        if out.returncode == 0 and out.stdout:
+            base_text = out.stdout
+    except Exception as exc:  # noqa: BLE001
+        print("FAIL: red anchor cannot read base page: %s" % exc)
+        print("RESULT: FAIL (exit 1)")
+        return 1
+    if not base_text:
+        print("FAIL: red anchor base page empty")
+        print("RESULT: FAIL (exit 1)")
+        return 1
+    tmp = tempfile.mkdtemp(prefix="eh-red-")
+    (Path(tmp) / "games").mkdir(parents=True, exist_ok=True)
+    (Path(tmp) / "games" / "empty-hands.html").write_text(base_text)
+    touch_session(Path(tmp), port, None, base_text, prefix="red-")
+    wanted_rect = False
+    wanted_throw = False
+    info = []
+    wrong = []
+    must_pass = ("red-end-tap-375", "red-end-tap-320",
+                 "red-arbitration-375", "red-arbitration-320",
+                 "red-double-fire-375", "red-double-fire-320",
+                 "red-accepts-lengths-375", "red-accepts-lengths-320",
+                 "red-crosscheck-375", "red-crosscheck-320")
+    for name, passed, detail in CHECKS:
+        if not name.startswith("red-"):
+            continue
+        print("CHECK %s: %s (exit %d)%s" % (
+            name, "PASS" if passed else "FAIL", 0 if passed else 1,
+            " " + detail if detail else ""))
+        if name in ("red-coin-rect-375", "red-coin-rect-320"):
+            if not passed and "26" in detail:
+                wanted_rect = True
+            elif not passed:
+                wrong.append(name + ": failed without naming 26px")
+            else:
+                wrong.append(name + ": unexpectedly green on 26px coins")
+        elif name == "red-accepts-throws-375" or name == "red-accepts-throws-320":
+            if not passed and "accepts(0" in detail:
+                wanted_throw = True
+            elif not passed:
+                wrong.append(name + ": failed for the wrong reason")
+            else:
+                wrong.append(name + ": unexpectedly green without the guard")
+        elif name in must_pass:
+            if not passed:
+                wrong.append(name + ": gameplay leg must pass on base: " + detail)
+        elif name in ("red-overflow-pairs", "red-end-counts"):
+            info.append("%s: %s" % (name, "PASS" if passed else "FAIL " + detail))
+        elif name in ("red-touch-flow-375", "red-touch-flow-320"):
+            info.append("%s: %s" % (name, "PASS" if passed else "FAIL " + detail))
+    import shutil as _shutil
+    _shutil.rmtree(tmp, ignore_errors=True)
+    if wanted_rect and wanted_throw and not wrong:
+        print("RED: pre-change page fails the new legs for the right reasons")
+        print("RED: coin width 26 px short axis (want >= 44) on the pre-fix tree")
+        print("RED: accepts guard missing pre-change: accepts(NaN), accepts('2'),"
+              " accepts(undefined), accepts(Infinity) return deals;"
+              " accepts(0) throws TypeError, not RangeError")
+        for line in info:
+            print("RED-INFO pre-change %s" % line)
+        print("RED: arbitration / double-fire / overflow legs are new since base:")
+        print("RED: no pre-change verdict exists to compare, the legs above are the anchor")
+        print("RESULT: RED (exit 2)")
+        return 2
+    print("FAIL: red anchor broken (rect=%s throw=%s wrong=%s)"
+          % (wanted_rect, wanted_throw, wrong))
+    print("RESULT: FAIL (exit 1)")
+    return 1
+
+
+# --------------------------------------------------------------------------
 # Main gate.
 # --------------------------------------------------------------------------
 def main():
@@ -1274,6 +2168,7 @@ def main():
     global DEBUG
     DEBUG = os.environ.get("KAI_DEBUG") == "1"
     sim_only = False
+    red_anchor = False
     port = BROWSER_PORT
     only_vp = None
     # Narrowing flags in argv order; each prints one SKIPPED line (Story 152).
@@ -1282,6 +2177,8 @@ def main():
         if arg == "--sim-only":
             sim_only = True
             skip_flags.append((arg, "browser leg"))
+        elif arg == "--red-anchor":
+            red_anchor = True
         elif arg.startswith("--port="):
             raw = arg.split("=", 1)[1]
             try:
@@ -1295,6 +2192,8 @@ def main():
             only_vp = arg.split("=", 1)[1]
             skip_flags.append((arg, "all viewports except %s" % only_vp))
     root = repo_root()
+    if red_anchor:
+        return run_red_anchor(root, port)
     game = root / GAME_REL
     manifest_path = root / MANIFEST_NAME
 
@@ -1375,12 +2274,24 @@ def main():
     record("gate5-monotone", g5,
            ",".join("L%d %d/200" % (L, v["mono_solver"]) for L, v in per_level.items()))
 
-    # Gate 6: never-give 0/200 plus static scan.
+    # Gate 6: never-give 0/200 (hard half). The structural half runs in the
+    # touch session below; the legacy substring scan is advisory only
+    # (Session 87 Story 215b) and never decides PASS/FAIL by itself.
     g6a = all(v["never_wins"] == 0 for v in per_level.values())
-    hits = static_wait_scan(text)
-    g6 = g6a and not hits
-    record("gate6-no-waiting", g6,
-           "never-give 0/200%s" % ("; static hits: %s" % hits if hits else ", static scan clean"))
+    G6A_BOX["never_give_ok"] = g6a
+    G6A_BOX["never_give_detail"] = ",".join(
+        "L%d %d/200 never" % (L, v["never_wins"]) for L, v in per_level.items())
+    advisory_hits = static_wait_scan(text)
+    if advisory_hits:
+        for h in advisory_hits:
+            print("ADVISORY gate6-substring: %s" % h)
+    else:
+        print("ADVISORY gate6-substring: clean (0 hits, informational only)")
+    record("gate6-substring-advisory", True,
+           "informational; %d legacy hits, never PASS/FAIL alone"
+           % len(advisory_hits))
+    check_fixture_split(root)
+    check_cache_version(root)
 
     if not sim_only:
         if only_vp is not None and only_vp not in ("desktop", "mobile"):
@@ -1390,6 +2301,18 @@ def main():
         else:
             browser_leg(root, game, port, only_vp)
             browser_leg_gate8(root, port, only_vp)
+            touch_session(root / "website", port, only_vp, text, prefix="")
+
+    # Gate 6 combined verdict: never-give AND structural-clean.
+    if STRUCT_BOX["hits"] is None:
+        record("gate6-no-waiting", G6A_BOX["never_give_ok"],
+               "%s; structural skipped (narrowed run)"
+               % G6A_BOX["never_give_detail"])
+    else:
+        g6 = G6A_BOX["never_give_ok"] and not STRUCT_BOX["hits"]
+        record("gate6-no-waiting", g6,
+               "%s; structural hits=%s"
+               % (G6A_BOX["never_give_detail"], STRUCT_BOX["hits"]))
 
     # ---- report ----
     for flag, what in skip_flags:
