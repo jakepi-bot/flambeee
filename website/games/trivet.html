@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TRIVET | Flambeee</title>
+<style>
+  /* TRIVET (Session 88, Story 217). Single file, no build, no dependency,
+   * no network after load, zero storage of any kind. Hold to carry a hot
+   * tray that sways wider the longer you grip it, release to set it down.
+   * States TITLE / READY / CARRY / SETTLE / DROPSETTLE / END on one screen.
+   * Tuning lives in CONFIG below, nowhere else. Test surface
+   * window.__trivet is gameplay-neutral (precedent: window.__saltline). */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { max-width: 100%; overflow-x: hidden; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #100f14;
+    color: #e8e4d8;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px;
+  }
+  .back-link { align-self: flex-start; color: #e8e4d8; text-decoration: none; font-size: 14px; opacity: 0.7; }
+  .back-link:hover { opacity: 1; }
+  h1 { margin: 12px 0 2px; font-size: 1.5rem; letter-spacing: 6px; color: #ffb347; }
+  .tagline { font-size: 0.85rem; opacity: 0.75; margin-bottom: 10px; text-align: center; max-width: 560px; }
+  .hud { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 10px; font-size: 0.9rem; width: 100%; max-width: 420px; }
+  .hud .item { background: #1a1620; padding: 5px 12px; border-radius: 8px; border: 1px solid #3a2f45; white-space: nowrap; }
+  #screen { width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; }
+  #titleBlock { width: 100%; text-align: center; margin-bottom: 10px; }
+  #titleBlock p { font-size: 0.95rem; line-height: 1.6; }
+  #round-line { font-size: 0.95rem; font-weight: 700; margin-bottom: 8px; text-align: center; min-height: 22px; }
+  #field {
+    position: relative;
+    width: 100%;
+    max-width: 340px;
+    height: 120px;
+    background: #16121c;
+    border: 1px solid #3a2f45;
+    border-radius: 10px;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #centerMark {
+    position: absolute; left: 50%; top: 8px; bottom: 8px; width: 3px;
+    background: #ffd97a; transform: translateX(-50%); border-radius: 2px;
+  }
+  .edgeMark {
+    position: absolute; top: 8px; bottom: 8px; width: 2px;
+    background: #e94560; opacity: 0.8; border-radius: 2px;
+  }
+  #tray {
+    position: absolute; top: 50%; left: 50%;
+    width: 56px; height: 26px;
+    background: #ffb347;
+    border: 2px solid #7a4a12;
+    border-radius: 6px;
+    transform: translate(-50%, -50%);
+  }
+  #warn { margin-top: 8px; font-size: 0.9rem; font-weight: 700; color: #ff7a8a; min-height: 22px; text-align: center; }
+  #slipline { margin-top: 6px; font-size: 0.9rem; color: #9aa7d8; text-align: center; max-width: 100%; }
+  #result-line { margin-top: 6px; font-size: 0.95rem; text-align: center; min-height: 24px; max-width: 100%; }
+  #endBlock { width: 100%; text-align: center; margin-top: 6px; }
+  #history { list-style: none; margin: 6px 0; font-size: 0.85rem; line-height: 1.7; opacity: 0.9; }
+  #verdict { font-size: 1.05rem; font-weight: 700; color: #ffd97a; margin: 8px 0; }
+  button.action {
+    display: block;
+    width: 100%;
+    min-height: 56px;
+    background: #e94560;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 22px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    cursor: pointer;
+    margin-top: 14px;
+    font-family: inherit;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  button.action:hover { background: #ff5a75; }
+  button.action:focus-visible { outline: 2px solid #ff5a75; outline-offset: 2px; }
+  button.action.secondary { background: #232840; border: 1px solid #3a2f45; min-height: 44px; font-size: 0.95rem; }
+  button.action.secondary:hover { background: #2c3350; }
+  #instruct { margin-top: 10px; font-size: 0.85rem; opacity: 0.75; text-align: center; max-width: 560px; }
+  .keys { margin-top: 12px; font-size: 0.8rem; opacity: 0.6; text-align: center; max-width: 560px; }
+  @media (prefers-reduced-motion: reduce) {
+    button.action { transition: none; }
+  }
+</style>
+</head>
+<body>
+<a class="back-link" href="../index.html">&larr; All games</a>
+<h1>TRIVET</h1>
+<p class="tagline">Five hot trays. One steady hand.</p>
+
+<div class="hud" id="hud" hidden>
+  <span class="item" id="hudRound">Tray - of 5</span>
+  <span class="item" id="hudTotal">Total 0</span>
+</div>
+
+<div id="screen" data-state="TITLE">
+  <div id="titleBlock">
+    <p id="titlecopy">TRIVET. Hold the hot tray. Let go over the center.</p>
+    <button class="action secondary" id="startBtn" type="button">Start</button>
+  </div>
+  <p id="round-line"></p>
+  <div id="field" aria-hidden="true">
+    <div class="edgeMark" id="edgeL"></div>
+    <div id="centerMark"></div>
+    <div class="edgeMark" id="edgeR"></div>
+    <div id="tray"></div>
+  </div>
+  <p id="warn" hidden>Grip slipping. Let go now.</p>
+  <p id="slipline" hidden></p>
+  <p id="result-line"></p>
+  <div id="endBlock" hidden>
+    <ol id="history"></ol>
+    <p id="verdict"></p>
+    <button class="action secondary" id="again" type="button">Again</button>
+  </div>
+  <button class="action" id="hold" type="button">HOLD</button>
+  <p id="instruct">Press and hold to pick up the tray. Let go to set it down.</p>
+</div>
+
+<p class="keys">Hold the button or Space, let go over the center. Five trays, no saves.</p>
+
+<script>
+'use strict';
+/* ---------- CONFIG (contract tuning table, change numbers only here) ---------- */
+var CONFIG = {
+  ROUNDS: 5,
+  FREQ: 0.5,
+  A0: 90,
+  GROW: 12,
+  AMAX: 150,
+  WOB: 6,
+  DROP_X: 130,
+  FIELD_HALF: 160,
+  MAX_HOLD: 8.0,
+  SETTLE_MS: 600,
+  SCORE_MAX: 100,
+  HOLD_MIN_PX: 44
+};
+var ROUNDS = CONFIG.ROUNDS;
+
+/* Canonical mulberry32: every intermediate op wraps to 32 bits. */
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    var t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+/* ---------- Run state ---------- */
+var state = 'TITLE'; /* TITLE | READY | CARRY | SETTLE | DROPSETTLE | END */
+var roundIdx = 0;    /* 0-based round, current tray is roundIdx + 1 */
+var total = 0;       /* run total, 0..500 */
+var seed = readSeed();   /* integer run seed */
+var phis = [];       /* five start phases, drawn at run start */
+var completed = [];  /* set-down records, in round order */
+var latchId = null;  /* pointer id (or 'key'/'click') holding the tray */
+var pressT = 0;      /* performance.now() at press, adjusted for hidden time */
+var hideT = null;    /* frozen t while the tab is hidden, null when visible */
+var raf = 0;         /* animation frame id, 0 when idle */
+var settleTimer = 0; /* settle lock timer id, 0 when idle */
+var lastSlip = false;
+
+var screenEl = document.getElementById('screen');
+var hudEl = document.getElementById('hud');
+var hudRoundEl = document.getElementById('hudRound');
+var hudTotalEl = document.getElementById('hudTotal');
+var titleBlockEl = document.getElementById('titleBlock');
+var startBtn = document.getElementById('startBtn');
+var roundLineEl = document.getElementById('round-line');
+var fieldEl = document.getElementById('field');
+var trayEl = document.getElementById('tray');
+var edgeLEl = document.getElementById('edgeL');
+var edgeREl = document.getElementById('edgeR');
+var warnEl = document.getElementById('warn');
+var slipEl = document.getElementById('slipline');
+var resultEl = document.getElementById('result-line');
+var endBlockEl = document.getElementById('endBlock');
+var historyEl = document.getElementById('history');
+var verdictEl = document.getElementById('verdict');
+var againBtn = document.getElementById('again');
+var holdBtn = document.getElementById('hold');
+
+/* Edge marks at the miss threshold, placed from CONFIG. */
+edgeLEl.style.left = (50 - CONFIG.DROP_X / (2 * CONFIG.FIELD_HALF) * 100) + '%';
+edgeREl.style.left = (50 + CONFIG.DROP_X / (2 * CONFIG.FIELD_HALF) * 100) + '%';
+
+/* ---------- Formula (contract section 4, units in the story) ---------- */
+function ampAt(t) { return Math.min(CONFIG.A0 + CONFIG.GROW * t, CONFIG.AMAX); }
+function wobAt(t) {
+  return CONFIG.WOB * 0.5 * (Math.sin(2 * Math.PI * 0.83 * t + 0.6) +
+    Math.sin(2 * Math.PI * 1.31 * t + 2.1));
+}
+function rawX(phi, t) {
+  return ampAt(t) * Math.sin(2 * Math.PI * CONFIG.FREQ * t + phi) + wobAt(t);
+}
+function clampX(x) {
+  return Math.max(-CONFIG.FIELD_HALF, Math.min(CONFIG.FIELD_HALF, x));
+}
+function scoreFor(x) {
+  return Math.round(CONFIG.SCORE_MAX * Math.max(0, 1 - Math.abs(x) / CONFIG.DROP_X));
+}
+function fmtSigned(v) {
+  var r = Math.round(v);
+  return (r < 0 ? '-' : '+') + Math.abs(r);
+}
+function perRoundLine(x, pts) {
+  return 'Set down ' + fmtSigned(x) + ' px from center. ' + pts + ' pts.';
+}
+var MISS_LINE = 'Clatter. Missed the trivet. 0 pts.';
+function slipLine() {
+  return 'Grip slipped at ' + CONFIG.MAX_HOLD.toFixed(1) + ' s. The tray went down where it was.';
+}
+function roundLine(n, t) {
+  return 'Tray ' + n + ' of ' + ROUNDS + '. Total ' + t + '.';
+}
+function verdictLine(t) {
+  return 'You set ' + ROUNDS + ' trays for ' + t + ' of ' + (ROUNDS * CONFIG.SCORE_MAX) + '.';
+}
+
+/* Seed source: ?seed=N when present (harness only), else Date.now(). */
+function readSeed() {
+  try {
+    var m = /[?&]seed=(-?\d+)/.exec(window.location.search || '');
+    if (m) return parseInt(m[1], 10) | 0;
+  } catch (e) {}
+  return (Date.now() | 0);
+}
+
+function curRound() { return Math.min(roundIdx + 1, ROUNDS); }
+
+/* Current hold time in seconds, frozen while the tab is hidden. */
+function curT() {
+  if (state !== 'CARRY') return 0;
+  if (hideT !== null) return hideT;
+  return (performance.now() - pressT) / 1000;
+}
+function curPhi() {
+  if (!phis.length || roundIdx < 0 || roundIdx >= phis.length) return null;
+  return phis[roundIdx];
+}
+function curX() {
+  var phi = curPhi();
+  if (phi === null) return 0;
+  return clampX(rawX(phi, curT()));
+}
+
+function paintTray(x) {
+  var pct = 50 + x / (2 * CONFIG.FIELD_HALF) * 100;
+  trayEl.style.left = pct + '%';
+}
+
+function stopRaf() { if (raf) { cancelAnimationFrame(raf); raf = 0; } }
+
+function tick() {
+  if (state !== 'CARRY') { raf = 0; return; }
+  var t = curT();
+  if (t >= CONFIG.MAX_HOLD) { doSettle(CONFIG.MAX_HOLD, true); return; }
+  paintTray(curX());
+  warnEl.hidden = t < (CONFIG.MAX_HOLD - 2);
+  raf = requestAnimationFrame(tick);
+}
+
+/* ---------- Flow ---------- */
+function startRun() {
+  seed = readSeed();
+  var rng = mulberry32(seed);
+  phis = [];
+  var i;
+  for (i = 0; i < ROUNDS; i++) phis.push(rng() * 2 * Math.PI);
+  roundIdx = 0;
+  total = 0;
+  completed = [];
+  latchId = null;
+  hideT = null;
+  lastSlip = false;
+  slipEl.textContent = '';
+  slipEl.hidden = true;
+  resultEl.textContent = '';
+  state = 'READY';
+}
+
+function latch(id) {
+  state = 'CARRY';
+  latchId = id;
+  pressT = performance.now();
+  hideT = null;
+  warnEl.hidden = true;
+  render();
+  stopRaf();
+  raf = requestAnimationFrame(tick);
+}
+
+/* One press latches at most one round. Input must begin inside READY
+ * (or TITLE / END, which open a fresh run first). */
+function press(id) {
+  if (state === 'CARRY') return; /* second finger changes nothing */
+  if (state === 'SETTLE' || state === 'DROPSETTLE') return; /* 600 ms lock */
+  if (state === 'TITLE' || state === 'END') startRun();
+  if (state === 'READY') latch(id);
+}
+
+/* Release settles exactly one set-down; stray releases record nothing. */
+function release(id) {
+  if (state !== 'CARRY') return;
+  if (id !== latchId) return;
+  doSettle(curT(), false);
+}
+
+function doSettle(t, slipped) {
+  stopRaf();
+  latchId = null;
+  hideT = null;
+  warnEl.hidden = true;
+  var phi = curPhi();
+  var x = clampX(rawX(phi === null ? 0 : phi, t));
+  var miss = Math.abs(x) > CONFIG.DROP_X;
+  var pts = miss ? 0 : scoreFor(x);
+  var line = miss ? MISS_LINE : perRoundLine(x, pts);
+  lastSlip = slipped;
+  completed.push({ round: curRound(), releaseT: t, x: x, pts: pts, slipped: slipped, miss: miss, line: line });
+  total += pts;
+  state = miss ? 'DROPSETTLE' : 'SETTLE';
+  if (slipped) {
+    slipEl.textContent = slipLine();
+    slipEl.hidden = false;
+  }
+  render();
+  paintTray(x);
+  if (settleTimer) { clearTimeout(settleTimer); settleTimer = 0; }
+  settleTimer = setTimeout(advance, CONFIG.SETTLE_MS);
+}
+
+function advance() {
+  settleTimer = 0;
+  if (state !== 'SETTLE' && state !== 'DROPSETTLE') return;
+  if (roundIdx + 1 >= ROUNDS) {
+    state = 'END';
+  } else {
+    roundIdx++;
+    state = 'READY';
+    resultEl.textContent = '';
+    slipEl.textContent = '';
+    slipEl.hidden = true;
+  }
+  render();
+}
+
+function render() {
+  screenEl.setAttribute('data-state', state);
+  var playing = (state === 'CARRY');
+  titleBlockEl.hidden = (state !== 'TITLE');
+  endBlockEl.hidden = (state !== 'END');
+  hudEl.hidden = (state === 'TITLE');
+  if (state === 'TITLE') {
+    roundLineEl.textContent = '';
+    resultEl.textContent = '';
+  } else if (state === 'END') {
+    var last = completed.length ? completed[completed.length - 1] : null;
+    roundLineEl.textContent = last ? roundLine(ROUNDS, total) : '';
+    resultEl.textContent = '';
+  } else {
+    roundLineEl.textContent = roundLine(curRound(), total);
+    if (state === 'READY') resultEl.textContent = '';
+    else if (completed.length && completed[completed.length - 1].round === curRound()) {
+      resultEl.textContent = completed[completed.length - 1].line;
+    }
+  }
+  if (state === 'READY') paintTray(0);
+  if (state === 'TITLE' || state === 'END') {
+    if (state === 'TITLE') paintTray(0);
+    warnEl.hidden = true;
+  }
+  if (state === 'END') {
+    var html = '';
+    var i;
+    for (i = 0; i < completed.length; i++) html += '<li>' + completed[i].line + '</li>';
+    historyEl.innerHTML = html;
+    verdictEl.textContent = verdictLine(total);
+  } else {
+    verdictEl.textContent = '';
+  }
+  hudRoundEl.textContent = 'Tray ' + curRound() + ' of ' + ROUNDS;
+  hudTotalEl.textContent = 'Total ' + total;
+  holdBtn.textContent = playing ? 'HOLDING' : 'HOLD';
+}
+
+/* ---------- Input: one HOLD surface plus Space / Enter ---------- */
+function bindPress(el) {
+  el.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    try { el.blur(); } catch (err) {}
+    press(e.pointerId === undefined ? 'click' : e.pointerId);
+  });
+}
+bindPress(holdBtn);
+bindPress(fieldEl);
+bindPress(startBtn);
+bindPress(againBtn);
+startBtn.addEventListener('click', function () { if (state === 'TITLE') press('click'); });
+againBtn.addEventListener('click', function () { if (state === 'END') press('click'); });
+document.addEventListener('pointerup', function (e) {
+  release(e.pointerId === undefined ? 'click' : e.pointerId);
+});
+document.addEventListener('pointercancel', function (e) {
+  release(e.pointerId === undefined ? 'click' : e.pointerId);
+});
+fieldEl.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+holdBtn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+document.addEventListener('keydown', function (e) {
+  if (e.code === 'Space') {
+    e.preventDefault();
+    if (e.repeat) return; /* held-key auto-repeat never starts a second latch */
+    press('space');
+  } else if (e.code === 'Enter') {
+    if (state === 'TITLE' || state === 'END') press('enter');
+  }
+});
+document.addEventListener('keyup', function (e) {
+  if (e.code === 'Space') release('space'); /* no latch: ignored */
+  else if (e.code === 'Enter') release('enter');
+});
+
+/* Tab hidden freezes the sway clock; visible resumes from the frozen t. */
+document.addEventListener('visibilitychange', function () {
+  if (document.hidden) {
+    if (state === 'CARRY' && hideT === null) {
+      hideT = (performance.now() - pressT) / 1000;
+      stopRaf();
+    }
+  } else {
+    if (state === 'CARRY' && hideT !== null) {
+      pressT = performance.now() - hideT * 1000;
+      hideT = null;
+      stopRaf();
+      raf = requestAnimationFrame(tick);
+    }
+  }
+});
+
+/* Pure expert policy: first pure-sine center crossing at or after 0.8 s.
+ * Gameplay-neutral helper for automation; normal play uses the button. */
+function expertPure(s) {
+  var rng = mulberry32(s | 0);
+  var rounds = [];
+  var tot = 0;
+  var r;
+  for (r = 0; r < ROUNDS; r++) {
+    var phi = rng() * 2 * Math.PI;
+    var k = Math.ceil((2 * Math.PI * CONFIG.FREQ * 0.8 + phi) / Math.PI);
+    var t = (k * Math.PI - phi) / (2 * Math.PI * CONFIG.FREQ);
+    var x = clampX(rawX(phi, t));
+    var pts = Math.round(CONFIG.SCORE_MAX * Math.max(0, 1 - Math.abs(x) / CONFIG.DROP_X));
+    tot += pts;
+    rounds.push({ round: r + 1, t: t, x: x, pts: pts });
+  }
+  return { seed: s | 0, rounds: rounds, total: tot };
+}
+
+/* Probe surface (binding shape). Read-only except the pure expert helper. */
+window.__trivet = {
+  version: 1,
+  config: function () {
+    return {
+      ROUNDS: CONFIG.ROUNDS, FREQ: CONFIG.FREQ, A0: CONFIG.A0,
+      GROW: CONFIG.GROW, AMAX: CONFIG.AMAX, WOB: CONFIG.WOB,
+      DROP_X: CONFIG.DROP_X, FIELD_HALF: CONFIG.FIELD_HALF,
+      MAX_HOLD: CONFIG.MAX_HOLD, SETTLE_MS: CONFIG.SETTLE_MS,
+      SCORE_MAX: CONFIG.SCORE_MAX, HOLD_MIN_PX: CONFIG.HOLD_MIN_PX
+    };
+  },
+  state: function () { return state; },
+  round: function () { return curRound(); },
+  total: function () { return total; },
+  pos: function () { return state === 'CARRY' ? curX() : null; },
+  phi: function () { return (!phis.length && (state === 'TITLE')) ? null : curPhi(); },
+  seed: function () { return seed; },
+  rounds: function () {
+    return completed.map(function (c) {
+      return { round: c.round, releaseT: c.releaseT, x: c.x, pts: c.pts, slipped: c.slipped, miss: c.miss, line: c.line };
+    });
+  },
+  xAt: function (t) {
+    var phi = curPhi();
+    if (phi === null) return 0;
+    return clampX(rawX(phi, t));
+  },
+  expert: function (s) { return expertPure(s); }
+};
+
+/* Boot renders TITLE. Nothing scored, nothing stored, nothing fetched. */
+render();
+</script>
+</body>
+</html>
