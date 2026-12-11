@@ -18,7 +18,7 @@
  */
 'use strict';
 
-var CACHE_VERSION = 48;
+var CACHE_VERSION = 49;
 var CACHE_NAME = 'flambeee-shell-v' + CACHE_VERSION;
 
 var PRECACHE_URLS = [
@@ -47,7 +47,8 @@ var PRECACHE_URLS = [
   './games/empty-hands.html',
   './games/lightfare.html',
   './games/trace.html',
-  './games/tint.html'
+  './games/tint.html',
+  './games/trivet.html'
 ];
 
 self.addEventListener('install', function (event) {
