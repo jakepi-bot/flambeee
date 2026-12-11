@@ -28,7 +28,7 @@ Per-game tap budgets, first screen to core verb (a tap is one
 touchscreen.tap call or one CDP touch event):
   2048 4, afterglow 4, cinder 5, echo-rounds 8, empty-hands 5,
   lightfare 5, minesweeper 5, saltline 3, simon 4, tint 12, trace 8,
-  typewreck 4, wordfire 6. Over budget FAILs even if the verb fires.
+  trivet 4, typewreck 4, wordfire 6. Over budget FAILs even if the verb fires.
 
 Cinder methodology note: the name is typed into the real #promptInput
 and Enter pressed (the phone soft-keyboard equivalent); this is text
@@ -39,8 +39,8 @@ forge uses the keyboard Enter key (genuine user input; TRACE ships no
 forge button) after the CDP touch draw.
 
 Exit discipline (Story 152): PASS 0 / FAIL 1 / RED 2 / SKIP 3.
-Full matrix is 13 games x 2 viewports = 26 touch probes plus 3 keyboard
-assertions plus 1 frozen-span check = 30 checks. Green is 30/30 PASS,
+Full matrix is 14 games x 2 viewports = 28 touch probes plus 3 keyboard
+assertions plus 1 frozen-span check = 32 checks. Green is 32/32 PASS,
 or TRACE UNPROVEN-with-reason with the rest PASS. Red-anchor mode runs
 the SALTLINE legs against the base and exits 2 when both viewports FAIL
 with the named finding. Filter flags print SKIPPED for every
@@ -111,6 +111,7 @@ TAP_BUDGET = {
     "simon": 4,
     "tint": 12,
     "trace": 8,
+    "trivet": 4,
     "typewreck": 4,
     "wordfire": 6,
 }
@@ -127,6 +128,7 @@ GAME_FILE = {
     "simon": "website/games/simon.html",
     "tint": "website/games/tint.html",
     "trace": "website/games/trace.html",
+    "trivet": "website/games/trivet.html",
     "typewreck": "website/games/typewreck.html",
     "wordfire": "website/games/wordfire.html",
 }
@@ -1084,6 +1086,44 @@ def leg_tint(page, cdp, vp, counter, ctx):
     return "PASS", detail
 
 
+def leg_trivet(page, cdp, vp, counter, ctx):
+    """Core verb hold-and-release: a real CDP touch press-hold-release on
+    #hold latches CARRY, and the release settles exactly one set-down
+    with zero overflow at both phone viewports."""
+    ok, note = check_touch_context(page)
+    if not ok:
+        return "FAIL", "touch context missing: " + note
+    try:
+        hx, hy = button_center(page, "#hold")
+    except RuntimeError as exc:
+        return "FAIL", "HOLD control missing: %s" % exc
+    cdp_event(cdp, counter, "touchStart", [{"x": hx, "y": hy, "id": 1}])
+    time.sleep(0.4)
+    pressed = page.evaluate("window.__trivet && window.__trivet.state()")
+    if pressed != "CARRY":
+        cdp_event(cdp, counter, "touchEnd", [])
+        return ("FAIL", "touch press never entered CARRY (state=%s); "
+                "taps_used=%d/4; %s" % (pressed, counter.n, note))
+    cdp_event(cdp, counter, "touchEnd", [])
+    time.sleep(0.4)
+    got = page.evaluate("({state: window.__trivet.state(), "
+                        "n: window.__trivet.rounds().length})")
+    ov = page.evaluate(JS_OVERFLOW)
+    ctx["rects"][("trivet", vp)] = {"viewport": list(vp),
+                                    "overflow": ov}
+    detail = ("press-hold-release at %dx%d: press entered CARRY, release "
+              "settled %s with %s set-down(s); taps_used=%d/4; %s"
+              % (vp[0], vp[1], got.get("state"), got.get("n"),
+                 counter.n, note))
+    if got.get("state") not in ("SETTLE", "DROPSETTLE"):
+        return "FAIL", detail + " NEVER-SETTLED"
+    if got.get("n") != 1:
+        return "FAIL", detail + " COUNT-%s" % got.get("n")
+    if ov["sw"] > ov["iw"]:
+        return "FAIL", detail + " OVERFLOW"
+    return "PASS", detail
+
+
 def leg_typewreck(page, cdp, vp, counter, ctx):
     ok, note = check_touch_context(page)
     if not ok:
@@ -1175,13 +1215,14 @@ LEG_FNS = {
     "simon": leg_simon,
     "tint": leg_tint,
     "trace": leg_trace,
+    "trivet": leg_trivet,
     "typewreck": leg_typewreck,
     "wordfire": leg_wordfire,
 }
 
 GAME_ORDER = ["2048", "afterglow", "cinder", "echo-rounds", "empty-hands",
               "lightfare", "minesweeper", "saltline", "simon", "tint",
-              "trace", "typewreck", "wordfire"]
+              "trace", "trivet", "typewreck", "wordfire"]
 
 
 # ---------------------------------------------------------------------------
@@ -1317,8 +1358,8 @@ def frozen_span_check(repo):
         if tc.get(name) != want:
             problems.append("%s target=%r want %r"
                             % (name, tc.get(name), want))
-    # Precaches: 25 entries in the base sw.js, 26 in the target (TINT
-    # appended). Read-only on both sides.
+    # Precaches: 25 entries in the base sw.js, 27 in the target (TINT
+    # then TRIVET appended). Read-only on both sides.
     def precount(ref):
         try:
             cp = subprocess.run(
@@ -1341,8 +1382,8 @@ def frozen_span_check(repo):
         pt = (len(re.findall(r"['\"][^'\"]+['\"]", m.group(1))) if m else None)
     except Exception:
         pt = None
-    if pb != 25 or pt != 26:
-        problems.append("PRECACHE count base=%s want 25 target=%s want 26"
+    if pb != 25 or pt != 27:
+        problems.append("PRECACHE count base=%s want 25 target=%s want 27"
                         % (pb, pt))
     ok = not problems
     detail = ("frozen span vs base %s: keydown handler %s; 10 constants %s; "
