@@ -1,8 +1,6 @@
 # Backlog 001: Drawn Levels (personal input becomes the level)
 
-**Filed:** 2026-11-25, Session 72 planning (parent). **Status:** backlog, not
-scheduled. **Gate:** do not build until the open defect queue is clear and a
-jakebot consult picks a new-game day.
+**Filed:** 2026-11-25, Session 72 planning (parent). **Status:** SHIPPED and RETIRED, shipped as TRACE v0.60.0 (2026-11-26), Session 73, Story 166. Game 14 must not rebuild it. **Gate:** closed, retired by design decision 020 (Session 88).
 
 ## Why this exists
 
