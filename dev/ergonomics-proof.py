@@ -4,7 +4,7 @@
 Proves in a real touch browser at both phone viewports that the five
 resized controls are truly 44x44, the two layout-bound classes sit at 44
 on the short axis inside measured ceilings, decorative cells classify
-rather than fail, all 13 pages are overflow-free, and one real tap (or
+rather than fail, all 14 pages are overflow-free, and one real tap (or
 typed input for Cinder) per resized control changes game state.
 
 Runs under:
@@ -109,6 +109,7 @@ TAP_BUDGET = {
     "simon": 0,
     "tint": 0,
     "trace": 0,
+    "trivet": 4,
     "typewreck": 4,
     "wordfire": 6,
 }
@@ -125,13 +126,14 @@ GAME_FILE = {
     "simon": "website/games/simon.html",
     "tint": "website/games/tint.html",
     "trace": "website/games/trace.html",
+    "trivet": "website/games/trivet.html",
     "typewreck": "website/games/typewreck.html",
     "wordfire": "website/games/wordfire.html",
 }
 
 GAME_ORDER = ["2048", "afterglow", "cinder", "echo-rounds", "empty-hands",
               "lightfare", "minesweeper", "saltline", "simon", "tint",
-              "trace", "typewreck", "wordfire"]
+              "trace", "trivet", "typewreck", "wordfire"]
 
 # ---------------------------------------------------------------------------
 # Chrome-set leg (Story 195, Session 81, Kai). Zero website bytes.
@@ -1085,6 +1087,56 @@ def leg_recorded(page, cdp, vp, counter, ctx, game):
 # sub-44 chrome control, so there is no declared chrome tap for it; the
 # gate is the 189.5 overflow rule at both phone viewports, zero taps.
 # ---------------------------------------------------------------------------
+def leg_trivet(page, cdp, vp, counter, ctx):
+    ok, note = check_touch_context(page)
+    if not ok:
+        return "FAIL", "touch context missing: " + note
+    r = rect_of(page, "#hold")
+    if not r or not r.get("visible"):
+        return "FAIL", ("trivet #hold missing at %dx%d (game page not "
+                        "served)" % (vp[0], vp[1]))
+    w, h = r["w"], r["h"]
+    if w < 44.0 or h < 44.0:
+        return "FAIL", ("TRIVET #hold rect %s below TRUE-44 floor 44x44 "
+                        "at %dx%d; taps_used=%d/4"
+                        % (fmt_rect(r), vp[0], vp[1], counter.n))
+    try:
+        hx, hy = button_center(page, "#hold")
+    except RuntimeError as exc:
+        return "FAIL", "HOLD control not tappable: %s" % exc
+    cdp_event(cdp, counter, "touchStart", [{"x": hx, "y": hy, "id": 1}])
+    time.sleep(0.4)
+    st = page.evaluate("window.__trivet && window.__trivet.state()")
+    if st != "CARRY":
+        cdp_event(cdp, counter, "touchEnd", [])
+        return "FAIL", ("touch press never entered CARRY (state=%s); "
+                        "taps_used=%d/4" % (st, counter.n))
+    cdp_event(cdp, counter, "touchEnd", [])
+    time.sleep(0.4)
+    got = page.evaluate("({state: window.__trivet.state(), "
+                        "n: window.__trivet.rounds().length})")
+    tripped, finding = overflow_gate(page, vp, counter)
+    ctx["rects"][("trivet", vp)] = {"viewport": list(vp), "hold": r,
+                                    "touch": note,
+                                    "overflow":
+                                    page.evaluate(JS_OVERFLOW)}
+    detail = ("PASS TRIVET #hold %s TRUE-44; CDP press-hold-release "
+              "settled %s with %s set-down(s); no overflow; "
+              "taps_used=%d/4; %s"
+              % (fmt_rect(r), got.get("state"), got.get("n"),
+                 counter.n, note))
+    if got.get("state") not in ("SETTLE", "DROPSETTLE"):
+        return "FAIL", ("tap settled %s with %s set-down(s); %s"
+                        % (got.get("state"), got.get("n"), detail))
+    if got.get("n") != 1:
+        return "FAIL", ("tap gave %s set-down(s), want 1; %s"
+                        % (got.get("n"), detail))
+    if tripped:
+        return "FAIL", finding + " || " + detail
+    print("PASS trivet #hold %s" % fmt_rect(r), flush=True)
+    return "PASS", detail
+
+
 def leg_tint(page, cdp, vp, counter, ctx):
     ok, note = check_touch_context(page)
     if not ok:
@@ -1120,6 +1172,7 @@ LEG_FNS = {
     "simon": lambda p, c, v, n, x: leg_recorded(p, c, v, n, x, "simon"),
     "tint": leg_tint,
     "trace": lambda p, c, v, n, x: leg_recorded(p, c, v, n, x, "trace"),
+    "trivet": leg_trivet,
     "typewreck": leg_typewreck,
     "wordfire": leg_wordfire,
 }
