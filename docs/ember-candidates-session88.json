@@ -1,0 +1,56 @@
+[
+  {
+    "url": "https://eshraqism.com/blog/spaceships-the-reverse-asteroids-game-going-viral",
+    "idea_title": "Spaceships: the reverse Asteroids inversion",
+    "snippet": "Trey Bastian's Spaceships inverts Atari's Asteroids: you hunt spaceships as the asteroid. 274 points on Hacker News and rising; one clever mechanic in a shareable URL.",
+    "why_hot": "274 Hacker News points and rising for a single-serving browser game; the whole hook is one inversion of a 1979 classic.",
+    "core_mechanic": "You play the asteroid: drift with momentum and hunt the spaceships that used to hunt you. One role swap, no tutorial.",
+    "audience": "Hacker News and developer-adjacent browser players, desktop first",
+    "monetization": "None, free browser game"
+  },
+  {
+    "url": "https://whatsnewx.com/t/calligraphy-simulator-3d",
+    "idea_title": "Calligraphy Simulator 3D: the mundane-premise tactile sim",
+    "snippet": "A Japanese solo developer's ultra-authentic calligraphy game passed 18.22 million views in a week and the playable browser version is live. One ordinary action, rendered with tactile fidelity.",
+    "why_hot": "18.22M views and 27.6K likes, the developer's third viral browser game in one week; the premise is a single sentence about an ordinary task.",
+    "core_mechanic": "One ordinary physical task (brush calligraphy) simulated with enough fidelity that the stroke itself is the game, with no score loop stated.",
+    "audience": "Short-form video viewers on phone and desktop, casual",
+    "monetization": "None stated"
+  },
+  {
+    "url": "https://best-games.io/blog/mid-core-browser-games-2026",
+    "idea_title": "The web mid-core shift: persistence as the retention mechanic",
+    "snippet": "Browser games with save files, skill trees and playtimes in hours are taking over: the $660M shift from hyper-casual. Persistent progression, strategic depth, session flexibility.",
+    "why_hot": "A $660M category shift: churn-and-burn hyper-casual ad revenue collapsed while mid-core browser games with saves and depth dominate the charts.",
+    "core_mechanic": "Persistent progression across sessions via local save, strategic meta choices, sessions flexible from 5 minutes to 5 hours.",
+    "audience": "Players who grew up on browser games and now want Steam-like depth without a download",
+    "monetization": "Rewarded ads, cosmetics, value-based monetization"
+  },
+  {
+    "url": "https://ottergames.org/blog/most-viral-browser-games-on-tiktok",
+    "idea_title": "Dead Zone: the inspection-decision loop",
+    "snippet": "At a quarantine checkpoint you inspect survivors with scanners and decide who gets admitted, isolated, or turned away. Quiet suspicion and high-stakes decisions instead of reflex.",
+    "why_hot": "A browser game built entirely on judgment under uncertainty: the mechanic is deciding who to admit, and the tension is a wrong call.",
+    "core_mechanic": "Inspect each visitor's cues, then choose admit, isolate, or turn away; outcomes are delayed and ambiguous.",
+    "audience": "Narrative and puzzle players, desktop",
+    "monetization": "None stated"
+  },
+  {
+    "url": "https://ilovewebgames.com/indie-games",
+    "idea_title": "Louvers: the slat-alignment reveal puzzle",
+    "snippet": "A calm logic puzzle: slide each slat left or right until every column lights up and a hidden picture appears.",
+    "why_hot": "Featured on a hand-curated indie browser games list; one calm mechanic, no timer, and a hidden picture as the reward.",
+    "core_mechanic": "Each slat moves left or right; align every column so the hidden image becomes visible.",
+    "audience": "Puzzle players, mobile and kids, calm-session players",
+    "monetization": "None stated"
+  },
+  {
+    "url": "https://foundplay.io/best-new-games/2026-12",
+    "idea_title": "Homerun Bound: the one-button RPG",
+    "snippet": "Help a sleepy baseball player reach home base in this one-button RPG. 91 plays and first place on Foundplay's December 2026 new-games list.",
+    "why_hot": "Ranked first by play clicks in Foundplay's December 2026 new-games list, with a one-button scheme carrying a whole RPG arc.",
+    "core_mechanic": "A single button drives movement and choices through an RPG journey; depth comes from timing and context, not input variety.",
+    "audience": "Phone-first casual players, 5 to 15 minute sessions",
+    "monetization": "None stated"
+  }
+]
