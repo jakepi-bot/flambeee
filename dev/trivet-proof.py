@@ -1,18 +1,29 @@
 #!/usr/bin/env python3
-"""TRIVET proof harness (Story 219, Session 88, Kai).
+"""TRIVET proof harness (Story 222, Session 89, Kai).
 
 Proves the TRIVET hold-and-release loop live in a real Chromium: a static
-leg over the shipped tree (12 CONFIG constants, scoring formula, zero
-storage/network tokens, cache 49 / precache 27, hub card after TINT, hero
-fourteen), a deterministic mirror leg (?seed=7 total 487, ?seed=42 total
-492, per-round t/x/pts against the in-page expert), a skill-gradient leg
-(expert mean >= 420, novice mean <= 320, separation >= 80 over seeds
-1..200), browser core-verb legs (1280x800 keyboard Space, 375x667 and
-320x568 real CDP touch), input-count legs (one press one set-down,
-double-fire one result, five-press END), forced slip at 8.0 s, miss path
-at 0 pts, blocked-storage zero writes, Space parity, overflow 0 px at
-both phone viewports, HOLD short axis >= 44 px at both phone viewports,
-and a red anchor against the pre-change fe4c6f4 tree.
+leg over the shipped tree (13 CONFIG constants with the new ARM_MS guard
+row, scoring formula, zero storage/network tokens, cache 50 / precache 27,
+hub card after TINT, hero fourteen), a deterministic mirror leg (?seed=7
+total 487, ?seed=42 total 492 with all five round pts printed, per-round
+t/x/pts against the in-page expert), a skill-gradient leg (expert mean >=
+420, novice mean <= 320, separation >= 80 over seeds 1..200), run-entry
+guard legs live against the real handlers (Again tap from END arms READY
+1/0/0 then a 0.9 s hold scores, Start tap from TITLE identical,
+held-past-ARM_MS plays live from the press, 200 ms must-play hold settles,
+Enter tap arms, double tap inside ARM_MS records nothing and a third press
+at or after ARM_MS latches, persistence at +200 ms / +2000 ms / next CARRY
+with replacement, slip persistence to END, pointercancel mid-hold exactly
+one set-down plus the tap-and-cancel path, second finger unchanged in both
+release orders plus the guard-window path, tab hidden with document.hidden
+proven first, Space auto-repeat exactly 5 set-downs), browser core-verb legs
+(1280x800 keyboard Space, 375x667 and 320x568 real CDP touch),
+input-count legs rewritten to the amended contract (tap arms, hold plays),
+forced slip at 8.0 s, miss path at 0 pts, blocked-storage zero writes,
+Space parity, overflow 0 px at both phone viewports in every state, zero
+storage keys, zero post-load network, Start/Again/HOLD short axes >= 44 px
+at both phone viewports, and a red anchor against the pre-change fe4c6f4
+tree.
 
 Runs under:
     env -u PYTHONPATH /home/jake/.hermes/flambeee/.venv/bin/python \\
@@ -75,6 +86,7 @@ CONFIG_EXPECTED = {
     "ROUNDS": 5, "FREQ": 0.5, "A0": 90, "GROW": 12, "AMAX": 150,
     "WOB": 6, "DROP_X": 130, "FIELD_HALF": 160, "MAX_HOLD": 8.0,
     "SETTLE_MS": 600, "SCORE_MAX": 100, "HOLD_MIN_PX": 44,
+    "ARM_MS": 150,
 }
 
 FORMULA_SNIPPET = ("Math.round(CONFIG.SCORE_MAX * Math.max(0, "
@@ -267,6 +279,11 @@ def static_leg(webdir):
                 pat = r"%s:\s*%s\b" % (name, want)
             if not re.search(pat, text):
                 fail("CONFIG %s != %r" % (name, want))
+        arm = re.search(r"ARM_MS:\s*(\d+)", text)
+        if not arm:
+            fail("CONFIG ARM_MS row missing")
+        elif not 80 <= int(arm.group(1)) <= 250:
+            fail("CONFIG ARM_MS %s outside 80..250" % arm.group(1))
         if FORMULA_SNIPPET not in text:
             fail("scoring formula absent or drifted")
         low = text.lower()
@@ -283,8 +300,8 @@ def static_leg(webdir):
         sw = ""
     if sw:
         m = re.search(r"CACHE_VERSION\s*=\s*(\d+)", sw)
-        if not m or int(m.group(1)) != 49:
-            fail("CACHE_VERSION != 49")
+        if not m or int(m.group(1)) != 50:
+            fail("CACHE_VERSION != 50")
         if len(re.findall(r"CACHE_VERSION\s*=", sw)) != 1:
             fail("CACHE_VERSION not on exactly one line")
         pm = re.search(r"PRECACHE_URLS\s*=\s*\[(.*?)\]", sw, re.S)
@@ -321,8 +338,8 @@ def static_leg(webdir):
             fail("hub card not after TINT")
     if fails:
         return fails
-    say("PASS static: 12 CONFIG constants, formula, zero banned tokens, "
-        "cache 49 / precache 27, card after TINT, hero fourteen")
+    say("PASS static: 13 CONFIG constants, formula, zero banned tokens, "
+        "cache 50 / precache 27, card after TINT, hero fourteen")
     return fails
 
 
@@ -423,6 +440,127 @@ def cdp_release(cdp):
     cdp.send("Input.dispatchTouchEvent",
              {"type": "touchEnd", "touchPoints": []})
     time.sleep(0.05)
+
+
+def cdp_tap(cdp, x, y, hold_s=0.03):
+    cdp.send("Input.dispatchTouchEvent",
+             {"type": "touchStart",
+              "touchPoints": [{"x": x, "y": y, "id": 1}]})
+    time.sleep(hold_s)
+    cdp.send("Input.dispatchTouchEvent",
+             {"type": "touchEnd", "touchPoints": []})
+    time.sleep(0.05)
+
+
+def el_center(page, selector):
+    el = page.query_selector(selector)
+    if not el:
+        raise RuntimeError("selector %s not found" % selector)
+    try:
+        el.scroll_into_view_if_needed(timeout=3000)
+        time.sleep(0.15)
+    except Exception:
+        pass
+    box = el.bounding_box()
+    if not box or box["width"] <= 0 or box["height"] <= 0:
+        raise RuntimeError("selector %s has no usable box" % selector)
+    return box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+
+
+def rect_of(page, selector):
+    r = page.evaluate("(function (s) { var el = document.querySelector(s);"
+                      " if (!el) return null; var b = "
+                      "el.getBoundingClientRect(); return { w: b.width,"
+                      " h: b.height }; })(%r)" % selector)
+    if not r:
+        raise RuntimeError("selector %s not found" % selector)
+    r["short"] = min(r["w"], r["h"])
+    return r
+
+
+def install_pid_log(page):
+    page.evaluate("window.__pidlog=[];['pointerdown','pointerup',"
+                  "'pointercancel'].forEach(function(t){"
+                  "document.addEventListener(t,function(e){"
+                  "window.__pidlog.push(t+':'+e.pointerId);},true);});")
+
+
+def last_pointerdown_id(page):
+    log = page.evaluate("window.__pidlog || []")
+    downs = [e for e in log if e.startswith("pointerdown:")]
+    if not downs:
+        raise RuntimeError("no pointerdown logged")
+    return int(downs[-1].split(":")[1])
+
+
+def fire_pointercancel(page, pid):
+    page.evaluate("document.dispatchEvent(new PointerEvent("
+                  "'pointercancel',{pointerId:%d,bubbles:true,"
+                  "cancelable:true}))" % pid)
+
+
+def synth_repeat_space(page, n=3):
+    for _ in range(n):
+        page.evaluate("document.dispatchEvent(new KeyboardEvent("
+                      "'keydown',{key:' ',code:'Space',repeat:true,"
+                      "bubbles:true,cancelable:true}))")
+        time.sleep(0.03)
+
+
+def quick_run_to_end_kbd(page, hold_s=0.25):
+    for i in range(5):
+        if i > 0 and not wait_state(page, "READY", 5.0):
+            raise RuntimeError("setup round %d never armed" % (i + 1))
+        page.keyboard.down("Space")
+        if not wait_state(page, "CARRY", 5.0):
+            raise RuntimeError("setup press %d never latched" % (i + 1))
+        time.sleep(hold_s)
+        page.keyboard.up("Space")
+        if not wait_state(page, ("SETTLE", "DROPSETTLE"), 5.0):
+            raise RuntimeError("setup release %d never settled" % (i + 1))
+    if not wait_state(page, "END", 8.0):
+        raise RuntimeError("setup run never reached END")
+
+
+def quick_run_to_end_touch(page, cdp, hold_s=0.25):
+    for i in range(5):
+        if i > 0 and not wait_state(page, "READY", 5.0):
+            raise RuntimeError("setup round %d never armed" % (i + 1))
+        hx, hy = el_center(page, "#hold")
+        cdp_press(cdp, hx, hy)
+        if not wait_state(page, "CARRY", 5.0):
+            raise RuntimeError("setup press %d never latched" % (i + 1))
+        time.sleep(hold_s)
+        cdp_release(cdp)
+        if not wait_state(page, ("SETTLE", "DROPSETTLE"), 5.0):
+            raise RuntimeError("setup release %d never settled" % (i + 1))
+    if not wait_state(page, "END", 8.0):
+        raise RuntimeError("setup run never reached END")
+
+
+def assert_ready_fresh(page, label):
+    st = page.evaluate(JS_TRIVET)
+    probs = []
+    if st["state"] != "READY":
+        probs.append("state %s != READY" % st["state"])
+    if st["round"] != 1:
+        probs.append("round %s != 1" % st["round"])
+    if st["total"] != 0:
+        probs.append("total %s != 0" % st["total"])
+    if len(st["rounds"]) != 0:
+        probs.append("set-downs %d != 0" % len(st["rounds"]))
+    rl = page.text_content("#round-line") or ""
+    if rl.strip() != "Tray 1 of 5. Total 0.":
+        probs.append("round-line %r" % rl)
+    res = page.text_content("#result-line") or ""
+    if res.strip() != "":
+        probs.append("result-line not empty %r" % res)
+    slip = page.text_content("#slipline") or ""
+    if slip.strip() != "":
+        probs.append("slipline not empty %r" % slip)
+    if probs:
+        raise RuntimeError(label + ": " + "; ".join(probs))
+    return st
 
 
 def overflow_px(page):
@@ -646,7 +784,1046 @@ def run_browser(browser, base_url, deadline, overflow_seen):
     if over():
         return False
 
-    # --- input counts: one press, double-fire, five-press END (1280 kbd)
+    # --- mirror vs in-page expert (seed 7 and 42, all five values) ---
+    try:
+        bctx = fresh_ctx(VIEWPORT_DESKTOP, False)
+        page = bctx.new_page()
+        page.goto(base_url + "/games/trivet.html?seed=7",
+                  wait_until="load", timeout=20000)
+        time.sleep(0.4)
+        arm = page.evaluate("(window.__trivet && "
+                            "window.__trivet.config().ARM_MS) || null")
+        if arm != 150:
+            raise RuntimeError("probe config().ARM_MS=%r want 150"
+                               % (arm,))
+        probs = []
+        for seed in (7, 42):
+            got = page.evaluate("window.__trivet.expert(%d)" % seed)
+            vec = VECTORS[seed]
+            if got["total"] != vec["total"]:
+                probs.append("seed %d in-page total %s != %d"
+                             % (seed, got["total"], vec["total"]))
+            if len(got["rounds"]) != 5:
+                probs.append("seed %d in-page rounds %d != 5"
+                             % (seed, len(got["rounds"])))
+            else:
+                for i, r in enumerate(got["rounds"]):
+                    if abs(r["t"] - vec["t"][i]) >= 0.0005:
+                        probs.append("seed %d round %d t %s != %s"
+                                     % (seed, i + 1, r["t"],
+                                        vec["t"][i]))
+                    if abs(r["x"] - vec["x"][i]) >= 0.005:
+                        probs.append("seed %d round %d x %s != %s"
+                                     % (seed, i + 1, r["x"],
+                                        vec["x"][i]))
+                    if r["pts"] != vec["pts"][i]:
+                        probs.append("seed %d round %d pts %s != %s"
+                                     % (seed, i + 1, r["pts"],
+                                        vec["pts"][i]))
+        if probs:
+            raise RuntimeError("; ".join(probs))
+        got42 = page.evaluate("window.__trivet.expert(42)")
+        detail = ("in-page expert matches mirror exactly; seed 42 pts "
+                  "%s total %d; probe ARM_MS 150"
+                  % (",".join(str(r["pts"])
+                              for r in got42["rounds"]),
+                     got42["total"]))
+        record("mirror-inpage", "PASS", detail)
+        say("CHECK mirror-inpage: PASS %s" % detail)
+    except Exception as exc:
+        record("mirror-inpage", "FAIL", "%s: %s"
+               % (type(exc).__name__, exc))
+        say("CHECK mirror-inpage: FAIL %s" % exc)
+        ok_all = False
+    finally:
+        try:
+            bctx.close()
+        except Exception:
+            pass
+    if over():
+        return False
+
+    # --- run-entry tap from END: Again tap arms, later hold scores ---
+    try:
+        bctx = fresh_ctx(VIEWPORT_A, True)
+        page = bctx.new_page()
+        cdp = page.context.new_cdp_session(page)
+        ok, note = check_touch_context(page)
+        if not ok:
+            raise RuntimeError("touch context missing: " + note)
+        page.goto(base_url + "/games/trivet.html?seed=7",
+                  wait_until="load", timeout=20000)
+        time.sleep(0.4)
+        quick_run_to_end_touch(page, cdp, 0.25)
+        snap_overflow(page, overflow_seen, "END-375-note")
+        ax, ay = el_center(page, "#again")
+        cdp_tap(cdp, ax, ay)
+        if not wait_state(page, "READY", 5.0):
+            raise RuntimeError("Again tap never armed READY")
+        assert_ready_fresh(page, "Again tap")
+        hx, hy = el_center(page, "#hold")
+        t0 = time.time()
+        cdp_press(cdp, hx, hy)
+        if not wait_state(page, "CARRY", 5.0):
+            raise RuntimeError("post-tap hold never latched")
+        time.sleep(max(0.0, 0.9 - (time.time() - t0)))
+        cdp_release(cdp)
+        if not wait_state(page, ("SETTLE", "DROPSETTLE"), 5.0):
+            raise RuntimeError("post-tap hold never settled")
+        st = page.evaluate(JS_TRIVET)
+        probs = []
+        if len(st["rounds"]) != 1:
+            probs.append("set-downs %d != 1" % len(st["rounds"]))
+        else:
+            rt = st["rounds"][0]["releaseT"]
+            if not 0.7 <= rt <= 1.1:
+                probs.append("releaseT %.3f not near 0.9" % rt)
+            if st["rounds"][0]["pts"] <= 0:
+                probs.append("pts %d not > 0"
+                             % st["rounds"][0]["pts"])
+        if probs:
+            raise RuntimeError("; ".join(probs))
+        detail = ("Again tap armed READY round 1 total 0 zero "
+                  "set-downs; later 0.9 s hold settled one round "
+                  "(releaseT %.3f, %d pts); %s"
+                  % (st["rounds"][0]["releaseT"],
+                     st["rounds"][0]["pts"], note))
+        record("entry-tap-end", "PASS", detail)
+        say("CHECK entry-tap-end: PASS %s" % detail)
+    except Exception as exc:
+        record("entry-tap-end", "FAIL", "%s: %s"
+               % (type(exc).__name__, exc))
+        say("CHECK entry-tap-end: FAIL %s" % exc)
+        ok_all = False
+    finally:
+        try:
+            bctx.close()
+        except Exception:
+            pass
+    if over():
+        return False
+
+    # --- run-entry tap from TITLE: Start tap arms, later hold scores ---
+    try:
+        bctx = fresh_ctx(VIEWPORT_A, True)
+        page = bctx.new_page()
+        cdp = page.context.new_cdp_session(page)
+        ok, note = check_touch_context(page)
+        if not ok:
+            raise RuntimeError("touch context missing: " + note)
+        page.goto(base_url + "/games/trivet.html?seed=42",
+                  wait_until="load", timeout=20000)
+        time.sleep(0.4)
+        if page.evaluate(JS_TRIVET)["state"] != "TITLE":
+            raise RuntimeError("did not land on TITLE")
+        sx, sy = el_center(page, "#startBtn")
+        cdp_tap(cdp, sx, sy)
+        if not wait_state(page, "READY", 5.0):
+            raise RuntimeError("Start tap never armed READY")
+        assert_ready_fresh(page, "Start tap")
+        hx, hy = el_center(page, "#hold")
+        t0 = time.time()
+        cdp_press(cdp, hx, hy)
+        if not wait_state(page, "CARRY", 5.0):
+            raise RuntimeError("post-tap hold never latched")
+        time.sleep(max(0.0, 0.9 - (time.time() - t0)))
+        cdp_release(cdp)
+        if not wait_state(page, ("SETTLE", "DROPSETTLE"), 5.0):
+            raise RuntimeError("post-tap hold never settled")
+        st = page.evaluate(JS_TRIVET)
+        if len(st["rounds"]) != 1:
+            raise RuntimeError("post-tap hold gave %d set-downs, want 1"
+                               % len(st["rounds"]))
+        if st["rounds"][0]["pts"] <= 0:
+            raise RuntimeError("post-tap hold pts %d not > 0"
+                               % st["rounds"][0]["pts"])
+        detail = ("Start tap armed READY round 1 total 0 zero "
+                  "set-downs; later hold settled one round "
+                  "(releaseT %.3f, %d pts); %s"
+                  % (st["rounds"][0]["releaseT"],
+                     st["rounds"][0]["pts"], note))
+        record("entry-tap-title", "PASS", detail)
+        say("CHECK entry-tap-title: PASS %s" % detail)
+    except Exception as exc:
+        record("entry-tap-title", "FAIL", "%s: %s"
+               % (type(exc).__name__, exc))
+        say("CHECK entry-tap-title: FAIL %s" % exc)
+        ok_all = False
+    finally:
+        try:
+            bctx.close()
+        except Exception:
+            pass
+    if over():
+        return False
+
+    # --- held past ARM_MS from END: CARRY goes live from the press ---
+    try:
+        bctx = fresh_ctx(VIEWPORT_A, True)
+        page = bctx.new_page()
+        cdp = page.context.new_cdp_session(page)
+        ok, note = check_touch_context(page)
+        if not ok:
+            raise RuntimeError("touch context missing: " + note)
+        page.goto(base_url + "/games/trivet.html?seed=7",
+                  wait_until="load", timeout=20000)
+        time.sleep(0.4)
+        quick_run_to_end_touch(page, cdp, 0.25)
+        hx, hy = el_center(page, "#hold")
+        t0 = time.time()
+        cdp_press(cdp, hx, hy)
+        seen = None
+        while time.time() - t0 < 5.0:
+            try:
+                if page.evaluate(JS_TRIVET)["state"] == "CARRY":
+                    seen = time.time() - t0
+                    break
+            except Exception:
+                pass
+            time.sleep(0.02)
+        if seen is None:
+            raise RuntimeError("held press never entered CARRY")
+        if not 0.10 <= seen <= 0.6:
+            raise RuntimeError("CARRY arrived %.3f s after press, want "
+                               "about ARM_MS 0.150 s (0.10..0.60)"
+                               % seen)
+        time.sleep(max(0.0, 0.9 - (time.time() - t0)))
+        cdp_release(cdp)
+        if not wait_state(page, ("SETTLE", "DROPSETTLE"), 5.0):
+            raise RuntimeError("held press never settled")
+        st = page.evaluate(JS_TRIVET)
+        probs = []
+        if len(st["rounds"]) != 1:
+            probs.append("set-downs %d != 1" % len(st["rounds"]))
+        else:
+            rt = st["rounds"][0]["releaseT"]
+            if not 0.7 <= rt <= 1.1:
+                probs.append("releaseT %.3f not real elapsed ~0.9"
+                             % rt)
+        if probs:
+            raise RuntimeError("; ".join(probs))
+        detail = ("held press entered CARRY %.3f s after press (guard "
+                  "delay, not instant); release settled with real "
+                  "elapsed t %.3f s; %s" % (seen, rt, note))
+        record("held-past-guard", "PASS", detail)
+        say("CHECK held-past-guard: PASS %s" % detail)
+    except Exception as exc:
+        record("held-past-guard", "FAIL", "%s: %s"
+               % (type(exc).__name__, exc))
+        say("CHECK held-past-guard: FAIL %s" % exc)
+        ok_all = False
+    finally:
+        try:
+            bctx.close()
+        except Exception:
+            pass
+    if over():
+        return False
+
+    # --- 200 ms must-play hold: the guard must not swallow it ---
+    try:
+        bctx = fresh_ctx(VIEWPORT_A, True)
+        page = bctx.new_page()
+        cdp = page.context.new_cdp_session(page)
+        ok, note = check_touch_context(page)
+        if not ok:
+            raise RuntimeError("touch context missing: " + note)
+        page.goto(base_url + "/games/trivet.html?seed=7",
+                  wait_until="load", timeout=20000)
+        time.sleep(0.4)
+        quick_run_to_end_touch(page, cdp, 0.25)
+        hx, hy = el_center(page, "#hold")
+        t_down = time.time()
+        cdp.send("Input.dispatchTouchEvent",
+                 {"type": "touchStart",
+                  "touchPoints": [{"x": hx, "y": hy, "id": 1}]})
+        time.sleep(0.20)
+        cdp.send("Input.dispatchTouchEvent",
+                 {"type": "touchEnd", "touchPoints": []})
+        wall_hold = time.time() - t_down
+        time.sleep(0.05)
+        if not wait_state(page, ("SETTLE", "DROPSETTLE"), 5.0):
+            raise RuntimeError("200 ms hold never settled "
+                               "(guard swallowed it?)")
+        st = page.evaluate(JS_TRIVET)
+        probs = []
+        if len(st["rounds"]) != 1:
+            probs.append("set-downs %d != 1" % len(st["rounds"]))
+        else:
+            rt = st["rounds"][0]["releaseT"]
+            if not 0.17 <= rt <= 0.30:
+                probs.append("releaseT %.3f outside 200 ms band "
+                             "0.17..0.30" % rt)
+        if probs:
+            raise RuntimeError("; ".join(probs))
+        detail = ("true 200 ms hold (touchStart-to-touchEnd dispatch "
+                  "wall %.3f s) settled round 1 with real timing "
+                  "(releaseT %.3f); band 0.17..0.30 allows CDP dispatch "
+                  "latency above the 0.20 command gap and event-loop "
+                  "slop while the 0.17 floor stays clear of the 0.15 "
+                  "guard and 0.30 caps at +50%%; guard did not swallow "
+                  "it; %s" % (wall_hold, rt, note))
+        record("must200", "PASS", detail)
+        say("CHECK must200: PASS %s" % detail)
+    except Exception as exc:
+        record("must200", "FAIL", "%s: %s"
+               % (type(exc).__name__, exc))
+        say("CHECK must200: FAIL %s" % exc)
+        ok_all = False
+    finally:
+        try:
+            bctx.close()
+        except Exception:
+            pass
+    if over():
+        return False
+
+    # --- Enter tap at END: arms like Again, later hold scores ---
+    try:
+        bctx = fresh_ctx(VIEWPORT_DESKTOP, False)
+        page = bctx.new_page()
+        page.goto(base_url + "/games/trivet.html?seed=7",
+                  wait_until="load", timeout=20000)
+        time.sleep(0.4)
+        quick_run_to_end_kbd(page, 0.25)
+        page.keyboard.down("Enter")
+        time.sleep(0.05)
+        page.keyboard.up("Enter")
+        if not wait_state(page, "READY", 5.0):
+            raise RuntimeError("Enter tap never armed READY")
+        t_tap = time.time()
+        assert_ready_fresh(page, "Enter tap")
+        # Section-12 window: the follow-up hold must start at/after ARM_MS.
+        time.sleep(max(0.0, 0.35 - (time.time() - t_tap)))
+        page.keyboard.down("Space")
+        if not wait_state(page, "CARRY", 5.0):
+            raise RuntimeError("post-Enter hold never latched")
+        time.sleep(0.9)
+        page.keyboard.up("Space")
+        if not wait_state(page, ("SETTLE", "DROPSETTLE"), 5.0):
+            raise RuntimeError("post-Enter hold never settled")
+        st = page.evaluate(JS_TRIVET)
+        if len(st["rounds"]) != 1:
+            raise RuntimeError("post-Enter hold gave %d set-downs, "
+                               "want 1" % len(st["rounds"]))
+        detail = ("Enter tap armed READY round 1 total 0 zero "
+                  "set-downs; later hold settled one round "
+                  "(releaseT %.3f)" % st["rounds"][0]["releaseT"])
+        record("enter-tap", "PASS", detail)
+        say("CHECK enter-tap: PASS %s" % detail)
+    except Exception as exc:
+        record("enter-tap", "FAIL", "%s: %s"
+               % (type(exc).__name__, exc))
+        say("CHECK enter-tap: FAIL %s" % exc)
+        ok_all = False
+    finally:
+        try:
+            bctx.close()
+        except Exception:
+            pass
+    if over():
+        return False
+
+    # --- double tap on Again: window ignores, third press latches ---
+    try:
+        bctx = fresh_ctx(VIEWPORT_A, True)
+        page = bctx.new_page()
+        cdp = page.context.new_cdp_session(page)
+        ok, note = check_touch_context(page)
+        if not ok:
+            raise RuntimeError("touch context missing: " + note)
+        page.goto(base_url + "/games/trivet.html?seed=7",
+                  wait_until="load", timeout=20000)
+        time.sleep(0.4)
+        quick_run_to_end_touch(page, cdp, 0.25)
+        ax, ay = el_center(page, "#again")
+        t0 = time.time()
+        cdp_tap(cdp, ax, ay, hold_s=0.02)
+        time.sleep(0.03)
+        cdp_tap(cdp, ax, ay, hold_s=0.02)
+        st = page.evaluate(JS_TRIVET)
+        probs = []
+        if st["state"] != "READY":
+            probs.append("state %s != READY" % st["state"])
+        if st["total"] != 0:
+            probs.append("total %s != 0" % st["total"])
+        if len(st["rounds"]) != 0:
+            probs.append("set-downs %d != 0 after double tap"
+                         % len(st["rounds"]))
+        if probs:
+            raise RuntimeError("; ".join(probs))
+        wait_s = max(0.0, 0.30 - (time.time() - t0))
+        time.sleep(wait_s)
+        hx, hy = el_center(page, "#hold")
+        t1 = time.time()
+        cdp_press(cdp, hx, hy)
+        if not wait_state(page, "CARRY", 5.0):
+            raise RuntimeError("third press never latched")
+        time.sleep(max(0.0, 0.9 - (time.time() - t1)))
+        cdp_release(cdp)
+        if not wait_state(page, ("SETTLE", "DROPSETTLE"), 5.0):
+            raise RuntimeError("third press never settled")
+        st = page.evaluate(JS_TRIVET)
+        if len(st["rounds"]) != 1:
+            raise RuntimeError("third press gave %d set-downs, want 1"
+                               % len(st["rounds"]))
+        rt = st["rounds"][0]["releaseT"]
+        if not 0.7 <= rt <= 1.1:
+            raise RuntimeError("third press releaseT %.3f not ~0.9"
+                               % rt)
+        detail = ("two taps inside ARM_MS: READY round 1 total 0 zero "
+                  "set-downs, no latch; third press at %.2f s latched "
+                  "and settled one round (releaseT %.3f); %s"
+                  % (t1 - t0, rt, note))
+        record("double-tap", "PASS", detail)
+        say("CHECK double-tap: PASS %s" % detail)
+    except Exception as exc:
+        record("double-tap", "FAIL", "%s: %s"
+               % (type(exc).__name__, exc))
+        say("CHECK double-tap: FAIL %s" % exc)
+        ok_all = False
+    finally:
+        try:
+            bctx.close()
+        except Exception:
+            pass
+    if over():
+        return False
+
+    # --- result-line persistence: +200 ms, +2000 ms, CARRY, replace ---
+    try:
+        bctx = fresh_ctx(VIEWPORT_A, True)
+        page = bctx.new_page()
+        cdp = page.context.new_cdp_session(page)
+        ok, note = check_touch_context(page)
+        if not ok:
+            raise RuntimeError("touch context missing: " + note)
+        page.goto(base_url + "/games/trivet.html?seed=7",
+                  wait_until="load", timeout=20000)
+        time.sleep(0.4)
+        hx, hy = el_center(page, "#hold")
+        t0 = time.time()
+        cdp_press(cdp, hx, hy)
+        if not wait_state(page, "CARRY", 5.0):
+            raise RuntimeError("round 1 never latched")
+        time.sleep(max(0.0, 0.5 - (time.time() - t0)))
+        cdp_release(cdp)
+        if not wait_state(page, ("SETTLE", "DROPSETTLE"), 5.0):
+            raise RuntimeError("round 1 never settled")
+        t_set = time.time()
+        st = page.evaluate(JS_TRIVET)
+        if len(st["rounds"]) != 1:
+            raise RuntimeError("round 1 gave %d set-downs"
+                               % len(st["rounds"]))
+        line1 = st["rounds"][0]["line"]
+        if not RESULT_LINE_RE.match(line1) and line1 != MISS_LINE:
+            raise RuntimeError("round 1 line not exact copy: %r"
+                               % line1)
+        time.sleep(max(0.0, 0.20 - (time.time() - t_set)))
+        r200 = page.text_content("#result-line") or ""
+        if r200.strip() != line1:
+            raise RuntimeError("+200 ms line %r != %r" % (r200, line1))
+        time.sleep(max(0.0, 2.0 - (time.time() - t_set)))
+        if not wait_state(page, "READY", 5.0):
+            raise RuntimeError("round 2 never armed")
+        r2000 = page.text_content("#result-line") or ""
+        if r2000.strip() != line1:
+            raise RuntimeError("+2000 ms line %r != %r"
+                               % (r2000, line1))
+        hx, hy = el_center(page, "#hold")
+        cdp_press(cdp, hx, hy)
+        if not wait_state(page, "CARRY", 5.0):
+            raise RuntimeError("round 2 never latched")
+        time.sleep(0.3)
+        rcarry = page.text_content("#result-line") or ""
+        if rcarry.strip() != line1:
+            raise RuntimeError("CARRY line %r != %r" % (rcarry, line1))
+        time.sleep(0.3)
+        cdp_release(cdp)
+        if not wait_state(page, ("SETTLE", "DROPSETTLE"), 5.0):
+            raise RuntimeError("round 2 never settled")
+        st = page.evaluate(JS_TRIVET)
+        if len(st["rounds"]) != 2:
+            raise RuntimeError("round 2 gave %d set-downs total"
+                               % len(st["rounds"]))
+        line2 = st["rounds"][1]["line"]
+        rnew = page.text_content("#result-line") or ""
+        if rnew.strip() != line2:
+            raise RuntimeError("replacement line %r != %r"
+                               % (rnew, line2))
+        detail = ("round line readable at +200 ms (inside lock), "
+                  "+2000 ms (past lock), and during next CARRY; "
+                  "replaced by next set-down; exact copy %r" % line1)
+        record("persist", "PASS", detail)
+        say("CHECK persist: PASS %s" % detail)
+    except Exception as exc:
+        record("persist", "FAIL", "%s: %s"
+               % (type(exc).__name__, exc))
+        say("CHECK persist: FAIL %s" % exc)
+        ok_all = False
+    finally:
+        try:
+            bctx.close()
+        except Exception:
+            pass
+    if over():
+        return False
+
+    # --- slip persistence: past the lock, through the run to END ---
+    try:
+        bctx = fresh_ctx(VIEWPORT_A, True)
+        page = bctx.new_page()
+        cdp = page.context.new_cdp_session(page)
+        ok, note = check_touch_context(page)
+        if not ok:
+            raise RuntimeError("touch context missing: " + note)
+        page.goto(base_url + "/games/trivet.html?seed=7",
+                  wait_until="load", timeout=20000)
+        time.sleep(0.4)
+        hx, hy = el_center(page, "#hold")
+        cdp_press(cdp, hx, hy)
+        if not wait_state(page, "CARRY", 5.0):
+            raise RuntimeError("slip press never entered CARRY")
+        if not wait_state(page, ("SETTLE", "DROPSETTLE"), 14.0):
+            raise RuntimeError("forced slip never fired")
+        st = page.evaluate(JS_TRIVET)
+        if len(st["rounds"]) != 1 or not st["rounds"][0]["slipped"]:
+            raise RuntimeError("slip did not record exactly one "
+                               "slipped set-down")
+        cdp_release(cdp)
+        time.sleep(0.3)
+        if not wait_state(page, "READY", 5.0):
+            raise RuntimeError("post-slip READY never armed")
+        time.sleep(0.8)
+        slip = page.text_content("#slipline") or ""
+        if slip.strip() != SLIP_LINE:
+            raise RuntimeError("slip line past lock %r" % slip)
+        probs = []
+        for i in range(2, 6):
+            hx, hy = el_center(page, "#hold")
+            cdp_press(cdp, hx, hy)
+            if not wait_state(page, "CARRY", 5.0):
+                probs.append("round %d never latched" % i)
+                break
+            if i == 3:
+                mid = page.text_content("#slipline") or ""
+                if mid.strip() != SLIP_LINE:
+                    probs.append("slip line missing during CARRY")
+            time.sleep(0.3)
+            cdp_release(cdp)
+            if not wait_state(page, ("SETTLE", "DROPSETTLE"), 5.0):
+                probs.append("round %d never settled" % i)
+                break
+            if not wait_state(page, "READY" if i < 5 else "END",
+                              8.0):
+                probs.append("round %d never advanced" % i)
+                break
+            cur = page.text_content("#slipline") or ""
+            if cur.strip() != SLIP_LINE:
+                probs.append("slip line lost after round %d" % i)
+                break
+        if probs:
+            raise RuntimeError("; ".join(probs))
+        items = page.eval_on_selector_all(
+            "#history li", "els => els.map(function(e){return "
+            "e.textContent;})")
+        if len(items) != 5:
+            raise RuntimeError("END history %d lines != 5" % len(items))
+        for li in items:
+            if not RESULT_LINE_RE.match(li.strip()) \
+                    and li.strip() != MISS_LINE:
+                raise RuntimeError("history line not exact copy: %r"
+                                   % li)
+        verdict = page.text_content("#verdict") or ""
+        st = page.evaluate(JS_TRIVET)
+        if not VERDICT_RE.match(verdict.strip()):
+            raise RuntimeError("verdict %r" % verdict)
+        if verdict.strip() != "You set 5 trays for %d of 500." \
+                % st["total"]:
+            raise RuntimeError("verdict total mismatch %r" % verdict)
+        fin = page.text_content("#slipline") or ""
+        if fin.strip() != SLIP_LINE:
+            raise RuntimeError("slip line lost at END")
+        detail = ("slip line exact and visible past the lock, every "
+                  "later READY/CARRY/SETTLE, and at END; history 5 "
+                  "lines plus verdict %r" % verdict.strip())
+        record("slip-persist", "PASS", detail)
+        say("CHECK slip-persist: PASS %s" % detail)
+    except Exception as exc:
+        record("slip-persist", "FAIL", "%s: %s"
+               % (type(exc).__name__, exc))
+        say("CHECK slip-persist: FAIL %s" % exc)
+        ok_all = False
+    finally:
+        try:
+            bctx.close()
+        except Exception:
+            pass
+    if over():
+        return False
+
+    # --- pointercancel: mid-hold settles one; tap-cancel arms ---
+    try:
+        bctx = fresh_ctx(VIEWPORT_A, True)
+        page = bctx.new_page()
+        cdp = page.context.new_cdp_session(page)
+        ok, note = check_touch_context(page)
+        if not ok:
+            raise RuntimeError("touch context missing: " + note)
+        page.goto(base_url + "/games/trivet.html?seed=7",
+                  wait_until="load", timeout=20000)
+        time.sleep(0.4)
+        install_pid_log(page)
+        hx, hy = el_center(page, "#hold")
+        cdp_press(cdp, hx, hy)
+        if not wait_state(page, "CARRY", 5.0):
+            raise RuntimeError("cancel press never entered CARRY")
+        time.sleep(0.4)
+        lid = last_pointerdown_id(page)
+        fire_pointercancel(page, lid)
+        if not wait_state(page, ("SETTLE", "DROPSETTLE"), 5.0):
+            raise RuntimeError("pointercancel never settled")
+        st = page.evaluate(JS_TRIVET)
+        probs = []
+        if len(st["rounds"]) != 1:
+            probs.append("cancel gave %d set-downs, want exactly 1"
+                         % len(st["rounds"]))
+        if st["total"] != (st["rounds"][0]["pts"] if st["rounds"]
+                           else -1):
+            probs.append("total %s inconsistent" % st["total"])
+        res = page.text_content("#result-line") or ""
+        if st["rounds"] and res.strip() != st["rounds"][0]["line"]:
+            probs.append("line not shown %r" % res)
+        if probs:
+            raise RuntimeError("; ".join(probs))
+        cdp_release(cdp)
+        if not wait_state(page, "READY", 5.0):
+            raise RuntimeError("run did not continue to READY")
+        for i in range(2, 6):
+            if not wait_state(page, "READY", 5.0):
+                raise RuntimeError("cancel round %d never armed" % i)
+            hx, hy = el_center(page, "#hold")
+            cdp_press(cdp, hx, hy)
+            if not wait_state(page, "CARRY", 5.0):
+                raise RuntimeError("round %d never latched" % i)
+            time.sleep(0.25)
+            cdp_release(cdp)
+            if not wait_state(page, ("SETTLE", "DROPSETTLE"), 5.0):
+                raise RuntimeError("round %d never settled" % i)
+        if not wait_state(page, "END", 8.0):
+            raise RuntimeError("cancel run never reached END")
+        install_pid_log(page)
+        ax, ay = el_center(page, "#again")
+        cdp.send("Input.dispatchTouchEvent",
+                 {"type": "touchStart",
+                  "touchPoints": [{"x": ax, "y": ay, "id": 1}]})
+        time.sleep(0.05)
+        lid = last_pointerdown_id(page)
+        fire_pointercancel(page, lid)
+        time.sleep(0.1)
+        cdp.send("Input.dispatchTouchEvent",
+                 {"type": "touchEnd", "touchPoints": []})
+        time.sleep(0.1)
+        assert_ready_fresh(page, "tap-and-cancel")
+        detail = ("synthetic DOM pointercancel against the latched "
+                  "id (a browser cannot produce a real pointercancel): "
+                  "mid-hold settled exactly one set-down and the run "
+                  "continued; tap-and-cancel left READY round 1 total "
+                  "0 zero set-downs; %s" % note)
+        record("pointercancel", "PASS", detail)
+        say("CHECK pointercancel: PASS %s" % detail)
+    except Exception as exc:
+        record("pointercancel", "FAIL", "%s: %s"
+               % (type(exc).__name__, exc))
+        say("CHECK pointercancel: FAIL %s" % exc)
+        ok_all = False
+    finally:
+        try:
+            bctx.close()
+        except Exception:
+            pass
+    if over():
+        return False
+
+    # --- second finger: both release orders + guard-window path ---
+    try:
+        bctx = fresh_ctx(VIEWPORT_A, True)
+        page = bctx.new_page()
+        cdp = page.context.new_cdp_session(page)
+        ok, note = check_touch_context(page)
+        if not ok:
+            raise RuntimeError("touch context missing: " + note)
+        page.goto(base_url + "/games/trivet.html?seed=7",
+                  wait_until="load", timeout=20000)
+        time.sleep(0.4)
+        hx, hy = el_center(page, "#hold")
+        p2x, p2y = hx + 10, hy + 10
+        cdp.send("Input.dispatchTouchEvent",
+                 {"type": "touchStart",
+                  "touchPoints": [{"x": hx, "y": hy, "id": 1}]})
+        if not wait_state(page, "CARRY", 5.0):
+            raise RuntimeError("finger 1 never latched")
+        time.sleep(0.2)
+        cdp.send("Input.dispatchTouchEvent",
+                 {"type": "touchStart", "touchPoints": [
+                     {"x": hx, "y": hy, "id": 1},
+                     {"x": p2x, "y": p2y, "id": 2}]})
+        time.sleep(0.15)
+        st = page.evaluate(JS_TRIVET)
+        if st["state"] != "CARRY" or len(st["rounds"]) != 0:
+            raise RuntimeError("second finger changed latched CARRY")
+        cdp.send("Input.dispatchTouchEvent",
+                 {"type": "touchEnd",
+                  "touchPoints": [{"x": hx, "y": hy, "id": 1}]})
+        if not wait_state(page, ("SETTLE", "DROPSETTLE"), 5.0):
+            raise RuntimeError("latched-first release never settled")
+        cdp.send("Input.dispatchTouchEvent",
+                 {"type": "touchEnd", "touchPoints": []})
+        time.sleep(0.1)
+        st = page.evaluate(JS_TRIVET)
+        if len(st["rounds"]) != 1:
+            raise RuntimeError("order A gave %d set-downs, want 1"
+                               % len(st["rounds"]))
+        if not wait_state(page, "READY", 5.0):
+            raise RuntimeError("round 2 never armed")
+        hx, hy = el_center(page, "#hold")
+        p2x, p2y = hx + 10, hy + 10
+        cdp.send("Input.dispatchTouchEvent",
+                 {"type": "touchStart",
+                  "touchPoints": [{"x": hx, "y": hy, "id": 1}]})
+        if not wait_state(page, "CARRY", 5.0):
+            raise RuntimeError("round 2 never latched")
+        time.sleep(0.2)
+        cdp.send("Input.dispatchTouchEvent",
+                 {"type": "touchStart", "touchPoints": [
+                     {"x": hx, "y": hy, "id": 1},
+                     {"x": p2x, "y": p2y, "id": 2}]})
+        time.sleep(0.15)
+        cdp.send("Input.dispatchTouchEvent",
+                 {"type": "touchEnd",
+                  "touchPoints": [{"x": p2x, "y": p2y, "id": 2}]})
+        time.sleep(0.15)
+        st = page.evaluate(JS_TRIVET)
+        if st["state"] != "CARRY" or len(st["rounds"]) != 1:
+            raise RuntimeError("second-finger-first release changed "
+                               "count (state %s rounds %d)"
+                               % (st["state"], len(st["rounds"])))
+        cdp.send("Input.dispatchTouchEvent",
+                 {"type": "touchEnd",
+                  "touchPoints": [{"x": hx, "y": hy, "id": 1}]})
+        if not wait_state(page, ("SETTLE", "DROPSETTLE"), 5.0):
+            raise RuntimeError("round 2 never settled")
+        st = page.evaluate(JS_TRIVET)
+        if len(st["rounds"]) != 2:
+            raise RuntimeError("order B gave %d set-downs, want 2"
+                               % len(st["rounds"]))
+        for i in range(3, 6):
+            if not wait_state(page, "READY", 5.0):
+                raise RuntimeError("round %d never armed" % i)
+            hx, hy = el_center(page, "#hold")
+            cdp_press(cdp, hx, hy)
+            if not wait_state(page, "CARRY", 5.0):
+                raise RuntimeError("round %d never latched" % i)
+            time.sleep(0.25)
+            cdp_release(cdp)
+            if not wait_state(page, ("SETTLE", "DROPSETTLE"), 5.0):
+                raise RuntimeError("round %d never settled" % i)
+        if not wait_state(page, "END", 8.0):
+            raise RuntimeError("second-finger run never reached END")
+        hx, hy = el_center(page, "#hold")
+        p2x, p2y = hx + 10, hy + 10
+        cdp.send("Input.dispatchTouchEvent",
+                 {"type": "touchStart",
+                  "touchPoints": [{"x": hx, "y": hy, "id": 1}]})
+        time.sleep(0.02)
+        cdp.send("Input.dispatchTouchEvent",
+                 {"type": "touchStart", "touchPoints": [
+                     {"x": hx, "y": hy, "id": 1},
+                     {"x": p2x, "y": p2y, "id": 2}]})
+        time.sleep(0.02)
+        cdp.send("Input.dispatchTouchEvent",
+                 {"type": "touchEnd",
+                  "touchPoints": [{"x": hx, "y": hy, "id": 1}]})
+        time.sleep(0.05)
+        cdp.send("Input.dispatchTouchEvent",
+                 {"type": "touchEnd", "touchPoints": []})
+        time.sleep(0.1)
+        assert_ready_fresh(page, "guard-window second finger A")
+        # Fresh entry gesture for the second release order: reload to
+        # TITLE (a re-press in the already-open run would be an in-run
+        # press, not an entry gesture).
+        page.goto(base_url + "/games/trivet.html?seed=7",
+                  wait_until="load", timeout=20000)
+        time.sleep(0.4)
+        if page.evaluate(JS_TRIVET)["state"] != "TITLE":
+            raise RuntimeError("did not land on TITLE for guard B")
+        hx, hy = el_center(page, "#hold")
+        p2x, p2y = hx + 10, hy + 10
+        cdp.send("Input.dispatchTouchEvent",
+                 {"type": "touchStart",
+                  "touchPoints": [{"x": hx, "y": hy, "id": 1}]})
+        time.sleep(0.02)
+        cdp.send("Input.dispatchTouchEvent",
+                 {"type": "touchStart", "touchPoints": [
+                     {"x": hx, "y": hy, "id": 1},
+                     {"x": p2x, "y": p2y, "id": 2}]})
+        time.sleep(0.02)
+        cdp.send("Input.dispatchTouchEvent",
+                 {"type": "touchEnd",
+                  "touchPoints": [{"x": p2x, "y": p2y, "id": 2}]})
+        time.sleep(0.02)
+        cdp.send("Input.dispatchTouchEvent",
+                 {"type": "touchEnd",
+                  "touchPoints": [{"x": hx, "y": hy, "id": 1}]})
+        time.sleep(0.05)
+        time.sleep(0.1)
+        assert_ready_fresh(page, "guard-window second finger B")
+        hx, hy = el_center(page, "#hold")
+        t0 = time.time()
+        cdp.send("Input.dispatchTouchEvent",
+                 {"type": "touchStart",
+                  "touchPoints": [{"x": hx, "y": hy, "id": 1}]})
+        if not wait_state(page, "CARRY", 5.0):
+            raise RuntimeError("guard-window hold never played")
+        time.sleep(max(0.0, 0.6 - (time.time() - t0)))
+        cdp.send("Input.dispatchTouchEvent",
+                 {"type": "touchEnd", "touchPoints": []})
+        if not wait_state(page, ("SETTLE", "DROPSETTLE"), 5.0):
+            raise RuntimeError("guard-window hold never settled")
+        st = page.evaluate(JS_TRIVET)
+        if len(st["rounds"]) != 1:
+            raise RuntimeError("guard-window hold gave %d set-downs"
+                               % len(st["rounds"]))
+        detail = ("second finger changed nothing in either release "
+                  "order (exactly one set-down per press); "
+                  "guard-window second finger ignored in both orders "
+                  "(A from END, B from TITLE; READY 1/0/0); held first "
+                  "finger then played; %s"
+                  % note)
+        record("second-finger", "PASS", detail)
+        say("CHECK second-finger: PASS %s" % detail)
+    except Exception as exc:
+        record("second-finger", "FAIL", "%s: %s"
+               % (type(exc).__name__, exc))
+        say("CHECK second-finger: FAIL %s" % exc)
+        ok_all = False
+    finally:
+        try:
+            bctx.close()
+        except Exception:
+            pass
+    if over():
+        return False
+
+    # --- tab hidden during CARRY: prove hidden first, else SKIP ---
+    try:
+        bctx = fresh_ctx(VIEWPORT_DESKTOP, False)
+        page = bctx.new_page()
+        cdp = page.context.new_cdp_session(page)
+        page.goto(base_url + "/games/trivet.html?seed=7",
+                  wait_until="load", timeout=20000)
+        time.sleep(0.4)
+        page.keyboard.down("Space")
+        if not wait_state(page, "CARRY", 5.0):
+            raise RuntimeError("hide press never entered CARRY")
+        time.sleep(0.4)
+        tried = []
+        try:
+            cdp.send("Page.setWebLifecycleState", {"state": "frozen"})
+            time.sleep(0.4)
+            tried.append("frozen->hidden=%s"
+                         % page.evaluate("document.hidden"))
+        except Exception as exc:
+            tried.append("frozen-err=%s" % str(exc)[:60])
+        try:
+            pg2 = bctx.new_page()
+            pg2.goto("about:blank")
+            pg2.bring_to_front()
+            time.sleep(0.4)
+            tried.append("bg-tab->hidden=%s"
+                         % page.evaluate("document.hidden"))
+            page.bring_to_front()
+            time.sleep(0.3)
+            pg2.close()
+        except Exception as exc:
+            tried.append("bg-tab-err=%s" % str(exc)[:60])
+        try:
+            cdp.send("Page.setWebLifecycleState", {"state": "active"})
+            time.sleep(0.2)
+        except Exception:
+            pass
+        hidden = page.evaluate("document.hidden")
+        if hidden is not True:
+            page.keyboard.up("Space")
+            try:
+                bctx.close()
+            except Exception:
+                pass
+            detail = ("browser genuinely cannot flip "
+                      "document.hidden in headless Chromium "
+                      "(%s); leg not trusted, recorded SKIP not PASS"
+                      % "; ".join(tried))
+            record("tab-hidden", "SKIP", detail)
+            say("CHECK tab-hidden: SKIP %s" % detail)
+        else:
+            p1 = page.evaluate("window.__trivet.pos()")
+            time.sleep(0.5)
+            p2 = page.evaluate("window.__trivet.pos()")
+            st = page.evaluate(JS_TRIVET)
+            probs = []
+            if p1 != p2:
+                probs.append("clock not frozen (%s vs %s)" % (p1, p2))
+            if len(st["rounds"]) != 0:
+                probs.append("auto set-down while hidden")
+            if st["state"] != "CARRY":
+                probs.append("auto-fail while hidden: %s"
+                             % st["state"])
+            if probs:
+                raise RuntimeError("; ".join(probs))
+            page.bring_to_front()
+            time.sleep(0.3)
+            if page.evaluate(JS_TRIVET)["state"] != "CARRY":
+                raise RuntimeError("did not resume CARRY on visible")
+            page.keyboard.up("Space")
+            if not wait_state(page, ("SETTLE", "DROPSETTLE"), 5.0):
+                raise RuntimeError("post-hide release never settled")
+            detail = ("document.hidden proven true with frozen clock; "
+                      "no auto-fail, no auto-release; resumed from "
+                      "frozen t")
+            record("tab-hidden", "PASS", detail)
+            say("CHECK tab-hidden: PASS %s" % detail)
+    except Exception as exc:
+        record("tab-hidden", "FAIL", "%s: %s"
+               % (type(exc).__name__, exc))
+        say("CHECK tab-hidden: FAIL %s" % exc)
+        ok_all = False
+    finally:
+        try:
+            bctx.close()
+        except Exception:
+            pass
+    if over():
+        return False
+
+    # --- Space auto-repeat: exactly 5 set-downs, no extra latch ---
+    try:
+        bctx = fresh_ctx(VIEWPORT_DESKTOP, False)
+        page = bctx.new_page()
+        page.goto(base_url + "/games/trivet.html?seed=7",
+                  wait_until="load", timeout=20000)
+        time.sleep(0.4)
+        for i in range(5):
+            if i > 0 and not wait_state(page, "READY", 5.0):
+                raise RuntimeError("round %d never armed" % (i + 1))
+            page.keyboard.down("Space")
+            if not wait_state(page, "CARRY", 5.0):
+                raise RuntimeError("press %d never latched" % (i + 1))
+            synth_repeat_space(page, 3)
+            n0 = len(page.evaluate(JS_TRIVET)["rounds"])
+            if n0 != i:
+                raise RuntimeError("repeat started a latch: %d "
+                                   "set-downs during round %d"
+                                   % (n0, i + 1))
+            time.sleep(0.3)
+            page.keyboard.up("Space")
+            if not wait_state(page, ("SETTLE", "DROPSETTLE"), 5.0):
+                raise RuntimeError("release %d never settled"
+                                   % (i + 1))
+            if i == 0:
+                synth_repeat_space(page, 1)
+                time.sleep(0.1)
+                if len(page.evaluate(JS_TRIVET)["rounds"]) != 1:
+                    raise RuntimeError("repeat during SETTLE changed "
+                                       "the count")
+        if not wait_state(page, "END", 8.0):
+            raise RuntimeError("repeat run never reached END")
+        st = page.evaluate(JS_TRIVET)
+        if len(st["rounds"]) != 5:
+            raise RuntimeError("repeat run gave %d set-downs, want 5"
+                               % len(st["rounds"]))
+        page.keyboard.up("Space")
+        time.sleep(0.2)
+        if len(page.evaluate(JS_TRIVET)["rounds"]) != 5:
+            raise RuntimeError("stray keyup recorded a set-down")
+        detail = ("held Space with repeat keydowns through a full run: "
+                  "exactly 5 set-downs, no extra latch, SETTLE repeat "
+                  "changed nothing, stray keyup nothing")
+        record("space-repeat", "PASS", detail)
+        say("CHECK space-repeat: PASS %s" % detail)
+    except Exception as exc:
+        record("space-repeat", "FAIL", "%s: %s"
+               % (type(exc).__name__, exc))
+        say("CHECK space-repeat: FAIL %s" % exc)
+        ok_all = False
+    finally:
+        try:
+            bctx.close()
+        except Exception:
+            pass
+    if over():
+        return False
+
+    # --- state walk: overflow in every state + storage + network ---
+    for vp, tag in ((VIEWPORT_A, "375"), (VIEWPORT_B, "320")):
+        try:
+            bctx = fresh_ctx(vp, True)
+            page = bctx.new_page()
+            cdp = page.context.new_cdp_session(page)
+            ok, note = check_touch_context(page)
+            if not ok:
+                raise RuntimeError("touch context missing: " + note)
+            page.goto(base_url + "/games/trivet.html?seed=7",
+                      wait_until="load", timeout=20000)
+            time.sleep(1.0)
+            reqs = []
+            page.on("request",
+                    lambda r: reqs.append(r.url))
+            snap_overflow(page, overflow_seen, "TITLE-" + tag)
+            sx, sy = el_center(page, "#startBtn")
+            cdp_tap(cdp, sx, sy)
+            if not wait_state(page, "READY", 5.0):
+                raise RuntimeError("Start tap never armed READY")
+            snap_overflow(page, overflow_seen, "READY-" + tag)
+            hx, hy = el_center(page, "#hold")
+            cdp_press(cdp, hx, hy)
+            if not wait_state(page, "CARRY", 5.0):
+                raise RuntimeError("walk press never latched")
+            time.sleep(0.3)
+            snap_overflow(page, overflow_seen, "CARRY-" + tag)
+            cdp_release(cdp)
+            if not wait_state(page, ("SETTLE", "DROPSETTLE"), 5.0):
+                raise RuntimeError("walk release never settled")
+            snap_overflow(page, overflow_seen, "SETTLE-" + tag)
+            stor = page.evaluate("({ls: window.localStorage.length, "
+                                 "ss: window.sessionStorage.length, "
+                                 "ck: document.cookie})")
+            probs = []
+            if stor["ls"] != 0 or stor["ss"] != 0 or stor["ck"] != "":
+                probs.append("storage keys ls=%s ss=%s ck=%r"
+                             % (stor["ls"], stor["ss"], stor["ck"]))
+            if reqs:
+                probs.append("post-load requests: %s"
+                             % "; ".join(reqs[:5]))
+            if probs:
+                raise RuntimeError("; ".join(probs))
+            detail = ("0 px TITLE/READY/CARRY/SETTLE, zero storage "
+                      "keys, zero post-load requests; %s" % note)
+            record("netstore-" + tag, "PASS", detail)
+            say("CHECK netstore-%s: PASS %s" % (tag, detail))
+        except Exception as exc:
+            record("netstore-" + tag, "FAIL", "%s: %s"
+                   % (type(exc).__name__, exc))
+            say("CHECK netstore-%s: FAIL %s" % (tag, exc))
+            ok_all = False
+        finally:
+            try:
+                bctx.close()
+            except Exception:
+                pass
+        if over():
+            return False
+
+    # --- input counts: one press, double-fire, five-press END (1280 kbd) ---
     try:
         bctx = fresh_ctx(VIEWPORT_DESKTOP, False)
         page = bctx.new_page()
@@ -719,19 +1896,43 @@ def run_browser(browser, base_url, deadline, overflow_seen):
         record("counts-five-press", "PASS", detail)
         say("CHECK counts-five-press: PASS %s" % detail)
         page.keyboard.down("Space")
-        time.sleep(0.3)
+        time.sleep(0.05)
+        page.keyboard.up("Space")
+        if not wait_state(page, "READY", 5.0):
+            raise RuntimeError("Space tap after END never armed READY")
+        t_tap = time.time()
         st = page.evaluate(JS_TRIVET)
-        if not (st["state"] == "CARRY" and st["round"] == 1
-                and st["total"] == 0
-                and len(st["rounds"]) == 0):
-            raise RuntimeError("Again restart state state=%s round=%s "
-                               "total=%s rounds=%d"
-                               % (st["state"], st["round"],
-                                  st["total"], len(st["rounds"])))
+        probs = []
+        if st["state"] != "READY":
+            probs.append("tap state %s != READY" % st["state"])
+        if st["round"] != 1:
+            probs.append("tap round %s != 1" % st["round"])
+        if st["total"] != 0:
+            probs.append("tap total %s != 0" % st["total"])
+        if len(st["rounds"]) != 0:
+            probs.append("tap set-downs %d != 0" % len(st["rounds"]))
+        if probs:
+            raise RuntimeError("tap arms: " + "; ".join(probs))
+        rl = page.text_content("#round-line") or ""
+        if rl.strip() != "Tray 1 of 5. Total 0.":
+            raise RuntimeError("tap round-line %r" % rl)
+        # The section-12 double-tap window ignores presses inside ARM_MS
+        # of the run-opening press; the hold must start at/after it.
+        time.sleep(max(0.0, 0.35 - (time.time() - t_tap)))
+        page.keyboard.down("Space")
+        if not wait_state(page, "CARRY", 5.0):
+            raise RuntimeError("held press after END never latched")
+        time.sleep(0.4)
         page.keyboard.up("Space")
         if not wait_state(page, ("SETTLE", "DROPSETTLE"), 5.0):
-            raise RuntimeError("restart round 1 never settled")
-        detail = "Space after END restarts at round 1 total 0"
+            raise RuntimeError("held press after END never settled")
+        st = page.evaluate(JS_TRIVET)
+        if len(st["rounds"]) != 1:
+            raise RuntimeError("hold plays gave %d set-downs, want 1"
+                               % len(st["rounds"]))
+        detail = ("Space tap after END arms READY round 1 total 0 "
+                  "zero set-downs; held press plays and settles one "
+                  "round (amended contract, both directions)")
         record("counts-again", "PASS", detail)
         say("CHECK counts-again: PASS %s" % detail)
     except Exception as exc:
@@ -984,32 +2185,49 @@ def run_browser(browser, base_url, deadline, overflow_seen):
     if over():
         return False
 
-    # --- overflow + HOLD at both phone viewports ---
+    # --- Start / Again / HOLD short axes at both phone viewports ---
     for vp, tag in ((VIEWPORT_A, "375"), (VIEWPORT_B, "320")):
         try:
             bctx = fresh_ctx(vp, True)
             page = bctx.new_page()
+            cdp = page.context.new_cdp_session(page)
+            ok, note = check_touch_context(page)
+            if not ok:
+                raise RuntimeError("touch context missing: " + note)
             page.goto(base_url + "/games/trivet.html?seed=7",
                       wait_until="load", timeout=20000)
             time.sleep(0.4)
-            r = page.evaluate(
-                "function (sel) { var el = document.querySelector(sel); "
-                "if (!el) return null; var b = "
-                "el.getBoundingClientRect(); return { w: b.width, "
-                "h: b.height }; } ('#hold')")
-            if not r:
-                raise RuntimeError("#hold not found")
-            short = min(r["w"], r["h"])
-            if short < 44:
-                raise RuntimeError("#hold short axis %.1f < 44" % short)
-            detail = ("#hold %.1fx%.1f short axis %.1f >= 44 at %s"
-                      % (r["w"], r["h"], short, tag))
-            record("hold-%s" % tag, "PASS", detail)
-            say("CHECK hold-%s: PASS %s" % (tag, detail))
+            rs = rect_of(page, "#startBtn")
+            rh = rect_of(page, "#hold")
+            sx, sy = el_center(page, "#startBtn")
+            cdp_tap(cdp, sx, sy)
+            if not wait_state(page, "READY", 5.0):
+                raise RuntimeError("Start tap never armed READY")
+            quick_run_to_end_touch(page, cdp, 0.25)
+            snap_overflow(page, overflow_seen, "END-" + tag)
+            ra = rect_of(page, "#again")
+            rhe = rect_of(page, "#hold")
+            probs = []
+            for key, r in (("Start", rs), ("Again", ra),
+                           ("HOLD", rh), ("HOLD-END", rhe)):
+                if r["short"] < 44:
+                    probs.append("%s short axis %.1f < 44 at %s"
+                                 % (key, r["short"], tag))
+            if probs:
+                raise RuntimeError("; ".join(probs))
+            detail = ("Start %.1fx%.1f short %.1f, Again %.1fx%.1f "
+                      "short %.1f, HOLD %.1fx%.1f short %.1f "
+                      "(END %.1fx%.1f short %.1f), all >= 44 at %s; %s"
+                      % (rs["w"], rs["h"], rs["short"],
+                         ra["w"], ra["h"], ra["short"],
+                         rh["w"], rh["h"], rh["short"],
+                         rhe["w"], rhe["h"], rhe["short"], tag, note))
+            record("measure-" + tag, "PASS", detail)
+            say("CHECK measure-%s: PASS %s" % (tag, detail))
         except Exception as exc:
-            record("hold-%s" % tag, "FAIL", "%s: %s"
+            record("measure-" + tag, "FAIL", "%s: %s"
                    % (type(exc).__name__, exc))
-            say("CHECK hold-%s: FAIL %s" % (tag, exc))
+            say("CHECK measure-%s: FAIL %s" % (tag, exc))
             ok_all = False
         finally:
             try:
@@ -1053,7 +2271,7 @@ def main():
     red_mode = args.red_anchor is not None
     port = args.port
 
-    say("Story 219 TRIVET proof harness [python: %s]" % sys.executable)
+    say("Story 222 TRIVET proof harness [python: %s]" % sys.executable)
     say("mode: %s" % ("RED-ANCHOR vs %s" % args.red_anchor
                       if red_mode else "green"))
     say("run budget: %d s; port: %d" % (RUN_BUDGET_S, port))
@@ -1109,7 +2327,7 @@ def main():
             say("RED: missing website/games/trivet.html on the "
                 "pre-change tree")
             say("RED: missing hub card on the pre-change tree")
-            say("RED: cache 48 served with 49 expected")
+            say("RED: cache 48 served with 50 expected")
             say("RED: missing precache './games/trivet.html'")
             say("RESULT: RED (exit 2)")
             return EXIT_RED
@@ -1125,7 +2343,7 @@ def main():
         record("static", "FAIL", "; ".join(fails))
         say("CHECK static: FAIL")
     else:
-        record("static", "PASS", "12 constants, formula, cache 49/27, "
+        record("static", "PASS", "13 constants, formula, cache 50/27, "
                "card, hero")
         say("CHECK static: PASS")
 
@@ -1203,11 +2421,15 @@ def main():
     say("")
     fails = [c for c in CHECKS if c[1] == "FAIL"]
     passes = [c for c in CHECKS if c[1] == "PASS"]
+    skips = [c for c in CHECKS if c[1] == "SKIP"]
     for n, s, d in CHECKS:
         if s == "FAIL":
             say("FAILED: %s: %s" % (n, d))
-    say("%d/%d checks passed, %d failed (wall %.0fs of %d s)"
-        % (len(passes), len(CHECKS), len(fails),
+    for n, s, d in CHECKS:
+        if s == "SKIP":
+            say("SKIPPED: %s: %s" % (n, d))
+    say("%d/%d checks passed, %d failed, %d skipped (wall %.0fs of %d s)"
+        % (len(passes), len(CHECKS), len(fails), len(skips),
            time.time() - t_start, RUN_BUDGET_S))
     if time.time() - t_start > RUN_BUDGET_S:
         say("RESULT: FAIL (exit 1) wall budget exceeded")

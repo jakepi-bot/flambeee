@@ -149,7 +149,8 @@ var CONFIG = {
   MAX_HOLD: 8.0,
   SETTLE_MS: 600,
   SCORE_MAX: 100,
-  HOLD_MIN_PX: 44
+  HOLD_MIN_PX: 44,
+  ARM_MS: 150
 };
 var ROUNDS = CONFIG.ROUNDS;
 
@@ -176,6 +177,11 @@ var hideT = null;    /* frozen t while the tab is hidden, null when visible */
 var raf = 0;         /* animation frame id, 0 when idle */
 var settleTimer = 0; /* settle lock timer id, 0 when idle */
 var lastSlip = false;
+var guardId = null;  /* pending run-entry gesture id, null when no guard */
+var guardT0 = 0;     /* performance.now() at the run-opening press */
+var guardTimer = 0;  /* ARM_MS play-path timer id, 0 when idle */
+var runOpenT = 0;    /* run-opening press time, for the double-tap window */
+var hiddenAt = 0;    /* performance.now() when the tab hid, 0 when visible */
 
 var screenEl = document.getElementById('screen');
 var hudEl = document.getElementById('hud');
@@ -290,16 +296,17 @@ function startRun() {
   latchId = null;
   hideT = null;
   lastSlip = false;
+  if (guardTimer) { clearTimeout(guardTimer); guardTimer = 0; }
+  guardId = null;
   slipEl.textContent = '';
   slipEl.hidden = true;
-  resultEl.textContent = '';
   state = 'READY';
 }
 
-function latch(id) {
+function latch(id, backdateT0) {
   state = 'CARRY';
   latchId = id;
-  pressT = performance.now();
+  pressT = (backdateT0 === undefined) ? performance.now() : backdateT0;
   hideT = null;
   warnEl.hidden = true;
   render();
@@ -307,17 +314,69 @@ function latch(id) {
   raf = requestAnimationFrame(tick);
 }
 
-/* One press latches at most one round. Input must begin inside READY
- * (or TITLE / END, which open a fresh run first). */
+/* Run-entry guard (Amendment 1, contract section 3): the entry gesture
+ * never settles round 1. Release before ARM_MS is consumed (READY round 1
+ * intact, zero set-downs); still held at ARM_MS plays live from the press. */
+function guardElapsed() {
+  return (performance.now() - guardT0) / 1000;
+}
+function guardArm(id) {
+  guardId = id;
+  guardT0 = performance.now();
+  runOpenT = guardT0;
+  if (guardTimer) { clearTimeout(guardTimer); guardTimer = 0; }
+  guardTimer = setTimeout(guardFire, CONFIG.ARM_MS);
+  render();
+}
+function guardFire() {
+  guardTimer = 0;
+  if (guardId === null) return;
+  if (state !== 'READY') { guardId = null; return; }
+  var id = guardId;
+  var t0 = guardT0;
+  guardId = null;
+  latch(id, t0);
+}
+function guardCancel() {
+  if (guardTimer) { clearTimeout(guardTimer); guardTimer = 0; }
+  guardId = null;
+  render();
+}
+
+/* One press latches at most one round. A run-entry gesture from TITLE or
+ * END opens a fresh run under the guard; a press that begins inside READY
+ * latches, except inside the double-tap window (contract section 12). */
 function press(id) {
   if (state === 'CARRY') return; /* second finger changes nothing */
   if (state === 'SETTLE' || state === 'DROPSETTLE') return; /* 600 ms lock */
-  if (state === 'TITLE' || state === 'END') startRun();
-  if (state === 'READY') latch(id);
+  if (state === 'TITLE' || state === 'END') {
+    startRun();
+    guardArm(id);
+    return;
+  }
+  if (state === 'READY') {
+    if (guardId !== null) return; /* entry gesture still pending */
+    /* Double-tap rule: READY round 1 within ARM_MS of the run-opening
+     * press ignores any new press; at or after ARM_MS it is a normal
+     * in-run press and zero-length holds stay legal there. */
+    if (roundIdx === 0 && completed.length === 0 && runOpenT &&
+        (performance.now() - runOpenT) < CONFIG.ARM_MS) return;
+    latch(id);
+  }
 }
 
-/* Release settles exactly one set-down; stray releases record nothing. */
+/* Release settles exactly one set-down; the guard consumes its own release
+ * on the cancel path and stray releases record nothing. */
 function release(id) {
+  if (guardId !== null) {
+    if (id !== guardId) return; /* wrong id: ignored, guard stays pending */
+    if (guardElapsed() < CONFIG.ARM_MS / 1000) { guardCancel(); return; }
+    /* Released at or after G before the timer ran: play live, then settle. */
+    if (guardTimer) { clearTimeout(guardTimer); guardTimer = 0; }
+    var t0 = guardT0;
+    guardId = null;
+    latch(id, t0);
+  }
   if (state !== 'CARRY') return;
   if (id !== latchId) return;
   doSettle(curT(), false);
@@ -355,9 +414,6 @@ function advance() {
   } else {
     roundIdx++;
     state = 'READY';
-    resultEl.textContent = '';
-    slipEl.textContent = '';
-    slipEl.hidden = true;
   }
   render();
 }
@@ -377,8 +433,9 @@ function render() {
     resultEl.textContent = '';
   } else {
     roundLineEl.textContent = roundLine(curRound(), total);
-    if (state === 'READY') resultEl.textContent = '';
-    else if (completed.length && completed[completed.length - 1].round === curRound()) {
+    /* Amendment 2: the last set-down line persists through SETTLE, READY
+     * and CARRY until the next set-down replaces it. */
+    if (completed.length) {
       resultEl.textContent = completed[completed.length - 1].line;
     }
   }
@@ -413,8 +470,8 @@ bindPress(holdBtn);
 bindPress(fieldEl);
 bindPress(startBtn);
 bindPress(againBtn);
-startBtn.addEventListener('click', function () { if (state === 'TITLE') press('click'); });
-againBtn.addEventListener('click', function () { if (state === 'END') press('click'); });
+startBtn.addEventListener('click', function () { if (state === 'TITLE') { press('click'); release('click'); } });
+againBtn.addEventListener('click', function () { if (state === 'END') { press('click'); release('click'); } });
 document.addEventListener('pointerup', function (e) {
   release(e.pointerId === undefined ? 'click' : e.pointerId);
 });
@@ -438,12 +495,19 @@ document.addEventListener('keyup', function (e) {
   else if (e.code === 'Enter') release('enter');
 });
 
-/* Tab hidden freezes the sway clock; visible resumes from the frozen t. */
+/* Tab hidden freezes the sway clock; visible resumes from the frozen t.
+ * A pending run-entry guard freezes the same way: its timer is parked
+ * while hidden and re-armed from the frozen elapsed on return. */
 document.addEventListener('visibilitychange', function () {
   if (document.hidden) {
+    hiddenAt = performance.now();
     if (state === 'CARRY' && hideT === null) {
       hideT = (performance.now() - pressT) / 1000;
       stopRaf();
+    }
+    if (guardId !== null && guardTimer) {
+      clearTimeout(guardTimer);
+      guardTimer = 0;
     }
   } else {
     if (state === 'CARRY' && hideT !== null) {
@@ -451,6 +515,20 @@ document.addEventListener('visibilitychange', function () {
       hideT = null;
       stopRaf();
       raf = requestAnimationFrame(tick);
+    }
+    if (hiddenAt) {
+      var dt = performance.now() - hiddenAt;
+      if (guardId !== null) {
+        var held = hiddenAt - guardT0; /* ms elapsed when hidden */
+        guardT0 = performance.now() - held;
+        runOpenT = runOpenT + dt;
+        var left = CONFIG.ARM_MS - held;
+        if (left <= 0) guardFire();
+        else guardTimer = setTimeout(guardFire, left);
+      } else if (runOpenT && state === 'READY' && roundIdx === 0 && !completed.length) {
+        runOpenT = runOpenT + dt; /* keep the double-tap window frozen */
+      }
+      hiddenAt = 0;
     }
   }
 });
@@ -483,7 +561,8 @@ window.__trivet = {
       GROW: CONFIG.GROW, AMAX: CONFIG.AMAX, WOB: CONFIG.WOB,
       DROP_X: CONFIG.DROP_X, FIELD_HALF: CONFIG.FIELD_HALF,
       MAX_HOLD: CONFIG.MAX_HOLD, SETTLE_MS: CONFIG.SETTLE_MS,
-      SCORE_MAX: CONFIG.SCORE_MAX, HOLD_MIN_PX: CONFIG.HOLD_MIN_PX
+      SCORE_MAX: CONFIG.SCORE_MAX, HOLD_MIN_PX: CONFIG.HOLD_MIN_PX,
+      ARM_MS: CONFIG.ARM_MS
     };
   },
   state: function () { return state; },
