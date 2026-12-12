@@ -1,32 +1,32 @@
 [
   {
-    "audience": "Phone-first casual players, 5 to 15 minute sessions",
-    "core_mechanic": "A single button drives movement and choices through an RPG journey; depth comes from timing and context, not input variety.",
-    "monetization": "None stated",
-    "retrieved_at": "2026-12-11T07:14:15Z",
-    "source_domain": "foundplay.io",
-    "source_url": "https://foundplay.io/best-new-games/2026-12",
-    "title": "Homerun Bound: the one-button RPG",
-    "why_hot": "Ranked first by play clicks in Foundplay's December 2026 new-games list, with a one-button scheme carrying a whole RPG arc."
+    "audience": "students on shared laptops, siblings, school Chromebook play",
+    "core_mechanic": "Two players share one keyboard and one screen, instant rematch, no accounts and no lobbies.",
+    "monetization": "portal ads",
+    "retrieved_at": "2026-12-12T07:13:29Z",
+    "source_domain": "bentotiles.com",
+    "source_url": "https://bentotiles.com/uk/blog/top-html5-game-genres-to-build-for-browser-players",
+    "title": "Same-keyboard two-player duels run three times longer",
+    "why_hot": "Local two-player on one keyboard is claimed at three times the session length of single-player, the cheapest social mode a single-file web game can add."
   },
   {
-    "audience": "Short-form video viewers on phone and desktop, casual",
-    "core_mechanic": "One ordinary physical task (brush calligraphy) simulated with enough fidelity that the stroke itself is the game, with no score loop stated.",
-    "monetization": "None stated",
-    "retrieved_at": "2026-12-11T07:14:15Z",
-    "source_domain": "whatsnewx.com",
-    "source_url": "https://whatsnewx.com/t/calligraphy-simulator-3d",
-    "title": "Calligraphy Simulator 3D: the mundane-premise tactile sim",
-    "why_hot": "18.22M views and 27.6K likes, the developer's third viral browser game in one week; the premise is a single sentence about an ordinary task."
+    "audience": "mass casual, strong school-age and Gen Z pull",
+    "core_mechanic": "Seven prompts per day, 25 seconds each, typed answers scored by rarity against a familiarity database, points converted into depth descended.",
+    "monetization": "ad supported, free to play",
+    "retrieved_at": "2026-12-12T07:13:29Z",
+    "source_domain": "theguardian.com",
+    "source_url": "https://www.theguardian.com/puzzles/2026/dec/08/you-cant-help-but-play-along-social-medias-favourite-rare-answer-game",
+    "title": "Rare-answer quiz scores obscurity, not correctness",
+    "why_hot": "Guardian coverage of Krillion measures roughly 6 million daily users and 17 straight weeks top of a daily web game chart on a scoring rule that pays for obscurity over correctness."
   },
   {
-    "audience": "Players who grew up on browser games and now want Steam-like depth without a download",
-    "core_mechanic": "Persistent progression across sessions via local save, strategic meta choices, sessions flexible from 5 minutes to 5 hours.",
-    "monetization": "Rewarded ads, cosmetics, value-based monetization",
-    "retrieved_at": "2026-12-11T07:14:15Z",
-    "source_domain": "best-games.io",
-    "source_url": "https://best-games.io/blog/mid-core-browser-games-2026",
-    "title": "The web mid-core shift: persistence as the retention mechanic",
-    "why_hot": "A $660M category shift: churn-and-burn hyper-casual ad revenue collapsed while mid-core browser games with saves and depth dominate the charts."
+    "audience": "portal operators and web game developers choosing a genre",
+    "core_mechanic": "not applicable, catalogue-level genre mix and popularity data",
+    "monetization": "ad revenue share across portal catalogues",
+    "retrieved_at": "2026-12-12T07:13:29Z",
+    "source_domain": "gamestats.appbrain.com",
+    "source_url": "https://gamestats.appbrain.com/insights",
+    "title": "Portal data: racing over-served, simulation and idle gaining",
+    "why_hot": "Measured supply and demand rather than a trend guess: racing holds 10 percent of homepage tiles for 5 percent of games, while simulation and idle gained the most launch share of any genre."
   }
 ]

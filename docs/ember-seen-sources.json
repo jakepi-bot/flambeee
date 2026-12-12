@@ -23,6 +23,14 @@
     "sourced_idea": "Same-keyboard 2-player local duels as the growth category",
     "title_used": "2026 portal search data: 2-player local titles run about 3x the session duration"
   },
+  "https://bentotiles.com/uk/blog/top-html5-game-genres-to-build-for-browser-players": {
+    "domain": "bentotiles.com",
+    "first_seen": "2026-12-12",
+    "reuse_cooldown_sessions": 4,
+    "session": "session-89",
+    "sourced_idea": "Same-keyboard two-player duels run three times longer",
+    "title_used": "Local two-player on one keyboard is claimed at three times the session length of"
+  },
   "https://best-games.io/blog/browser-games-gold-rush": {
     "domain": "best-games.io",
     "first_seen": "2026-12-01",
@@ -214,6 +222,14 @@
     "session": "session-53",
     "sourced_idea": "Daily-ritual retention as the measured browser advantage",
     "title_used": "Measured across 4.17 billion sessions in 2026: daily-ritual titles hold 40 to 50"
+  },
+  "https://gamestats.appbrain.com/insights": {
+    "domain": "gamestats.appbrain.com",
+    "first_seen": "2026-12-12",
+    "reuse_cooldown_sessions": 4,
+    "session": "session-89",
+    "sourced_idea": "Portal data: racing over-served, simulation and idle gaining",
+    "title_used": "Measured supply and demand rather than a trend guess: racing holds 10 percent of"
   },
   "https://github.com/atiqur-rahman-pro/claude-kart": {
     "domain": "github.com",
@@ -534,6 +550,14 @@
     "session": "session-64",
     "sourced_idea": "Visible combo multiplier as the whole retention spine",
     "title_used": "A 2026 devlog that puts a number on the feedback loop: players who reach a 10x c"
+  },
+  "https://www.theguardian.com/puzzles/2026/dec/08/you-cant-help-but-play-along-social-medias-favourite-rare-answer-game": {
+    "domain": "theguardian.com",
+    "first_seen": "2026-12-12",
+    "reuse_cooldown_sessions": 4,
+    "session": "session-89",
+    "sourced_idea": "Rare-answer quiz scores obscurity, not correctness",
+    "title_used": "Guardian coverage of Krillion measures roughly 6 million daily users and 17 stra"
   },
   "https://www.wtf.me.uk/2026/06/messenger-tiny-browser-game-that-went.html": {
     "domain": "wtf.me.uk",

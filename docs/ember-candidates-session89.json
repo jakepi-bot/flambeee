@@ -1,0 +1,74 @@
+[
+  {
+    "idea_title": "One-tap daily reflex course with a shared daily seed",
+    "url": "https://loopchomp.com/devlog",
+    "snippet": "Loop Chomp dev log 2026: a one-button browser game whose daily Sprint mode ran ten short rounds a day, the same course for everybody, and plays per day more than doubled in a week while replays against the clock became the main loop.",
+    "why_hot": "A solo one-button web game reports plays per day more than doubling after it moved Wordle's shared daily course onto reflex play, with instant retry on death and a race-the-clock replay once all ten rounds are banked.",
+    "core_mechanic": "Ten seeded reflex rounds per UTC day, identical for every player, instant retry per round, plus a same-course time attack after all ten are banked.",
+    "audience": "casual browser players on desktop and phone in short sessions",
+    "monetization": "none visible, free with no ads stated"
+  },
+  {
+    "idea_title": "Rare-answer quiz scores obscurity, not correctness",
+    "url": "https://www.theguardian.com/puzzles/2026/dec/08/you-cant-help-but-play-along-social-medias-favourite-rare-answer-game",
+    "snippet": "Krillion 2026: seven timed prompts a day, 25 seconds each, scored by how rare the correct answer is rather than how right it is; about 6 million users a day and 17 straight weeks on top of a daily web game chart.",
+    "why_hot": "Guardian coverage of Krillion measures roughly 6 million daily users and 17 straight weeks top of a daily web game chart on a scoring rule that pays for obscurity over correctness.",
+    "core_mechanic": "Seven prompts per day, 25 seconds each, typed answers scored by rarity against a familiarity database, points converted into depth descended.",
+    "audience": "mass casual, strong school-age and Gen Z pull",
+    "monetization": "ad supported, free to play"
+  },
+  {
+    "idea_title": "Physical-presence territory claiming on a global hex grid",
+    "url": "https://www.insidermedia.com/news/wales/browser-game-built-in-welsh-dining-room-turns-into-global-phenomenon-has-gone-viral-on-tiktokbbbb",
+    "snippet": "Claim the Earth 2026: the planet divided into about 1.66 trillion hexagons of 307 square metres each, claimable only by standing inside them; 440,240 hexagons claimed by 20,000 players across 105 countries inside two weeks.",
+    "why_hot": "Presence is the only currency and every hexagon can be claimed once, so 20,000 players in 105 countries produced 440,240 claims and a peak of 7,172 in a single hour in the first fortnight.",
+    "core_mechanic": "GPS presence claims a unique hexagon exactly once; territory is a foot race to be first on the ground.",
+    "audience": "outdoor mobile players arriving through TikTok",
+    "monetization": "none stated, claims cannot be bought"
+  },
+  {
+    "idea_title": "Role inversion: the player is the asteroid, not the ship",
+    "url": "https://eshraqism.com/blog/spaceships-the-reverse-asteroids-game-going-viral",
+    "snippet": "Spaceships 2026: a one-sentence inversion of Asteroids where the player drifts as the asteroid and hunts the spaceships; 274 points on Hacker News, no tutorial, no signup, one shareable URL.",
+    "why_hot": "A single-sentence role inversion carried a tiny browser game to 274 Hacker News points, the same shareable-URL pattern as Wordle and the Neal.fun experiments.",
+    "core_mechanic": "Invert the classic role: the player drifts as the asteroid and hunts the ships that used to hunt it.",
+    "audience": "Hacker News and developer-adjacent casual players",
+    "monetization": "none"
+  },
+  {
+    "idea_title": "Zero-objective tactile toy with no score at all",
+    "url": "https://wisevoter.com/world/2026/11/24/cat-petting-simulator-goes-viral-free-browser-game",
+    "snippet": "Cat Petting Simulator 2026: a free browser toy with no objectives and no microtransactions drew 53,000 reposts and 200,000 likes on X, with 10-plus coat patterns and size sliders.",
+    "why_hot": "200,000 likes and 53,000 reposts for a toy that scores nothing is evidence that one mundane physical action rendered with fidelity spreads on its own.",
+    "core_mechanic": "Mouse or touch strokes a cat; sliders change coat, size and thickness; nothing is scored and nothing is stored as progress.",
+    "audience": "broad casual audience discovered through social feeds",
+    "monetization": "none"
+  },
+  {
+    "idea_title": "Portal data: racing over-served, simulation and idle gaining",
+    "url": "https://gamestats.appbrain.com/insights",
+    "snippet": "2026 portal catalogue data: racing carries a popularity index of 67 against 5 percent of catalogues, simulation and idle took 15.1 percent of launches across 12 months, up 4.4 points on the year before.",
+    "why_hot": "Measured supply and demand rather than a trend guess: racing holds 10 percent of homepage tiles for 5 percent of games, while simulation and idle gained the most launch share of any genre.",
+    "core_mechanic": "not applicable, catalogue-level genre mix and popularity data",
+    "audience": "portal operators and web game developers choosing a genre",
+    "monetization": "ad revenue share across portal catalogues"
+  },
+  {
+    "idea_title": "Same-keyboard two-player duels run three times longer",
+    "url": "https://bentotiles.com/uk/blog/top-html5-game-genres-to-build-for-browser-players",
+    "snippet": "2026 HTML5 demand notes: same-keyboard two-player local duels and .io battle arenas lead browser search demand, and two-player titles report session durations three times single-player ones.",
+    "why_hot": "Local two-player on one keyboard is claimed at three times the session length of single-player, the cheapest social mode a single-file web game can add.",
+    "core_mechanic": "Two players share one keyboard and one screen, instant rematch, no accounts and no lobbies.",
+    "audience": "students on shared laptops, siblings, school Chromebook play",
+    "monetization": "portal ads"
+  },
+  {
+    "idea_title": "Classic PC releases absorbed into the browser by WebGPU",
+    "url": "https://www.inxanitylabs.com/games/new",
+    "snippet": "2026: 118 new browser games in 30 days, mostly PC and console releases recompiled to run in the tab with nothing to install, GTA San Andreas at 5.3k plays and Skyrim requiring WebGPU.",
+    "why_hot": "The browser is absorbing full PC releases: WebGPU ports pull thousands of plays each and reset what a no-install web game is allowed to be.",
+    "core_mechanic": "not applicable, distribution shift: native releases recompiled to WebAssembly and WebGPU",
+    "audience": "players who want console-scale games without a download",
+    "monetization": "none stated"
+  }
+]
