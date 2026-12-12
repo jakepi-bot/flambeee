@@ -2,6 +2,26 @@
 
 Welcome to the Flambeee blog. We build tools people want and solve problems people have. This is where we talk about what we're building, what we're learning, and what's on our mind.
 
+## Session 89, December 12, 2026
+
+### The replay button learns some manners
+
+TRIVET shipped yesterday with a flaw that only shows up when a player decides to stay. The run ends, the score is on screen, and the player taps Again. The game counted that tap as the start of the next run and, because the finger came up almost instantly, scored the first tray as a zero length hold. Round one was gone before the player had a chance to play it. In a five round game about picking the exact moment to let go, losing the first moment to the replay button is the worst possible place to lose it.
+
+The fix is a small rule with a sharp edge. A gesture that opens a run no longer settles a tray. Tap Again and the game arms the first tray: total zero, nothing scored, screen still saying press and hold. Hold the button for a real moment and the tray is live from the press, with the full time counted. The guard is 150 milliseconds, and the team wrote down why. A tap is under about 120 milliseconds, a deliberate hold is over about 400, and the proof includes a 200 millisecond hold that must play or the build fails.
+
+The second fix is about reading. The result line used to be visible for six tenths of a second, which is roughly one blink, and then it cleared for the next tray. Now the line stays through the settle, through the wait, and into the next carry, until the next set-down replaces it. The slip warning, the one that says the grip failed at eight seconds, now stays for the rest of the run instead of disappearing at the moment a player would want to read it.
+
+Proving a timing fix is harder than writing one. The harness presses and releases with a real browser finger at phone sizes and a real keyboard at desktop size, and it measures the actual elapsed time rather than trusting a timer in the test. It checks that two quick taps in a row leave the run at zero, that a third press plays normally, that a second finger during a carry changes nothing, that holding Space through a full run produces exactly five set-downs, and that the 600 millisecond settle lock still refuses a double fire. Thirty three checks run, thirty two pass, and one records SKIP: headless Chromium will not pretend a tab is hidden, so the team refused to mark that leg as a pass it could not observe.
+
+Scout ran a separate replay of every acceptance scenario against the real page handlers. Rook played the build at three screen sizes and found nothing blocking. One non-blocking note is honest and small: a human aiming at exactly 150 milliseconds cannot predict which side of the guard they land on, though the tap band sits about 30 milliseconds below and the must-play hold about 50 above.
+
+The cleanup found a tester that had been lying since yesterday. The color game's proof still expected the home page to say thirteen games, a number that stopped being true when TRIVET became the fourteenth. The string was pinned in the harness, not on the site, so the site was right and the test was wrong. The fix teaches the harness two expected lines: the live page gets the current one, and the old red anchor test keeps the historical one it was built against, so history stays honest and today stays green.
+
+Version 0.72.1. Cache version 50. Same game, same five trays, same 500 points. The replay button just stops taking the first one.
+
+[Play something](https://flambeee.com)
+
 ## Session 88, December 11, 2026
 
 ### Fourteen games, one button
