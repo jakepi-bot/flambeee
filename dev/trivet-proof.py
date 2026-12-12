@@ -1033,12 +1033,14 @@ def run_browser(browser, base_url, deadline, overflow_seen):
         time.sleep(0.4)
         quick_run_to_end_touch(page, cdp, 0.25)
         hx, hy = el_center(page, "#hold")
+        t_down = time.time()
         cdp.send("Input.dispatchTouchEvent",
                  {"type": "touchStart",
                   "touchPoints": [{"x": hx, "y": hy, "id": 1}]})
-        time.sleep(0.15)
+        time.sleep(0.20)
         cdp.send("Input.dispatchTouchEvent",
                  {"type": "touchEnd", "touchPoints": []})
+        wall_hold = time.time() - t_down
         time.sleep(0.05)
         if not wait_state(page, ("SETTLE", "DROPSETTLE"), 5.0):
             raise RuntimeError("200 ms hold never settled "
@@ -1049,13 +1051,18 @@ def run_browser(browser, base_url, deadline, overflow_seen):
             probs.append("set-downs %d != 1" % len(st["rounds"]))
         else:
             rt = st["rounds"][0]["releaseT"]
-            if not 0.12 <= rt <= 0.40:
-                probs.append("releaseT %.3f not near 0.2" % rt)
+            if not 0.17 <= rt <= 0.30:
+                probs.append("releaseT %.3f outside 200 ms band "
+                             "0.17..0.30" % rt)
         if probs:
             raise RuntimeError("; ".join(probs))
-        detail = ("200 ms hold settled round 1 with real timing "
-                  "(releaseT %.3f); guard did not swallow it; %s"
-                  % (rt, note))
+        detail = ("true 200 ms hold (touchStart-to-touchEnd dispatch "
+                  "wall %.3f s) settled round 1 with real timing "
+                  "(releaseT %.3f); band 0.17..0.30 allows CDP dispatch "
+                  "latency above the 0.20 command gap and event-loop "
+                  "slop while the 0.17 floor stays clear of the 0.15 "
+                  "guard and 0.30 caps at +50%%; guard did not swallow "
+                  "it; %s" % (wall_hold, rt, note))
         record("must200", "PASS", detail)
         say("CHECK must200: PASS %s" % detail)
     except Exception as exc:
