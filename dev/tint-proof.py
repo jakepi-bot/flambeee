@@ -18,9 +18,10 @@ never loops.
 Legs (design-handoff Story 205 plus Story 211 contract, all normative):
   static        website/games/tint.html exists; every contract constant
                 reads its required value; all twelve __tint probe methods;
-                all twenty-one DOM ids; sw.js cache 47 with 26 precache entries
+                all twenty-one DOM ids; sw.js cache 50 with 27 precache entries
                 and ./games/tint.html after trace; hub TINT card after TRACE
-                with exact name/desc/link; hero reads thirteen. Page unique id
+                with exact name/desc/link; hero reads the live hub line
+                ("Fourteen games, one arcade." since Session 88). Page unique id
                 count is reported, never conflated with the 21-entry roster.
   instrument    four Sharma-Wu-Dal (2005) reference pairs through
                 __tint.deltaE2000Lab at 0.0001, plus sRGB white/black/red/
@@ -124,7 +125,9 @@ TINT_NAME = "TINT"
 TINT_DESC = ("See a color, then mix it back from memory. Five rounds, "
              "one palette a day.")
 TINT_HREF = "games/tint.html"
-HERO_THIRTEEN = "Thirteen games, one arcade."
+HERO_THIRTEEN = "Thirteen games, one arcade."   # red-anchor base 92f8c2f
+HERO_FOURTEEN = "Fourteen games, one arcade."   # live hub since Session 88
+HERO_LIVE = HERO_FOURTEEN
 SHARE_URL = "https://flambeee.com/games/tint.html"
 FALLBACK_LINE = ("Copy unavailable. Select the result text and copy it.")
 
@@ -359,7 +362,7 @@ PRECACHE_BLOCK_RE = re.compile(r"PRECACHE_URLS\s*=\s*\[(.*?)\]", re.S)
 PRECACHE_ENTRY_RE = re.compile(r"""['"]([^'"]+)['"]""")
 
 
-def static_checks(tint_exists, tint_text, sw_text, index_text):
+def static_checks(tint_exists, tint_text, sw_text, index_text, expected_hero):
     findings = []
     if not tint_exists:
         findings.append("missing game file website/games/tint.html")
@@ -466,11 +469,11 @@ def static_checks(tint_exists, tint_text, sw_text, index_text):
             if TINT_DESC not in index_text:
                 findings.append("hub card description mismatch (want exact "
                                 "desc)")
-        if HERO_THIRTEEN not in index_text:
-            m = re.search(r"(Twelve|Thirteen) games, one arcade\.",
-                          index_text)
-            findings.append("hero reads %s, expected Thirteen"
-                            % (m.group(0) if m else "unknown"))
+        if expected_hero not in index_text:
+            m = re.search(r"([A-Z][a-z]+ games, one arcade\.)", index_text)
+            findings.append("hero reads %s, expected %s"
+                            % (m.group(1) if m else "unknown",
+                               expected_hero))
     return findings
 
 
@@ -941,15 +944,16 @@ def check_copy_denied(browser, origin):
 # ---------------------------------------------------------------------------
 def leg_static(site):
     texts = read_tree_texts(site)
-    findings = static_checks(*texts)
+    findings = static_checks(*texts, HERO_LIVE)
     if findings:
         return ("FAIL", "%d static finding(s): %s"
                 % (len(findings), "; ".join(findings)))
     page_ids = len(set(re.findall(r'id="([^"]+)"', texts[1] or "")))
     return ("PASS", "game file, 9 constants, 12 probes, 21 DOM ids, "
-                    "cache 47, precache 26 with tint after trace, hub card "
-                    "after TRACE, hero thirteen; page ids=%d unique (roster "
-                    "vs page, never conflated)" % page_ids)
+                    "cache %d, precache %d with tint after trace, hub card "
+                    "after TRACE, hero fourteen; page ids=%d unique (roster "
+                    "vs page, never conflated)"
+                    % (EXPECTED_CACHE, EXPECTED_PRECACHE, page_ids))
 
 
 def leg_instrument(page):
@@ -1645,7 +1649,7 @@ def run_red_mode(repo, anchor):
         print("FAIL: red-anchor: cannot read base %s: %s" % (anchor, exc))
         print("RESULT: FAIL (exit %d)" % EXIT_FAIL)
         return EXIT_FAIL
-    findings = static_checks(*texts)
+    findings = static_checks(*texts, HERO_THIRTEEN)
     if red_verdict(findings, anchor):
         print("RESULT: RED (exit %d)" % EXIT_RED)
         return EXIT_RED
@@ -1679,7 +1683,7 @@ def run_full(repo, port):
     red_texts = None
     try:
         red_texts = read_base_texts(repo, RED_ANCHOR)
-        red_findings = static_checks(*red_texts)
+        red_findings = static_checks(*red_texts, HERO_THIRTEEN)
         if red_verdict(red_findings, RED_ANCHOR):
             record("red-anchor", "PASS",
                    "base %s goes red with all %d named findings"
