@@ -8,11 +8,11 @@ the truth, and it goes red on the pre-session build.
 
 Five legs, each reported as CHECK <leg>: PASS or FAIL:
 
-  leg A  catalog counts     14 .game-card in #games, 6 in #apps, the About
+  leg A  catalog counts     15 .game-card in #games, 6 in #apps, the About
                             stats equal those counts, and every card name,
                             description, Play href and order matches the base
                             3f18607 registry.
-  leg B  real screenshots   14 img.game-shot in #games, non-empty alt on all,
+  leg B  real screenshots   15 img.game-shot in #games, non-empty alt on all,
                             naturalWidth > 0 at both viewports, 0 .game-icon
                             modulo OPEN_GLYPH_SLUGS (Story 184 Plan B, empty).
   leg C  Apps navigation    one #apps anchor, one nav href="#apps" directly
@@ -23,7 +23,7 @@ Five legs, each reported as CHECK <leg>: PASS or FAIL:
   leg D  offline fallback   network genuinely blocked at the request layer,
                             browser HTTP cache cleared first, a direct image
                             fetch must fail before the page loads, service
-                            worker fresh at CACHE_VERSION 50, all 18 hub image
+                            worker fresh at CACHE_VERSION 51, all 19 hub image
                             slots fire data-fallback="true" with a placeholder
                             currentSrc, no broken-image icon, card height
                             within 2 px of online, Echo modal offline usable,
@@ -73,7 +73,7 @@ import urllib.request
 # ---------------------------------------------------------------------------
 # Tuning constants (design contract Story 187 section d; single-file location)
 # ---------------------------------------------------------------------------
-GAMES_EXPECTED = 14
+GAMES_EXPECTED = 15
 APPS_EXPECTED = 6
 RED_ANCHOR_BASE = "3f18607"
 VIEWPORTS = (("v1", 375, 667), ("v2", 1280, 800))
@@ -81,12 +81,12 @@ EXIT_PASS = 0
 EXIT_FAIL = 1
 EXIT_RED = 2
 EXIT_SKIP = 3
-OFFLINE_SLOTS_EXPECTED = 18          # 14 cards + banner + modal + 2 brand marks
-OFFLINE_LOAD_SLOTS = 17              # same, minus the modal (src set on open)
-ONLINE_IMAGES_WITH_SRC = 17
+OFFLINE_SLOTS_EXPECTED = 19          # 15 cards + banner + modal + 2 brand marks
+OFFLINE_LOAD_SLOTS = 18              # same, minus the modal (src set on open)
+ONLINE_IMAGES_WITH_SRC = 18
 RUN_BUDGET_S = 300
-CACHE_VERSION_EXPECTED = 50
-PRECACHE_EXPECTED = 27
+CACHE_VERSION_EXPECTED = 51
+PRECACHE_EXPECTED = 28
 DEFAULT_PORT = 8977
 NAV_TIMEOUT_MS = 20000
 MARKER_TIMEOUT_MS = 10000
@@ -183,6 +183,9 @@ BASE_GAMES = (
     ("TRIVET",
      "Hold the hot tray while it sways, then let go over the center. Five trays, no saves.",
      "games/trivet.html"),
+    ("GAVEL",
+     "Ten sealed-bid lots against three rivals. Read the repair bill, name your price, take the hammer.",
+     "games/gavel.html"),
 )
 
 BASE_APPS = (
@@ -857,7 +860,7 @@ def leg_c(page, server, tag, w, h, fails, notes):
 # Leg D: offline fallback, the red leg (FR-5, Plan B in FR-10)
 # ---------------------------------------------------------------------------
 def leg_d(browser, server, tag, w, h, fails, notes):
-    """Block proven first, cache cleared, then load and assert 18 slots."""
+    """Block proven first, cache cleared, then load and assert 19 slots."""
     ctx = browser.new_context(viewport={"width": w, "height": h})
     page_errors = []
     console_errors = []

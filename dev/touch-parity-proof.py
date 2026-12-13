@@ -27,7 +27,7 @@ for assertions only.
 Per-game tap budgets, first screen to core verb (a tap is one
 touchscreen.tap call or one CDP touch event):
   2048 4, afterglow 4, cinder 5, echo-rounds 8, empty-hands 5,
-  lightfare 5, minesweeper 5, saltline 3, simon 4, tint 12, trace 8,
+  lightfare 5, gavel 6, minesweeper 5, saltline 3, simon 4, tint 12, trace 8,
   trivet 4, typewreck 4, wordfire 6. Over budget FAILs even if the verb fires.
 
 Cinder methodology note: the name is typed into the real #promptInput
@@ -39,8 +39,8 @@ forge uses the keyboard Enter key (genuine user input; TRACE ships no
 forge button) after the CDP touch draw.
 
 Exit discipline (Story 152): PASS 0 / FAIL 1 / RED 2 / SKIP 3.
-Full matrix is 14 games x 2 viewports = 28 touch probes plus 3 keyboard
-assertions plus 1 frozen-span check = 32 checks. Green is 32/32 PASS,
+Full matrix is 15 games x 2 viewports = 30 touch probes plus 3 keyboard
+assertions plus 1 frozen-span check = 34 checks. Green is 34/34 PASS,
 or TRACE UNPROVEN-with-reason with the rest PASS. Red-anchor mode runs
 the SALTLINE legs against the base and exits 2 when both viewports FAIL
 with the named finding. Filter flags print SKIPPED for every
@@ -105,6 +105,7 @@ TAP_BUDGET = {
     "cinder": 5,
     "echo-rounds": 8,
     "empty-hands": 5,
+    "gavel": 6,
     "lightfare": 5,
     "minesweeper": 5,
     "saltline": 3,
@@ -122,6 +123,7 @@ GAME_FILE = {
     "cinder": "website/games/cinder.html",
     "echo-rounds": "website/games/echo-rounds.html",
     "empty-hands": "website/games/empty-hands.html",
+    "gavel": "website/games/gavel.html",
     "lightfare": "website/games/lightfare.html",
     "minesweeper": "website/games/minesweeper.html",
     "saltline": "website/games/saltline.html",
@@ -762,6 +764,81 @@ def leg_empty_hands(page, cdp, vp, counter, ctx):
     return "PASS", detail
 
 
+GAVEL_FIND_JS = """(function (pat) {
+  var re = new RegExp(pat, 'i');
+  var bs = document.querySelectorAll('button');
+  for (var i = 0; i < bs.length; i++) {
+    var t = ((bs[i].innerText || bs[i].textContent) || '').trim();
+    var r = bs[i].getBoundingClientRect();
+    if (re.test(t) && r.width > 0 && r.height > 0 &&
+        bs[i].offsetParent !== null && !bs[i].disabled)
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2,
+               w: r.width, h: r.height, text: t.slice(0, 24) };
+  }
+  return null;
+})"""
+
+
+def leg_gavel(page, cdp, vp, counter, ctx):
+    """Core verb sealed-bid: real taps on Start, +100 preset, BID, Next;
+    one lot resolves to REVEAL and the run advances, zero overflow."""
+    ok, note = check_touch_context(page)
+    if not ok:
+        return "FAIL", "touch context missing: " + note
+
+    def btn(pat):
+        b = page.evaluate(GAVEL_FIND_JS, pat)
+        if not b:
+            raise RuntimeError("gavel button %r not found" % pat)
+        return b
+
+    def state():
+        try:
+            return page.evaluate("window.__gavel && window.__gavel.state()")
+        except Exception:
+            return None
+
+    def hist_len():
+        try:
+            h = page.evaluate("window.__gavel && window.__gavel.history()")
+            return len(h) if isinstance(h, list) else -1
+        except Exception:
+            return -1
+    if state() != "TITLE":
+        return "FAIL", "did not land on TITLE (state=%s)" % state()
+    b = btn(r"^\s*start\s*$")
+    tap(page, counter, b["x"], b["y"])
+    time.sleep(0.4)
+    if not poll(lambda: state() == "LOT", 10.0):
+        return "FAIL", "Start never entered LOT; taps_used=%d" % counter.n
+    b = btn(r"\+100")
+    tap(page, counter, b["x"], b["y"])
+    time.sleep(0.3)
+    b = btn(r"^\s*bid\s*$")
+    tap(page, counter, b["x"], b["y"])
+    if not poll(lambda: state() in ("REVEAL", "END"), 10.0):
+        return "FAIL", ("BID never resolved (state=%s); taps_used=%d/6; %s"
+                        % (state(), counter.n, note))
+    n = hist_len()
+    if n != 1:
+        return "FAIL", ("BID resolved but history %d != 1; taps_used=%d/6; %s"
+                        % (n, counter.n, note))
+    ov = page.evaluate(JS_OVERFLOW)
+    ctx["rects"][("gavel", vp)] = {"viewport": list(vp), "overflow": ov}
+    if state() == "REVEAL":
+        b = btn(r"^\s*next\s*$")
+        tap(page, counter, b["x"], b["y"])
+        time.sleep(0.3)
+        if state() != "LOT":
+            return "FAIL", "NEXT did not advance (state=%s)" % state()
+    detail = ("start/preset/bid/next taps at %dx%d: BID resolved REVEAL "
+              "with 1 lot played, advanced to LOT 2; taps_used=%d/6; %s"
+              % (vp[0], vp[1], counter.n, note))
+    if ov["sw"] > ov["iw"]:
+        return "FAIL", detail + " OVERFLOW"
+    return "PASS", detail
+
+
 def leg_lightfare(page, cdp, vp, counter, ctx):
     ok, note = check_touch_context(page)
     if not ok:
@@ -1209,6 +1286,7 @@ LEG_FNS = {
     "cinder": leg_cinder,
     "echo-rounds": leg_echo,
     "empty-hands": leg_empty_hands,
+    "gavel": leg_gavel,
     "lightfare": leg_lightfare,
     "minesweeper": leg_minesweeper,
     "saltline": leg_saltline,
@@ -1221,7 +1299,7 @@ LEG_FNS = {
 }
 
 GAME_ORDER = ["2048", "afterglow", "cinder", "echo-rounds", "empty-hands",
-              "lightfare", "minesweeper", "saltline", "simon", "tint",
+              "gavel", "lightfare", "minesweeper", "saltline", "simon", "tint",
               "trace", "trivet", "typewreck", "wordfire"]
 
 
@@ -1358,8 +1436,8 @@ def frozen_span_check(repo):
         if tc.get(name) != want:
             problems.append("%s target=%r want %r"
                             % (name, tc.get(name), want))
-    # Precaches: 25 entries in the base sw.js, 27 in the target (TINT
-    # then TRIVET appended). Read-only on both sides.
+    # Precaches: 25 entries in the base sw.js, 28 in the target (TINT
+    # then TRIVET then GAVEL appended). Read-only on both sides.
     def precount(ref):
         try:
             cp = subprocess.run(
@@ -1382,8 +1460,8 @@ def frozen_span_check(repo):
         pt = (len(re.findall(r"['\"][^'\"]+['\"]", m.group(1))) if m else None)
     except Exception:
         pt = None
-    if pb != 25 or pt != 27:
-        problems.append("PRECACHE count base=%s want 25 target=%s want 27"
+    if pb != 25 or pt != 28:
+        problems.append("PRECACHE count base=%s want 25 target=%s want 28"
                         % (pb, pt))
     ok = not problems
     detail = ("frozen span vs base %s: keydown handler %s; 10 constants %s; "

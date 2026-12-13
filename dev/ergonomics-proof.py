@@ -103,6 +103,7 @@ TAP_BUDGET = {
     "cinder": 5,
     "echo-rounds": 0,
     "empty-hands": 0,
+    "gavel": 2,
     "lightfare": 0,
     "minesweeper": 5,
     "saltline": 3,
@@ -120,6 +121,7 @@ GAME_FILE = {
     "cinder": "website/games/cinder.html",
     "echo-rounds": "website/games/echo-rounds.html",
     "empty-hands": "website/games/empty-hands.html",
+    "gavel": "website/games/gavel.html",
     "lightfare": "website/games/lightfare.html",
     "minesweeper": "website/games/minesweeper.html",
     "saltline": "website/games/saltline.html",
@@ -132,7 +134,7 @@ GAME_FILE = {
 }
 
 GAME_ORDER = ["2048", "afterglow", "cinder", "echo-rounds", "empty-hands",
-              "lightfare", "minesweeper", "saltline", "simon", "tint",
+              "gavel", "lightfare", "minesweeper", "saltline", "simon", "tint",
               "trace", "trivet", "typewreck", "wordfire"]
 
 # ---------------------------------------------------------------------------
@@ -1087,6 +1089,69 @@ def leg_recorded(page, cdp, vp, counter, ctx, game):
 # sub-44 chrome control, so there is no declared chrome tap for it; the
 # gate is the 189.5 overflow rule at both phone viewports, zero taps.
 # ---------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
+# GAVEL leg (Story 226, Session 90): one measured page. BID and PASS are
+# TRUE-44 chrome controls; one real touch tap on BID resolves the lot.
+# ---------------------------------------------------------------------------
+def leg_gavel(page, cdp, vp, counter, ctx):
+    ok, note = check_touch_context(page)
+    if not ok:
+        return "FAIL", "touch context missing: " + note
+    btns = page.evaluate(JS_VISIBLE_BUTTONS)
+    if not btns:
+        return "FAIL", ("gavel no visible buttons at %dx%d"
+                        % (vp[0], vp[1]))
+
+    def find(pat):
+        import re as _re
+        for b in page.evaluate(JS_VISIBLE_BUTTONS):
+            if _re.search(pat, b.get("text", ""), _re.I):
+                return b
+        return None
+    st0 = page.evaluate("window.__gavel && window.__gavel.state()")
+    if st0 == "TITLE":
+        s = find(r"^\s*start\s*$") or find(r"start")
+        if not s:
+            return "FAIL", "gavel START missing at %dx%d" % (vp[0], vp[1])
+        tap(page, counter, s["x"] + s["w"] / 2, s["y"] + s["h"] / 2)
+        time.sleep(0.4)
+        btns = page.evaluate(JS_VISIBLE_BUTTONS)
+    bid = find(r"^\s*bid\s*$") or find(r"bid")
+    ps = find(r"^\s*pass\s*$") or find(r"pass")
+    if not bid:
+        return "FAIL", ("gavel BID missing at %dx%d (game page not "
+                        "served)" % (vp[0], vp[1]))
+    if not ps:
+        return "FAIL", ("gavel PASS missing at %dx%d"
+                        % (vp[0], vp[1]))
+    small = [b for b in (bid, ps) if b["w"] < 44.0 or b["h"] < 44.0]
+    if small:
+        return "FAIL", ("GAVEL chrome under TRUE-44 floor 44x44 at "
+                        "%dx%d: %s; taps_used=%d"
+                        % (vp[0], vp[1], small, counter.n))
+    tap(page, counter, bid["x"] + bid["w"] / 2, bid["y"] + bid["h"] / 2)
+    time.sleep(0.4)
+    try:
+        st = page.evaluate("window.__gavel && window.__gavel.state()")
+    except Exception:
+        st = None
+    tripped, finding = overflow_gate(page, vp, counter)
+    ctx["rects"][("gavel", vp)] = {"viewport": list(vp),
+                                  "bid": bid, "pass": ps,
+                                  "touch": note,
+                                  "overflow": page.evaluate(JS_OVERFLOW)}
+    detail = ("PASS GAVEL BID %s / PASS %s TRUE-44; touch taps "
+              "settled %s; no overflow; taps_used=%d/2; %s"
+              % (fmt_rect(bid), fmt_rect(ps), st, counter.n, note))
+    if st != "REVEAL":
+        return "FAIL", ("tap gave state %s, want REVEAL; %s" % (st, detail))
+    if tripped:
+        return "FAIL", finding + " || " + detail
+    print("PASS gavel BID/PASS %s / %s" % (fmt_rect(bid), fmt_rect(ps)),
+          flush=True)
+    return "PASS", detail
+
+
 def leg_trivet(page, cdp, vp, counter, ctx):
     ok, note = check_touch_context(page)
     if not ok:
@@ -1165,6 +1230,7 @@ LEG_FNS = {
                                                       "echo-rounds"),
     "empty-hands": lambda p, c, v, n, x: leg_recorded(p, c, v, n, x,
                                                       "empty-hands"),
+    "gavel": leg_gavel,
     "lightfare": lambda p, c, v, n, x: leg_recorded(p, c, v, n, x,
                                                     "lightfare"),
     "minesweeper": leg_minesweeper,
