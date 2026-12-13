@@ -126,8 +126,9 @@ TINT_DESC = ("See a color, then mix it back from memory. Five rounds, "
              "one palette a day.")
 TINT_HREF = "games/tint.html"
 HERO_THIRTEEN = "Thirteen games, one arcade."   # red-anchor base 92f8c2f
-HERO_FOURTEEN = "Fourteen games, one arcade."   # live hub since Session 88
-HERO_LIVE = HERO_FOURTEEN
+HERO_FOURTEEN = "Fourteen games, one arcade."   # live hub Session 88 to Session 89
+HERO_FIFTEEN = "Fifteen games, one arcade."     # live hub since Session 90 (GAVEL)
+HERO_LIVE = HERO_FIFTEEN
 SHARE_URL = "https://flambeee.com/games/tint.html"
 FALLBACK_LINE = ("Copy unavailable. Select the result text and copy it.")
 
@@ -951,7 +952,7 @@ def leg_static(site):
     page_ids = len(set(re.findall(r'id="([^"]+)"', texts[1] or "")))
     return ("PASS", "game file, 9 constants, 12 probes, 21 DOM ids, "
                     "cache %d, precache %d with tint after trace, hub card "
-                    "after TRACE, hero fourteen; page ids=%d unique (roster "
+                    "after TRACE, hero fifteen; page ids=%d unique (roster "
                     "vs page, never conflated)"
                     % (EXPECTED_CACHE, EXPECTED_PRECACHE, page_ids))
 
