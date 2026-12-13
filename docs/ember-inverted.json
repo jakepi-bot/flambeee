@@ -1,26 +1,26 @@
 [
   {
-    "concept_summary": "The fantasy of Same-keyboard two-player duels run three times longer replanted on one shared map where every player acts at once and every move is visible. Resources, storms, and scarcities hit everyone simultaneously, so private optimization loses to public negotiation. The game only functions above fifty concurrent players.",
-    "first_experiment": "Moderated crowd test: put fifteen volunteers on one shared board for twenty minutes; if alliances form without prompting, the social layer carries the game.",
-    "inversion_axis": "social mode",
-    "inverted_title": "keyboard Together",
-    "source_idea_title": "Same-keyboard two-player duels run three times longer",
-    "why_it_is_opposite": "While the source is a private experience, this concept flips it into a crowd: playing alone is impossible here, whereas the source never requires another person."
+    "concept_summary": "The systems of Lagos Life: a city sim hits 3.4 million players in a month dragged into a dying world: muted palette, scarce resources, and stakes that bite. The loop is familiar but every cozy promise curdles: the harbor silts up, the lights go out, and comfort must be defended. Loss is permanent and the ending is elegiac.",
+    "first_experiment": "Reskin one screenshot both ways and run a five-second test with ten people; the emotion words must flip valence for the theme inversion to count.",
+    "inversion_axis": "theme",
+    "inverted_title": "Rust million",
+    "source_idea_title": "Lagos Life: a city sim hits 3.4 million players in a month",
+    "why_it_is_opposite": "While the source sells its systems with warmth and comfort, this concept sells the same systems with the mirror tone of decay: the source comforts, whereas this one mourns."
   },
   {
-    "concept_summary": "A reverse-loop game in the world of Rare-answer quiz scores obscurity, not correctness: you begin holding everything the source hands out and win by giving it all back. Where the source loop is 'Seven prompts per day, 25 seconds each, typed answers scored by rarity against a familiarity database, points converted into depth descended.', here every move undoes the 'Seven prompts per day, 25 seconds each, typed answers scored by rarity against a familiarity database, points converted into depth descended.' loop step by step instead of advancing it, so the map empties and the score falls. Hoarding triggers the lose state; the end screen celebrates an empty board.",
+    "concept_summary": "A reverse-loop game in the world of Brush Jjaemu: hold to brush, stop the instant the cat turns: you begin holding everything the source hands out and win by giving it all back. Where the source loop is 'Hold and drag to earn score while the cat faces away; an unscheduled turn means release immediately or lose the run, with a staged jumpscare as the failure state.', here every move undoes the 'Hold and drag to earn score while the cat faces away; an unscheduled turn means release immediately or lose the run, with a staged jumpscare as the failure state.' loop step by step instead of advancing it, so the map empties and the score falls. Hoarding triggers the lose state; the end screen celebrates an empty board.",
     "first_experiment": "Paper prototype: ten tokens stand in for everything the player owns and each turn must discard at least one; test with five players whether emptying the board feels like winning after three rounds.",
     "inversion_axis": "mechanic",
-    "inverted_title": "correctness in Reverse",
-    "source_idea_title": "Rare-answer quiz scores obscurity, not correctness",
-    "why_it_is_opposite": "While the source rewards accumulation (Seven prompts per day, 25 seconds each, typed answers scored by rarity against a familiarity database, points converted into depth descended.), this concept rewards the opposite: progress means having less, so a winning run here would score zero in the source."
+    "inverted_title": "instant in Reverse",
+    "source_idea_title": "Brush Jjaemu: hold to brush, stop the instant the cat turns",
+    "why_it_is_opposite": "While the source rewards accumulation (Hold and drag to earn score while the cat faces away; an unscheduled turn means release immediately or lose the run, with a staged jumpscare as the failure state.), this concept rewards the opposite: progress means having less, so a winning run here would score zero in the source."
   },
   {
-    "concept_summary": "The fantasy of Portal data: racing over-served, simulation and idle gaining stretched over a single persistent season lasting months: one meaningful decision per evening, no grinding, no catching up. Progress compounds across real calendar time and a missed week bends the story instead of ending it. The finale is scheduled, shared, and unrepeatable.",
+    "concept_summary": "The fantasy of Short single-idea games are the 2026 indie web format stretched over a single persistent season lasting months: one meaningful decision per evening, no grinding, no catching up. Progress compounds across real calendar time and a missed week bends the story instead of ending it. The finale is scheduled, shared, and unrepeatable.",
     "first_experiment": "Concierge test: run the core decision by hand over seven daily messages with three players; if day-seven return beats the source's second-session return, the long form has legs.",
     "inversion_axis": "session length",
-    "inverted_title": "The 100-Hour simulation",
-    "source_idea_title": "Portal data: racing over-served, simulation and idle gaining",
-    "why_it_is_opposite": "While the source fits idle, this concept flips the clock: one season here outlasts hundreds of source sessions, so the source habit of quick payoff actively hurts."
+    "inverted_title": "The 100-Hour single",
+    "source_idea_title": "Short single-idea games are the 2026 indie web format",
+    "why_it_is_opposite": "While the source fits minute, this concept flips the clock: one season here outlasts hundreds of source sessions, so the source habit of quick payoff actively hurts."
   }
 ]
