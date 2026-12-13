@@ -1,0 +1,74 @@
+[
+  {
+    "idea_title": "Browser survey: 37 percent play web games several times a day",
+    "url": "https://poki.com/blog/state-of-web-gaming-report-2026",
+    "snippet": "The 2026 State of Web Gaming study: 37 percent of web gamers play browser games multiple times per day, 90 percent multitask while playing, and 62 percent downloaded or bought a game after discovering it on the web.",
+    "why_hot": "Poki's 2026 study puts repeated daily browser play at 37 percent of web gamers and discovery-to-purchase conversion at 62 percent, with 90 percent multitasking, which says the winning format is a short interruptible loop rather than a session.",
+    "core_mechanic": "No mechanic: survey evidence about session length, multitasking and discovery on the open web.",
+    "audience": "web gamers in the US and UK who play at least once a week",
+    "monetization": "ad supported portals, free to play"
+  },
+  {
+    "idea_title": "Krillion: rare-answer daily quiz holds 6 million players a day",
+    "url": "https://www.techradar.com/phones/krillion-has-taken-the-internet-by-storm-i-spoke-to-gamers-and-publishers-about-what-the-browser-based-trivia-phenomenon-could-mean-for-the-future-of-mobile-gaming-i-play-it-every-day-when-i-wake-up",
+    "snippet": "Krillion 2026: seven 25 second prompts a day, scored by how rare the correct answer is, with more than 6 million daily players after less than half a year and copyable emoji score rows that became group-chat leagues.",
+    "why_hot": "TechRadar measured 6 million players a day on a browser-only quiz with no app, where the score pays for obscurity and the share row is emoji-only, and players formed persistent group-chat leagues around a daily shared board.",
+    "core_mechanic": "Seven seeded prompts per UTC day, 25 seconds each, typed answers scored by rarity band (10/30/60/85/100), total converted to depth and shared as an emoji row.",
+    "audience": "mass casual, Gen Z and Gen Alpha, mostly on phones",
+    "monetization": "ad supported, free to play"
+  },
+  {
+    "idea_title": "Short single-idea games are the 2026 indie web format",
+    "url": "https://vibezilla.games/posts/essay-browser-games-moment",
+    "snippet": "2026 essay on the new browser-games scene: almost all of the games are between five minutes and an hour, almost none are episodic, and each one is a single mechanical idea taken seriously with no sign-up wall.",
+    "why_hot": "The essay names the shape of the whole scene: games of five minutes to an hour, one mechanical idea each, no sign-up walls and no engagement tricks, which is exactly the format a static single-file site can ship.",
+    "core_mechanic": "No mechanic: scene analysis of game length, scope and distribution.",
+    "audience": "indie developers and players on personal sites and itch.io",
+    "monetization": "donations, buy-me-a-coffee links, no ads"
+  },
+  {
+    "idea_title": "Brush Jjaemu: hold to brush, stop the instant the cat turns",
+    "url": "https://basketballgameshub.com/brush-jjaemu",
+    "snippet": "Brush Jjaemu 2026: hold and drag to brush a cat for score, but release the instant it turns to look at you or it bites and the run ends, with no warning and no pattern, which spread from itch.io to TikTok in days.",
+    "why_hot": "A one-input reflex game built on a single inverted rule, stop doing the thing that earns points, spread from a free itch.io page to TikTok and Twitch in days and became known as the Dark Souls of casual browser games.",
+    "core_mechanic": "Hold and drag to earn score while the cat faces away; an unscheduled turn means release immediately or lose the run, with a staged jumpscare as the failure state.",
+    "audience": "casual browser and phone players arriving from short-form video",
+    "monetization": "free on itch.io, no ads stated"
+  },
+  {
+    "idea_title": "Plate Panic: a 25 kg plate rolling away from the gym",
+    "url": "https://vibegamer.io/blog/plate-panic-game",
+    "snippet": "Plate Panic 2026: roll a 25 kg weight plate down a track away from gym-goers, shake off one chaser at a time, and a run ends when three grab at once or a single bodybuilder does, with 400,000 views in six days.",
+    "why_hot": "The Japanese one-button steering game reached about 400,000 views in six days on a build where three simultaneous grabs end the run and one bodybuilder is enough, so the difficulty lever is a count, not a stat.",
+    "core_mechanic": "Drag or WASD to steer speed and line; ordinary chasers slow you and can be shaken one at a time, three at once ends the run, bodybuilders end it on contact, obstacles and treadmills modify speed.",
+    "audience": "casual phone and desktop players, Japan-first spread",
+    "monetization": "free, no download, no account"
+  },
+  {
+    "idea_title": "Infinite Backrooms: 35,000 players and 1,200 concurrent in 36 hours",
+    "url": "https://happygamer.com/backrooms-browser-game-35000-players-172176/",
+    "snippet": "A solo developer's infinitely evolving backrooms browser game reported 35,000 players, about 9,600 hours played and 1,200 concurrent players inside 36 hours of launch, split into worlds of 200 players each.",
+    "why_hot": "The reported numbers are 35,000 players and roughly 9,600 hours in under 36 hours, about 20 minutes per player, and the concurrency cap is 200 per world, which is a cheap shared-space design rather than a persistent MMO.",
+    "core_mechanic": "Peer-visible shared exploration in capped worlds of 200, an endlessly regenerating space, and a join-by-link entry with no account.",
+    "audience": "horror-curious browser players arriving from social video",
+    "monetization": "none stated"
+  },
+  {
+    "idea_title": "Lagos Life: a city sim hits 3.4 million players in a month",
+    "url": "https://punchng.com/nigerian-game-recreating-everyday-lagos-life-goes-viral",
+    "snippet": "Lagos Life 2026: a Nigerian browser game recreating everyday Lagos life reported 3,387,866 players, 4,495,785 visits in a day and 28 million visits in total, with two starting profiles and real-time chat.",
+    "why_hot": "Self-reported figures of 3.4 million players, 4.5 million visits in one day and 28 million in total, off a hyper-local premise and two starting profiles, show that a specific place beats a generic theme for organic spread.",
+    "core_mechanic": "Pick a starting profile, take jobs, earn and spend local currency, pay rent, and chat in real time in a shared city.",
+    "audience": "Nigerian and diaspora players, heavy mobile share",
+    "monetization": "not stated in the report"
+  },
+  {
+    "idea_title": "Portal economics: the top tenth of browser games take 91 percent of plays",
+    "url": "https://foundplay.io/reports/2026-10",
+    "snippet": "Foundplay October 2026 report: 2,527 free browser games drew 194,115 plays and the most played tenth of games took 91.4 percent of them, while 40 percent of games marked phone-playable took 61.4 percent of plays.",
+    "why_hot": "A measured distribution for October 2026: 252 of 2,527 games took 91.4 percent of 194,115 plays and phone-marked games took 61.4 percent, so mobile readiness and a single sharp hook decide nearly everything.",
+    "core_mechanic": "No mechanic: portal play distribution by genre, device and multiplayer flag.",
+    "audience": "browser portal players, 75.4 percent desktop and 24.5 percent phone",
+    "monetization": "portal listings, free to play"
+  }
+]

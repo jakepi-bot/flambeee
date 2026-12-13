@@ -1,32 +1,32 @@
 [
   {
-    "audience": "students on shared laptops, siblings, school Chromebook play",
-    "core_mechanic": "Two players share one keyboard and one screen, instant rematch, no accounts and no lobbies.",
-    "monetization": "portal ads",
-    "retrieved_at": "2026-12-12T07:13:29Z",
-    "source_domain": "bentotiles.com",
-    "source_url": "https://bentotiles.com/uk/blog/top-html5-game-genres-to-build-for-browser-players",
-    "title": "Same-keyboard two-player duels run three times longer",
-    "why_hot": "Local two-player on one keyboard is claimed at three times the session length of single-player, the cheapest social mode a single-file web game can add."
+    "audience": "Nigerian and diaspora players, heavy mobile share",
+    "core_mechanic": "Pick a starting profile, take jobs, earn and spend local currency, pay rent, and chat in real time in a shared city.",
+    "monetization": "not stated in the report",
+    "retrieved_at": "2026-12-13T07:12:03Z",
+    "source_domain": "punchng.com",
+    "source_url": "https://punchng.com/nigerian-game-recreating-everyday-lagos-life-goes-viral",
+    "title": "Lagos Life: a city sim hits 3.4 million players in a month",
+    "why_hot": "Self-reported figures of 3.4 million players, 4.5 million visits in one day and 28 million in total, off a hyper-local premise and two starting profiles, show that a specific place beats a generic theme for organic spread."
   },
   {
-    "audience": "mass casual, strong school-age and Gen Z pull",
-    "core_mechanic": "Seven prompts per day, 25 seconds each, typed answers scored by rarity against a familiarity database, points converted into depth descended.",
-    "monetization": "ad supported, free to play",
-    "retrieved_at": "2026-12-12T07:13:29Z",
-    "source_domain": "theguardian.com",
-    "source_url": "https://www.theguardian.com/puzzles/2026/dec/08/you-cant-help-but-play-along-social-medias-favourite-rare-answer-game",
-    "title": "Rare-answer quiz scores obscurity, not correctness",
-    "why_hot": "Guardian coverage of Krillion measures roughly 6 million daily users and 17 straight weeks top of a daily web game chart on a scoring rule that pays for obscurity over correctness."
+    "audience": "casual browser and phone players arriving from short-form video",
+    "core_mechanic": "Hold and drag to earn score while the cat faces away; an unscheduled turn means release immediately or lose the run, with a staged jumpscare as the failure state.",
+    "monetization": "free on itch.io, no ads stated",
+    "retrieved_at": "2026-12-13T07:12:03Z",
+    "source_domain": "basketballgameshub.com",
+    "source_url": "https://basketballgameshub.com/brush-jjaemu",
+    "title": "Brush Jjaemu: hold to brush, stop the instant the cat turns",
+    "why_hot": "A one-input reflex game built on a single inverted rule, stop doing the thing that earns points, spread from a free itch.io page to TikTok and Twitch in days and became known as the Dark Souls of casual browser games."
   },
   {
-    "audience": "portal operators and web game developers choosing a genre",
-    "core_mechanic": "not applicable, catalogue-level genre mix and popularity data",
-    "monetization": "ad revenue share across portal catalogues",
-    "retrieved_at": "2026-12-12T07:13:29Z",
-    "source_domain": "gamestats.appbrain.com",
-    "source_url": "https://gamestats.appbrain.com/insights",
-    "title": "Portal data: racing over-served, simulation and idle gaining",
-    "why_hot": "Measured supply and demand rather than a trend guess: racing holds 10 percent of homepage tiles for 5 percent of games, while simulation and idle gained the most launch share of any genre."
+    "audience": "indie developers and players on personal sites and itch.io",
+    "core_mechanic": "No mechanic: scene analysis of game length, scope and distribution.",
+    "monetization": "donations, buy-me-a-coffee links, no ads",
+    "retrieved_at": "2026-12-13T07:12:03Z",
+    "source_domain": "vibezilla.games",
+    "source_url": "https://vibezilla.games/posts/essay-browser-games-moment",
+    "title": "Short single-idea games are the 2026 indie web format",
+    "why_hot": "The essay names the shape of the whole scene: games of five minutes to an hour, one mechanical idea each, no sign-up walls and no engagement tricks, which is exactly the format a static single-file site can ship."
   }
 ]
