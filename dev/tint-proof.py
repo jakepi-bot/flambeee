@@ -119,8 +119,8 @@ SLIDER_HIT_PX = 44
 COPIED_MS = 2000
 STORAGE_KEY = "flambeee-tint-best"
 AVG_DECIMALS = 1
-EXPECTED_CACHE = 50
-EXPECTED_PRECACHE = 27
+EXPECTED_CACHE = 51
+EXPECTED_PRECACHE = 28
 TINT_NAME = "TINT"
 TINT_DESC = ("See a color, then mix it back from memory. Five rounds, "
              "one palette a day.")
