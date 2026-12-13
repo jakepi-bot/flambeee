@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GAVEL | Flambeee</title>
+<style>
+  /* GAVEL (Session 90, Story 224). Single file, no build, no dependency,
+   * no network after load. Ten sealed-bid lots against three deterministic
+   * rivals. States TITLE / LOT / HAMMER / REVEAL / END, where HAMMER is a
+   * synchronous transient inside BID handling and never observed.
+   * Tuning lives in CONFIG below, nowhere else. Test surface
+   * window.__gavel is gameplay-neutral (precedent: window.__trivet). */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { max-width: 100%; overflow-x: hidden; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #100f14;
+    color: #e8e4d8;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px;
+  }
+  .back-link { align-self: flex-start; color: #e8e4d8; text-decoration: none; font-size: 14px; opacity: 0.7; }
+  .back-link:hover { opacity: 1; }
+  h1 { margin: 12px 0 2px; font-size: 1.5rem; letter-spacing: 6px; color: #ffd97a; }
+  .tagline { font-size: 0.85rem; opacity: 0.75; margin-bottom: 10px; text-align: center; max-width: 560px; }
+  .hud { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 10px; font-size: 0.9rem; width: 100%; max-width: 480px; }
+  .hud .item { background: #1a1620; padding: 5px 12px; border-radius: 8px; border: 1px solid #3a2f45; white-space: nowrap; }
+  .hud .item.out { opacity: 0.55; text-decoration: line-through; }
+  #screen { width: 100%; max-width: 480px; display: flex; flex-direction: column; align-items: center; }
+  .panel { width: 100%; text-align: center; }
+  .panel p { font-size: 0.95rem; line-height: 1.6; }
+  #lot-line { font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
+  #tag-line { font-size: 1.1rem; font-weight: 700; color: #ffd97a; margin-bottom: 4px; }
+  #repair-line { font-size: 0.95rem; margin-bottom: 8px; }
+  #rivals-line { font-size: 0.85rem; opacity: 0.9; margin-bottom: 10px; }
+  #rivals-line .out { opacity: 0.6; }
+  .bidrow { display: flex; gap: 8px; width: 100%; margin-bottom: 8px; }
+  .bidrow button.step {
+    flex: 0 0 56px;
+    min-width: 56px;
+    min-height: 48px;
+    background: #232840;
+    color: #fff;
+    border: 1px solid #3a2f45;
+    border-radius: 8px;
+    font-size: 1.3rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    touch-action: manipulation;
+  }
+  .bidrow button.step:hover { background: #2c3350; }
+  #bidInput {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 48px;
+    background: #16121c;
+    color: #ffd97a;
+    border: 1px solid #3a2f45;
+    border-radius: 8px;
+    font-size: 1.2rem;
+    font-weight: 700;
+    text-align: center;
+    font-family: inherit;
+  }
+  .presets { display: flex; gap: 8px; width: 100%; margin-bottom: 8px; }
+  .presets button {
+    flex: 1 1 0;
+    min-height: 44px;
+    background: #232840;
+    color: #fff;
+    border: 1px solid #3a2f45;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    touch-action: manipulation;
+  }
+  .presets button:hover { background: #2c3350; }
+  .bigrow { display: flex; gap: 8px; width: 100%; }
+  button.action {
+    display: block;
+    width: 100%;
+    min-height: 52px;
+    background: #e94560;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 22px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    cursor: pointer;
+    font-family: inherit;
+    touch-action: manipulation;
+  }
+  button.action:hover { background: #ff5a75; }
+  button.action:focus-visible { outline: 2px solid #ff5a75; outline-offset: 2px; }
+  button.action.secondary { background: #232840; border: 1px solid #3a2f45; min-height: 44px; font-size: 0.95rem; }
+  button.action.secondary:hover { background: #2c3350; }
+  .bigrow button.action { margin-top: 0; }
+  #revealBlock p, #endBlock p { margin-bottom: 4px; }
+  #reveal-title, #end-title { font-size: 1.1rem; font-weight: 700; color: #ffd97a; margin-bottom: 6px; }
+  #history { list-style: none; margin: 8px 0; font-size: 0.82rem; line-height: 1.7; opacity: 0.9; text-align: left; }
+  #best-line { margin-top: 6px; font-size: 0.9rem; opacity: 0.85; }
+  #instruct { margin-top: 10px; font-size: 0.85rem; opacity: 0.75; text-align: center; max-width: 560px; }
+  .keys { margin-top: 12px; font-size: 0.8rem; opacity: 0.6; text-align: center; max-width: 560px; }
+  button.action, .presets button, .bidrow button.step, #bidInput { margin-top: 0; }
+  #titleBlock button, #revealBlock button, #endBlock button { margin-top: 14px; }
+</style>
+</head>
+<body>
+<a class="back-link" href="../index.html">&larr; All games</a>
+<h1>GAVEL</h1>
+<p class="tagline">Ten sealed lots. Three rivals. Name your price.</p>
+
+<div class="hud" id="hud" hidden>
+  <span class="item" id="hudLot">Lot - of 10</span>
+  <span class="item" id="hudBank">Bank 1000</span>
+  <span class="item" id="hudBest">Best -</span>
+</div>
+
+<div id="screen" data-state="TITLE">
+  <div class="panel" id="titleBlock">
+    <p id="titlecopy">GAVEL. Read the repair bill, name your price, take the hammer. Ten lots, three rivals, one bank.</p>
+    <button class="action" id="startBtn" type="button">Start</button>
+  </div>
+
+  <div class="panel" id="lotBlock" hidden>
+    <p id="lot-line">Lot 1 of 10</p>
+    <p id="tag-line">FAIR</p>
+    <p id="repair-line">Repair 0</p>
+    <p id="rivals-line"></p>
+    <div class="bidrow">
+      <button class="step" id="bidMinus" type="button" aria-label="Lower bid">-</button>
+      <input id="bidInput" type="number" min="0" step="5" inputmode="numeric" aria-label="Your bid in credits" value="0">
+      <button class="step" id="bidPlus" type="button" aria-label="Raise bid">+</button>
+    </div>
+    <div class="presets">
+      <button id="presetA" type="button">+25</button>
+      <button id="presetB" type="button">+100</button>
+      <button id="presetMax" type="button">Max</button>
+    </div>
+    <div class="bigrow">
+      <button class="action" id="bidBtn" type="button">BID</button>
+      <button class="action secondary" id="passBtn" type="button">PASS</button>
+    </div>
+  </div>
+
+  <div class="panel" id="revealBlock" hidden>
+    <p id="reveal-title"></p>
+    <p id="reveal-bids"></p>
+    <p id="reveal-value"></p>
+    <p id="reveal-move"></p>
+    <button class="action" id="nextBtn" type="button">Next</button>
+  </div>
+
+  <div class="panel" id="endBlock" hidden>
+    <p id="end-title"></p>
+    <p id="end-score"></p>
+    <p id="end-detail"></p>
+    <p id="end-best"></p>
+    <ol id="history"></ol>
+    <button class="action" id="againBtn" type="button">Again</button>
+  </div>
+
+  <p id="best-line"></p>
+  <p id="instruct">Set a bid with minus, plus, or a preset, then BID. Or PASS and let the rivals fight.</p>
+</div>
+
+<p class="keys">Space or Enter fires Start, BID, Next, Again. Ten lots, no saves.</p>
+
+<script>
+'use strict';
+/* ---------- CONFIG (contract tuning table, change numbers only here) ---------- */
+var CONFIG = {
+  LOTS: 10,
+  BANK_START: 1000,
+  RIVAL_BANK: 450,
+  POOR_LO: 40,
+  POOR_HI: 140,
+  FAIR_LO: 120,
+  FAIR_HI: 260,
+  GOOD_LO: 220,
+  GOOD_HI: 420,
+  MINT_LO: 350,
+  MINT_HI: 600,
+  POOR_REP_LO: 60,
+  POOR_REP_HI: 120,
+  FAIR_REP_LO: 30,
+  FAIR_REP_HI: 70,
+  GOOD_REP_LO: 10,
+  GOOD_REP_HI: 40,
+  MINT_REP_LO: 0,
+  MINT_REP_HI: 20,
+  F_CORA: 0.55,
+  F_BRAM: 0.65,
+  F_MIM: 0.58,
+  MIM_BUMP: 10,
+  MIM_CAP_F: 0.85,
+  JIT_C: 10,
+  JIT_B: 45,
+  EXP_F: 0.72,
+  EXP_MARGIN: 12,
+  STEP: 5,
+  PRESET_A: 25,
+  PRESET_B: 100,
+  BEST_KEY: 'flambeee-gavel-best'
+};
+
+/* Canonical mulberry32: every intermediate op wraps to 32 bits. */
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    var t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+function clamp(x, lo, hi) { return Math.max(lo, Math.min(hi, x)); }
+
+/* ---------- Pure core (shared by live play and the expert probe) ---------- */
+var TAGS = ['POOR', 'FAIR', 'GOOD', 'MINT'];
+function bandLo(tag) {
+  if (tag === 'POOR') return CONFIG.POOR_LO;
+  if (tag === 'FAIR') return CONFIG.FAIR_LO;
+  if (tag === 'GOOD') return CONFIG.GOOD_LO;
+  return CONFIG.MINT_LO;
+}
+function bandHi(tag) {
+  if (tag === 'POOR') return CONFIG.POOR_HI;
+  if (tag === 'FAIR') return CONFIG.FAIR_HI;
+  if (tag === 'GOOD') return CONFIG.GOOD_HI;
+  return CONFIG.MINT_HI;
+}
+function repLo(tag) {
+  if (tag === 'POOR') return CONFIG.POOR_REP_LO;
+  if (tag === 'FAIR') return CONFIG.FAIR_REP_LO;
+  if (tag === 'GOOD') return CONFIG.GOOD_REP_LO;
+  return CONFIG.MINT_REP_LO;
+}
+function repHi(tag) {
+  if (tag === 'POOR') return CONFIG.POOR_REP_HI;
+  if (tag === 'FAIR') return CONFIG.FAIR_REP_HI;
+  if (tag === 'GOOD') return CONFIG.GOOD_REP_HI;
+  return CONFIG.MINT_REP_HI;
+}
+function evOf(tag) { return Math.floor((bandLo(tag) + bandHi(tag)) / 2); }
+
+/* Six draws per lot in fixed order: tag, value, repair, jc, jb, jm. */
+function deriveLots(seed) {
+  var rng = mulberry32(seed | 0);
+  var lots = [];
+  var i;
+  for (i = 0; i < CONFIG.LOTS; i++) {
+    var r1 = rng(), r2 = rng(), r3 = rng(), r4 = rng(), r5 = rng(), r6 = rng();
+    var tag = TAGS[Math.floor(r1 * 4)];
+    var lo = bandLo(tag), hi = bandHi(tag);
+    var rlo = repLo(tag), rhi = repHi(tag);
+    lots.push({
+      n: i + 1,
+      tag: tag,
+      value: lo + Math.floor(r2 * (hi - lo + 1)),
+      repair: rlo + Math.floor(r3 * (rhi - rlo + 1)),
+      jc: Math.floor(r4 * (2 * CONFIG.JIT_C + 1)) - CONFIG.JIT_C,
+      jb: Math.floor(r5 * (2 * CONFIG.JIT_B + 1)) - CONFIG.JIT_B,
+      jm: Math.floor(r6 * (2 * CONFIG.JIT_C + 1)) - CONFIG.JIT_C,
+      ev: evOf(tag)
+    });
+  }
+  return lots;
+}
+
+/* Rival bids from visible facts only. banks: {Cora, Bram, Mim}. */
+function rivalBidsFor(L, banks, lastWin) {
+  var liveC = banks.Cora > 0, liveB = banks.Bram > 0, liveM = banks.Mim > 0;
+  var cC = liveC ? clamp(Math.floor(CONFIG.F_CORA * L.ev - 0.50 * L.repair) + L.jc, 0, banks.Cora) : 0;
+  var cB = liveB ? clamp(Math.floor(CONFIG.F_BRAM * L.ev - 0.30 * L.repair) + L.jb, 0, banks.Bram) : 0;
+  var cM;
+  if (!liveM) {
+    cM = 0;
+  } else if (lastWin === null || lastWin === undefined) {
+    cM = clamp(Math.floor(CONFIG.F_MIM * L.ev - 0.40 * L.repair) + L.jm, 0, banks.Mim);
+  } else {
+    cM = clamp(Math.min(lastWin + CONFIG.MIM_BUMP, Math.floor(CONFIG.MIM_CAP_F * L.ev - 0.20 * L.repair)), 0, banks.Mim);
+  }
+  return { Cora: cC, Bram: cB, Mim: cM };
+}
+
+/* Highest live rival in fixed seat order Bram, then Cora, then Mim. */
+function topRival(rb, banks) {
+  var best = null;
+  var seats = [['Bram', rb.Bram, banks.Bram], ['Cora', rb.Cora, banks.Cora], ['Mim', rb.Mim, banks.Mim]];
+  var i;
+  for (i = 0; i < seats.length; i++) {
+    if (seats[i][2] <= 0) continue;
+    if (best === null || seats[i][1] > best.bid) best = { name: seats[i][0], bid: seats[i][1] };
+  }
+  return best;
+}
+
+/* One hammer. playerBid null means PASS. Pure: returns the outcome. */
+function resolveLot(L, banks, lastWin, playerBid) {
+  var rb = rivalBidsFor(L, banks, lastWin);
+  var winner, winBid;
+  if (playerBid !== null && playerBid !== undefined) {
+    var live = [];
+    if (banks.Bram > 0) live.push(rb.Bram);
+    if (banks.Cora > 0) live.push(rb.Cora);
+    if (banks.Mim > 0) live.push(rb.Mim);
+    var beaten = true, i;
+    for (i = 0; i < live.length; i++) { if (playerBid < live[i]) { beaten = false; break; } }
+    if (beaten) {
+      winner = 'you'; winBid = playerBid;
+    } else {
+      var top = topRival(rb, banks);
+      winner = top.name; winBid = top.bid;
+    }
+  } else {
+    var top2 = topRival(rb, banks);
+    if (top2 === null) { winner = 'unsold'; winBid = 0; }
+    else { winner = top2.name; winBid = top2.bid; }
+  }
+  return { winner: winner, winBid: winBid, cora: rb.Cora, bram: rb.Bram, mim: rb.Mim };
+}
+
+/* Pure expert policy: bid floor(0.72 * EV - 0.50 * R), pass when the bid is
+ * below 1 or when EV - bid - repair is below the margin. */
+function expertPure(s) {
+  var seed = s | 0;
+  var lots = deriveLots(seed);
+  var bank = CONFIG.BANK_START;
+  var banks = { Cora: CONFIG.RIVAL_BANK, Bram: CONFIG.RIVAL_BANK, Mim: CONFIG.RIVAL_BANK };
+  var lastWin = null;
+  var won = 0, played = 0, insolvent = false;
+  var recs = [];
+  var i;
+  for (i = 0; i < lots.length; i++) {
+    var L = lots[i];
+    var bid = clamp(Math.floor(CONFIG.EXP_F * L.ev - 0.50 * L.repair), 0, bank);
+    var pass = (bid < 1) || ((L.ev - bid - L.repair) < CONFIG.EXP_MARGIN);
+    var out = resolveLot(L, banks, lastWin, pass ? null : bid);
+    if (out.winner === 'you') {
+      bank = bank - out.winBid - L.repair + L.value;
+      lastWin = out.winBid;
+      won++;
+    } else if (out.winner === 'Bram') {
+      banks.Bram = banks.Bram - out.winBid - L.repair + L.value;
+    } else if (out.winner === 'Cora') {
+      banks.Cora = banks.Cora - out.winBid - L.repair + L.value;
+    } else if (out.winner === 'Mim') {
+      banks.Mim = banks.Mim - out.winBid - L.repair + L.value;
+    }
+    played++;
+    recs.push({
+      lot: L.n, tag: L.tag, value: L.value, repair: L.repair, ev: L.ev,
+      winner: out.winner, winBid: out.winBid,
+      youBid: pass ? null : bid,
+      cora: out.cora, bram: out.bram, mim: out.mim,
+      bankAfter: bank
+    });
+    if (bank <= 0) { insolvent = true; break; }
+  }
+  return {
+    seed: seed,
+    closingBank: bank,
+    lotsWon: won,
+    lotsPlayed: played,
+    lots: recs,
+    broke: { Cora: banks.Cora <= 0, Bram: banks.Bram <= 0, Mim: banks.Mim <= 0 },
+    banks: { Cora: banks.Cora, Bram: banks.Bram, Mim: banks.Mim },
+    insolvent: insolvent
+  };
+}
+
+/* ---------- Live run state ---------- */
+var state = 'TITLE'; /* TITLE | LOT | REVEAL | END (HAMMER is synchronous, never observed) */
+var seed = readSeed();
+var lots = [];
+var lotIdx = 0;
+var bank = CONFIG.BANK_START;
+var banks = { Cora: CONFIG.RIVAL_BANK, Bram: CONFIG.RIVAL_BANK, Mim: CONFIG.RIVAL_BANK };
+var lastWin = null;
+var wonCount = 0;
+var insolvent = false;
+var runHist = [];
+var curBid = 0;
+var curOutcome = null;
+var memBest = 0; /* in-memory best for the session when storage is blocked */
+
+function readSeed() {
+  try {
+    var m = /[?&]seed=(-?\d+)/.exec(window.location.search || '');
+    if (m) return parseInt(m[1], 10) | 0;
+  } catch (e) {}
+  return (Date.now() | 0);
+}
+
+/* ---------- Best bank (single key, sanitized, silent on denial) ---------- */
+function sanitizeBest(v) {
+  if (typeof v === 'number') {
+    if (!isFinite(v) || Math.floor(v) !== v || v < 0 || v > 99999999) return 0;
+    return v;
+  }
+  if (typeof v === 'string' && v !== '') {
+    var n = Number(v);
+    if (!isFinite(n) || Math.floor(n) !== n || n < 0 || n > 99999999) return 0;
+    return n;
+  }
+  return 0;
+}
+function loadBest() {
+  try {
+    var raw = localStorage.getItem(CONFIG.BEST_KEY);
+    if (raw === null || typeof raw === 'undefined') return memBest;
+    var parsed;
+    try { parsed = JSON.parse(raw); } catch (e) { return memBest; }
+    if (parsed === null || typeof parsed === 'undefined') return memBest;
+    return sanitizeBest(parsed);
+  } catch (e) { return memBest; }
+}
+function saveBestIfBeats(v) {
+  if (v > memBest) {
+    memBest = v;
+    try { localStorage.setItem(CONFIG.BEST_KEY, JSON.stringify(v)); } catch (e) {}
+  }
+}
+
+/* ---------- DOM ---------- */
+var screenEl = document.getElementById('screen');
+var hudEl = document.getElementById('hud');
+var hudLotEl = document.getElementById('hudLot');
+var hudBankEl = document.getElementById('hudBank');
+var hudBestEl = document.getElementById('hudBest');
+var titleBlockEl = document.getElementById('titleBlock');
+var startBtn = document.getElementById('startBtn');
+var lotBlockEl = document.getElementById('lotBlock');
+var lotLineEl = document.getElementById('lot-line');
+var tagLineEl = document.getElementById('tag-line');
+var repairLineEl = document.getElementById('repair-line');
+var rivalsLineEl = document.getElementById('rivals-line');
+var bidMinusBtn = document.getElementById('bidMinus');
+var bidPlusBtn = document.getElementById('bidPlus');
+var bidInput = document.getElementById('bidInput');
+var presetABtn = document.getElementById('presetA');
+var presetBBtn = document.getElementById('presetB');
+var presetMaxBtn = document.getElementById('presetMax');
+var bidBtn = document.getElementById('bidBtn');
+var passBtn = document.getElementById('passBtn');
+var revealBlockEl = document.getElementById('revealBlock');
+var revealTitleEl = document.getElementById('reveal-title');
+var revealBidsEl = document.getElementById('reveal-bids');
+var revealValueEl = document.getElementById('reveal-value');
+var revealMoveEl = document.getElementById('reveal-move');
+var nextBtn = document.getElementById('nextBtn');
+var endBlockEl = document.getElementById('endBlock');
+var endTitleEl = document.getElementById('end-title');
+var endScoreEl = document.getElementById('end-score');
+var endDetailEl = document.getElementById('end-detail');
+var endBestEl = document.getElementById('end-best');
+var historyEl = document.getElementById('history');
+var bestLineEl = document.getElementById('best-line');
+
+function fmtSigned(v) {
+  var r = Math.round(v);
+  return (r < 0 ? '-' : '+') + Math.abs(r);
+}
+function rivalChip(name, v) {
+  return name + ' ' + v + (v <= 0 ? ' (out)' : '');
+}
+
+function renderBestLine() {
+  var b = loadBest();
+  hudBestEl.textContent = 'Best ' + (b > 0 ? b : '-');
+  bestLineEl.textContent = state === 'TITLE' && b > 0 ? 'Best bank so far: ' + b + '.' : '';
+}
+
+/* ---------- Flow ---------- */
+function startRun() {
+  seed = readSeed();
+  lots = deriveLots(seed);
+  lotIdx = 0;
+  bank = CONFIG.BANK_START;
+  banks = { Cora: CONFIG.RIVAL_BANK, Bram: CONFIG.RIVAL_BANK, Mim: CONFIG.RIVAL_BANK };
+  lastWin = null;
+  wonCount = 0;
+  insolvent = false;
+  runHist = [];
+  curOutcome = null;
+  curBid = 0;
+  state = 'LOT';
+  render();
+}
+
+function readBidField() {
+  var n = Math.floor(Number(bidInput.value));
+  if (!isFinite(n)) n = 0;
+  return clamp(n, 0, bank);
+}
+
+function doBid() {
+  if (state !== 'LOT') return; /* second tap lands in REVEAL: ignored */
+  var pb = readBidField();
+  var L = lots[lotIdx];
+  var HAMMER = 'HAMMER'; /* synchronous transient: named, never observed */
+  void HAMMER;
+  var out = resolveLot(L, banks, lastWin, pb);
+  if (out.winner === 'you') {
+    bank = bank - out.winBid - L.repair + L.value;
+    lastWin = out.winBid;
+    wonCount++;
+  } else if (out.winner === 'Bram') {
+    banks.Bram = banks.Bram - out.winBid - L.repair + L.value;
+  } else if (out.winner === 'Cora') {
+    banks.Cora = banks.Cora - out.winBid - L.repair + L.value;
+  } else if (out.winner === 'Mim') {
+    banks.Mim = banks.Mim - out.winBid - L.repair + L.value;
+  }
+  var move = (out.winner === 'you') ? (L.value - out.winBid - L.repair) : 0;
+  runHist.push({
+    lot: L.n, tag: L.tag, value: L.value, repair: L.repair, ev: L.ev,
+    winner: out.winner, winBid: out.winBid,
+    youBid: pb, cora: out.cora, bram: out.bram, mim: out.mim,
+    bankAfter: bank
+  });
+  curOutcome = { move: move, youBid: pb, winner: out.winner, winBid: out.winBid };
+  if (bank <= 0) insolvent = true;
+  state = 'REVEAL';
+  render();
+}
+
+function doPass() {
+  if (state !== 'LOT') return;
+  var L = lots[lotIdx];
+  var HAMMER = 'HAMMER'; /* synchronous transient: named, never observed */
+  void HAMMER;
+  var out = resolveLot(L, banks, lastWin, null);
+  if (out.winner === 'Bram') {
+    banks.Bram = banks.Bram - out.winBid - L.repair + L.value;
+  } else if (out.winner === 'Cora') {
+    banks.Cora = banks.Cora - out.winBid - L.repair + L.value;
+  } else if (out.winner === 'Mim') {
+    banks.Mim = banks.Mim - out.winBid - L.repair + L.value;
+  }
+  runHist.push({
+    lot: L.n, tag: L.tag, value: L.value, repair: L.repair, ev: L.ev,
+    winner: out.winner, winBid: out.winBid,
+    youBid: null, cora: out.cora, bram: out.bram, mim: out.mim,
+    bankAfter: bank
+  });
+  curOutcome = { move: 0, youBid: null, winner: out.winner, winBid: out.winBid };
+  state = 'REVEAL';
+  render();
+}
+
+function doNext() {
+  if (state !== 'REVEAL') return;
+  if (insolvent || lotIdx + 1 >= lots.length) {
+    state = 'END';
+    saveBestIfBeats(bank);
+  } else {
+    lotIdx++;
+    curBid = 0;
+    curOutcome = null;
+    state = 'LOT';
+  }
+  render();
+}
+
+function render() {
+  screenEl.setAttribute('data-state', state);
+  titleBlockEl.hidden = (state !== 'TITLE');
+  lotBlockEl.hidden = (state !== 'LOT');
+  revealBlockEl.hidden = (state !== 'REVEAL');
+  endBlockEl.hidden = (state !== 'END');
+  hudEl.hidden = (state === 'TITLE');
+  if (state === 'LOT') {
+    var L = lots[lotIdx];
+    lotLineEl.textContent = 'Lot ' + L.n + ' of ' + CONFIG.LOTS;
+    tagLineEl.textContent = L.tag;
+    repairLineEl.textContent = 'Repair ' + L.repair + ' credits';
+    rivalsLineEl.textContent = 'Rivals: ' + rivalChip('Cora', banks.Cora) + ' / ' +
+      rivalChip('Bram', banks.Bram) + ' / ' + rivalChip('Mim', banks.Mim);
+    bidInput.value = String(curBid);
+    bidInput.max = String(bank);
+    hudLotEl.textContent = 'Lot ' + L.n + ' of ' + CONFIG.LOTS;
+    hudBankEl.textContent = 'Bank ' + bank;
+  } else if (state === 'REVEAL') {
+    var L2 = lots[lotIdx];
+    var o = curOutcome;
+    var who = o.winner === 'you' ? 'You take it.' :
+      o.winner === 'unsold' ? 'Unsold. No winner.' : o.winner + ' takes it.';
+    revealTitleEl.textContent = 'Lot ' + L2.n + ': ' + who;
+    var bidsLine = o.youBid === null ? 'You passed. ' : 'Your bid ' + o.youBid + '. ';
+    bidsLine += 'Winning bid ' + o.winBid + ' (Cora ' + runHist[runHist.length - 1].cora +
+      ', Bram ' + runHist[runHist.length - 1].bram +
+      ', Mim ' + runHist[runHist.length - 1].mim + ').';
+    revealBidsEl.textContent = bidsLine;
+    revealValueEl.textContent = 'True value ' + L2.value + '. Repair ' + L2.repair + '.';
+    revealMoveEl.textContent = 'Bank ' + fmtSigned(o.move) + '. Now ' + bank + '.';
+    hudBankEl.textContent = 'Bank ' + bank;
+  } else if (state === 'END') {
+    endTitleEl.textContent = insolvent ? 'Insolvent. The gavel falls silent.' : 'Auction complete.';
+    endScoreEl.textContent = 'Closing bank: ' + bank + '.';
+    endDetailEl.textContent = 'Lots won: ' + wonCount + '. Lots played: ' + runHist.length +
+      ' of ' + CONFIG.LOTS + '.' + (insolvent ? ' Ended insolvent.' : ' Ended complete.');
+    endBestEl.textContent = 'Best bank: ' + loadBest() + '.';
+    var html = '';
+    var i;
+    for (i = 0; i < runHist.length; i++) {
+      var h = runHist[i];
+      var wline = h.winner === 'you' ? 'you won ' + h.winBid :
+        h.winner === 'unsold' ? 'unsold' : h.winner + ' won ' + h.winBid;
+      html += '<li>Lot ' + h.lot + ' ' + h.tag + ': ' + wline +
+        ', value ' + h.value + ', repair ' + h.repair + ', bank ' + h.bankAfter + '.</li>';
+    }
+    historyEl.innerHTML = html;
+    hudBankEl.textContent = 'Bank ' + bank;
+  }
+  renderBestLine();
+}
+
+/* ---------- Input ---------- */
+function setBid(v) {
+  curBid = clamp(Math.floor(v), 0, bank);
+  bidInput.value = String(curBid);
+}
+bidMinusBtn.addEventListener('click', function () { if (state === 'LOT') setBid(curBid - CONFIG.STEP); });
+bidPlusBtn.addEventListener('click', function () { if (state === 'LOT') setBid(curBid + CONFIG.STEP); });
+presetABtn.addEventListener('click', function () { if (state === 'LOT') setBid(curBid + CONFIG.PRESET_A); });
+presetBBtn.addEventListener('click', function () { if (state === 'LOT') setBid(curBid + CONFIG.PRESET_B); });
+presetMaxBtn.addEventListener('click', function () { if (state === 'LOT') setBid(bank); });
+bidInput.addEventListener('input', function () {
+  var n = Math.floor(Number(bidInput.value));
+  if (!isFinite(n)) n = 0;
+  curBid = n;
+});
+bidInput.addEventListener('change', function () {
+  if (state === 'LOT') setBid(Number(bidInput.value));
+});
+startBtn.addEventListener('click', function () { if (state === 'TITLE') startRun(); });
+againBtn.addEventListener('click', function () { if (state === 'END') startRun(); });
+bidBtn.addEventListener('click', function () { doBid(); });
+passBtn.addEventListener('click', function () { doPass(); });
+nextBtn.addEventListener('click', function () { doNext(); });
+
+function primaryAction() {
+  if (state === 'TITLE') startRun();
+  else if (state === 'LOT') doBid();
+  else if (state === 'REVEAL') doNext();
+  else if (state === 'END') startRun();
+}
+document.addEventListener('keydown', function (e) {
+  if (e.code === 'Space' || e.code === 'Enter') {
+    e.preventDefault();
+    if (e.repeat) return; /* held-key auto-repeat is ignored */
+    primaryAction();
+  }
+});
+
+/* ---------- Probe surface (binding shape). Read-only except expert. ---------- */
+window.__gavel = {
+  version: 1,
+  config: function () {
+    return {
+      LOTS: CONFIG.LOTS, BANK_START: CONFIG.BANK_START, RIVAL_BANK: CONFIG.RIVAL_BANK,
+      POOR_LO: CONFIG.POOR_LO, POOR_HI: CONFIG.POOR_HI,
+      FAIR_LO: CONFIG.FAIR_LO, FAIR_HI: CONFIG.FAIR_HI,
+      GOOD_LO: CONFIG.GOOD_LO, GOOD_HI: CONFIG.GOOD_HI,
+      MINT_LO: CONFIG.MINT_LO, MINT_HI: CONFIG.MINT_HI,
+      POOR_REP_LO: CONFIG.POOR_REP_LO, POOR_REP_HI: CONFIG.POOR_REP_HI,
+      FAIR_REP_LO: CONFIG.FAIR_REP_LO, FAIR_REP_HI: CONFIG.FAIR_REP_HI,
+      GOOD_REP_LO: CONFIG.GOOD_REP_LO, GOOD_REP_HI: CONFIG.GOOD_REP_HI,
+      MINT_REP_LO: CONFIG.MINT_REP_LO, MINT_REP_HI: CONFIG.MINT_REP_HI,
+      F_CORA: CONFIG.F_CORA, F_BRAM: CONFIG.F_BRAM, F_MIM: CONFIG.F_MIM,
+      MIM_BUMP: CONFIG.MIM_BUMP, MIM_CAP_F: CONFIG.MIM_CAP_F,
+      JIT_C: CONFIG.JIT_C, JIT_B: CONFIG.JIT_B,
+      EXP_F: CONFIG.EXP_F, EXP_MARGIN: CONFIG.EXP_MARGIN,
+      STEP: CONFIG.STEP, PRESET_A: CONFIG.PRESET_A, PRESET_B: CONFIG.PRESET_B,
+      BEST_KEY: CONFIG.BEST_KEY
+    };
+  },
+  state: function () { return state; },
+  lot: function () {
+    if (state !== 'LOT' && state !== 'REVEAL') {
+      if (state === 'END' && runHist.length) {
+        var h = runHist[runHist.length - 1];
+        return { n: h.lot, tag: h.tag, repair: h.repair, bid: h.youBid, value: h.value };
+      }
+      return null;
+    }
+    var L = lots[lotIdx];
+    if (!L) return null;
+    if (state === 'LOT') return { n: L.n, tag: L.tag, repair: L.repair, bid: curBid, value: null };
+    return { n: L.n, tag: L.tag, repair: L.repair, bid: curOutcome ? curOutcome.youBid : null, value: L.value };
+  },
+  bank: function () { return bank; },
+  banks: function () { return { Cora: banks.Cora, Bram: banks.Bram, Mim: banks.Mim }; },
+  lotsWon: function () { return wonCount; },
+  history: function () {
+    return runHist.map(function (h) {
+      return {
+        lot: h.lot, tag: h.tag, winner: h.winner, winBid: h.winBid,
+        youBid: h.youBid, cora: h.cora, bram: h.bram, mim: h.mim,
+        value: h.value, repair: h.repair, bankAfter: h.bankAfter
+      };
+    });
+  },
+  best: function () { return loadBest(); },
+  expert: function (s) { return expertPure(s); }
+};
+
+/* Boot renders TITLE. Nothing scored, nothing stored, nothing loaded. */
+memBest = loadBest();
+render();
+</script>
+</body>
+</html>
