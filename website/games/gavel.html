@@ -212,6 +212,74 @@ var CONFIG = {
   PRESET_B: 100,
   BEST_KEY: 'flambeee-gavel-best'
 };
+/* Numeric bounds for the CONFIG tuning table (Session 91 Story 227.2).
+ * BEST_KEY is a string and is excluded: MIN/MAX cover numeric keys only. */
+var CONFIG_MIN = {
+  LOTS: 8,
+  BANK_START: 500,
+  RIVAL_BANK: 300,
+  POOR_LO: 0,
+  POOR_HI: 50,
+  FAIR_LO: 0,
+  FAIR_HI: 100,
+  GOOD_LO: 100,
+  GOOD_HI: 200,
+  MINT_LO: 200,
+  MINT_HI: 300,
+  POOR_REP_LO: 0,
+  POOR_REP_HI: 20,
+  FAIR_REP_LO: 0,
+  FAIR_REP_HI: 10,
+  GOOD_REP_LO: 0,
+  GOOD_REP_HI: 0,
+  MINT_REP_LO: 0,
+  MINT_REP_HI: 0,
+  F_CORA: 0.30,
+  F_BRAM: 0.40,
+  F_MIM: 0.30,
+  MIM_BUMP: 0,
+  MIM_CAP_F: 0.60,
+  JIT_C: 0,
+  JIT_B: 0,
+  EXP_F: 0.50,
+  EXP_MARGIN: 0,
+  STEP: 1,
+  PRESET_A: 5,
+  PRESET_B: 25
+};
+var CONFIG_MAX = {
+  LOTS: 12,
+  BANK_START: 2000,
+  RIVAL_BANK: 700,
+  POOR_LO: 200,
+  POOR_HI: 400,
+  FAIR_LO: 400,
+  FAIR_HI: 600,
+  GOOD_LO: 600,
+  GOOD_HI: 800,
+  MINT_LO: 800,
+  MINT_HI: 999,
+  POOR_REP_LO: 200,
+  POOR_REP_HI: 300,
+  FAIR_REP_LO: 150,
+  FAIR_REP_HI: 200,
+  GOOD_REP_LO: 100,
+  GOOD_REP_HI: 150,
+  MINT_REP_LO: 60,
+  MINT_REP_HI: 100,
+  F_CORA: 0.80,
+  F_BRAM: 0.90,
+  F_MIM: 0.80,
+  MIM_BUMP: 30,
+  MIM_CAP_F: 1.00,
+  JIT_C: 20,
+  JIT_B: 60,
+  EXP_F: 0.90,
+  EXP_MARGIN: 40,
+  STEP: 25,
+  PRESET_A: 100,
+  PRESET_B: 500
+};
 
 /* Canonical mulberry32: every intermediate op wraps to 32 bits. */
 function mulberry32(a) {
@@ -425,6 +493,9 @@ function loadBest() {
     return sanitizeBest(parsed);
   } catch (e) { return memBest; }
 }
+/* Single shared predicate for every best-bank display (Session 91 Story 227.1):
+ * loadBest() > 0 means a record exists, anything else means no record. */
+function hasBest() { return loadBest() > 0; }
 function saveBestIfBeats(v) {
   if (v > memBest) {
     memBest = v;
@@ -477,8 +548,9 @@ function rivalChip(name, v) {
 
 function renderBestLine() {
   var b = loadBest();
-  hudBestEl.textContent = 'Best ' + (b > 0 ? b : '-');
-  bestLineEl.textContent = state === 'TITLE' && b > 0 ? 'Best bank so far: ' + b + '.' : '';
+  var hb = hasBest();
+  hudBestEl.textContent = 'Best ' + (hb ? b : '-');
+  bestLineEl.textContent = state === 'TITLE' && hb ? 'Best bank so far: ' + b + '.' : '';
 }
 
 /* ---------- Flow ---------- */
@@ -610,7 +682,7 @@ function render() {
     endScoreEl.textContent = 'Closing bank: ' + bank + '.';
     endDetailEl.textContent = 'Lots won: ' + wonCount + '. Lots played: ' + runHist.length +
       ' of ' + CONFIG.LOTS + '.' + (insolvent ? ' Ended insolvent.' : ' Ended complete.');
-    endBestEl.textContent = 'Best bank: ' + loadBest() + '.';
+    endBestEl.textContent = hasBest() ? 'Best bank: ' + loadBest() + '.' : 'No best bank yet.';
     var html = '';
     var i;
     for (i = 0; i < runHist.length; i++) {
@@ -685,6 +757,9 @@ window.__gavel = {
       STEP: CONFIG.STEP, PRESET_A: CONFIG.PRESET_A, PRESET_B: CONFIG.PRESET_B,
       BEST_KEY: CONFIG.BEST_KEY
     };
+  },
+  bounds: function () {
+    return { config: CONFIG, min: CONFIG_MIN, max: CONFIG_MAX };
   },
   state: function () { return state; },
   lot: function () {
