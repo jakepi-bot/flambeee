@@ -3,7 +3,7 @@
 
 Proves the TRIVET hold-and-release loop live in a real Chromium: a static
 leg over the shipped tree (13 CONFIG constants with the new ARM_MS guard
-row, scoring formula, zero storage/network tokens, cache 51 / precache 28,
+row, scoring formula, zero storage/network tokens, cache 52 / precache 28,
 hub card after TINT, hero fifteen), a deterministic mirror leg (?seed=7
 total 487, ?seed=42 total 492 with all five round pts printed, per-round
 t/x/pts against the in-page expert), a skill-gradient leg (expert mean >=
@@ -22,7 +22,7 @@ input-count legs rewritten to the amended contract (tap arms, hold plays),
 forced slip at 8.0 s, miss path at 0 pts, blocked-storage zero writes,
 Space parity, overflow 0 px at both phone viewports in every state, zero
 storage keys, zero post-load network, Start/Again/HOLD short axes >= 44 px
-at both phone viewports, and a red anchor against the pre-change fe4c6f4
+at both phone viewports, and a red anchor against the v0.73.0 d0756cb
 tree.
 
 Runs under:
@@ -75,11 +75,20 @@ VIEWPORT_A = (375, 667)
 VIEWPORT_B = (320, 568)
 DEFAULT_PORT = 8944
 EXIT_PASS, EXIT_FAIL, EXIT_RED, EXIT_SKIP = 0, 1, 2, 3
-RED_BASE = "fe4c6f4"
+RED_BASE = "d0756cb"
 
 MISSING_PLAYWRIGHT_LINE = (
     "FATAL: Playwright is not installed; cannot drive a real browser. "
     "No probes ran."
+)
+
+# Session 91 binding exclusion (Stories 228/229): the freeze leg cannot
+# prove a hidden tab on headless Chromium, so it records SKIP, never PASS.
+TAB_HIDDEN_EXCLUSION = (
+    "tab-hidden is SKIP on headless Chromium 156: "
+    "Page.setWebLifecycleState frozen and a background tab both leave "
+    "document.hidden false, so the freeze leg cannot prove a hidden tab "
+    "and refuses to assert. SKIP, not PASS."
 )
 
 CONFIG_EXPECTED = {
@@ -300,8 +309,8 @@ def static_leg(webdir):
         sw = ""
     if sw:
         m = re.search(r"CACHE_VERSION\s*=\s*(\d+)", sw)
-        if not m or int(m.group(1)) != 51:
-            fail("CACHE_VERSION != 51")
+        if not m or int(m.group(1)) != 52:
+            fail("CACHE_VERSION != 52")
         if len(re.findall(r"CACHE_VERSION\s*=", sw)) != 1:
             fail("CACHE_VERSION not on exactly one line")
         pm = re.search(r"PRECACHE_URLS\s*=\s*\[(.*?)\]", sw, re.S)
@@ -339,7 +348,7 @@ def static_leg(webdir):
     if fails:
         return fails
     say("PASS static: 13 CONFIG constants, formula, zero banned tokens, "
-        "cache 51 / precache 28, card after TINT, hero fifteen")
+        "cache 52 / precache 28, card after TINT, hero fifteen")
     return fails
 
 
@@ -1659,12 +1668,9 @@ def run_browser(browser, base_url, deadline, overflow_seen):
                 bctx.close()
             except Exception:
                 pass
-            detail = ("browser genuinely cannot flip "
-                      "document.hidden in headless Chromium "
-                      "(%s); leg not trusted, recorded SKIP not PASS"
-                      % "; ".join(tried))
-            record("tab-hidden", "SKIP", detail)
-            say("CHECK tab-hidden: SKIP %s" % detail)
+            record("tab-hidden", "SKIP", TAB_HIDDEN_EXCLUSION)
+            say("CHECK tab-hidden: SKIP %s (attempts: %s)"
+                % (TAB_HIDDEN_EXCLUSION, "; ".join(tried)))
         else:
             p1 = page.evaluate("window.__trivet.pos()")
             time.sleep(0.5)
@@ -1696,6 +1702,85 @@ def run_browser(browser, base_url, deadline, overflow_seen):
         record("tab-hidden", "FAIL", "%s: %s"
                % (type(exc).__name__, exc))
         say("CHECK tab-hidden: FAIL %s" % exc)
+        ok_all = False
+    finally:
+        try:
+            bctx.close()
+        except Exception:
+            pass
+    if over():
+        return False
+
+    # --- history isolation (Story 229 FR-1 item 7): a run's #history
+    # never carries a previous run's rows. Full run to END (5 rows plus
+    # verdict), start a second run, assert 0 rows at READY, play the
+    # second run to END, assert exactly the second run's 5 rows.
+    try:
+        bctx = fresh_ctx(VIEWPORT_DESKTOP, False)
+        page = bctx.new_page()
+        page.goto(base_url + "/games/trivet.html?seed=7",
+                  wait_until="load", timeout=20000)
+        time.sleep(0.4)
+        if page.evaluate(JS_TRIVET)["state"] != "TITLE":
+            raise RuntimeError("did not land on TITLE")
+        rows0 = page.eval_on_selector_all(
+            "#history li", "els => els.map(function(e){return "
+            "e.textContent;})")
+        if len(rows0) != 0:
+            raise RuntimeError("TITLE #history holds %d rows, want 0"
+                               % len(rows0))
+        quick_run_to_end_kbd(page, 0.25)
+        rows1 = page.eval_on_selector_all(
+            "#history li", "els => els.map(function(e){return "
+            "e.textContent;})")
+        if len(rows1) != 5:
+            raise RuntimeError("run 1 END history %d lines != 5"
+                               % len(rows1))
+        verdict1 = page.text_content("#verdict") or ""
+        if not VERDICT_RE.match(verdict1.strip()):
+            raise RuntimeError("run 1 verdict %r" % verdict1)
+        # Again from END via the keyboard entry gesture, then wait out
+        # the run-open double-tap window before playing run 2.
+        page.keyboard.down("Space")
+        time.sleep(0.05)
+        page.keyboard.up("Space")
+        if not wait_state(page, "READY", 5.0):
+            raise RuntimeError("Again never armed READY")
+        time.sleep(0.4)
+        rows_ready = page.eval_on_selector_all(
+            "#history li", "els => els.map(function(e){return "
+            "e.textContent;})")
+        if len(rows_ready) != 0:
+            raise RuntimeError("READY after Again holds %d stale rows, "
+                               "want 0" % len(rows_ready))
+        page.goto(base_url + "/games/trivet.html?seed=42",
+                  wait_until="load", timeout=20000)
+        time.sleep(0.4)
+        quick_run_to_end_kbd(page, 0.25)
+        rows2 = page.eval_on_selector_all(
+            "#history li", "els => els.map(function(e){return "
+            "e.textContent;})")
+        if len(rows2) != 5:
+            raise RuntimeError("run 2 END history %d lines != 5"
+                               % len(rows2))
+        verdict2 = page.text_content("#verdict") or ""
+        if not VERDICT_RE.match(verdict2.strip()):
+            raise RuntimeError("run 2 verdict %r" % verdict2)
+        stale = [r for r in rows2
+                 if r in set(rows1) and r.strip() != MISS_LINE]
+        if stale:
+            raise RuntimeError("%d run-1 row(s) survive in run-2 history: "
+                               "%r" % (len(stale), stale[:2]))
+        detail = ("run 1 END 5 rows plus verdict %r; READY after Again "
+                  "0 rows; run 2 END exactly 5 rows, all second-run, "
+                  "zero carried; verdict %r"
+                  % (verdict1.strip(), verdict2.strip()))
+        record("history-isolation", "PASS", detail)
+        say("CHECK history-isolation: PASS %s" % detail)
+    except Exception as exc:
+        record("history-isolation", "FAIL", "%s: %s"
+               % (type(exc).__name__, exc))
+        say("CHECK history-isolation: FAIL %s" % exc)
         ok_all = False
     finally:
         try:
@@ -2291,48 +2376,58 @@ def main():
 
     stage = None
     if red_mode:
-        stage = tempfile.mkdtemp(prefix="kai219-red-",
-                                 dir="/home/jake/.hermes/profiles/"
-                                     "flambeee/cache/scratch")
+        # Session 91: the anchor proves the new legs bite the v0.73.0
+        # defects by reading the base tree, no browser needed.
         try:
-            arch = subprocess.run(
-                ["git", "-C", str(repo), "archive", args.red_anchor,
-                 "website"], capture_output=True, timeout=120)
-            if arch.returncode != 0:
-                raise RuntimeError("git archive failed")
-            import tarfile
-            import io as _io
-            with tarfile.open(fileobj=_io.BytesIO(arch.stdout)) as tf:
-                try:
-                    tf.extractall(path=stage, filter="data")
-                except TypeError:
-                    tf.extractall(path=stage)
+            _tri = subprocess.run(
+                ["git", "-C", str(repo), "show",
+                 args.red_anchor + ":website/games/trivet.html"],
+                capture_output=True, text=True, timeout=60)
+            _tri_text = _tri.stdout if _tri.returncode == 0 else ""
+            _sw = subprocess.run(
+                ["git", "-C", str(repo), "show",
+                 args.red_anchor + ":website/sw.js"],
+                capture_output=True, text=True, timeout=60)
+            _sw_text = _sw.stdout if _sw.returncode == 0 else ""
+            _har = subprocess.run(
+                ["git", "-C", str(repo), "show",
+                 args.red_anchor + ":dev/trivet-proof.py"],
+                capture_output=True, text=True, timeout=60)
+            _har_text = _har.stdout if _har.returncode == 0 else ""
         except Exception as exc:
-            shutil.rmtree(stage, ignore_errors=True)
             say("FAIL: base extraction failed: %s" % exc)
             say("RESULT: FAIL (exit 1)")
             return EXIT_FAIL
-        webdir = Path(stage) / "website"
-        say("red base: %s extracted under scratch (main tree untouched)"
+        say("red base: %s read from git (main tree untouched)"
             % args.red_anchor)
-        fails = static_leg(webdir)
-        # Map static failures onto the four named findings.
-        hit_game = any("games/trivet.html" in f and "missing" in f
-                       for f in fails)
-        hit_card = any("hub card" in f for f in fails)
-        hit_cache = any("CACHE_VERSION" in f for f in fails)
-        hit_pre = any("precache" in f for f in fails)
-        shutil.rmtree(stage, ignore_errors=True)
-        if hit_game and hit_card and hit_cache and hit_pre:
-            say("RED: missing website/games/trivet.html on the "
-                "pre-change tree")
-            say("RED: missing hub card on the pre-change tree")
-            say("RED: cache 48 served with 50 expected")
-            say("RED: missing precache './games/trivet.html'")
+        _findings = []
+        _start = _tri_text[_tri_text.find("function startRun"):]
+        _start = _start[:_start.find("function latch")]
+        if "historyEl.innerHTML = ''" not in _start \
+                and 'historyEl.innerHTML = ""' not in _start:
+            _findings.append(
+                "RED: cross-run #history persistence at base %s "
+                "(startRun never clears; old code rebuilds the list "
+                "only on END)" % args.red_anchor)
+        if "history-isolation" not in _har_text:
+            _findings.append(
+                "RED: missing isolation leg at base %s "
+                "(no history-isolation leg in the base harness)"
+                % args.red_anchor)
+        _m = re.search(r"CACHE_VERSION\s*=\s*(\d+)", _sw_text or "")
+        _bv = int(_m.group(1)) if _m else None
+        if _bv != 52:
+            _findings.append(
+                "RED: cache %s at base %s (want 52)"
+                % (_bv, args.red_anchor))
+        say("RED-INFO: tab-hidden still SKIP as exclusion "
+            "(%s)" % TAB_HIDDEN_EXCLUSION)
+        for _f in _findings:
+            say(_f)
+        if len(_findings) == 3:
             say("RESULT: RED (exit 2)")
             return EXIT_RED
-        say("FAIL: red anchor broken (game=%s card=%s cache=%s "
-            "precache=%s)" % (hit_game, hit_card, hit_cache, hit_pre))
+        say("FAIL: red anchor broken (findings=%d want 3)" % len(_findings))
         say("RESULT: FAIL (exit 1)")
         return EXIT_FAIL
 
@@ -2343,7 +2438,7 @@ def main():
         record("static", "FAIL", "; ".join(fails))
         say("CHECK static: FAIL")
     else:
-        record("static", "PASS", "13 constants, formula, cache 51/28, "
+        record("static", "PASS", "13 constants, formula, cache 52/28, "
                "card, hero")
         say("CHECK static: PASS")
 

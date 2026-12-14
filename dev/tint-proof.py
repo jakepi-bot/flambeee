@@ -58,10 +58,9 @@ Legs (design-handoff Story 205 plus Story 211 contract, all normative):
   countdown-timers SUMMARY then a fresh-day rollover in place: zero
                 live countdown timer handles remain and #nextPalette
                 is gone.
-  red-anchor    static checks against base 92f8c2f must name every static
-                mismatch: the missing game file, the missing hub card, the
-                missing precache entry, cache 45 vs 47, hero Twelve vs
-                Thirteen. A silent exit 2 is a FAIL.
+  red-anchor    static checks against base d0756cb must name the cache
+                pin mismatch: cache 51 served with 52 expected. A silent
+                exit 2 is a FAIL.
 
 Exit discipline: PASS 0 / FAIL 1 / RED 2 / SKIP 3. Missing Playwright
 prints the exact line, runs zero browser probes, and exits 3, never
@@ -107,7 +106,7 @@ DREF_TOL = 0.0001
 LAB_TOL = 0.01
 MIND_E_TARGETS = 10
 MIRROR_DAYS = (20794, 20795)
-RED_ANCHOR = "92f8c2f"
+RED_ANCHOR = "d0756cb"
 DEFAULT_PORT = 8932
 EXIT_PASS, EXIT_FAIL, EXIT_RED, EXIT_SKIP = 0, 1, 2, 3
 
@@ -119,13 +118,13 @@ SLIDER_HIT_PX = 44
 COPIED_MS = 2000
 STORAGE_KEY = "flambeee-tint-best"
 AVG_DECIMALS = 1
-EXPECTED_CACHE = 51
+EXPECTED_CACHE = 52
 EXPECTED_PRECACHE = 28
 TINT_NAME = "TINT"
 TINT_DESC = ("See a color, then mix it back from memory. Five rounds, "
              "one palette a day.")
 TINT_HREF = "games/tint.html"
-HERO_THIRTEEN = "Thirteen games, one arcade."   # red-anchor base 92f8c2f
+HERO_THIRTEEN = "Thirteen games, one arcade."   # red-anchor hero probe (base 92f8c2f era; kept as the old-hero probe)
 HERO_FOURTEEN = "Fourteen games, one arcade."   # live hub Session 88 to Session 89
 HERO_FIFTEEN = "Fifteen games, one arcade."     # live hub since Session 90 (GAVEL)
 HERO_LIVE = HERO_FIFTEEN
@@ -508,11 +507,7 @@ def read_base_texts(repo, commit):
 
 
 RED_REQUIRED = (
-    "missing game file",
-    "missing hub card",
-    "missing precache entry",
-    "CACHE_VERSION 45",
-    "Twelve",
+    "CACHE_VERSION 51",
 )
 
 

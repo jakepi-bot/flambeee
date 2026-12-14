@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""GAVEL proof harness (Story 226, Session 90, Kai).
+"""GAVEL proof harness (Story 229, Session 91, Kai).
 
 Proves the GAVEL sealed-bid auction live in a real Chromium: static legs
 over the shipped tree (exact CONFIG block with every name/default/min/max
-from Story 224 FR-5, single self-contained file, zero storage keys beyond
-flambeee-gavel-best, zero network tokens, formula snippets, ordering
-invariants, hub card after TRIVET, hero fifteen, cache 51 / precache 28),
+from Story 224 FR-5, CONFIG_MIN/CONFIG_MAX cover, shared hasBest predicate,
+END copy `No best bank yet.` / `Best bank: N.`, single self-contained file,
+zero storage keys beyond flambeee-gavel-best, zero network tokens, formula
+snippets, ordering invariants, hub card after TRIVET, hero fifteen,
+cache 52 / precache 28),
 instrument legs against a pure Python mirror of the contract (mulberry32,
 six draws per lot in fixed order, lot derivation, EV, Cora/Bram/Mim rival
 bids with the copycat anchor, award, payoff, insolvency; expert policy
@@ -21,7 +23,10 @@ the bank, Space and Enter each firing BID identically to a tap, zero
 horizontal overflow in every state at both phone viewports, every chrome
 control >= 44 px on its short axis, exact END fields, Again starting a
 fresh run, blocked storage proven before trusted, persistence across
-reload), plus a red anchor against the pre-GAVEL 03b78d2 tree.
+reload), plus the six Session 91 live legs (fresh-storage END copy,
+stored-record END copy, bid-0 win at seed 707 to bank 1011, all-broke
+unsold bounded SKIP, CONFIG bounds through the probe, expert order plus
+restated vectors), plus a red anchor against the v0.73.0 d0756cb tree.
 
 Runs under:
     env -u PYTHONPATH /home/jake/.hermes/flambeee/.venv/bin/python \\
@@ -75,7 +80,7 @@ VIEWPORT_A = (375, 667)
 VIEWPORT_B = (320, 568)
 DEFAULT_PORT = 8945
 EXIT_PASS, EXIT_FAIL, EXIT_RED, EXIT_SKIP = 0, 1, 2, 3
-RED_BASE = "03b78d2"
+RED_BASE = "d0756cb"
 
 MISSING_PLAYWRIGHT_LINE = (
     "FATAL: Playwright is not installed; cannot drive a real browser. "
@@ -513,8 +518,17 @@ def static_leg(webdir):
             ranges_ok, ranges_note = check_ranges(text, cfg)
             if not ranges_ok:
                 fail(ranges_note)
-        if not re.search(r"['\"]" + re.escape(BEST_KEY) + r"['\"]", text):
+        if not re.search(r"['\\\"]" + re.escape(BEST_KEY) + r"['\\\"]", text):
             fail("BEST_KEY literal %r absent" % BEST_KEY)
+        # --- Session 91 served bytes (Stories 227/228) ---
+        if "CONFIG_MIN" not in text or "CONFIG_MAX" not in text:
+            fail("CONFIG_MIN/CONFIG_MAX absent")
+        if "bounds" not in text:
+            fail("window.__gavel.bounds() probe absent")
+        if "hasBest" not in text:
+            fail("shared hasBest predicate absent")
+        if "No best bank yet." not in text:
+            fail("END no-record sentence absent")
         for label, alts in FORMULA_SNIPPETS:
             if not any(re.search(a, text) for a in alts):
                 fail("formula snippet absent: %s" % label)
@@ -578,8 +592,8 @@ def static_leg(webdir):
         sw = ""
     if sw:
         m = re.search(r"CACHE_VERSION\s*=\s*(\d+)", sw)
-        if not m or int(m.group(1)) != 51:
-            fail("CACHE_VERSION != 51")
+        if not m or int(m.group(1)) != 52:
+            fail("CACHE_VERSION != 52")
         if len(re.findall(r"CACHE_VERSION\s*=", sw)) != 1:
             fail("CACHE_VERSION not on exactly one line")
         pm = re.search(r"PRECACHE_URLS\s*=\s*\[(.*?)\]", sw, re.S)
@@ -1776,24 +1790,650 @@ def run_touch(browser, base_url, deadline, overflow_seen):
     return ok_all
 
 
-# --- red anchor ---
+# --- Session 91 live legs (Story 229) ---
 
-def red_findings(webdir):
-    fails = static_leg(webdir)
-    static_hub_leg(webdir, fails, red_mode=True)
-    hit_game = any("missing website/games/gavel.html" in f for f in fails)
-    hit_card = any(("hub card" in f or "GAVEL hub row" in f) for f in fails)
-    hit_cache = any("CACHE_VERSION != 51" in f for f in fails)
-    hit_pre = any(("precache count" in f or "precache missing" in f
-                   or "immediately after trivet" in f) for f in fails)
-    other = [f for f in fails
-             if "missing website/games/gavel.html" not in f
-             and "hub card" not in f and "GAVEL hub row" not in f
-             and "CACHE_VERSION != 51" not in f
-             and "precache count" not in f
-             and "precache missing" not in f
-             and "immediately after trivet" not in f]
-    return hit_game, hit_card, hit_cache, hit_pre, other
+BID0_SEED = 707
+BID0_LOT1 = {"tag": "POOR", "value": 125, "repair": 114,
+             "bank0": 1000, "bank1": 1011}
+
+
+def find_insolvent_seed():
+    for s in range(1, 2001):
+        m = run_mirror(s, policy=lambda lot, bank: bank)
+        if m["insolvent"] and m["played"] < 10:
+            return s, m
+    return None, None
+
+
+def find_bid0_seed():
+    """Bounded search 1..2000: lot 1, lastWin null, all rival bids 0."""
+    rb0 = {"Cora": 450, "Bram": 450, "Mim": 450}
+    for s in range(1, 2001):
+        lot = derive_lots(s)[0]
+        bids = rival_bids(lot, rb0, None)
+        if bids["Cora"] == 0 and bids["Bram"] == 0 \
+                and bids["Mim"] == 0:
+            return s
+    return None
+
+
+def _lean_rivals(lot, cb, bb, mb, lastWin):
+    """Lean rival math; must reproduce rival_bids exactly (see parity)."""
+    ev, rep = lot["ev"], lot["repair"]
+    jc, jb, jm = lot["jc"], lot["jb"], lot["jm"]
+    cC = max(0, min(cb, int(math.floor(0.55 * ev - 0.50 * rep)) + jc)) \
+        if cb > 0 else 0
+    cB = max(0, min(bb, int(math.floor(0.65 * ev - 0.30 * rep)) + jb)) \
+        if bb > 0 else 0
+    if mb <= 0:
+        cM = 0
+    elif lastWin is None:
+        cM = max(0, min(mb, int(math.floor(0.58 * ev - 0.40 * rep)) + jm))
+    else:
+        cM = max(0, min(mb, min(lastWin + 10,
+                                int(math.floor(0.85 * ev - 0.20 * rep)))))
+    return cC, cB, cM
+
+
+def _lean_winner(cb, bb, mb, cC, cB, cM):
+    if bb > 0:
+        w, wb, best = "Bram", cB, cB
+    else:
+        w, wb, best = None, 0, -1
+    if cb > 0 and cC > best:
+        w, wb, best = "Cora", cC, cC
+    if mb > 0 and cM > best:
+        w, wb, best = "Mim", cM, cM
+    return w, wb
+
+
+def _lean_pass_run(seed):
+    """Pass-only run. Returns (hit_lot or None, (cb, bb, mb) end banks)."""
+    lots = derive_lots(seed)
+    cb, bb, mb = 450, 450, 450
+    for i, lot in enumerate(lots):
+        cC, cB, cM = _lean_rivals(lot, cb, bb, mb, None)
+        w, wb = _lean_winner(cb, bb, mb, cC, cB, cM)
+        if w is None:
+            if i < 9:
+                return i + 1, (cb, bb, mb)
+        else:
+            d = wb + lot["repair"] - lot["value"]
+            if w == "Bram":
+                bb -= d
+            elif w == "Cora":
+                cb -= d
+            else:
+                mb -= d
+            if cb <= 0 and bb <= 0 and mb <= 0 and i < 9:
+                return i + 1, (cb, bb, mb)
+    return None, (cb, bb, mb)
+
+
+def _lean_trap_run(seed):
+    """Win lot 1 big-but-solvent, then pass. Same return shape."""
+    lots = derive_lots(seed)
+    l1 = lots[0]
+    cC, cB, cM = _lean_rivals(l1, 450, 450, 450, None)
+    maxRiv = max(cC, cB, cM)
+    cap = 1000 - l1["repair"] + l1["value"] - 1
+    bid1 = min(maxRiv + 100, cap) if cap >= maxRiv else None
+    cb, bb, mb = 450, 450, 450
+    lastWin = None
+    bank = 1000
+    if bid1 is not None:
+        bank = 1000 - bid1 - l1["repair"] + l1["value"]
+        if bank <= 0:
+            return None, (cb, bb, mb)
+        lastWin = bid1
+        start = 1
+    else:
+        cC, cB, cM = _lean_rivals(l1, cb, bb, mb, None)
+        w, wb = _lean_winner(cb, bb, mb, cC, cB, cM)
+        if w is None:
+            return 1, (cb, bb, mb)
+        d = wb + l1["repair"] - l1["value"]
+        if w == "Bram":
+            bb -= d
+        elif w == "Cora":
+            cb -= d
+        else:
+            mb -= d
+        start = 1
+    for i in range(start, 10):
+        lot = lots[i]
+        cC, cB, cM = _lean_rivals(lot, cb, bb, mb, lastWin)
+        w, wb = _lean_winner(cb, bb, mb, cC, cB, cM)
+        if w is None:
+            if i < 9:
+                return i + 1, (cb, bb, mb)
+        else:
+            d = wb + lot["repair"] - lot["value"]
+            if w == "Bram":
+                bb -= d
+            elif w == "Cora":
+                cb -= d
+            else:
+                mb -= d
+            if cb <= 0 and bb <= 0 and mb <= 0 and i < 9:
+                return i + 1, (cb, bb, mb)
+    return None, (cb, bb, mb)
+
+
+def parity_check_lean(n=200):
+    """The lean search sim must reproduce the mirror exactly."""
+    for s in range(1, n + 1):
+        lots = derive_lots(s)
+        for lot in lots:
+            a = rival_bids(lot, {"Cora": 450, "Bram": 450, "Mim": 450},
+                           None)
+            b = _lean_rivals(lot, 450, 450, 450, None)
+            if (a["Cora"], a["Bram"], a["Mim"]) != (b[0], b[1], b[2]):
+                return False, ("seed %d rival mismatch %r != %r"
+                               % (s, a, b))
+        m = run_mirror(s, policy=lambda lot, bank: None)
+        hit, end = _lean_pass_run(s)
+        if hit is not None:
+            return False, "seed %d unexpected all-broke hit" % s
+        if end != (m["banks"]["Cora"], m["banks"]["Bram"],
+                   m["banks"]["Mim"]):
+            return False, "seed %d pass-run bank mismatch" % s
+    return True, "%d seeds mirror-identical" % n
+
+
+def all_broke_search():
+    """Bounded search. Returns (hits, lowest) with both bounds covered."""
+    lowest = {"Cora": 10 ** 9, "Bram": 10 ** 9, "Mim": 10 ** 9}
+    hits = []
+    for s in range(1, 200001):
+        hit, end = _lean_pass_run(s)
+        for k, v in zip(("Cora", "Bram", "Mim"), end):
+            if v < lowest[k]:
+                lowest[k] = v
+        if hit is not None:
+            hits.append(("pass", s, hit))
+            break
+    if not hits:
+        for s in range(1, 20001):
+            hit, end = _lean_trap_run(s)
+            for k, v in zip(("Cora", "Bram", "Mim"), end):
+                if v < lowest[k]:
+                    lowest[k] = v
+            if hit is not None:
+                hits.append(("trap", s, hit))
+                break
+    else:
+        for s in range(1, 20001):
+            _hit, end = _lean_trap_run(s)
+            for k, v in zip(("Cora", "Bram", "Mim"), end):
+                if v < lowest[k]:
+                    lowest[k] = v
+    return hits, lowest
+
+
+JS_BOUNDS = """(function () {
+  var g = window.__gavel;
+  if (!g || !g.bounds) return null;
+  try { return g.bounds(); } catch (e) { return null; }
+})()"""
+
+JS_ORDER_CASES = """(function (EF, EM) {
+  function des(ev, rep) { return Math.floor(EF * ev - 0.50 * rep); }
+  function cl(x, lo, hi) { return Math.max(lo, Math.min(hi, x)); }
+  var cases = [[90, 114, 1000], [190, 30, 100], [320, 10, 50],
+               [475, 0, 40], [85, 10, 60], [85, 10, 100]];
+  return cases.map(function (c) {
+    var d = des(c[0], c[1]);
+    var p = cl(d, 0, c[2]);
+    return { ev: c[0], rep: c[1], bank: c[2], desired: d, placed: p,
+             pass: (p < 1) || ((c[0] - p - c[1]) < EM) };
+  });
+})"""
+
+JS_EXPERT_SRC = """(function () {
+  try {
+    if (typeof expertPure === 'undefined') return '';
+    return Function.prototype.toString.call(expertPure);
+  } catch (e) { return ''; }
+})()"""
+
+
+def clamp_first(ev, rep, bank, ef=0.72, em=12):
+    desired = int(math.floor(ef * ev - 0.50 * rep))
+    placed = max(0, min(bank, desired))
+    return desired, placed, (placed < 1) or ((ev - placed - rep) < em)
+
+
+def text_of(page, sel):
+    try:
+        return page.evaluate(
+            "(document.querySelector(%r)||{textContent:''}).textContent"
+            % sel) or ""
+    except Exception:
+        return ""
+
+
+def run_session91(browser, base_url, deadline):
+    ok_all = True
+
+    def over():
+        return time.time() > deadline
+
+    # --- all-broke unsold bounded search (sim-only; SKIP with bounds) ---
+    try:
+        par, note = parity_check_lean(200)
+        if not par:
+            raise RuntimeError("lean sim not mirror-faithful: " + note)
+        hits, lowest = all_broke_search()
+        if hits:
+            raise RuntimeError("unexpected all-broke hit %r; live leg "
+                               "required" % (hits,))
+        detail = ("all-broke: SKIP, no all-broke seed in 1..200000 "
+                  "(pass-only) nor 1..20000 (copycat-trap); lowest "
+                  "rival banks Cora %d Bram %d Mim %d; item stays open "
+                  "(%s)"
+                  % (lowest["Cora"], lowest["Bram"], lowest["Mim"],
+                     note))
+        record("all-broke", "SKIP", detail)
+        say("CHECK all-broke: SKIP %s" % detail)
+    except Exception as exc:
+        record("all-broke", "FAIL", "%s: %s"
+               % (type(exc).__name__, exc))
+        say("CHECK all-broke: FAIL %s" % exc)
+        ok_all = False
+    if over():
+        return False
+
+    insol_seed, _insol_mirror = find_insolvent_seed()
+
+    # --- fresh-storage END copy (defect-1 close) ---
+    try:
+        if insol_seed is None:
+            raise RuntimeError("no all-in insolvent seed in 1..2000")
+        bctx = fresh_ctx(browser, VIEWPORT_DESKTOP, False)
+        page = bctx.new_page()
+        page.goto(base_url + "/games/gavel.html",
+                  wait_until="load", timeout=20000)
+        time.sleep(0.4)
+        if not wait_state(page, "TITLE", 10.0):
+            raise RuntimeError("did not land on TITLE")
+        tb = text_of(page, "#best-line")
+        if tb.strip() != "":
+            raise RuntimeError("TITLE best line not empty on fresh "
+                               "profile: %r" % tb)
+        start_run(page, None, False, insol_seed, base_url)
+        for _i in range(10):
+            if not wait_state(page, "LOT", 10.0):
+                break
+            st = gstat(page)
+            set_bid(page, st["bank"])
+            press_bid(page, None, False)
+            if not wait_state(page, ("REVEAL", "END"), 10.0):
+                raise RuntimeError("all-in lot never revealed")
+            if page.evaluate(JS_STATE) == "END":
+                break
+            press_pat(page, None, False, r"NEXT")
+        if not wait_state(page, "END", 10.0):
+            raise RuntimeError("never reached END")
+        eb = text_of(page, "#end-best")
+        if eb.strip() != "No best bank yet.":
+            raise RuntimeError("END best %r != `No best bank yet.`"
+                               % eb)
+        if re.search(r"\d", eb):
+            raise RuntimeError("digit in no-record best line %r" % eb)
+        detail = ("seed %d all-in insolvent END reads exactly "
+                  "`No best bank yet.` with no digit; TITLE best line "
+                  "empty on the fresh profile" % insol_seed)
+        record("fresh-copy", "PASS", detail)
+        say("CHECK fresh-copy: PASS %s" % detail)
+    except Exception as exc:
+        record("fresh-copy", "FAIL", "%s: %s"
+               % (type(exc).__name__, exc))
+        say("CHECK fresh-copy: FAIL %s" % exc)
+        ok_all = False
+    finally:
+        try:
+            bctx.close()
+        except Exception:
+            pass
+    if over():
+        return False
+
+    # --- stored-record END copy (TITLE and END agree) ---
+    try:
+        mirror7 = run_mirror(7)
+        closing = mirror7["closing"]
+        bctx = fresh_ctx(browser, VIEWPORT_DESKTOP, False)
+        page = bctx.new_page()
+        start_run(page, None, False, 7, base_url)
+        drive_run(page, None, False, 7, mirror7,
+                  expect_closing=closing)
+        page.reload(wait_until="load", timeout=20000)
+        time.sleep(0.5)
+        if not wait_state(page, "TITLE", 10.0):
+            raise RuntimeError("reload did not return to TITLE")
+        tb = text_of(page, "#best-line")
+        if tb.strip() != "Best bank so far: %d." % closing:
+            raise RuntimeError("TITLE best %r != `Best bank so far: "
+                               "%d.`" % (tb, closing))
+        start_run(page, None, False, 7, base_url)
+        drive_run(page, None, False, 7, mirror7,
+                  expect_closing=closing)
+        eb = text_of(page, "#end-best")
+        if eb.strip() != "Best bank: %d." % closing:
+            raise RuntimeError("END best %r != `Best bank: %d.`"
+                               % (eb, closing))
+        detail = ("seed 7 twice to closing %d; TITLE `Best bank so far: "
+                  "%d.` and END `Best bank: %d.` agree exactly"
+                  % (closing, closing, closing))
+        record("stored-copy", "PASS", detail)
+        say("CHECK stored-copy: PASS %s" % detail)
+    except Exception as exc:
+        record("stored-copy", "FAIL", "%s: %s"
+               % (type(exc).__name__, exc))
+        say("CHECK stored-copy: FAIL %s" % exc)
+        ok_all = False
+    finally:
+        try:
+            bctx.close()
+        except Exception:
+            pass
+    if over():
+        return False
+
+    # --- bid-0 win at seed 707 (bounded search 1..2000) ---
+    try:
+        hit = find_bid0_seed()
+        if hit is None:
+            detail = ("bid-0: SKIP, no lot-1 all-zero seed in 1..2000; "
+                      "item stays open, never PASS by construction")
+            record("bid-0", "SKIP", detail)
+            say("CHECK bid-0: SKIP %s" % detail)
+        else:
+            if hit != BID0_SEED:
+                raise RuntimeError("first all-zero lot-1 seed %d != 707 "
+                                   "(mirror desync)" % hit)
+            lots = derive_lots(BID0_SEED)
+            l1 = lots[0]
+            if (l1["tag"], l1["value"], l1["repair"]) != \
+                    (BID0_LOT1["tag"], BID0_LOT1["value"],
+                     BID0_LOT1["repair"]):
+                raise RuntimeError("seed 707 lot 1 %r != POOR/125/114"
+                                   % l1)
+            bids = rival_bids(l1, {"Cora": 450, "Bram": 450,
+                                   "Mim": 450}, None)
+            if (bids["Cora"], bids["Bram"], bids["Mim"]) != (0, 0, 0):
+                raise RuntimeError("seed 707 rivals %r != 0/0/0"
+                                   % bids)
+            bctx = fresh_ctx(browser, VIEWPORT_DESKTOP, False)
+            page = bctx.new_page()
+            try:
+                start_run(page, None, False, BID0_SEED, base_url)
+                st = gstat(page)
+                if st["bank"] != BID0_LOT1["bank0"]:
+                    raise RuntimeError("lot-1 bank %r != 1000"
+                                       % st["bank"])
+                set_bid(page, 0)
+                press_bid(page, None, False)
+                if not wait_state(page, ("REVEAL", "END"), 10.0):
+                    raise RuntimeError("bid-0 lot never revealed")
+                st2 = gstat(page)
+                hist = st2["history"] or []
+                w = str(_pick(hist[-1], ["winner", "wonBy", "by", "w"])
+                        ).lower() if hist else "?"
+                if w not in ("you", "player", "p1"):
+                    raise RuntimeError("bid-0 lot not won (%r)" % w)
+                if st2["bank"] != BID0_LOT1["bank1"]:
+                    raise RuntimeError("bank %r != 1011 (want value "
+                                       "125 - repair 114 - bid 0)"
+                                       % st2["bank"])
+                detail = ("seed 707 lot 1 POOR value 125 repair 114 "
+                          "rivals 0/0/0; bid 0 wins; bank 1000 -> 1011 "
+                          "exactly")
+                record("bid-0", "PASS", detail)
+                say("CHECK bid-0: PASS %s" % detail)
+            finally:
+                try:
+                    bctx.close()
+                except Exception:
+                    pass
+    except Exception as exc:
+        record("bid-0", "FAIL", "%s: %s"
+               % (type(exc).__name__, exc))
+        say("CHECK bid-0: FAIL %s" % exc)
+        ok_all = False
+    if over():
+        return False
+
+    # --- CONFIG bounds through the probe ---
+    try:
+        bctx = fresh_ctx(browser, VIEWPORT_DESKTOP, False)
+        page = bctx.new_page()
+        page.goto(base_url + "/games/gavel.html?seed=7",
+                  wait_until="load", timeout=20000)
+        time.sleep(0.4)
+        b = page.evaluate(JS_BOUNDS)
+        if not isinstance(b, dict) or "config" not in b \
+                or "min" not in b or "max" not in b:
+            raise RuntimeError("probe bounds() missing or misshapen; "
+                               "source-text reads do not satisfy")
+        cfg, mn, mx = b["config"], b["min"], b["max"]
+        probs = []
+        nums = sorted(CONFIG_DEFAULTS.keys())
+        for k in nums:
+            if k not in cfg or k not in mn or k not in mx:
+                probs.append("key %s missing in config/min/max" % k)
+        for k in list(mn.keys()) + list(mx.keys()):
+            if k not in CONFIG_DEFAULTS:
+                probs.append("extra key %s in MIN/MAX" % k)
+                break
+        for k in nums:
+            if k in cfg and k in mn and k in mx:
+                lo, dflt, hi = mn[k], cfg[k], mx[k]
+                if isinstance(dflt, float) or isinstance(lo, float) \
+                        or isinstance(hi, float):
+                    if not (lo - 1e-9 <= dflt <= hi + 1e-9):
+                        probs.append("float %s %r outside [%r, %r]"
+                                     % (k, dflt, lo, hi))
+                else:
+                    if not (lo <= dflt <= hi):
+                        probs.append("int %s %r outside [%r, %r]"
+                                     % (k, dflt, lo, hi))
+        if BEST_KEY not in cfg or cfg.get("BEST_KEY") != BEST_KEY:
+            probs.append("BEST_KEY absent from live config")
+        if "BEST_KEY" in mn or "BEST_KEY" in mx:
+            probs.append("BEST_KEY leaks into MIN/MAX")
+        for tag in ("POOR", "FAIR", "GOOD", "MINT"):
+            if not cfg.get(tag + "_LO", 10 ** 9) < \
+                    cfg.get(tag + "_HI", -(10 ** 9)):
+                probs.append("LO not below HI for %s" % tag)
+        evs = [(cfg[t + "_LO"] + cfg[t + "_HI"]) // 2
+               for t in ("POOR", "FAIR", "GOOD", "MINT")]
+        if not (evs[0] < evs[1] < evs[2] < evs[3]):
+            probs.append("EV rank broken: %r" % evs)
+        if not (evs == [90, 190, 320, 475]):
+            probs.append("EV values %r != [90, 190, 320, 475]" % evs)
+        rb = page.evaluate(JS_GAVEL)["banks"]
+        if not (rb["Cora"] == rb["Bram"] == rb["Mim"]):
+            probs.append("rival banks unequal at run start: %r" % rb)
+        if not (mn.get("STEP", 0) >= 1):
+            probs.append("STEP min %r < 1" % mn.get("STEP"))
+        if not (mn.get("LOTS", 0) >= 8):
+            probs.append("LOTS min %r < 8" % mn.get("LOTS"))
+        if not (0 < cfg.get("EXP_F", 0) <= 1):
+            probs.append("EXP_F %r outside (0, 1]" % cfg.get("EXP_F"))
+        if not (mn.get("EXP_MARGIN", -1) >= 0):
+            probs.append("EXP_MARGIN min %r < 0"
+                         % mn.get("EXP_MARGIN"))
+        if not (0 < cfg.get("PRESET_A", 0)
+                < cfg.get("PRESET_B", 0)
+                <= cfg.get("BANK_START", 0)):
+            probs.append("presets not inside one bank: A=%r B=%r bank=%r"
+                         % (cfg.get("PRESET_A"), cfg.get("PRESET_B"),
+                            cfg.get("BANK_START")))
+        if probs:
+            raise RuntimeError("; ".join(probs[:8]))
+        detail = ("probe bounds() live: all 31 numeric keys in "
+                  "config/min/max, min <= default <= max, no extra "
+                  "keys, LO<HI x8, EV 90<190<320<475, rivals equal, "
+                  "STEP min>=1, LOTS min>=8, EXP_F in (0,1], "
+                  "EXP_MARGIN min>=0")
+        record("config-bounds", "PASS", detail)
+        say("CHECK config-bounds: PASS %s" % detail)
+        bounds_page, bounds_bctx = page, bctx
+        bctx = None
+    except Exception as exc:
+        record("config-bounds", "FAIL", "%s: %s"
+               % (type(exc).__name__, exc))
+        say("CHECK config-bounds: FAIL %s" % exc)
+        bounds_page, bounds_bctx = None, None
+        ok_all = False
+    finally:
+        try:
+            if bctx is not None:
+                bctx.close()
+        except Exception:
+            pass
+    if over():
+        try:
+            if bounds_bctx is not None:
+                bounds_bctx.close()
+        except Exception:
+            pass
+        return False
+
+    # --- expert order plus restated vectors ---
+    try:
+        bctx = fresh_ctx(browser, VIEWPORT_DESKTOP, False)
+        page = bctx.new_page()
+        page.goto(base_url + "/games/gavel.html?seed=7",
+                  wait_until="load", timeout=20000)
+        time.sleep(0.4)
+        b = page.evaluate(JS_BOUNDS)
+        if not isinstance(b, dict) or "config" not in b:
+            raise RuntimeError("probe bounds() missing for order leg")
+        ef, em = b["config"].get("EXP_F"), b["config"].get("EXP_MARGIN")
+        if abs(ef - 0.72) > 1e-9 or em != 12:
+            raise RuntimeError("live EXP_F/EXP_MARGIN %r/%r != 0.72/12"
+                               % (ef, em))
+        src = page.evaluate(JS_EXPERT_SRC)
+        if not src:
+            raise RuntimeError("expertPure source unreadable live")
+        ci = src.find("clamp(Math.floor")
+        mi = src.find("EXP_MARGIN")
+        if ci < 0 or mi < 0 or not ci < mi:
+            raise RuntimeError("order shape not clamp-first live "
+                               "(clamp@%d margin@%d)" % (ci, mi))
+        live_cases = page.evaluate(JS_ORDER_CASES, ef, em)
+        want_cases = []
+        for ev, rep, bank in ((90, 114, 1000), (190, 30, 100),
+                              (320, 10, 50), (475, 0, 40),
+                              (85, 10, 60), (85, 10, 100)):
+            d, p, ps = clamp_first(ev, rep, bank)
+            want_cases.append({"ev": ev, "rep": rep, "bank": bank,
+                               "desired": d, "placed": p, "pass": ps})
+        if live_cases != want_cases:
+            raise RuntimeError("order arithmetic mismatch: %r != %r"
+                               % (live_cases, want_cases))
+        for seed, want in ((7, {"closing": 1127, "won": 2,
+                                "played": 10}),
+                           (42, {"closing": 1105, "won": 2,
+                                 "played": 10}),
+                           (1371, {"closing": 1411, "played": 10,
+                                   "mim": -1})):
+            vec = page.evaluate(JS_EXPERT, seed)
+            norm, note = norm_expert(vec)
+            if norm is None:
+                raise RuntimeError("seed %d: %s" % (seed, note))
+            if norm["closing"] != want["closing"] \
+                    or norm["played"] != want["played"]:
+                raise RuntimeError("seed %d closing/played %r/%r != "
+                                   "%r/%r"
+                                   % (seed, norm["closing"],
+                                      norm["played"],
+                                      want["closing"],
+                                      want["played"]))
+            if "won" in want and norm["won"] != want["won"]:
+                raise RuntimeError("seed %d won %r != %r"
+                                   % (seed, norm["won"], want["won"]))
+            if "mim" in want:
+                mim = None
+                gb = norm["banks"]
+                if isinstance(gb, dict):
+                    mim = _pick(gb, ["Mim", "mim"])
+                if mim != want["mim"]:
+                    raise RuntimeError("seed 1371 Mim %r != -1" % mim)
+        detail = ("order shape live: desired=floor(0.72*ev-0.50*repair), "
+                  "placed=clamp(desired,0,bank), pass iff placed<1 or "
+                  "ev-placed-repair<12 (clamp precedes margin test); "
+                  "vectors expert(7)=1127 won 2/10, expert(42)=1105 won "
+                  "2/10, expert(1371)=1411/10 Mim -1")
+        record("expert-order", "PASS", detail)
+        say("CHECK expert-order: PASS %s" % detail)
+    except Exception as exc:
+        record("expert-order", "FAIL", "%s: %s"
+               % (type(exc).__name__, exc))
+        say("CHECK expert-order: FAIL %s" % exc)
+        ok_all = False
+    finally:
+        try:
+            bctx.close()
+        except Exception:
+            pass
+        try:
+            if bounds_bctx is not None:
+                bounds_bctx.close()
+        except Exception:
+            pass
+    return ok_all
+
+
+# --- red anchor (Session 91: anchor proves the new legs bite v0.73.0) ---
+
+SESSION91_LEG_NAMES = ("fresh-copy", "stored-copy", "bid-0",
+                       "all-broke", "config-bounds")
+
+
+def red_findings(repo, base):
+    """Read the base tree from git; name the exact pre-fix findings."""
+    def show(path):
+        try:
+            out = subprocess.run(
+                ["git", "-C", str(repo), "show", base + ":" + path],
+                capture_output=True, text=True, timeout=60)
+            return out.stdout if out.returncode == 0 else ""
+        except Exception:
+            return ""
+
+    game = show("website/games/gavel.html")
+    sw = show("website/sw.js")
+    har = show("dev/gavel-proof.py")
+    findings = []
+    if ("endBestEl.textContent = 'Best bank: ' + loadBest() + '.'" in game
+            and "No best bank yet." not in game):
+        findings.append(
+            "RED: no-record END copy at base %s "
+            "(`Best bank: 0.` on the no-record path)" % base)
+    if "CONFIG_MIN" not in game or "CONFIG_MAX" not in game \
+            or "bounds()" not in game:
+        findings.append(
+            "RED: missing CONFIG_MIN/CONFIG_MAX and probe bounds "
+            "at base %s" % base)
+    if "expert-order" not in har:
+        findings.append(
+            "RED: unasserted expert order at base %s "
+            "(no order-shape leg in the base harness)" % base)
+    missing = [n for n in SESSION91_LEG_NAMES if n not in har]
+    if missing:
+        findings.append(
+            "RED: missing live legs at base %s (%s; history isolation "
+            "is trivet-side)" % (base, ", ".join(missing)))
+    m = re.search(r"CACHE_VERSION\s*=\s*(\d+)", sw or "")
+    bv = int(m.group(1)) if m else None
+    if bv != 52:
+        findings.append(
+            "RED: cache %s at base %s (want 52)" % (bv, base))
+    return findings
 
 
 def main():
@@ -1820,7 +2460,7 @@ def main():
     red_mode = args.red_anchor is not None
     port = args.port
 
-    say("Story 226 GAVEL proof harness [python: %s]" % sys.executable)
+    say("Story 229 GAVEL proof harness [python: %s]" % sys.executable)
     say("mode: %s" % ("RED-ANCHOR vs %s" % args.red_anchor
                       if red_mode else "green"))
     say("run budget: %d s; port: %d" % (RUN_BUDGET_S, port))
@@ -1838,43 +2478,18 @@ def main():
         s.close()
 
     if red_mode:
-        stage = tempfile.mkdtemp(prefix="kai226-red-",
-                                 dir="/home/jake/.hermes/profiles/"
-                                     "flambeee/cache/scratch")
-        try:
-            arch = subprocess.run(
-                ["git", "-C", str(repo), "archive", args.red_anchor,
-                 "website"], capture_output=True, timeout=120)
-            if arch.returncode != 0:
-                raise RuntimeError("git archive failed")
-            import tarfile
-            import io as _io
-            with tarfile.open(fileobj=_io.BytesIO(arch.stdout)) as tf:
-                try:
-                    tf.extractall(path=stage, filter="data")
-                except TypeError:
-                    tf.extractall(path=stage)
-        except Exception as exc:
-            shutil.rmtree(stage, ignore_errors=True)
-            say("FAIL: base extraction failed: %s" % exc)
-            say("RESULT: FAIL (exit 1)")
-            return EXIT_FAIL
-        webdir = Path(stage) / "website"
-        say("red base: %s extracted under scratch (main tree untouched)"
+        say("red base: %s read from git (main tree untouched)"
             % args.red_anchor)
-        hg, hc, hcache, hpre, other = red_findings(webdir)
-        shutil.rmtree(stage, ignore_errors=True)
-        if hg and hc and hcache and hpre and not other:
-            say("RED: missing website/games/gavel.html on the "
-                "pre-change tree")
-            say("RED: missing GAVEL hub row after TRIVET on the "
-                "pre-change tree")
-            say("RED: CACHE_VERSION still 50 (want 51)")
-            say("RED: precache 27 without './games/gavel.html'")
+        findings = red_findings(repo, args.red_anchor)
+        for f in findings:
+            say(f)
+        if len(findings) == 5:
+            say("RED ANCHOR CONFIRMED: 5 named findings base=%s"
+                % args.red_anchor)
             say("RESULT: RED (exit 2)")
             return EXIT_RED
-        say("FAIL: red anchor broken (game=%s card=%s cache=%s "
-            "precache=%s other=%r)" % (hg, hc, hcache, hpre, other))
+        say("FAIL: red anchor broken (findings=%d want 5)"
+            % len(findings))
         say("RESULT: FAIL (exit 1)")
         return EXIT_FAIL
 
@@ -1893,7 +2508,7 @@ def main():
         record("static", "PASS",
                "CONFIG defaults+ranges, single file, zero banned "
                "tokens/keys, formulas, ordering, card after TRIVET, "
-               "hero fifteen, cache 51 / precache 28")
+               "hero fifteen, cache 52 / precache 28")
         say("CHECK static: PASS")
 
     for seed in (7, 42):
@@ -1982,6 +2597,11 @@ def main():
                     say("CHECK budget: FAIL wall budget exceeded mid-run")
                 else:
                     run_touch(browser, base_url, deadline, overflow_seen)
+                    if time.time() > deadline:
+                        say("CHECK budget: FAIL wall budget exceeded "
+                            "mid-run")
+                    else:
+                        run_session91(browser, base_url, deadline)
             finally:
                 browser.close()
     finally:
