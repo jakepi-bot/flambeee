@@ -1739,8 +1739,18 @@ def run_browser(browser, base_url, deadline, overflow_seen):
         verdict1 = page.text_content("#verdict") or ""
         if not VERDICT_RE.match(verdict1.strip()):
             raise RuntimeError("run 1 verdict %r" % verdict1)
+        # Structural isolation proof: tag every run-1 node, then require
+        # that no tagged node exists in run 2. Text comparison is not a
+        # valid assertion: two different runs can legitimately produce an
+        # identical line ("Set down +87 px from center. 33 pts."), and a
+        # full page reload cannot carry a node across anyway. Node
+        # identity is the property the contract asks for.
+        page.evaluate(
+            "document.querySelectorAll('#history li').forEach("
+            "function(e, i){ e.setAttribute('data-run1', String(i)); })")
         # Again from END via the keyboard entry gesture, then wait out
-        # the run-open double-tap window before playing run 2.
+        # the run-open double-tap window before playing run 2. Run 2 runs
+        # in the SAME document so a stale node, if one survived, is visible.
         page.keyboard.down("Space")
         time.sleep(0.05)
         page.keyboard.up("Space")
@@ -1753,9 +1763,11 @@ def run_browser(browser, base_url, deadline, overflow_seen):
         if len(rows_ready) != 0:
             raise RuntimeError("READY after Again holds %d stale rows, "
                                "want 0" % len(rows_ready))
-        page.goto(base_url + "/games/trivet.html?seed=42",
-                  wait_until="load", timeout=20000)
-        time.sleep(0.4)
+        tagged_ready = page.eval_on_selector_all(
+            "#history li[data-run1]", "els => els.length")
+        if tagged_ready != 0:
+            raise RuntimeError("READY after Again still holds %d run-1 node(s)"
+                               % tagged_ready)
         quick_run_to_end_kbd(page, 0.25)
         rows2 = page.eval_on_selector_all(
             "#history li", "els => els.map(function(e){return "
@@ -1766,14 +1778,14 @@ def run_browser(browser, base_url, deadline, overflow_seen):
         verdict2 = page.text_content("#verdict") or ""
         if not VERDICT_RE.match(verdict2.strip()):
             raise RuntimeError("run 2 verdict %r" % verdict2)
-        stale = [r for r in rows2
-                 if r in set(rows1) and r.strip() != MISS_LINE]
-        if stale:
-            raise RuntimeError("%d run-1 row(s) survive in run-2 history: "
-                               "%r" % (len(stale), stale[:2]))
+        tagged2 = page.eval_on_selector_all(
+            "#history li[data-run1]", "els => els.length")
+        if tagged2 != 0:
+            raise RuntimeError("%d run-1 node(s) survive in run-2 history"
+                               % tagged2)
         detail = ("run 1 END 5 rows plus verdict %r; READY after Again "
-                  "0 rows; run 2 END exactly 5 rows, all second-run, "
-                  "zero carried; verdict %r"
+                  "0 rows and 0 tagged run-1 nodes; run 2 same-document END "
+                  "exactly 5 rows, structurally zero carried; verdict %r"
                   % (verdict1.strip(), verdict2.strip()))
         record("history-isolation", "PASS", detail)
         say("CHECK history-isolation: PASS %s" % detail)
