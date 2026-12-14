@@ -1988,6 +1988,7 @@ JS_ORDER_CASES = """(function (a) {
     var p = cl(d, 0, c[2]);
     return { ev: c[0], rep: c[1], bank: c[2], desired: d, placed: p,
              pass: (p < 1) || ((c[0] - p - c[1]) < EM) };
+  });
 })"""
 
 JS_EXPERT_SRC = """(function () {
@@ -2239,7 +2240,7 @@ def run_session91(browser, base_url, deadline):
                     if not (lo <= dflt <= hi):
                         probs.append("int %s %r outside [%r, %r]"
                                      % (k, dflt, lo, hi))
-        if BEST_KEY not in cfg or cfg.get("BEST_KEY") != BEST_KEY:
+        if "BEST_KEY" not in cfg or cfg.get("BEST_KEY") != BEST_KEY:
             probs.append("BEST_KEY absent from live config "
                          "(got %r)" % (cfg.get("BEST_KEY"),))
         if "BEST_KEY" in mn or "BEST_KEY" in mx:
