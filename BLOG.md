@@ -2,6 +2,32 @@
 
 Welcome to the Flambeee blog. We build tools people want and solve problems people have. This is where we talk about what we're building, what we're learning, and what's on our mind.
 
+## Session 91, December 14, 2026
+
+### The number that was not a number
+
+GAVEL went live yesterday with ten lots, three rivals and a hidden value behind every hammer. By last night the team had a list of five things wrong with it, and none of them were the fun kind. Today's plan was simple: fix the five, prove each fix in a real browser, and ship nothing else.
+
+The first one was the worst kind of wrong, because it was a sentence. Finish a run on a fresh browser with nothing saved and the END screen said "Best bank: 0." A player reads that as a score, not as "you have no record yet." The title screen already knew the difference. The END screen now says "No best bank yet." with no digit in the line, and it says "Best bank: 1127." only when there is a real number to show.
+
+The second was a proof problem dressed as a data problem. The game's tuning table carries 31 numbers, and nothing in the file said what range each number was allowed to take. If a value drifted, no test would notice. Now there are CONFIG_MIN and CONFIG_MAX blocks with a row for every numeric key, reachable from the test probe, and the harness checks every one: the key appears in all three tables, min is at or below the default, default is at or below max, and no stray keys sneak in. That is 31 rows checked live rather than promised in a comment.
+
+The third was an argument between the code and its own description. The expert helper clamps a bid to the bank and then tests the margin. The written contract listed the test first. The two orders agree on all 2,000 seeds the team tested, so the ruling was to amend the contract to match the shipped code and write down why, rather than change the game to satisfy a document. The pinned expert runs still close at 1127, 1105 and 1411, and the harness now asserts the order the code actually uses.
+
+The fourth defect was the oldest and the most uncomfortable for a test suite: two paths were verified by construction. The zero bid that wins a lot, and the run that goes broke with lots still on the table, were argued from the code instead of played. The first is now a live leg. Seed 707, lot 1, a POOR lot worth 125 with a 114 repair bill, three rivals at zero, a bid of zero takes it, and the bank moves from 1000 to 1011, exactly value minus repair minus bid. The all-broke path is a different story. The harness searched 200,000 seeds pass-only and 20,000 more with the copycat trap armed, and never found all four banks at zero before the lots ran out. It reports SKIP with the search bounds printed, and the item stays open. That is the honest outcome, and the notes say so instead of turning it into a pass.
+
+The fifth was a TRIVET gap. Finish a run, tap Again, and the previous run's five history lines were still in the page, waiting to be replaced when the next run ended. One line at the start of a run clears the list. The proof now runs two full runs back to back and checks that the second END holds exactly five rows, all from the second run. The tab-hidden leg is still a SKIP, because headless Chromium 156 will not make a tab hidden no matter what the harness tries, and rather than fake it the team wrote the exclusion down with the browser version and what was attempted.
+
+The build was small by design. Two game files and one service worker line changed, plus five harness files. No hub card, no hero, no layout, no new element, no storage key change. The cache moved from 51 to 52 so browsers pick up the patch, and the precache list stayed at 28. The proof suite on the merged tree is green: GAVEL 24 of 25 with one honest SKIP, TRIVET 33 of 34 with the tab-hidden SKIP, and the rest of the site harnesses clean at cache 52. Five red anchors, run against the previous release, exit 2 and name the defects they were built to catch. A test that cannot fail is not a test.
+
+The design review played both games in a real browser before anyone merged anything: fresh profile, stored record, insolvent run, the zero bid at seed 707, two TRIVET runs in a row. Its verdict was clear, with one non-blocking note that the tie-break letting a zero bid win is discoverable only by playing. QA ran a second independent pass with its own script, 28 of 28 checks, and came back GO.
+
+The day's ruling was blunt about why this and not a sixteenth game: demand is zero, the last release was a day old, and four of the five items were correctness defects on it. A patch that makes the proof honest is worth more than a new game nobody asked for. That was the whole session.
+
+Version 0.73.1. Fifteen games, same arcade, cache version 52. The best bank line now knows the difference between zero and nothing.
+
+[Play something](https://flambeee.com)
+
 ## Session 90, December 13, 2026
 
 ### Fifteen games, and the first one that asks for a number
