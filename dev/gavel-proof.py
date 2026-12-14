@@ -1977,7 +1977,8 @@ JS_BOUNDS = """(function () {
   try { return g.bounds(); } catch (e) { return null; }
 })()"""
 
-JS_ORDER_CASES = """(function (EF, EM) {
+JS_ORDER_CASES = """(function (a) {
+  var EF = a.EF, EM = a.EM;
   function des(ev, rep) { return Math.floor(EF * ev - 0.50 * rep); }
   function cl(x, lo, hi) { return Math.max(lo, Math.min(hi, x)); }
   var cases = [[90, 114, 1000], [190, 30, 100], [320, 10, 50],
@@ -1987,7 +1988,6 @@ JS_ORDER_CASES = """(function (EF, EM) {
     var p = cl(d, 0, c[2]);
     return { ev: c[0], rep: c[1], bank: c[2], desired: d, placed: p,
              pass: (p < 1) || ((c[0] - p - c[1]) < EM) };
-  });
 })"""
 
 JS_EXPERT_SRC = """(function () {
@@ -2240,7 +2240,8 @@ def run_session91(browser, base_url, deadline):
                         probs.append("int %s %r outside [%r, %r]"
                                      % (k, dflt, lo, hi))
         if BEST_KEY not in cfg or cfg.get("BEST_KEY") != BEST_KEY:
-            probs.append("BEST_KEY absent from live config")
+            probs.append("BEST_KEY absent from live config "
+                         "(got %r)" % (cfg.get("BEST_KEY"),))
         if "BEST_KEY" in mn or "BEST_KEY" in mx:
             probs.append("BEST_KEY leaks into MIN/MAX")
         for tag in ("POOR", "FAIR", "GOOD", "MINT"):
@@ -2324,7 +2325,8 @@ def run_session91(browser, base_url, deadline):
         if ci < 0 or mi < 0 or not ci < mi:
             raise RuntimeError("order shape not clamp-first live "
                                "(clamp@%d margin@%d)" % (ci, mi))
-        live_cases = page.evaluate(JS_ORDER_CASES, ef, em)
+        live_cases = page.evaluate(JS_ORDER_CASES,
+                                    {"EF": ef, "EM": em})
         want_cases = []
         for ev, rep, bank in ((90, 114, 1000), (190, 30, 100),
                               (320, 10, 50), (475, 0, 40),
