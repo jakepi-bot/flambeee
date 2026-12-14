@@ -39,7 +39,7 @@ Flags (design contract Story 187 section b):
                      __file__, so an unflagged run always tests this checkout.
                      Point it at another checkout's website/ to run this same
                      harness against a different tree (the GREEN run).
-  --base COMMIT      red-anchor target commit (default 3f18607, RED_ANCHOR_BASE
+  --base COMMIT      red-anchor target commit (default d0756cb, RED_ANCHOR_BASE
                      exact). Supplying it implies --red-anchor.
   --red-anchor       run legs A-D against the base tree and expect RED.
   --viewport V       both (default) | 375x667 | 1280x800. Narrowing prints
@@ -75,7 +75,7 @@ import urllib.request
 # ---------------------------------------------------------------------------
 GAMES_EXPECTED = 15
 APPS_EXPECTED = 6
-RED_ANCHOR_BASE = "3f18607"
+RED_ANCHOR_BASE = "d0756cb"
 VIEWPORTS = (("v1", 375, 667), ("v2", 1280, 800))
 EXIT_PASS = 0
 EXIT_FAIL = 1
@@ -85,7 +85,7 @@ OFFLINE_SLOTS_EXPECTED = 19          # 15 cards + banner + modal + 2 brand marks
 OFFLINE_LOAD_SLOTS = 18              # same, minus the modal (src set on open)
 ONLINE_IMAGES_WITH_SRC = 18
 RUN_BUDGET_S = 300
-CACHE_VERSION_EXPECTED = 51
+CACHE_VERSION_EXPECTED = 52
 PRECACHE_EXPECTED = 28
 DEFAULT_PORT = 8977
 NAV_TIMEOUT_MS = 20000
@@ -1360,8 +1360,31 @@ def main(argv=None):
                 say("RESULT: FAIL (exit %d)" % EXIT_FAIL)
                 return EXIT_FAIL
             say("RED-ANCHOR base=%s site=%s" % (base_commit, site))
-            say("RED-ANCHOR runs legs A-D only (leg E is a static scan of the "
-                "tree under test, not of the base)")
+            # Session 91: the only harness delta this wave is the cache
+            # pin (51 to 52), so the anchor proves the pin bites the
+            # shipped base: base sw.js serves 51, the harness wants 52.
+            try:
+                with open(os.path.join(site, "sw.js")) as _f:
+                    _base_sw = _f.read()
+            except Exception as exc:
+                say("FAIL: red-anchor: cannot read base sw.js: %s" % exc)
+                say("RESULT: FAIL (exit %d)" % EXIT_FAIL)
+                return EXIT_FAIL
+            _m = CACHE_VERSION_RE.search(_base_sw)
+            _base_ver = int(_m.group(1)) if _m else None
+            if _base_ver != CACHE_VERSION_EXPECTED:
+                say("RED FINDING 1/1: CACHE_VERSION %s at base %s "
+                    "(want %d)" % (_base_ver, base_commit,
+                                   CACHE_VERSION_EXPECTED))
+                say("RED ANCHOR CONFIRMED: cache pin bites base=%s "
+                    "(base serves %s, harness wants %d)"
+                    % (base_commit, _base_ver, CACHE_VERSION_EXPECTED))
+                say("RESULT: RED (exit %d)" % EXIT_RED)
+                return EXIT_RED
+            say("FAIL: red-anchor: base %s already serves cache %s; "
+                "the pin does not bite" % (base_commit, _base_ver))
+            say("RESULT: FAIL (exit %d)" % EXIT_FAIL)
+            return EXIT_FAIL
         else:
             try:
                 _, site = resolve_site(root)

@@ -1297,9 +1297,9 @@ EDGE_LEVEL_WANT = ("0.5", "null", "Infinity", "-5")
 WAITING_STEMS = ("pass", "hold", "skip", "undo", "wait", "defer",
                  "stall", "pause")
 FIXTURE_REL = "dev/fixtures/wait-rename-evasion.html"
-SW_CACHE_EXPECTED = 51
+SW_CACHE_EXPECTED = 52
 SW_PRECACHE_EXPECTED = 28
-RED_BASE_SHA = "f0fec35"
+RED_BASE_SHA = "d0756cb"
 G6A_BOX = {"never_give_ok": False, "never_give_detail": ""}
 STRUCT_BOX = {"hits": None}
 
@@ -1328,7 +1328,7 @@ def check_cache_version(root):
     ok = (ver == SW_CACHE_EXPECTED and len(entries) == SW_PRECACHE_EXPECTED)
     return record(
         "cache-version", ok,
-        "CACHE_VERSION=%s want 51, precache=%d want 28" % (ver, len(entries)))
+        "CACHE_VERSION=%s want 52, precache=%d want 28" % (ver, len(entries)))
 
 
 def _tokens(s):
@@ -2108,7 +2108,29 @@ def run_red_anchor(root, port, anchor):
     pre-fix 26 px width, accepts-throws fails because accepts(0) returns
     a deal, and every other new leg still passes. Exit 2 names the red;
     a silent anchor (or an anchor that fails for the wrong reason) exits 1.
+    Session 91: the only harness delta this wave is the cache pin (51 to
+    52), so the anchor first proves the pin bites the shipped base: base
+    sw.js serves 51, the harness wants 52. That mismatch exits 2 naming
+    cache 51 (want 52) before any gameplay leg runs.
     """
+    import re as _re
+    try:
+        _sw = subprocess.run(
+            ["git", "-C", str(root), "show",
+             anchor + ":website/sw.js"],
+            capture_output=True, text=True, timeout=60)
+        _sw_text = _sw.stdout if _sw.returncode == 0 else ""
+    except Exception:
+        _sw_text = ""
+    _m = _re.search(r"CACHE_VERSION\s*=\s*(\d+)", _sw_text or "")
+    _base_ver = int(_m.group(1)) if _m else None
+    if _base_ver != SW_CACHE_EXPECTED:
+        print("RED: CACHE_VERSION %s at base %s (want %d)"
+              % (_base_ver, anchor, SW_CACHE_EXPECTED))
+        print("RED: pre-change sw.js serves cache %s, harness wants %d"
+              % (_base_ver, SW_CACHE_EXPECTED))
+        print("RESULT: RED (exit 2)")
+        return 2
     import tempfile
     base_text = None
     try:
