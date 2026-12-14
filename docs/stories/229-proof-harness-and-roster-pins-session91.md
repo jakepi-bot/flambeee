@@ -49,7 +49,7 @@ FR-4 (Plan B, exact). Any new leg that cannot drive a live path ships as SKIP wi
 
 ## Acceptance criteria (BDD)
 
-1. Given merged main, when `dev/gavel-proof.py` runs, then it exits 0 with every existing leg still passing plus the seven new legs (fresh copy, stored copy, bid-0 win at seed 707 to bank 1011, all-broke SKIP with bounds, bounds, order plus vectors, and the trivet isolation leg in its own file), and the red anchor exits 2 with exactly the named findings.
+1. Given merged main, when `dev/gavel-proof.py` runs, then it exits 0 with every existing leg still passing plus the six new gavel legs (fresh copy, stored copy, bid-0 win at seed 707 to bank 1011, all-broke SKIP with bounds, bounds, order plus vectors), and the red anchor exits 2 with exactly the named findings.
 2. Given merged main, when `dev/trivet-proof.py` runs, then it exits 0 with the isolation leg passing, every persistence leg unchanged, and tab-hidden reporting SKIP with the exclusion text.
 3. Given merged main, when the cache pins are grepped, then no pin 51 remains under `dev/` and every harness expects 52 with precache 28.
 4. Given each harness run with its red-anchor flag against d0756cb, when it finishes, then it exits 2 naming exactly the findings listed in FR-3.
