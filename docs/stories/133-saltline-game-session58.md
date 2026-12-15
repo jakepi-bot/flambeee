@@ -91,6 +91,7 @@ No file tonight. No PR tonight.
 ## Withdrawal conditions (D8, what kills this design)
 
 Withdraw, do not patch, if any holds: (1) the harness reproduces the seed-7 vector but P_skill lands under 0.45 after both Plan B levers; (2) P_mash exceeds 0.20 at any tuning in the D3 ranges; (3) the human falsifying read in AC-10 fails on 3 of 5 first-time players; (4) the build cannot fit one screen, one verb, and start/end-only menus inside the window. Any withdrawal returns Snapline #206 to the table as the rework base, not a new design sprint.
+Correction 2026-12-15 (Session 92): PR #206 was closed on 2026-12-15 in the Session 92 cleanup with head 22e4ce2 kept as reference; a withdrawal no longer returns #206 as a live base, and any future Snapline rework needs a new design that clears honest ballistic thresholds under decision 001.
 
 ## Out of scope (tonight and Friday)
 
