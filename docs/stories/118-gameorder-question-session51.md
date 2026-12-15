@@ -26,6 +26,7 @@ answers the shelved question and nothing else.
 | Hub game cards | 7 (the six above plus Echo Rounds, card only per Story 111) |
 | Echo Rounds in rotation or modal | No (Story 111 precedent: card only, no rotation change, no modal entry) |
 | Snapline (PR #206) | Open, unmerged; spine rejected, not shipping |
+Correction 2026-12-15 (Session 92): PR #206 was closed unmerged in the cleanup; branch head 22e4ce2 stays in git as reference and decision 001 stands, so Snapline is reference only, not a live rework base.
 
 ## Requirement
 
@@ -62,5 +63,6 @@ card count readout. Numbers, not adjectives.
 - A rotation change, a modal entry, or a seventh slot.
 - Any statement about Snapline beyond: PR #206 stays open as the rework
   base; nothing from it merges until a new design clears its thresholds.
+Correction 2026-12-15 (Session 92): the "stays open as the rework base" line is superseded; PR #206 is closed, head 22e4ce2 is reference only, and any future Snapline rework needs a new design that clears honest ballistic thresholds.
 - Cutting a version (no release this session per the release wave's cut
   decision and jakebot advisory).

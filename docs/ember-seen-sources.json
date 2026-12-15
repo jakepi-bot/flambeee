@@ -1,4 +1,12 @@
 {
+  "https://aigamer.gg/games/voidlight-depths": {
+    "domain": "aigamer.gg",
+    "first_seen": "2026-12-15",
+    "reuse_cooldown_sessions": 4,
+    "session": "Session 92",
+    "sourced_idea": "VOIDLIGHT DEPTHS: a self-playing dungeon crawler in one 164 kB HTML page",
+    "title_used": "Released November 26, 2026, 111,268 views on the launch post; one HTML page of 1"
+  },
   "https://aigamer.gg/news/ai-browser-game-jam-5-results-jam-6": {
     "domain": "aigamer.gg",
     "first_seen": "2026-11-23",
@@ -71,6 +79,14 @@
     "sourced_idea": "Sixty-Five Thousand: a contest that pays for scope discipline, not scope",
     "title_used": "Nitro and Base44 opened a 65,000 USD browser game contest on 2026-11-05 with sub"
   },
+  "https://browsergaming.com/games/aftershock": {
+    "domain": "browsergaming.com",
+    "first_seen": "2026-12-15",
+    "reuse_cooldown_sessions": 4,
+    "session": "Session 92",
+    "sourced_idea": "Aftershock: a first-person destruction sandbox whose level is a city street",
+    "title_used": "Released December 2026, 51,479 plays counted by Dec 12, 48 updates in the launch"
+  },
   "https://browsergaming.com/games/desk-grand-prix": {
     "domain": "browsergaming.com",
     "first_seen": "2026-12-02",
@@ -94,6 +110,14 @@
     "session": "Session 78, 2026-12-01",
     "sourced_idea": "Verified daily browser release feed",
     "title_used": "Curation with a real browser check is becoming the trust layer for a flood of AI"
+  },
+  "https://dev.to/kehinde_owolabi_e2e54567a/nullpoint-is-live-on-playgama-a-raycast-fps-built-for-the-browser-4a9c": {
+    "domain": "dev.to",
+    "first_seen": "2026-12-15",
+    "reuse_cooldown_sessions": 4,
+    "session": "Session 92",
+    "sourced_idea": "NULLPOINT: an arcade raycast FPS built for the browser",
+    "title_used": "2026 Playgama launch; a raycasting FPS that opens in a tab on desktop and phones"
   },
   "https://dev.to/liza_18827c15bdd387c4cd9c/15-browser-games-trending-this-week-grouped-by-mechanic-dec-2026-2c8b": {
     "domain": "dev.to",

@@ -1,32 +1,32 @@
 [
   {
-    "audience": "Nigerian and diaspora players, heavy mobile share",
-    "core_mechanic": "Pick a starting profile, take jobs, earn and spend local currency, pay rent, and chat in real time in a shared city.",
-    "monetization": "not stated in the report",
-    "retrieved_at": "2026-12-13T07:12:03Z",
-    "source_domain": "punchng.com",
-    "source_url": "https://punchng.com/nigerian-game-recreating-everyday-lagos-life-goes-viral",
-    "title": "Lagos Life: a city sim hits 3.4 million players in a month",
-    "why_hot": "Self-reported figures of 3.4 million players, 4.5 million visits in one day and 28 million in total, off a hyper-local premise and two starting profiles, show that a specific place beats a generic theme for organic spread."
+    "audience": "desktop browser action and sandbox players, shared by rooms of up to ten",
+    "core_mechanic": "First-person destruction sandbox: held fire breaks walls, starts fires and brings whole buildings down against a round clock; score is matched against the room and your best.",
+    "monetization": "free with purchases",
+    "retrieved_at": "2026-12-15T07:13:47Z",
+    "source_domain": "browsergaming.com",
+    "source_url": "https://browsergaming.com/games/aftershock",
+    "title": "Aftershock: a first-person destruction sandbox whose level is a city street",
+    "why_hot": "Released December 2026, 51,479 plays counted by Dec 12, 48 updates in the launch window, a WebGL browser build with a one-sentence pitch (bring a city down with a rocket launcher)."
   },
   {
-    "audience": "casual browser and phone players arriving from short-form video",
-    "core_mechanic": "Hold and drag to earn score while the cat faces away; an unscheduled turn means release immediately or lose the run, with a staged jumpscare as the failure state.",
-    "monetization": "free on itch.io, no ads stated",
-    "retrieved_at": "2026-12-13T07:12:03Z",
-    "source_domain": "basketballgameshub.com",
-    "source_url": "https://basketballgameshub.com/brush-jjaemu",
-    "title": "Brush Jjaemu: hold to brush, stop the instant the cat turns",
-    "why_hot": "A one-input reflex game built on a single inverted rule, stop doing the thing that earns points, spread from a free itch.io page to TikTok and Twitch in days and became known as the Dark Souls of casual browser games."
+    "audience": "browser FPS players on desktop and mobile",
+    "core_mechanic": "Raycast first-person shooter: survive waves of enemies, fight a boss at the end of each stage, spend winnings on new weapons and climb the ranks.",
+    "monetization": "free",
+    "retrieved_at": "2026-12-15T07:13:47Z",
+    "source_domain": "dev.to",
+    "source_url": "https://dev.to/kehinde_owolabi_e2e54567a/nullpoint-is-live-on-playgama-a-raycast-fps-built-for-the-browser-4a9c",
+    "title": "NULLPOINT: an arcade raycast FPS built for the browser",
+    "why_hot": "2026 Playgama launch; a raycasting FPS that opens in a tab on desktop and phones with no launcher, no patch and no account wall."
   },
   {
-    "audience": "indie developers and players on personal sites and itch.io",
-    "core_mechanic": "No mechanic: scene analysis of game length, scope and distribution.",
-    "monetization": "donations, buy-me-a-coffee links, no ads",
-    "retrieved_at": "2026-12-13T07:12:03Z",
-    "source_domain": "vibezilla.games",
-    "source_url": "https://vibezilla.games/posts/essay-browser-games-moment",
-    "title": "Short single-idea games are the 2026 indie web format",
-    "why_hot": "The essay names the shape of the whole scene: games of five minutes to an hour, one mechanical idea each, no sign-up walls and no engagement tricks, which is exactly the format a static single-file site can ship."
+    "audience": "browser action and roguelite players on desktop and mobile",
+    "core_mechanic": "Isometric space dungeon crawler that autopilots itself; the player presses a key to take over WASD/arrow movement, Space attack, Shift dash, and the autopilot resumes about four seconds after input stops.",
+    "monetization": "free",
+    "retrieved_at": "2026-12-15T07:13:47Z",
+    "source_domain": "aigamer.gg",
+    "source_url": "https://aigamer.gg/games/voidlight-depths",
+    "title": "VOIDLIGHT DEPTHS: a self-playing dungeon crawler in one 164 kB HTML page",
+    "why_hot": "Released November 26, 2026, 111,268 views on the launch post; one HTML page of 164 kB that generates textures, models, sound and music at run time, and it plays itself until the player touches a key."
   }
 ]
