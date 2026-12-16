@@ -1,0 +1,74 @@
+[
+  {
+    "idea_title": "Spaceships: you are the asteroid hunting the ships",
+    "url": "https://eshraqism.com/blog/spaceships-the-reverse-asteroids-game-going-viral",
+    "snippet": "Spaceships 2026: a tiny browser game by Trey Bastian inverts Atari's Asteroids, you drift as the asteroid while AI spaceships rotate, thrust and fire at you. 274 points on Hacker News, canvas 2D, no engine, procedural particles and no assets.",
+    "why_hot": "274 points on Hacker News and counting for a one-link Canvas 2D game that flips the classic Asteroids power fantasy, proof that one reversed mechanic with weighty Newtonian drift and procedural juice still spreads with zero assets.",
+    "core_mechanic": "You control an asteroid with thrust and rotation against AI spaceships that seek distance and fire bursts; momentum persists and every hit breaks pieces off until the screen is clear.",
+    "audience": "retro arcade and Hacker News browser players on desktop",
+    "monetization": "free, no account"
+  },
+  {
+    "idea_title": "Small Magic: a one-day 3D wizard sandbox becomes a spell duel",
+    "url": "https://vibegamer.io/blog/small-magic-game",
+    "snippet": "Small Magic 2026: a free browser 3D wizard sandbox with nine spells and 1,800 physics pieces to destroy, made in one day, whose Cleave spell post reached about 2.5 million views and 24,000 likes in two weeks.",
+    "why_hot": "About 1 million views on the launch post and 2.5 million on the Cleave clip inside two weeks, with a browser-only sandbox of nine spells and no 3D models or textures, showing a single spectacular physics verb sells itself in short video.",
+    "core_mechanic": "First-person wand sandbox: nine spells including Fire, Singularity, Tornado, Time and Cleave that break physics-built cottages and towers; left click casts, hold charges, WASD moves, R resets the world.",
+    "audience": "casual desktop browser players and short-form video viewers",
+    "monetization": "free, open source, patch.gg hosting"
+  },
+  {
+    "idea_title": "Tiny Knight Arena: a bite-size survivors-like with an auto-swinging sword",
+    "url": "https://muziyi97.itch.io/tiny-knight-arena/devlog/1865710/tiny-knight-arena-is-live-launch-day",
+    "snippet": "Tiny Knight Arena is live: a free browser survivors-like launched December 2026 with one tiny knight, endless slimes, a sword that swings on its own toward the nearest slime, a dash on Space or Shift, one of three upgrades on level up and a King Slime boss every 60 seconds.",
+    "why_hot": "A brand-new free browser survivors-like built around one removed verb, the sword auto-swings so movement is the whole skill, with a 60 second boss clock and one-of-three upgrades that fit a sub-five-minute phone session.",
+    "core_mechanic": "Move only: the sword auto-swings at the nearest slime, dash with Space or an on-screen button, collect XP gems, pick one of three upgrades per level, survive the King Slime boss arriving every 60 seconds.",
+    "audience": "casual and roguelite browser players on desktop and phone",
+    "monetization": "free on itch.io"
+  },
+  {
+    "idea_title": "Twisty Infinity: twisty puzzles that solve themselves",
+    "url": "https://soodarong.itch.io/twisty-infinity",
+    "snippet": "Twisty Infinity is an incremental game about twisty puzzles that solve themselves and fill space, listed December 2026, 80 plays this week, playable free in the browser.",
+    "why_hot": "An incremental idle twist on the Rubik's cube genre where the puzzle solves itself and fills space, a December 2026 browser release with 80 plays this week in the Foundplay new-games list.",
+    "core_mechanic": "Place twisty puzzles that auto-solve on a timer, spend the output to buy more and larger puzzles, and watch the board fill space with completed cubes.",
+    "audience": "incremental and puzzle browser players",
+    "monetization": "free"
+  },
+  {
+    "idea_title": "Star Brawlers: an alien autobattler in the browser",
+    "url": "https://starbrawlers.com",
+    "snippet": "Star Brawlers Alien Autobattler: build a crew of five aliens from 40 across five rarities, merge them to level up, and win 10 space battles before losing 5 lives, phone-friendly with 155 plays listed December 8, 2026.",
+    "why_hot": "A phone-friendly browser autobattler with 40 aliens, five rarities and a 10-win versus 5-lives run shape, 155 plays in its first week and a clean one-screen shop-to-battle loop.",
+    "core_mechanic": "Draft a captain and a crew of five from a rotating shop, merge duplicates to level up, then watch the auto-battle and climb toward 10 wins before 5 lives are lost.",
+    "audience": "casual strategy and autobattler players on phone and desktop",
+    "monetization": "free"
+  },
+  {
+    "idea_title": "UNJAMMED: the daily traffic puzzle",
+    "url": "https://playunjammed.com",
+    "snippet": "UNJAMMED is a free daily browser traffic puzzle listed December 4, 2026: study the district, change the roads and run the traffic plan against an original recorded replay, with 39 plays this week and phone support.",
+    "why_hot": "A daily puzzle where you reroute roads and test against the recorded original traffic, a one-board-a-day format with a built-in comparison replay, 39 plays in its first week on the Foundplay new list.",
+    "core_mechanic": "Study a district map, edit roads and traffic rules, run the simulation, and compare the queue counts against the original replay; one seeded puzzle per day.",
+    "audience": "daily puzzle players on phone and desktop",
+    "monetization": "free"
+  },
+  {
+    "idea_title": "Draw It Once: trace each daily shape in one stroke",
+    "url": "https://foundplay.io/drops",
+    "snippet": "Draw It Once: a free daily drawing game from the December 15, 2026 browser drop, trace each shape in one stroke and see how close you get, phone-friendly with no download.",
+    "why_hot": "One of the three lead games in Foundplay's 159-game December 15 drop, a daily one-stroke tracing challenge with an instant closeness score and phone-first controls.",
+    "core_mechanic": "Draw a single continuous stroke in one attempt per daily shape, score is how closely your stroke matches the hidden target line; one shape set per UTC day.",
+    "audience": "casual phone players and daily puzzle regulars",
+    "monetization": "free"
+  },
+  {
+    "idea_title": "Passion Code SFW: a daily hidden-truth deduction game",
+    "url": "https://lustlix-games.itch.io/passion-code-sfw",
+    "snippet": "Passion Code SFW: December 15, 2026 browser release leading the Foundplay drop, 29 plays and phone-friendly, a hidden-information deduction game where someone is hiding the truth and each choice reveals how far you are from it.",
+    "why_hot": "The top game in Foundplay's December 15 drop with a one-sentence hook, someone is hiding the truth and you must work out how far to go, phone-friendly and playable in a tab.",
+    "core_mechanic": "Deduction under hidden information: ask or choose from a small set of actions, receive proximity feedback on how close the hidden truth is, and commit to a final answer.",
+    "audience": "casual deduction and story browser players on phone",
+    "monetization": "free on itch.io"
+  }
+]

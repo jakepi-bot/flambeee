@@ -1,32 +1,32 @@
 [
   {
-    "audience": "desktop browser action and sandbox players, shared by rooms of up to ten",
-    "core_mechanic": "First-person destruction sandbox: held fire breaks walls, starts fires and brings whole buildings down against a round clock; score is matched against the room and your best.",
-    "monetization": "free with purchases",
-    "retrieved_at": "2026-12-15T07:13:47Z",
-    "source_domain": "browsergaming.com",
-    "source_url": "https://browsergaming.com/games/aftershock",
-    "title": "Aftershock: a first-person destruction sandbox whose level is a city street",
-    "why_hot": "Released December 2026, 51,479 plays counted by Dec 12, 48 updates in the launch window, a WebGL browser build with a one-sentence pitch (bring a city down with a rocket launcher)."
+    "audience": "casual desktop browser players and short-form video viewers",
+    "core_mechanic": "First-person wand sandbox: nine spells including Fire, Singularity, Tornado, Time and Cleave that break physics-built cottages and towers; left click casts, hold charges, WASD moves, R resets the world.",
+    "monetization": "free, open source, patch.gg hosting",
+    "retrieved_at": "2026-12-16T07:12:25Z",
+    "source_domain": "vibegamer.io",
+    "source_url": "https://vibegamer.io/blog/small-magic-game",
+    "title": "Small Magic: a one-day 3D wizard sandbox becomes a spell duel",
+    "why_hot": "About 1 million views on the launch post and 2.5 million on the Cleave clip inside two weeks, with a browser-only sandbox of nine spells and no 3D models or textures, showing a single spectacular physics verb sells itself in short video."
   },
   {
-    "audience": "browser FPS players on desktop and mobile",
-    "core_mechanic": "Raycast first-person shooter: survive waves of enemies, fight a boss at the end of each stage, spend winnings on new weapons and climb the ranks.",
-    "monetization": "free",
-    "retrieved_at": "2026-12-15T07:13:47Z",
-    "source_domain": "dev.to",
-    "source_url": "https://dev.to/kehinde_owolabi_e2e54567a/nullpoint-is-live-on-playgama-a-raycast-fps-built-for-the-browser-4a9c",
-    "title": "NULLPOINT: an arcade raycast FPS built for the browser",
-    "why_hot": "2026 Playgama launch; a raycasting FPS that opens in a tab on desktop and phones with no launcher, no patch and no account wall."
+    "audience": "retro arcade and Hacker News browser players on desktop",
+    "core_mechanic": "You control an asteroid with thrust and rotation against AI spaceships that seek distance and fire bursts; momentum persists and every hit breaks pieces off until the screen is clear.",
+    "monetization": "free, no account",
+    "retrieved_at": "2026-12-16T07:12:25Z",
+    "source_domain": "eshraqism.com",
+    "source_url": "https://eshraqism.com/blog/spaceships-the-reverse-asteroids-game-going-viral",
+    "title": "Spaceships: you are the asteroid hunting the ships",
+    "why_hot": "274 points on Hacker News and counting for a one-link Canvas 2D game that flips the classic Asteroids power fantasy, proof that one reversed mechanic with weighty Newtonian drift and procedural juice still spreads with zero assets."
   },
   {
-    "audience": "browser action and roguelite players on desktop and mobile",
-    "core_mechanic": "Isometric space dungeon crawler that autopilots itself; the player presses a key to take over WASD/arrow movement, Space attack, Shift dash, and the autopilot resumes about four seconds after input stops.",
-    "monetization": "free",
-    "retrieved_at": "2026-12-15T07:13:47Z",
-    "source_domain": "aigamer.gg",
-    "source_url": "https://aigamer.gg/games/voidlight-depths",
-    "title": "VOIDLIGHT DEPTHS: a self-playing dungeon crawler in one 164 kB HTML page",
-    "why_hot": "Released November 26, 2026, 111,268 views on the launch post; one HTML page of 164 kB that generates textures, models, sound and music at run time, and it plays itself until the player touches a key."
+    "audience": "casual deduction and story browser players on phone",
+    "core_mechanic": "Deduction under hidden information: ask or choose from a small set of actions, receive proximity feedback on how close the hidden truth is, and commit to a final answer.",
+    "monetization": "free on itch.io",
+    "retrieved_at": "2026-12-16T07:12:25Z",
+    "source_domain": "lustlix-games.itch.io",
+    "source_url": "https://lustlix-games.itch.io/passion-code-sfw",
+    "title": "Passion Code SFW: a daily hidden-truth deduction game",
+    "why_hot": "The top game in Foundplay's December 15 drop with a one-sentence hook, someone is hiding the truth and you must work out how far to go, phone-friendly and playable in a tab."
   }
 ]
