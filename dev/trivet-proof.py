@@ -3,7 +3,7 @@
 
 Proves the TRIVET hold-and-release loop live in a real Chromium: a static
 leg over the shipped tree (13 CONFIG constants with the new ARM_MS guard
-row, scoring formula, zero storage/network tokens, cache 52 / precache 28,
+row, scoring formula, zero storage/network tokens, cache 53 / precache 28,
 hub card after TINT, hero fifteen), a deterministic mirror leg (?seed=7
 total 487, ?seed=42 total 492 with all five round pts printed, per-round
 t/x/pts against the in-page expert), a skill-gradient leg (expert mean >=
@@ -309,8 +309,8 @@ def static_leg(webdir):
         sw = ""
     if sw:
         m = re.search(r"CACHE_VERSION\s*=\s*(\d+)", sw)
-        if not m or int(m.group(1)) != 52:
-            fail("CACHE_VERSION != 52")
+        if not m or int(m.group(1)) != 53:
+            fail("CACHE_VERSION != 53")
         if len(re.findall(r"CACHE_VERSION\s*=", sw)) != 1:
             fail("CACHE_VERSION not on exactly one line")
         pm = re.search(r"PRECACHE_URLS\s*=\s*\[(.*?)\]", sw, re.S)
@@ -348,7 +348,7 @@ def static_leg(webdir):
     if fails:
         return fails
     say("PASS static: 13 CONFIG constants, formula, zero banned tokens, "
-        "cache 52 / precache 28, card after TINT, hero fifteen")
+        "cache 53 / precache 28, card after TINT, hero fifteen")
     return fails
 
 
@@ -2428,9 +2428,9 @@ def main():
                 % args.red_anchor)
         _m = re.search(r"CACHE_VERSION\s*=\s*(\d+)", _sw_text or "")
         _bv = int(_m.group(1)) if _m else None
-        if _bv != 52:
+        if _bv != 53:
             _findings.append(
-                "RED: cache %s at base %s (want 52)"
+                "RED: cache %s at base %s (want 53)"
                 % (_bv, args.red_anchor))
         say("RED-INFO: tab-hidden still SKIP as exclusion "
             "(%s)" % TAB_HIDDEN_EXCLUSION)
@@ -2450,7 +2450,7 @@ def main():
         record("static", "FAIL", "; ".join(fails))
         say("CHECK static: FAIL")
     else:
-        record("static", "PASS", "13 constants, formula, cache 52/28, "
+        record("static", "PASS", "13 constants, formula, cache 53/28, "
                "card, hero")
         say("CHECK static: PASS")
 
