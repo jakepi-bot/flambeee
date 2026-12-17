@@ -1,0 +1,92 @@
+[
+  {
+    "idea_title": "Tiny Knight Arena: a bite-size survivors-like with an auto-swinging sword",
+    "title": "Tiny Knight Arena is live: a bite-size survivors-like with an auto-swinging sword",
+    "url": "https://muziyi97.itch.io/tiny-knight-arena/devlog/1865710/tiny-knight-arena-is-live-launch-day",
+    "snippet": "Tiny Knight Arena launched free in the browser in December 2026: one tiny knight, endless slimes, a sword that swings on its own toward the nearest slime, a dash on Space or Shift, one of three upgrades on level up and a King Slime boss every 60 seconds. The launch devlog is 1 day old on itch.io.",
+    "why_hot": "Brand-new December 2026 free browser survivors-like built around one removed verb (the sword auto-swings so movement is the whole skill), with a 60 second boss clock and one-of-three upgrades that fit a sub-five-minute phone session.",
+    "core_mechanic": "Move only: the sword auto-swings at the nearest slime, dash with Space or an on-screen button, collect XP gems, pick one of three upgrades per level, survive the King Slime boss arriving every 60 seconds.",
+    "audience": "casual and roguelite browser players on desktop and phone",
+    "monetization": "free on itch.io"
+  },
+  {
+    "idea_title": "Draw Me a River: doodle a creature, an evolved gait carries it",
+    "title": "Draw Me a River: doodle a creature, an evolved gait carries it",
+    "url": "https://producthunt.com/products/draw-me-a-river",
+    "snippet": "Draw anything (legs, wheels, a blob), the browser game reads your doodle as a skeleton, an AI learns a gait for it in seconds in Web Workers, and Box2D physics decides whether it crosses. 11 puzzle levels, no single drawing passes all, plus a level designer and share links. Free, no sign-up, Product Hunt 2026.",
+    "why_hot": "A genuinely new browser mechanic: your doodle becomes the character and an in-browser evolution strategy learns how to move it, so every failure is a hint across 11 levels; Product Hunt launch and WebGL/Box2D browser-only build.",
+    "core_mechanic": "Draw a creature in the box; closed shapes become hollow bodies, circles under a body become wheels, lines reaching down become legs with knees; an evolution strategy trains a gait in Web Workers; real physics decides if it crosses each puzzle level.",
+    "audience": "casual puzzle and creative browser players on desktop",
+    "monetization": "free, no sign-up"
+  },
+  {
+    "idea_title": "Devran: real-time 1v1 spinning top duels in the browser",
+    "title": "Devran is in open beta: real-time 1v1 spinning top duels in the browser",
+    "url": "https://www.indiedb.com/news/devran-is-in-open-beta-real-time-1v1-spinning-top-duels-in-the-browser",
+    "snippet": "Devran 2026 open beta: two spinning tops fight in a small arena, you drive your top by momentum with WASD, collisions are your basic hit and faster hits land harder, dash with Shift, hop with Space; first to 3 points wins and after 90 seconds it goes to sudden death. Free, ad-free browser game, phone sideways with touch controls.",
+    "why_hot": "A real-time 1v1 physics-duel browser game in open beta November 2026, free and ad-free, with momentum-driven top combat, a 3-top team, and a 90 second sudden death clock that fits a 10-minute browser session.",
+    "core_mechanic": "Drive a spinning top by momentum (WASD, Shift dash, Space hop), collide to hit harder with speed, drain the rival's spin or knock it out of the arena; first to 3 points, sudden death after 90 seconds.",
+    "audience": "competitive browser players on desktop and phone",
+    "monetization": "free, non-profit, no ads or in-game purchases"
+  },
+  {
+    "idea_title": "Still Deadly: 5v5 WWII squad tactics where every action costs five seconds",
+    "title": "Still Deadly is live: free 5v5 WWII squad tactics in your browser",
+    "url": "https://www.indiedb.com/games/still-deadly/news/still-deadly-is-live-free-5v5-wwii-squad-tactics-in-your-browser",
+    "snippet": "Still Deadly is a free 5v5 WWII squad-tactics browser game released November 2026: every action costs five seconds, turning costs three, you only see what your squad sees, nobody respawns. Four missions, bots, quick online matches, daily challenge and monthly ranked season on desktop and mobile.",
+    "why_hot": "A browser-native tactical shooter released November 2026 with a single readable rule (every action costs five seconds) and no respawns, playable on desktop and mobile with bots or online; a fresh take on turn-based squad tactics.",
+    "core_mechanic": "Command a five-soldier squad; moving, shooting, throwing and healing each cost five seconds and turning costs three; only squads' line of sight is visible; no respawns across four missions.",
+    "audience": "tactical and strategy browser players on desktop and mobile",
+    "monetization": "free to play in browser"
+  },
+  {
+    "idea_title": "Meridian Motorsport: midnight harbour racing with nitro timing",
+    "title": "Meridian Motorsport: race crescent-wing cars through a harbour at night",
+    "url": "https://foundplay.io/best-new-games/2026-12",
+    "snippet": "The best new browser games of December 2026 on Foundplay led by Meridian Motorsport: race crescent-wing cars through a harbour at night in a one-lap sprint or three-lap Grand Prix, timing nitro boosts; phone-friendly, 2.1K plays, listed December 12, 2026.",
+    "why_hot": "Top of Foundplay's December 2026 best-new list with 2.1K plays in days; a phone-friendly browser racer with a one-lap sprint and a three-lap Grand Prix around nitro timing.",
+    "core_mechanic": "Race crescent-wing cars around a night harbour circuit, managing nitro boost timing across a one-lap sprint or three-lap Grand Prix.",
+    "audience": "casual racing browser players on phone",
+    "monetization": "free in browser"
+  },
+  {
+    "idea_title": "Last Country Standing: vote a country off the map every 4 hours",
+    "title": "Last Country Standing: vote a country off the map every 4 hours",
+    "url": "https://foundplay.io/drops/2026-12-16",
+    "snippet": "Last Country Standing is a free 4-hour prediction game from the December 16, 2026 Foundplay drop: vote a country off the world map every 4 hours with 195 countries, no account, multiplayer, phone-friendly.",
+    "why_hot": "A daily-return world-map voting game in the December 16, 2026 browser drop: 195 countries, a vote every 4 hours, no account, multiplayer; a zero-friction social prediction loop that resets six times a day.",
+    "core_mechanic": "Vote to eliminate one country from a 195-country world map every 4 hours; follow the surviving map across rounds with other players.",
+    "audience": "casual social and trivia browser players on phone",
+    "monetization": "free, no account"
+  },
+  {
+    "idea_title": "Center This Div: a 0.0001px precision gag that nobody has won",
+    "title": "Center This Div: a 0.0001px precision gag that nobody has won",
+    "url": "https://dev.to/raxxostudios/how-i-built-a-viral-web-game-that-got-156k-views-bgd",
+    "snippet": "Center This Div hit 156K views and 4,946 attempts in 48 hours from a single Reddit post: drag a div to the center of the screen where the precision threshold is 0.0001 pixels, technically impossible to win, with a deviation readout to six decimals.",
+    "why_hot": "156K views and 4,946 attempts in 48 hours in 2026, 90 percent from one Reddit post: an unwinnable 0.0001px precision threshold and a six-decimal deviation readout made a single drag mechanic into a shareable challenge.",
+    "core_mechanic": "Drag a div toward the center of a target zone; the on-screen deviation readout shows X offset, Y offset and total distance to six decimal places; perfect is 0.0001 px away, impossible on consumer hardware.",
+    "audience": "casual one-more-try browser players and developers",
+    "monetization": "free"
+  },
+  {
+    "idea_title": "Adventurers of the Labyrinth City: line-art auto-explore dungeon web RPG",
+    "title": "Adventurers of the Labyrinth City: line-art auto-explore dungeon web RPG",
+    "url": "https://en.gamespark.jp/article/2026/12/02/2903.html",
+    "snippet": "Adventurers of the Labyrinth City launched December 1, 2026: a browser RPG in the 1 in 8 Billion style where you are randomly born into a fantasy world, walk a line-art 3D dungeon on auto-battle logs and make choices when events occur, playable free in browser.",
+    "why_hot": "A December 1, 2026 browser RPG in the viral 1 in 8 Billion life-simulation style, with auto-explored line-art 3D dungeons and event choices; Game*Spark coverage.",
+    "core_mechanic": "Random birth into a fantasy world, auto-battle dungeon exploration rendered in line-art 3D, player choices at event prompts decide the adventurer's life and ending.",
+    "audience": "idle and narrative browser RPG players",
+    "monetization": "free in browser"
+  },
+  {
+    "idea_title": "Vibecruiser weekly: 954 new free browser games in seven days",
+    "title": "New browser games this week: 954 new free browser games in seven days",
+    "url": "https://vibecruiser.com/new",
+    "snippet": "Vibecruiser tracks 954 new free browser games, toys and generative art added in the last 7 days, best first, each running live on its creator's own site with nothing to install, crawled every few minutes with an RSS feed.",
+    "why_hot": "954 new free browser games added in seven days on one crawler feed in December 2026, evidence the browser-game supply channel is now near-daily and the discovery surface is a firehose.",
+    "core_mechanic": "Crawler feed of new browser games ranked best first, updated every few minutes, playable on creator sites without install.",
+    "audience": "browser game players browsing new releases",
+    "monetization": "free"
+  }
+]

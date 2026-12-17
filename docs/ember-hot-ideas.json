@@ -1,32 +1,32 @@
 [
   {
-    "audience": "casual desktop browser players and short-form video viewers",
-    "core_mechanic": "First-person wand sandbox: nine spells including Fire, Singularity, Tornado, Time and Cleave that break physics-built cottages and towers; left click casts, hold charges, WASD moves, R resets the world.",
-    "monetization": "free, open source, patch.gg hosting",
-    "retrieved_at": "2026-12-16T07:12:25Z",
-    "source_domain": "vibegamer.io",
-    "source_url": "https://vibegamer.io/blog/small-magic-game",
-    "title": "Small Magic: a one-day 3D wizard sandbox becomes a spell duel",
-    "why_hot": "About 1 million views on the launch post and 2.5 million on the Cleave clip inside two weeks, with a browser-only sandbox of nine spells and no 3D models or textures, showing a single spectacular physics verb sells itself in short video."
-  },
-  {
-    "audience": "retro arcade and Hacker News browser players on desktop",
-    "core_mechanic": "You control an asteroid with thrust and rotation against AI spaceships that seek distance and fire bursts; momentum persists and every hit breaks pieces off until the screen is clear.",
-    "monetization": "free, no account",
-    "retrieved_at": "2026-12-16T07:12:25Z",
-    "source_domain": "eshraqism.com",
-    "source_url": "https://eshraqism.com/blog/spaceships-the-reverse-asteroids-game-going-viral",
-    "title": "Spaceships: you are the asteroid hunting the ships",
-    "why_hot": "274 points on Hacker News and counting for a one-link Canvas 2D game that flips the classic Asteroids power fantasy, proof that one reversed mechanic with weighty Newtonian drift and procedural juice still spreads with zero assets."
-  },
-  {
-    "audience": "casual deduction and story browser players on phone",
-    "core_mechanic": "Deduction under hidden information: ask or choose from a small set of actions, receive proximity feedback on how close the hidden truth is, and commit to a final answer.",
+    "audience": "casual and roguelite browser players on desktop and phone",
+    "core_mechanic": "Move only: the sword auto-swings at the nearest slime, dash with Space or an on-screen button, collect XP gems, pick one of three upgrades per level, survive the King Slime boss arriving every 60 seconds.",
     "monetization": "free on itch.io",
-    "retrieved_at": "2026-12-16T07:12:25Z",
-    "source_domain": "lustlix-games.itch.io",
-    "source_url": "https://lustlix-games.itch.io/passion-code-sfw",
-    "title": "Passion Code SFW: a daily hidden-truth deduction game",
-    "why_hot": "The top game in Foundplay's December 15 drop with a one-sentence hook, someone is hiding the truth and you must work out how far to go, phone-friendly and playable in a tab."
+    "retrieved_at": "2026-12-17T07:13:06Z",
+    "source_domain": "muziyi97.itch.io",
+    "source_url": "https://muziyi97.itch.io/tiny-knight-arena/devlog/1865710/tiny-knight-arena-is-live-launch-day",
+    "title": "Tiny Knight Arena: a bite-size survivors-like with an auto-swinging sword",
+    "why_hot": "Brand-new December 2026 free browser survivors-like built around one removed verb (the sword auto-swings so movement is the whole skill), with a 60 second boss clock and one-of-three upgrades that fit a sub-five-minute phone session."
+  },
+  {
+    "audience": "competitive browser players on desktop and phone",
+    "core_mechanic": "Drive a spinning top by momentum (WASD, Shift dash, Space hop), collide to hit harder with speed, drain the rival's spin or knock it out of the arena; first to 3 points, sudden death after 90 seconds.",
+    "monetization": "free, non-profit, no ads or in-game purchases",
+    "retrieved_at": "2026-12-17T07:13:06Z",
+    "source_domain": "indiedb.com",
+    "source_url": "https://www.indiedb.com/news/devran-is-in-open-beta-real-time-1v1-spinning-top-duels-in-the-browser",
+    "title": "Devran: real-time 1v1 spinning top duels in the browser",
+    "why_hot": "A real-time 1v1 physics-duel browser game in open beta November 2026, free and ad-free, with momentum-driven top combat, a 3-top team, and a 90 second sudden death clock that fits a 10-minute browser session."
+  },
+  {
+    "audience": "casual puzzle and creative browser players on desktop",
+    "core_mechanic": "Draw a creature in the box; closed shapes become hollow bodies, circles under a body become wheels, lines reaching down become legs with knees; an evolution strategy trains a gait in Web Workers; real physics decides if it crosses each puzzle level.",
+    "monetization": "free, no sign-up",
+    "retrieved_at": "2026-12-17T07:13:06Z",
+    "source_domain": "producthunt.com",
+    "source_url": "https://producthunt.com/products/draw-me-a-river",
+    "title": "Draw Me a River: doodle a creature, an evolved gait carries it",
+    "why_hot": "A genuinely new browser mechanic: your doodle becomes the character and an in-browser evolution strategy learns how to move it, so every failure is a hint across 11 levels; Product Hunt launch and WebGL/Box2D browser-only build."
   }
 ]
