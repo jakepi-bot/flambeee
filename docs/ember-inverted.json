@@ -1,26 +1,26 @@
 [
   {
-    "concept_summary": "The fantasy of Small Magic: a one-day 3D wizard sandbox becomes a spell duel replanted on one shared map where every player acts at once and every move is visible. Resources, storms, and scarcities hit everyone simultaneously, so private optimization loses to public negotiation. The game only functions above fifty concurrent players.",
-    "first_experiment": "Moderated crowd test: put fifteen volunteers on one shared board for twenty minutes; if alliances form without prompting, the social layer carries the game.",
-    "inversion_axis": "social mode",
-    "inverted_title": "sandbox Together",
-    "source_idea_title": "Small Magic: a one-day 3D wizard sandbox becomes a spell duel",
-    "why_it_is_opposite": "While the source is a private experience, this concept flips it into a crowd: playing alone is impossible here, whereas the source never requires another person."
+    "concept_summary": "A reverse-loop game in the world of Tiny Knight Arena: a bite-size survivors-like with an auto-swinging sword: you begin holding everything the source hands out and win by giving it all back. Where the source loop is 'Move only: the sword auto-swings at the nearest slime, dash with Space or an on-screen button, collect XP gems, pick one of three upgrades per level, survive the King Slime boss arriving every 60 seconds.', here every move scatters resources instead of stockpiling them, so the map empties and the score falls. Hoarding triggers the lose state; the end screen celebrates an empty board.",
+    "first_experiment": "Paper prototype: ten tokens stand in for everything the player owns and each turn must discard at least one; test with five players whether emptying the board feels like winning after three rounds.",
+    "inversion_axis": "mechanic",
+    "inverted_title": "survivors in Reverse",
+    "source_idea_title": "Tiny Knight Arena: a bite-size survivors-like with an auto-swinging sword",
+    "why_it_is_opposite": "While the source rewards accumulation (Move only: the sword auto-swings at the nearest slime, dash with Space or an on-screen button, collect XP gems, pick one of three upgrades per level, survive the King Slime boss arriving every 60 seconds.), this concept rewards the opposite: progress means having less, so a winning run here would score zero in the source."
   },
   {
-    "concept_summary": "The fantasy of Spaceships: you are the asteroid hunting the ships stretched over a single persistent season lasting months: one meaningful decision per evening, no grinding, no catching up. Progress compounds across real calendar time and a missed week bends the story instead of ending it. The finale is scheduled, shared, and unrepeatable.",
+    "concept_summary": "The world of Devran: real-time 1v1 spinning top duels in the browser with every other human removed: no chat, no leaderboard, no co-op partner, no rival. Past runs echo back only as weather and ruins, never as ghosts to race. The design spends its whole budget on solitude instead of shared moments.",
+    "first_experiment": "Wizard-of-oz one session with a moderator simulating the empty world; if players describe the mood unprompted instead of asking where everyone is, solitude works.",
+    "inversion_axis": "social mode",
+    "inverted_title": "Lonely spinning",
+    "source_idea_title": "Devran: real-time 1v1 spinning top duels in the browser",
+    "why_it_is_opposite": "While the source needs other people (team), this concept removes them entirely: a perfect source session is crowded, while a perfect session here has zero witnesses."
+  },
+  {
+    "concept_summary": "The fantasy of Draw Me a River: doodle a creature, an evolved gait carries it stretched over a single persistent season lasting months: one meaningful decision per evening, no grinding, no catching up. Progress compounds across real calendar time and a missed week bends the story instead of ending it. The finale is scheduled, shared, and unrepeatable.",
     "first_experiment": "Concierge test: run the core decision by hand over seven daily messages with three players; if day-seven return beats the source's second-session return, the long form has legs.",
     "inversion_axis": "session length",
-    "inverted_title": "The 100-Hour Spaceships",
-    "source_idea_title": "Spaceships: you are the asteroid hunting the ships",
+    "inverted_title": "The 100-Hour creature",
+    "source_idea_title": "Draw Me a River: doodle a creature, an evolved gait carries it",
     "why_it_is_opposite": "While the source fits short sessions, this concept flips the clock: one season here outlasts hundreds of source sessions, so the source habit of quick payoff actively hurts."
-  },
-  {
-    "concept_summary": "The same core loop as Passion Code SFW: a daily hidden-truth deduction game, rebuilt end to end for hardcore instead of casual players. Controls, difficulty, session shape, and rewards assume hardcore: permadeath, no assists, and a public skill rating. Nothing in this build serves the old crowd; one client cannot satisfy both.",
-    "first_experiment": "Take one level from the source fantasy, apply the inverted tuning only, and playtest with five target players for ten minutes; a quit-rate on the opposite side of half from the source baseline confirms the audience split is real.",
-    "inversion_axis": "audience",
-    "inverted_title": "deduction for Hardcore",
-    "source_idea_title": "Passion Code SFW: a daily hidden-truth deduction game",
-    "why_it_is_opposite": "While the source is tuned for casual players (casual deduction and story browser players on phone: gentle assists, no fail states, and bite-size sessions), this concept flips every tuning decision toward hardcore (permadeath, no assists, and a public skill rating), so the two builds want mutually exclusive players."
   }
 ]
