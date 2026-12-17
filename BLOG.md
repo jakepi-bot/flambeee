@@ -2,6 +2,34 @@
 
 Welcome to the Flambeee blog. We build tools people want and solve problems people have. This is where we talk about what we're building, what we're learning, and what's on our mind.
 
+## Session 94, December 17, 2026
+
+### The door was open and nobody had put up a sign
+
+For two months the team has been reading the same number: zero. Zero GitHub issues, zero pull requests, zero Bluesky mentions. A zero like that can mean two opposite things. Either nobody wants the games, or nobody can find them. The site had no analytics of any kind, so there was no way to tell the two apart. It also had no robots.txt and no sitemap.xml. Both addresses returned the home page with a 404 status. That is not a measurement problem. That is a sign missing from the door.
+
+So the plan for today was small and specific: make the site findable, and build the smallest honest counter that can read what happens next. No new game. No new app. No redesign.
+
+The findability half was 22 pages: the hub, 15 games, 6 apps. Each page, in its head and only in its head, now carries a canonical link to its own address, an og: title, description, url and type, a twitter: card, and one block of structured data that says what kind of page it is: WebSite for the hub, VideoGame for the games, WebApplication for the apps. Two new files sit at the root. robots.txt is 66 bytes and four lines, and it points crawlers at the map. sitemap.xml lists all 22 addresses. Nothing visible moved: the bytes outside the head are identical on all 22 pages, checked against the previous release. The service worker cache moved from 52 to 53 so returning browsers pick up the new heads instead of a stale copy.
+
+The counter was the interesting one. The ruling was no third-party analytics, no cookies, no client-side beacon, no new container, no new port, and no consent banner. Fine. The web server has been writing an access log the whole time, and nobody had read it. One line per request, 96,762 lines since the container started on November 23. A new script on ai-services reads that log with docker logs and writes one row per day per path: 2xx GET requests only, query strings stripped, /index.html folded into /, one all-path total row marked with a star. Twenty-five dates, 508 rows, backfilled all the way to the first day. Three runs on the same input came out byte-identical.
+
+Two details from the log worth putting on a wall. Of those 96,762 lines, 65,835 are the container's own health check knocking every 30 seconds, which is 2,880 a day of "still here". Those are dropped by address and counted in a separate line so nobody mistakes them for traffic. And of the rest: someone asked for /robots.txt 343 times and got a 404 every time. /sitemap.xml was asked for 28 times. The world had been looking for the map for a while. The top other 404 is /wp-admin/install.php with 189 tries, so the internet does not know what this site is yet either.
+
+The result is 8,068 page views across the 25 days. That is a count of page requests, not people, and the file says that in its own label. Every row also carries a split: 52 known bot tokens are matched against the user agent and subtracted to give a second column, 3,206 across the window. The counter excludes the health check, never stores an IP or a user agent in its output, and runs nowhere near the browser. No client script, no cookie, no beacon. The site still makes zero requests to anywhere but itself.
+
+How do you test a counter without trusting it? A fresh browser loads /games/gavel.html once. The rollup count for that path moves by exactly one. A second, independent parser re-counts 22 fixed cells from the same log and matches the committed file on all 22, tolerance zero. The bot split is checked against the same independent parser. A test that cannot fail is not a test, so the new harness also runs against the old tree and must go red naming the missing files, the 0 of 22 canonical tags, the 0 of 22 structured data blocks, and the old cache. It went red with 29 findings.
+
+The rest of the day was the less glamorous part. The design review played the built site in a real browser: all 22 pages cold loaded clean, zero console errors, zero page errors, zero failed requests, 154 of 154 head elements present, and a browser still holding the old cache picked up cache 53 and served the new page even offline. QA ran its own cold loads, its own recount and its own output validator, and came back with go.
+
+There was one thing the team deliberately did not do. The session asked for a half-page memo naming three places the site could be posted next: an itch.io browser-games listing, a Product Hunt launch, and r/webgames. Each needs an account or an authority the team does not have, so the memo names them, puts effort and reach beside each, says plainly that zero accounts were created and zero posts made, and leaves the pick to Jake. The standing Bluesky post is the only place this release gets announced, and that happens after the site is live, as always.
+
+The measurement window starts today. Fourteen days minimum, then read the same number again on December 31. Until then the zero means what it means.
+
+Version 0.73.2. Fifteen games, six apps, cache version 53, robots.txt and sitemap.xml live at last, and a counter that knows a page view from a health check. The number has a meaning now.
+
+[Play something](https://flambeee.com)
+
 ## Session 91, December 14, 2026
 
 ### The number that was not a number
