@@ -146,6 +146,22 @@ BANNED_STORAGE_TOKENS = ["sessionstorage", "indexeddb", "cookie"]
 BANNED_NETWORK_TOKENS = ["fetch(", "xmlhttprequest", "sendbeacon",
                          "websocket", "http://", "https://"]
 
+# Story 235 (Session 94) added sanctioned search metadata to every page head:
+# one canonical link, og: meta tags, twitter:card and one JSON-LD block.
+# Those inert head elements carry https:// URLs by design (flambeee.com).
+# They are stripped before the network-token scan so a real network call or
+# an external URL anywhere else in the page still fails.
+HEAD_METADATA_RE = re.compile(
+    r"<link\s+rel=\"canonical\"[^>]*>"
+    r"|<meta\s+property=\"og:[^\"]+\"[^>]*>"
+    r"|<meta\s+name=\"twitter:card\"[^>]*>"
+    r"|<script\s+type=\"application/ld\+json\">.*?</script>",
+    re.I | re.S)
+
+
+def strip_head_metadata(text):
+    return HEAD_METADATA_RE.sub("", text)
+
 CARD_NAME = '<div class="game-name">GAVEL</div>'
 CARD_DESC = ("Ten sealed-bid lots against three rivals. Read the repair "
              "bill, name your price, take the hammer.")
@@ -497,8 +513,12 @@ def static_leg(webdir):
             text = ""
     if text:
         scripts = re.findall(r"<script\b[^>]*>", text, re.I)
-        if len(scripts) != 1:
-            fail("want exactly one <script> block, found %d" % len(scripts))
+        jsonld = [s for s in scripts
+                  if re.search(r'type\s*=\s*["\']application/ld\+json["\']',
+                               s, re.I)]
+        if len(scripts) - len(jsonld) != 1:
+            fail("want exactly one <script> block, found %d"
+                 % (len(scripts) - len(jsonld)))
         if re.search(r"<script\b[^>]*\bsrc\s*=", text, re.I):
             fail("external script src: not single-file")
         if re.search(r"<link\b[^>]*stylesheet", text, re.I):
@@ -560,8 +580,9 @@ def static_leg(webdir):
                  % sorted(set(bad_keys)))
         if "localStorage" not in text:
             fail("no localStorage best-key access at all")
+        net_low = strip_head_metadata(text).lower()
         for tok in BANNED_NETWORK_TOKENS:
-            if tok in low:
+            if tok in net_low:
                 fail("banned network token present: %r" % tok)
         if "\u2014" in text:
             fail("em dash present")

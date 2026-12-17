@@ -529,6 +529,18 @@ def strip_head(text):
     return re.sub(r"(?s)<head[^>]*>.*?</head>", "", text, count=1)
 
 
+# Session 94 release commit: the What's New heading and paragraph move to the
+# new version in the hub page. That release-wave copy block is the one
+# sanctioned body edit; it is normalized away before the head-only byte
+# comparison so any other body change on the hub still fails.
+WHATS_NEW_TEXT_RE = re.compile(
+    r"(?s)(<div class=\"wn-text\">).*?(</div>)")
+
+
+def strip_whats_new_copy(body):
+    return WHATS_NEW_TEXT_RE.sub(r"\1\2", body)
+
+
 def leg_s5(root, label):
     problems = []
     findings = []
@@ -544,7 +556,12 @@ def leg_s5(root, label):
             problems.append("%s absent at base %s" % (rel, RED_ANCHOR))
             findings.append("website/%s absent at base" % rel)
             continue
-        if strip_head(cur) != strip_head(base):
+        cur_body = strip_head(cur)
+        base_body = strip_head(base)
+        if rel == "index.html":
+            cur_body = strip_whats_new_copy(cur_body)
+            base_body = strip_whats_new_copy(base_body)
+        if cur_body != base_body:
             problems.append("%s changed outside <head>" % rel)
             findings.append("website/%s changed outside head" % rel)
     rc, out, err = run_cmd(["git", "diff", "--name-only", RED_ANCHOR, "--",
@@ -572,8 +589,9 @@ def leg_s5(root, label):
                       findings)
     return result("S5", "head-only gate", "PASS",
                   "content outside <head> byte-identical to %s on all %d "
-                  "files; website/ diff limited to the %d HTML files, sw.js "
-                  "and the 2 new static files"
+                  "files (What's New copy block exempt); website/ diff "
+                  "limited to the %d HTML files, sw.js and the 2 new static "
+                  "files"
                   % (RED_ANCHOR, URL_COUNT, URL_COUNT))
 
 
@@ -933,17 +951,64 @@ def csv_cell(csv_text, date, path):
     return 0, 0
 
 
+def take_log_snapshot(dest):
+    """Pull the live container access log to dest (the 236.1 snapshot
+    command). Returns (ok, message)."""
+    try:
+        with open(dest, "w", encoding="utf-8", errors="replace") as fh:
+            proc = subprocess.run(
+                ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15",
+                 "jake@ai-services", "docker logs flambeee-web"],
+                stdout=fh, stderr=subprocess.PIPE, timeout=120)
+    except (OSError, subprocess.SubprocessError) as exc:
+        return False, str(exc)
+    if proc.returncode != 0:
+        return False, proc.stderr.decode("utf-8", "replace")[:160]
+    return True, ""
+
+
+def rollup_cell(root, log_path, tmpdir, tag):
+    """Run the rollup over log_path into scratch outputs and return
+    ((page_views, page_views_non_bot), error) for today's COLD_VISIT_PATH."""
+    csv_out = os.path.join(tmpdir, "cell-%s.csv" % tag)
+    json_out = os.path.join(tmpdir, "cell-%s.json" % tag)
+    rc, _out, err = run_cmd(
+        [sys.executable, os.path.join(root, ROLLUP_SCRIPT),
+         "--source", "file", "--log", log_path,
+         "--out-csv", csv_out, "--out-json", json_out],
+        cwd=root, timeout=600)
+    if rc != 0:
+        return None, "rollup exit %d: %s" % (rc, err.strip()[:80])
+    text = read_text(csv_out)
+    if text is None:
+        return None, "rollup wrote no csv"
+    today = datetime.now(timezone.utc).date().isoformat()
+    return csv_cell(text, today, COLD_VISIT_PATH), ""
+
+
 def leg_l7(root, label, args):
     """One cold visit to COLD_VISIT_PATH: rollup delta exactly 1, matching
-    nginx line, empty document.cookie, zero non-site requests."""
-    csv_path = args.csv or os.path.join(root, ROLLUP_CSV)
-    before_text = read_text(csv_path)
-    if before_text is None:
+    nginx line, empty document.cookie, zero non-site requests.
+
+    The before and after counts are both measured from the live container
+    access log itself (fresh snapshot before the visit, fresh snapshot
+    after), so earlier live legs (L3 page heads, L5 cold loads) and any
+    other traffic cannot pollute the delta and the committed rollup outputs
+    stay untouched."""
+    tmpdir = tempfile.mkdtemp(prefix="discovery-l7-")
+    pre_log = os.path.join(tmpdir, "pre.log")
+    post_log = args.log or os.path.join(tmpdir, "post.log")
+    ok, msg = take_log_snapshot(pre_log)
+    if not ok:
+        return result("L7", "cold-visit leg", "SKIP",
+                      "snapshot unavailable: %s" % msg,
+                      ["L7 snapshot unavailable: %s" % msg])
+    before_cell, msg = rollup_cell(root, pre_log, tmpdir, "pre")
+    if before_cell is None:
         return result("L7", "cold-visit leg", "FAIL",
-                      "%s missing before the visit" % csv_path,
-                      ["rollup csv missing before cold visit"])
-    today = datetime.now(timezone.utc).date().isoformat()
-    before, _ = csv_cell(before_text, today, COLD_VISIT_PATH)
+                      "pre-visit rollup: %s" % msg,
+                      ["L7 pre-visit rollup failed: %s" % msg])
+    before = before_cell[0]
 
     code = (
         "import json, sys\n"
@@ -999,32 +1064,30 @@ def leg_l7(root, label, args):
     if info.get("console_errors"):
         problems.append("console errors: %s" % info["console_errors"][:2])
 
-    # regenerate the rollup and measure the delta
-    rollup_args = [sys.executable, os.path.join(root, ROLLUP_SCRIPT)]
-    if args.log:
-        rollup_args += ["--source", "file", "--log", args.log]
-    rc, _out, err = run_cmd(rollup_args, cwd=root, timeout=600)
-    if rc != 0:
-        problems.append("rollup re-run exit %d: %s" % (rc, err.strip()[:80]))
-    after_text = read_text(csv_path) or ""
-    after, _ = csv_cell(after_text, today, COLD_VISIT_PATH)
-    delta = after - before
-    if delta != 1:
-        problems.append("rollup delta %d, want exactly 1" % delta)
+    # fresh snapshot after the visit, then measure the delta
+    if not args.log:
+        ok, msg = take_log_snapshot(post_log)
+        if not ok:
+            return result("L7", "cold-visit leg", "FAIL",
+                          "post snapshot unavailable: %s" % msg,
+                          ["L7 post snapshot unavailable: %s" % msg])
+    after_cell, msg = rollup_cell(root, post_log, tmpdir, "after")
+    if after_cell is None:
+        problems.append("post-visit rollup: %s" % msg)
+    else:
+        after = after_cell[0]
+        delta = after - before
+        if delta != 1:
+            problems.append("rollup delta %d, want exactly 1" % delta)
 
-    line_present = None
-    if args.log:
-        log_text = read_text(args.log) or ""
-        needle = '"GET %s HTTP/' % COLD_VISIT_PATH
-        # the snapshot is a point-in-time file; the visit lands in the live
-        # log, so the nginx-line check needs a log refreshed after the visit
-        line_present = any(
-            needle in ln and " 200 " in ln and not ln.startswith("127.0.0.1")
-            for ln in log_text.splitlines())
-        if not line_present:
-            problems.append("no matching non-healthcheck 200 line for %s in "
-                            "--log (refresh the snapshot after the visit)"
-                            % COLD_VISIT_PATH)
+    log_text = read_text(post_log) or ""
+    needle = '"GET %s HTTP/' % COLD_VISIT_PATH
+    line_present = any(
+        needle in ln and " 200 " in ln and not ln.startswith("127.0.0.1")
+        for ln in log_text.splitlines())
+    if not line_present:
+        problems.append("no matching non-healthcheck 200 line for %s in "
+                        "the post-visit snapshot" % COLD_VISIT_PATH)
     if problems:
         return result("L7", "cold-visit leg", "FAIL", "; ".join(problems),
                       ["L7: " + p for p in problems])

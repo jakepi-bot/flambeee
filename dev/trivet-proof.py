@@ -105,6 +105,22 @@ BANNED_TOKENS = ["localStorage", "sessionStorage", "indexeddb",
                  "cookie", "fetch(", "xmlhttprequest", "sendbeacon",
                  "websocket", "http://", "https://"]
 
+# Story 235 (Session 94) added sanctioned search metadata to every page head:
+# one canonical link, og: meta tags, twitter:card and one JSON-LD block.
+# Those inert head elements carry https:// URLs by design (flambeee.com).
+# They are stripped before the banned-token scan so a real network call or
+# an external URL anywhere else in the page still fails.
+HEAD_METADATA_RE = re.compile(
+    r"<link\s+rel=\"canonical\"[^>]*>"
+    r"|<meta\s+property=\"og:[^\"]+\"[^>]*>"
+    r"|<meta\s+name=\"twitter:card\"[^>]*>"
+    r"|<script\s+type=\"application/ld\+json\">.*?</script>",
+    re.I | re.S)
+
+
+def strip_head_metadata(text):
+    return HEAD_METADATA_RE.sub("", text)
+
 CARD_NAME = '<div class="game-name">TRIVET</div>'
 CARD_DESC = ("Hold the hot tray while it sways, then let go over the "
              "center. Five trays, no saves.")
@@ -295,7 +311,7 @@ def static_leg(webdir):
             fail("CONFIG ARM_MS %s outside 80..250" % arm.group(1))
         if FORMULA_SNIPPET not in text:
             fail("scoring formula absent or drifted")
-        low = text.lower()
+        low = strip_head_metadata(text).lower()
         for tok in BANNED_TOKENS:
             if tok in low:
                 fail("banned token present: %r" % tok)
