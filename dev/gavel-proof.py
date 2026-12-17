@@ -7,7 +7,7 @@ from Story 224 FR-5, CONFIG_MIN/CONFIG_MAX cover, shared hasBest predicate,
 END copy `No best bank yet.` / `Best bank: N.`, single self-contained file,
 zero storage keys beyond flambeee-gavel-best, zero network tokens, formula
 snippets, ordering invariants, hub card after TRIVET, hero fifteen,
-cache 52 / precache 28),
+cache 53 / precache 28),
 instrument legs against a pure Python mirror of the contract (mulberry32,
 six draws per lot in fixed order, lot derivation, EV, Cora/Bram/Mim rival
 bids with the copycat anchor, award, payoff, insolvency; expert policy
@@ -592,8 +592,8 @@ def static_leg(webdir):
         sw = ""
     if sw:
         m = re.search(r"CACHE_VERSION\s*=\s*(\d+)", sw)
-        if not m or int(m.group(1)) != 52:
-            fail("CACHE_VERSION != 52")
+        if not m or int(m.group(1)) != 53:
+            fail("CACHE_VERSION != 53")
         if len(re.findall(r"CACHE_VERSION\s*=", sw)) != 1:
             fail("CACHE_VERSION not on exactly one line")
         pm = re.search(r"PRECACHE_URLS\s*=\s*\[(.*?)\]", sw, re.S)
@@ -2433,9 +2433,9 @@ def red_findings(repo, base):
             "is trivet-side)" % (base, ", ".join(missing)))
     m = re.search(r"CACHE_VERSION\s*=\s*(\d+)", sw or "")
     bv = int(m.group(1)) if m else None
-    if bv != 52:
+    if bv != 53:
         findings.append(
-            "RED: cache %s at base %s (want 52)" % (bv, base))
+            "RED: cache %s at base %s (want 53)" % (bv, base))
     return findings
 
 
@@ -2511,7 +2511,7 @@ def main():
         record("static", "PASS",
                "CONFIG defaults+ranges, single file, zero banned "
                "tokens/keys, formulas, ordering, card after TRIVET, "
-               "hero fifteen, cache 52 / precache 28")
+               "hero fifteen, cache 53 / precache 28")
         say("CHECK static: PASS")
 
     for seed in (7, 42):

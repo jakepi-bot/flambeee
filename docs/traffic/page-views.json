@@ -1,0 +1,2225 @@
+{
+  "generated_utc": "2026-12-17T08:49:25Z",
+  "source": "file /home/jake/.hermes/profiles/flambeee/cache/scratch/flambeee-web-access-2026-12-17.log",
+  "label": "page views (2xx GET page requests), not visitors",
+  "healthcheck_rule": "remote_addr 127.0.0.1 excluded",
+  "bot_tokens_version": 1,
+  "backfill_from": "2026-11-23",
+  "backfill_to": "2026-12-17",
+  "distinct_dates": 25,
+  "healthcheck_lines_excluded": 65835,
+  "unparseable_lines": 0,
+  "bot_tokens": [
+    "360spider",
+    "fresh-domain-watch",
+    "facebookexternalhit",
+    "googlebot",
+    "bingbot",
+    "slurp",
+    "duckduckbot",
+    "baiduspider",
+    "yandexbot",
+    "applebot",
+    "petalbot",
+    "ahrefsbot",
+    "semrushbot",
+    "dotbot",
+    "mj12bot",
+    "seokicks",
+    "screaming frog",
+    "bytespider",
+    "gptbot",
+    "ccbot",
+    "claudebot",
+    "anthropic-ai",
+    "perplexitybot",
+    "amazonbot",
+    "ia_archiver",
+    "archive.org_bot",
+    "twitterbot",
+    "linkedinbot",
+    "slackbot",
+    "discordbot",
+    "telegrambot",
+    "whatsapp",
+    "pinterest",
+    "redditbot",
+    "embedly",
+    "feedfetcher",
+    "w3c_validator",
+    "curl",
+    "wget",
+    "python-requests",
+    "go-http-client",
+    "libwww-perl",
+    "scrapy",
+    "headlesschrome",
+    "chrome-lighthouse",
+    "pingdom",
+    "uptimerobot",
+    "statuscake",
+    "site24x7",
+    "flambeee-site-smoke/",
+    "flambeee-story",
+    "lightsword-nightly/"
+  ],
+  "days": [
+    {
+      "date": "2026-11-23",
+      "page_views": 265,
+      "page_views_non_bot": 139,
+      "page_views_bot": 126,
+      "all_get_2xx": 439,
+      "paths": {
+        "/": {
+          "page_views": 82,
+          "page_views_non_bot": 39
+        },
+        "/apps/coin.html": {
+          "page_views": 10,
+          "page_views_non_bot": 6
+        },
+        "/apps/convert.html": {
+          "page_views": 10,
+          "page_views_non_bot": 6
+        },
+        "/apps/dice.html": {
+          "page_views": 10,
+          "page_views_non_bot": 6
+        },
+        "/apps/index.html": {
+          "page_views": 16,
+          "page_views_non_bot": 6
+        },
+        "/apps/tally.html": {
+          "page_views": 10,
+          "page_views_non_bot": 6
+        },
+        "/apps/timer.html": {
+          "page_views": 11,
+          "page_views_non_bot": 6
+        },
+        "/games/2048.html": {
+          "page_views": 10,
+          "page_views_non_bot": 6
+        },
+        "/games/afterglow.html": {
+          "page_views": 11,
+          "page_views_non_bot": 6
+        },
+        "/games/cinder.html": {
+          "page_views": 11,
+          "page_views_non_bot": 6
+        },
+        "/games/echo-rounds.html": {
+          "page_views": 11,
+          "page_views_non_bot": 6
+        },
+        "/games/empty-hands.html": {
+          "page_views": 10,
+          "page_views_non_bot": 5
+        },
+        "/games/lightfare.html": {
+          "page_views": 14,
+          "page_views_non_bot": 6
+        },
+        "/games/minesweeper.html": {
+          "page_views": 10,
+          "page_views_non_bot": 6
+        },
+        "/games/saltline.html": {
+          "page_views": 9,
+          "page_views_non_bot": 5
+        },
+        "/games/simon.html": {
+          "page_views": 10,
+          "page_views_non_bot": 6
+        },
+        "/games/typewreck.html": {
+          "page_views": 10,
+          "page_views_non_bot": 6
+        },
+        "/games/wordfire.html": {
+          "page_views": 10,
+          "page_views_non_bot": 6
+        }
+      }
+    },
+    {
+      "date": "2026-11-24",
+      "page_views": 150,
+      "page_views_non_bot": 64,
+      "page_views_bot": 86,
+      "all_get_2xx": 187,
+      "paths": {
+        "/": {
+          "page_views": 82,
+          "page_views_non_bot": 51
+        },
+        "/apps/coin.html": {
+          "page_views": 2,
+          "page_views_non_bot": 0
+        },
+        "/apps/convert.html": {
+          "page_views": 4,
+          "page_views_non_bot": 0
+        },
+        "/apps/dice.html": {
+          "page_views": 3,
+          "page_views_non_bot": 0
+        },
+        "/apps/index.html": {
+          "page_views": 5,
+          "page_views_non_bot": 0
+        },
+        "/apps/tally.html": {
+          "page_views": 5,
+          "page_views_non_bot": 2
+        },
+        "/apps/timer.html": {
+          "page_views": 2,
+          "page_views_non_bot": 0
+        },
+        "/games/2048.html": {
+          "page_views": 4,
+          "page_views_non_bot": 0
+        },
+        "/games/afterglow.html": {
+          "page_views": 3,
+          "page_views_non_bot": 0
+        },
+        "/games/cinder.html": {
+          "page_views": 3,
+          "page_views_non_bot": 0
+        },
+        "/games/echo-rounds.html": {
+          "page_views": 5,
+          "page_views_non_bot": 2
+        },
+        "/games/empty-hands.html": {
+          "page_views": 6,
+          "page_views_non_bot": 3
+        },
+        "/games/lightfare.html": {
+          "page_views": 7,
+          "page_views_non_bot": 3
+        },
+        "/games/minesweeper.html": {
+          "page_views": 4,
+          "page_views_non_bot": 1
+        },
+        "/games/saltline.html": {
+          "page_views": 5,
+          "page_views_non_bot": 1
+        },
+        "/games/simon.html": {
+          "page_views": 3,
+          "page_views_non_bot": 0
+        },
+        "/games/typewreck.html": {
+          "page_views": 4,
+          "page_views_non_bot": 1
+        },
+        "/games/wordfire.html": {
+          "page_views": 3,
+          "page_views_non_bot": 0
+        }
+      }
+    },
+    {
+      "date": "2026-11-25",
+      "page_views": 205,
+      "page_views_non_bot": 140,
+      "page_views_bot": 65,
+      "all_get_2xx": 298,
+      "paths": {
+        "/": {
+          "page_views": 81,
+          "page_views_non_bot": 59
+        },
+        "/apps/coin.html": {
+          "page_views": 6,
+          "page_views_non_bot": 4
+        },
+        "/apps/convert.html": {
+          "page_views": 5,
+          "page_views_non_bot": 4
+        },
+        "/apps/dice.html": {
+          "page_views": 8,
+          "page_views_non_bot": 6
+        },
+        "/apps/index.html": {
+          "page_views": 9,
+          "page_views_non_bot": 5
+        },
+        "/apps/tally.html": {
+          "page_views": 5,
+          "page_views_non_bot": 4
+        },
+        "/apps/timer.html": {
+          "page_views": 5,
+          "page_views_non_bot": 4
+        },
+        "/games/2048.html": {
+          "page_views": 7,
+          "page_views_non_bot": 4
+        },
+        "/games/afterglow.html": {
+          "page_views": 8,
+          "page_views_non_bot": 5
+        },
+        "/games/cinder.html": {
+          "page_views": 6,
+          "page_views_non_bot": 5
+        },
+        "/games/echo-rounds.html": {
+          "page_views": 7,
+          "page_views_non_bot": 5
+        },
+        "/games/empty-hands.html": {
+          "page_views": 6,
+          "page_views_non_bot": 5
+        },
+        "/games/lightfare.html": {
+          "page_views": 17,
+          "page_views_non_bot": 4
+        },
+        "/games/minesweeper.html": {
+          "page_views": 7,
+          "page_views_non_bot": 5
+        },
+        "/games/saltline.html": {
+          "page_views": 6,
+          "page_views_non_bot": 5
+        },
+        "/games/simon.html": {
+          "page_views": 7,
+          "page_views_non_bot": 5
+        },
+        "/games/typewreck.html": {
+          "page_views": 9,
+          "page_views_non_bot": 6
+        },
+        "/games/wordfire.html": {
+          "page_views": 6,
+          "page_views_non_bot": 5
+        }
+      }
+    },
+    {
+      "date": "2026-11-26",
+      "page_views": 111,
+      "page_views_non_bot": 78,
+      "page_views_bot": 33,
+      "all_get_2xx": 128,
+      "paths": {
+        "/": {
+          "page_views": 71,
+          "page_views_non_bot": 54
+        },
+        "/apps/coin.html": {
+          "page_views": 2,
+          "page_views_non_bot": 1
+        },
+        "/apps/convert.html": {
+          "page_views": 1,
+          "page_views_non_bot": 0
+        },
+        "/apps/dice.html": {
+          "page_views": 1,
+          "page_views_non_bot": 1
+        },
+        "/apps/index.html": {
+          "page_views": 4,
+          "page_views_non_bot": 1
+        },
+        "/apps/timer.html": {
+          "page_views": 1,
+          "page_views_non_bot": 0
+        },
+        "/games/2048.html": {
+          "page_views": 3,
+          "page_views_non_bot": 1
+        },
+        "/games/afterglow.html": {
+          "page_views": 2,
+          "page_views_non_bot": 2
+        },
+        "/games/cinder.html": {
+          "page_views": 1,
+          "page_views_non_bot": 1
+        },
+        "/games/echo-rounds.html": {
+          "page_views": 2,
+          "page_views_non_bot": 1
+        },
+        "/games/empty-hands.html": {
+          "page_views": 3,
+          "page_views_non_bot": 3
+        },
+        "/games/lightfare.html": {
+          "page_views": 1,
+          "page_views_non_bot": 1
+        },
+        "/games/minesweeper.html": {
+          "page_views": 1,
+          "page_views_non_bot": 1
+        },
+        "/games/saltline.html": {
+          "page_views": 2,
+          "page_views_non_bot": 2
+        },
+        "/games/simon.html": {
+          "page_views": 2,
+          "page_views_non_bot": 2
+        },
+        "/games/trace.html": {
+          "page_views": 8,
+          "page_views_non_bot": 3
+        },
+        "/games/typewreck.html": {
+          "page_views": 4,
+          "page_views_non_bot": 3
+        },
+        "/games/wordfire.html": {
+          "page_views": 2,
+          "page_views_non_bot": 1
+        }
+      }
+    },
+    {
+      "date": "2026-11-27",
+      "page_views": 364,
+      "page_views_non_bot": 267,
+      "page_views_bot": 97,
+      "all_get_2xx": 510,
+      "paths": {
+        "/": {
+          "page_views": 166,
+          "page_views_non_bot": 140
+        },
+        "/apps/coin.html": {
+          "page_views": 11,
+          "page_views_non_bot": 8
+        },
+        "/apps/convert.html": {
+          "page_views": 11,
+          "page_views_non_bot": 8
+        },
+        "/apps/dice.html": {
+          "page_views": 9,
+          "page_views_non_bot": 6
+        },
+        "/apps/index.html": {
+          "page_views": 16,
+          "page_views_non_bot": 7
+        },
+        "/apps/tally.html": {
+          "page_views": 10,
+          "page_views_non_bot": 7
+        },
+        "/apps/timer.html": {
+          "page_views": 10,
+          "page_views_non_bot": 7
+        },
+        "/games/2048.html": {
+          "page_views": 11,
+          "page_views_non_bot": 7
+        },
+        "/games/afterglow.html": {
+          "page_views": 11,
+          "page_views_non_bot": 7
+        },
+        "/games/cinder.html": {
+          "page_views": 11,
+          "page_views_non_bot": 7
+        },
+        "/games/echo-rounds.html": {
+          "page_views": 10,
+          "page_views_non_bot": 7
+        },
+        "/games/empty-hands.html": {
+          "page_views": 10,
+          "page_views_non_bot": 6
+        },
+        "/games/lightfare.html": {
+          "page_views": 11,
+          "page_views_non_bot": 7
+        },
+        "/games/minesweeper.html": {
+          "page_views": 11,
+          "page_views_non_bot": 7
+        },
+        "/games/saltline.html": {
+          "page_views": 11,
+          "page_views_non_bot": 7
+        },
+        "/games/simon.html": {
+          "page_views": 10,
+          "page_views_non_bot": 7
+        },
+        "/games/trace.html": {
+          "page_views": 15,
+          "page_views_non_bot": 8
+        },
+        "/games/typewreck.html": {
+          "page_views": 10,
+          "page_views_non_bot": 7
+        },
+        "/games/wordfire.html": {
+          "page_views": 10,
+          "page_views_non_bot": 7
+        }
+      }
+    },
+    {
+      "date": "2026-11-28",
+      "page_views": 1425,
+      "page_views_non_bot": 265,
+      "page_views_bot": 1160,
+      "all_get_2xx": 2191,
+      "paths": {
+        "/": {
+          "page_views": 221,
+          "page_views_non_bot": 131
+        },
+        "/apps/coin.html": {
+          "page_views": 61,
+          "page_views_non_bot": 7
+        },
+        "/apps/convert.html": {
+          "page_views": 59,
+          "page_views_non_bot": 6
+        },
+        "/apps/dice.html": {
+          "page_views": 65,
+          "page_views_non_bot": 6
+        },
+        "/apps/index.html": {
+          "page_views": 75,
+          "page_views_non_bot": 9
+        },
+        "/apps/tally.html": {
+          "page_views": 66,
+          "page_views_non_bot": 7
+        },
+        "/apps/timer.html": {
+          "page_views": 68,
+          "page_views_non_bot": 7
+        },
+        "/games/2048.html": {
+          "page_views": 69,
+          "page_views_non_bot": 8
+        },
+        "/games/afterglow.html": {
+          "page_views": 70,
+          "page_views_non_bot": 9
+        },
+        "/games/cinder.html": {
+          "page_views": 69,
+          "page_views_non_bot": 7
+        },
+        "/games/echo-rounds.html": {
+          "page_views": 64,
+          "page_views_non_bot": 9
+        },
+        "/games/empty-hands.html": {
+          "page_views": 61,
+          "page_views_non_bot": 6
+        },
+        "/games/lightfare.html": {
+          "page_views": 61,
+          "page_views_non_bot": 7
+        },
+        "/games/minesweeper.html": {
+          "page_views": 70,
+          "page_views_non_bot": 7
+        },
+        "/games/saltline.html": {
+          "page_views": 63,
+          "page_views_non_bot": 7
+        },
+        "/games/simon.html": {
+          "page_views": 71,
+          "page_views_non_bot": 7
+        },
+        "/games/trace.html": {
+          "page_views": 78,
+          "page_views_non_bot": 7
+        },
+        "/games/typewreck.html": {
+          "page_views": 61,
+          "page_views_non_bot": 7
+        },
+        "/games/wordfire.html": {
+          "page_views": 73,
+          "page_views_non_bot": 11
+        }
+      }
+    },
+    {
+      "date": "2026-11-29",
+      "page_views": 339,
+      "page_views_non_bot": 105,
+      "page_views_bot": 234,
+      "all_get_2xx": 415,
+      "paths": {
+        "/": {
+          "page_views": 109,
+          "page_views_non_bot": 73
+        },
+        "/apps/coin.html": {
+          "page_views": 11,
+          "page_views_non_bot": 2
+        },
+        "/apps/convert.html": {
+          "page_views": 13,
+          "page_views_non_bot": 2
+        },
+        "/apps/dice.html": {
+          "page_views": 13,
+          "page_views_non_bot": 2
+        },
+        "/apps/index.html": {
+          "page_views": 21,
+          "page_views_non_bot": 2
+        },
+        "/apps/tally.html": {
+          "page_views": 13,
+          "page_views_non_bot": 1
+        },
+        "/apps/timer.html": {
+          "page_views": 13,
+          "page_views_non_bot": 3
+        },
+        "/games/2048.html": {
+          "page_views": 11,
+          "page_views_non_bot": 1
+        },
+        "/games/afterglow.html": {
+          "page_views": 12,
+          "page_views_non_bot": 1
+        },
+        "/games/cinder.html": {
+          "page_views": 15,
+          "page_views_non_bot": 3
+        },
+        "/games/echo-rounds.html": {
+          "page_views": 11,
+          "page_views_non_bot": 1
+        },
+        "/games/empty-hands.html": {
+          "page_views": 11,
+          "page_views_non_bot": 1
+        },
+        "/games/lightfare.html": {
+          "page_views": 12,
+          "page_views_non_bot": 3
+        },
+        "/games/minesweeper.html": {
+          "page_views": 12,
+          "page_views_non_bot": 1
+        },
+        "/games/saltline.html": {
+          "page_views": 11,
+          "page_views_non_bot": 2
+        },
+        "/games/simon.html": {
+          "page_views": 12,
+          "page_views_non_bot": 2
+        },
+        "/games/trace.html": {
+          "page_views": 16,
+          "page_views_non_bot": 2
+        },
+        "/games/typewreck.html": {
+          "page_views": 10,
+          "page_views_non_bot": 1
+        },
+        "/games/wordfire.html": {
+          "page_views": 13,
+          "page_views_non_bot": 2
+        }
+      }
+    },
+    {
+      "date": "2026-11-30",
+      "page_views": 376,
+      "page_views_non_bot": 130,
+      "page_views_bot": 246,
+      "all_get_2xx": 538,
+      "paths": {
+        "/": {
+          "page_views": 94,
+          "page_views_non_bot": 69
+        },
+        "/apps/coin.html": {
+          "page_views": 12,
+          "page_views_non_bot": 1
+        },
+        "/apps/convert.html": {
+          "page_views": 11,
+          "page_views_non_bot": 1
+        },
+        "/apps/dice.html": {
+          "page_views": 12,
+          "page_views_non_bot": 1
+        },
+        "/apps/index.html": {
+          "page_views": 16,
+          "page_views_non_bot": 2
+        },
+        "/apps/tally.html": {
+          "page_views": 13,
+          "page_views_non_bot": 2
+        },
+        "/apps/timer.html": {
+          "page_views": 13,
+          "page_views_non_bot": 2
+        },
+        "/games/2048.html": {
+          "page_views": 14,
+          "page_views_non_bot": 3
+        },
+        "/games/afterglow.html": {
+          "page_views": 15,
+          "page_views_non_bot": 3
+        },
+        "/games/cinder.html": {
+          "page_views": 17,
+          "page_views_non_bot": 6
+        },
+        "/games/echo-rounds.html": {
+          "page_views": 17,
+          "page_views_non_bot": 4
+        },
+        "/games/empty-hands.html": {
+          "page_views": 15,
+          "page_views_non_bot": 3
+        },
+        "/games/lightfare.html": {
+          "page_views": 13,
+          "page_views_non_bot": 2
+        },
+        "/games/minesweeper.html": {
+          "page_views": 16,
+          "page_views_non_bot": 4
+        },
+        "/games/saltline.html": {
+          "page_views": 14,
+          "page_views_non_bot": 2
+        },
+        "/games/simon.html": {
+          "page_views": 13,
+          "page_views_non_bot": 2
+        },
+        "/games/trace.html": {
+          "page_views": 37,
+          "page_views_non_bot": 11
+        },
+        "/games/typewreck.html": {
+          "page_views": 14,
+          "page_views_non_bot": 3
+        },
+        "/games/wordfire.html": {
+          "page_views": 20,
+          "page_views_non_bot": 9
+        }
+      }
+    },
+    {
+      "date": "2026-12-01",
+      "page_views": 488,
+      "page_views_non_bot": 140,
+      "page_views_bot": 348,
+      "all_get_2xx": 959,
+      "paths": {
+        "/": {
+          "page_views": 113,
+          "page_views_non_bot": 78
+        },
+        "/apps/coin.html": {
+          "page_views": 18,
+          "page_views_non_bot": 2
+        },
+        "/apps/convert.html": {
+          "page_views": 17,
+          "page_views_non_bot": 2
+        },
+        "/apps/dice.html": {
+          "page_views": 18,
+          "page_views_non_bot": 2
+        },
+        "/apps/index.html": {
+          "page_views": 24,
+          "page_views_non_bot": 3
+        },
+        "/apps/tally.html": {
+          "page_views": 20,
+          "page_views_non_bot": 5
+        },
+        "/apps/timer.html": {
+          "page_views": 21,
+          "page_views_non_bot": 3
+        },
+        "/games/2048.html": {
+          "page_views": 21,
+          "page_views_non_bot": 4
+        },
+        "/games/afterglow.html": {
+          "page_views": 21,
+          "page_views_non_bot": 3
+        },
+        "/games/cinder.html": {
+          "page_views": 22,
+          "page_views_non_bot": 4
+        },
+        "/games/echo-rounds.html": {
+          "page_views": 20,
+          "page_views_non_bot": 3
+        },
+        "/games/empty-hands.html": {
+          "page_views": 22,
+          "page_views_non_bot": 5
+        },
+        "/games/lightfare.html": {
+          "page_views": 20,
+          "page_views_non_bot": 3
+        },
+        "/games/minesweeper.html": {
+          "page_views": 23,
+          "page_views_non_bot": 4
+        },
+        "/games/saltline.html": {
+          "page_views": 19,
+          "page_views_non_bot": 3
+        },
+        "/games/simon.html": {
+          "page_views": 23,
+          "page_views_non_bot": 4
+        },
+        "/games/trace.html": {
+          "page_views": 22,
+          "page_views_non_bot": 4
+        },
+        "/games/typewreck.html": {
+          "page_views": 21,
+          "page_views_non_bot": 3
+        },
+        "/games/wordfire.html": {
+          "page_views": 23,
+          "page_views_non_bot": 5
+        }
+      }
+    },
+    {
+      "date": "2026-12-02",
+      "page_views": 343,
+      "page_views_non_bot": 217,
+      "page_views_bot": 126,
+      "all_get_2xx": 471,
+      "paths": {
+        "/": {
+          "page_views": 127,
+          "page_views_non_bot": 106
+        },
+        "/apps/coin.html": {
+          "page_views": 10,
+          "page_views_non_bot": 5
+        },
+        "/apps/convert.html": {
+          "page_views": 10,
+          "page_views_non_bot": 5
+        },
+        "/apps/dice.html": {
+          "page_views": 14,
+          "page_views_non_bot": 7
+        },
+        "/apps/index.html": {
+          "page_views": 14,
+          "page_views_non_bot": 6
+        },
+        "/apps/tally.html": {
+          "page_views": 10,
+          "page_views_non_bot": 5
+        },
+        "/apps/timer.html": {
+          "page_views": 10,
+          "page_views_non_bot": 5
+        },
+        "/games/2048.html": {
+          "page_views": 14,
+          "page_views_non_bot": 6
+        },
+        "/games/afterglow.html": {
+          "page_views": 14,
+          "page_views_non_bot": 8
+        },
+        "/games/cinder.html": {
+          "page_views": 12,
+          "page_views_non_bot": 6
+        },
+        "/games/echo-rounds.html": {
+          "page_views": 11,
+          "page_views_non_bot": 5
+        },
+        "/games/empty-hands.html": {
+          "page_views": 10,
+          "page_views_non_bot": 6
+        },
+        "/games/lightfare.html": {
+          "page_views": 10,
+          "page_views_non_bot": 6
+        },
+        "/games/minesweeper.html": {
+          "page_views": 13,
+          "page_views_non_bot": 6
+        },
+        "/games/saltline.html": {
+          "page_views": 11,
+          "page_views_non_bot": 6
+        },
+        "/games/simon.html": {
+          "page_views": 12,
+          "page_views_non_bot": 6
+        },
+        "/games/trace.html": {
+          "page_views": 14,
+          "page_views_non_bot": 9
+        },
+        "/games/typewreck.html": {
+          "page_views": 13,
+          "page_views_non_bot": 8
+        },
+        "/games/wordfire.html": {
+          "page_views": 14,
+          "page_views_non_bot": 6
+        }
+      }
+    },
+    {
+      "date": "2026-12-03",
+      "page_views": 244,
+      "page_views_non_bot": 100,
+      "page_views_bot": 144,
+      "all_get_2xx": 337,
+      "paths": {
+        "/": {
+          "page_views": 89,
+          "page_views_non_bot": 64
+        },
+        "/apps/coin.html": {
+          "page_views": 9,
+          "page_views_non_bot": 3
+        },
+        "/apps/convert.html": {
+          "page_views": 8,
+          "page_views_non_bot": 1
+        },
+        "/apps/dice.html": {
+          "page_views": 7,
+          "page_views_non_bot": 1
+        },
+        "/apps/index.html": {
+          "page_views": 11,
+          "page_views_non_bot": 2
+        },
+        "/apps/tally.html": {
+          "page_views": 7,
+          "page_views_non_bot": 1
+        },
+        "/apps/timer.html": {
+          "page_views": 7,
+          "page_views_non_bot": 1
+        },
+        "/games/2048.html": {
+          "page_views": 10,
+          "page_views_non_bot": 2
+        },
+        "/games/afterglow.html": {
+          "page_views": 9,
+          "page_views_non_bot": 2
+        },
+        "/games/cinder.html": {
+          "page_views": 9,
+          "page_views_non_bot": 2
+        },
+        "/games/echo-rounds.html": {
+          "page_views": 9,
+          "page_views_non_bot": 2
+        },
+        "/games/empty-hands.html": {
+          "page_views": 8,
+          "page_views_non_bot": 3
+        },
+        "/games/lightfare.html": {
+          "page_views": 10,
+          "page_views_non_bot": 2
+        },
+        "/games/minesweeper.html": {
+          "page_views": 8,
+          "page_views_non_bot": 2
+        },
+        "/games/saltline.html": {
+          "page_views": 9,
+          "page_views_non_bot": 4
+        },
+        "/games/simon.html": {
+          "page_views": 9,
+          "page_views_non_bot": 2
+        },
+        "/games/trace.html": {
+          "page_views": 9,
+          "page_views_non_bot": 2
+        },
+        "/games/typewreck.html": {
+          "page_views": 7,
+          "page_views_non_bot": 2
+        },
+        "/games/wordfire.html": {
+          "page_views": 9,
+          "page_views_non_bot": 2
+        }
+      }
+    },
+    {
+      "date": "2026-12-04",
+      "page_views": 251,
+      "page_views_non_bot": 102,
+      "page_views_bot": 149,
+      "all_get_2xx": 344,
+      "paths": {
+        "/": {
+          "page_views": 81,
+          "page_views_non_bot": 59
+        },
+        "/apps/coin.html": {
+          "page_views": 7,
+          "page_views_non_bot": 1
+        },
+        "/apps/convert.html": {
+          "page_views": 10,
+          "page_views_non_bot": 3
+        },
+        "/apps/dice.html": {
+          "page_views": 7,
+          "page_views_non_bot": 1
+        },
+        "/apps/index.html": {
+          "page_views": 14,
+          "page_views_non_bot": 2
+        },
+        "/apps/tally.html": {
+          "page_views": 9,
+          "page_views_non_bot": 2
+        },
+        "/apps/timer.html": {
+          "page_views": 9,
+          "page_views_non_bot": 1
+        },
+        "/games/2048.html": {
+          "page_views": 9,
+          "page_views_non_bot": 3
+        },
+        "/games/afterglow.html": {
+          "page_views": 8,
+          "page_views_non_bot": 2
+        },
+        "/games/cinder.html": {
+          "page_views": 8,
+          "page_views_non_bot": 2
+        },
+        "/games/echo-rounds.html": {
+          "page_views": 9,
+          "page_views_non_bot": 2
+        },
+        "/games/empty-hands.html": {
+          "page_views": 8,
+          "page_views_non_bot": 2
+        },
+        "/games/lightfare.html": {
+          "page_views": 7,
+          "page_views_non_bot": 2
+        },
+        "/games/minesweeper.html": {
+          "page_views": 11,
+          "page_views_non_bot": 3
+        },
+        "/games/saltline.html": {
+          "page_views": 18,
+          "page_views_non_bot": 8
+        },
+        "/games/simon.html": {
+          "page_views": 9,
+          "page_views_non_bot": 2
+        },
+        "/games/trace.html": {
+          "page_views": 10,
+          "page_views_non_bot": 2
+        },
+        "/games/typewreck.html": {
+          "page_views": 7,
+          "page_views_non_bot": 2
+        },
+        "/games/wordfire.html": {
+          "page_views": 10,
+          "page_views_non_bot": 3
+        }
+      }
+    },
+    {
+      "date": "2026-12-05",
+      "page_views": 125,
+      "page_views_non_bot": 116,
+      "page_views_bot": 9,
+      "all_get_2xx": 143,
+      "paths": {
+        "/": {
+          "page_views": 39,
+          "page_views_non_bot": 36
+        },
+        "/apps/coin.html": {
+          "page_views": 1,
+          "page_views_non_bot": 1
+        },
+        "/apps/convert.html": {
+          "page_views": 1,
+          "page_views_non_bot": 1
+        },
+        "/apps/dice.html": {
+          "page_views": 1,
+          "page_views_non_bot": 1
+        },
+        "/apps/index.html": {
+          "page_views": 4,
+          "page_views_non_bot": 4
+        },
+        "/apps/tally.html": {
+          "page_views": 2,
+          "page_views_non_bot": 2
+        },
+        "/apps/timer.html": {
+          "page_views": 3,
+          "page_views_non_bot": 2
+        },
+        "/games/2048.html": {
+          "page_views": 4,
+          "page_views_non_bot": 4
+        },
+        "/games/afterglow.html": {
+          "page_views": 17,
+          "page_views_non_bot": 15
+        },
+        "/games/cinder.html": {
+          "page_views": 20,
+          "page_views_non_bot": 18
+        },
+        "/games/echo-rounds.html": {
+          "page_views": 4,
+          "page_views_non_bot": 4
+        },
+        "/games/empty-hands.html": {
+          "page_views": 4,
+          "page_views_non_bot": 4
+        },
+        "/games/lightfare.html": {
+          "page_views": 3,
+          "page_views_non_bot": 3
+        },
+        "/games/minesweeper.html": {
+          "page_views": 4,
+          "page_views_non_bot": 4
+        },
+        "/games/saltline.html": {
+          "page_views": 3,
+          "page_views_non_bot": 3
+        },
+        "/games/simon.html": {
+          "page_views": 4,
+          "page_views_non_bot": 4
+        },
+        "/games/trace.html": {
+          "page_views": 3,
+          "page_views_non_bot": 3
+        },
+        "/games/typewreck.html": {
+          "page_views": 3,
+          "page_views_non_bot": 3
+        },
+        "/games/wordfire.html": {
+          "page_views": 5,
+          "page_views_non_bot": 4
+        }
+      }
+    },
+    {
+      "date": "2026-12-06",
+      "page_views": 160,
+      "page_views_non_bot": 37,
+      "page_views_bot": 123,
+      "all_get_2xx": 237,
+      "paths": {
+        "/": {
+          "page_views": 47,
+          "page_views_non_bot": 21
+        },
+        "/apps/coin.html": {
+          "page_views": 6,
+          "page_views_non_bot": 0
+        },
+        "/apps/convert.html": {
+          "page_views": 5,
+          "page_views_non_bot": 0
+        },
+        "/apps/dice.html": {
+          "page_views": 6,
+          "page_views_non_bot": 0
+        },
+        "/apps/index.html": {
+          "page_views": 10,
+          "page_views_non_bot": 2
+        },
+        "/apps/tally.html": {
+          "page_views": 6,
+          "page_views_non_bot": 0
+        },
+        "/apps/timer.html": {
+          "page_views": 6,
+          "page_views_non_bot": 0
+        },
+        "/games/2048.html": {
+          "page_views": 6,
+          "page_views_non_bot": 1
+        },
+        "/games/afterglow.html": {
+          "page_views": 6,
+          "page_views_non_bot": 1
+        },
+        "/games/cinder.html": {
+          "page_views": 7,
+          "page_views_non_bot": 1
+        },
+        "/games/echo-rounds.html": {
+          "page_views": 8,
+          "page_views_non_bot": 2
+        },
+        "/games/empty-hands.html": {
+          "page_views": 5,
+          "page_views_non_bot": 1
+        },
+        "/games/lightfare.html": {
+          "page_views": 5,
+          "page_views_non_bot": 1
+        },
+        "/games/minesweeper.html": {
+          "page_views": 6,
+          "page_views_non_bot": 1
+        },
+        "/games/saltline.html": {
+          "page_views": 5,
+          "page_views_non_bot": 1
+        },
+        "/games/simon.html": {
+          "page_views": 8,
+          "page_views_non_bot": 2
+        },
+        "/games/trace.html": {
+          "page_views": 6,
+          "page_views_non_bot": 1
+        },
+        "/games/typewreck.html": {
+          "page_views": 6,
+          "page_views_non_bot": 1
+        },
+        "/games/wordfire.html": {
+          "page_views": 6,
+          "page_views_non_bot": 1
+        }
+      }
+    },
+    {
+      "date": "2026-12-07",
+      "page_views": 217,
+      "page_views_non_bot": 48,
+      "page_views_bot": 169,
+      "all_get_2xx": 316,
+      "paths": {
+        "/": {
+          "page_views": 65,
+          "page_views_non_bot": 38
+        },
+        "/apps/coin.html": {
+          "page_views": 7,
+          "page_views_non_bot": 0
+        },
+        "/apps/convert.html": {
+          "page_views": 6,
+          "page_views_non_bot": 0
+        },
+        "/apps/dice.html": {
+          "page_views": 6,
+          "page_views_non_bot": 0
+        },
+        "/apps/index.html": {
+          "page_views": 12,
+          "page_views_non_bot": 0
+        },
+        "/apps/tally.html": {
+          "page_views": 7,
+          "page_views_non_bot": 0
+        },
+        "/apps/timer.html": {
+          "page_views": 10,
+          "page_views_non_bot": 2
+        },
+        "/games/2048.html": {
+          "page_views": 7,
+          "page_views_non_bot": 0
+        },
+        "/games/afterglow.html": {
+          "page_views": 7,
+          "page_views_non_bot": 0
+        },
+        "/games/cinder.html": {
+          "page_views": 9,
+          "page_views_non_bot": 2
+        },
+        "/games/echo-rounds.html": {
+          "page_views": 9,
+          "page_views_non_bot": 0
+        },
+        "/games/empty-hands.html": {
+          "page_views": 8,
+          "page_views_non_bot": 1
+        },
+        "/games/lightfare.html": {
+          "page_views": 9,
+          "page_views_non_bot": 2
+        },
+        "/games/minesweeper.html": {
+          "page_views": 8,
+          "page_views_non_bot": 0
+        },
+        "/games/saltline.html": {
+          "page_views": 7,
+          "page_views_non_bot": 0
+        },
+        "/games/simon.html": {
+          "page_views": 7,
+          "page_views_non_bot": 0
+        },
+        "/games/tint.html": {
+          "page_views": 11,
+          "page_views_non_bot": 3
+        },
+        "/games/trace.html": {
+          "page_views": 9,
+          "page_views_non_bot": 0
+        },
+        "/games/typewreck.html": {
+          "page_views": 6,
+          "page_views_non_bot": 0
+        },
+        "/games/wordfire.html": {
+          "page_views": 7,
+          "page_views_non_bot": 0
+        }
+      }
+    },
+    {
+      "date": "2026-12-08",
+      "page_views": 121,
+      "page_views_non_bot": 79,
+      "page_views_bot": 42,
+      "all_get_2xx": 150,
+      "paths": {
+        "/": {
+          "page_views": 56,
+          "page_views_non_bot": 35
+        },
+        "/apps/coin.html": {
+          "page_views": 4,
+          "page_views_non_bot": 3
+        },
+        "/apps/convert.html": {
+          "page_views": 2,
+          "page_views_non_bot": 2
+        },
+        "/apps/dice.html": {
+          "page_views": 3,
+          "page_views_non_bot": 2
+        },
+        "/apps/index.html": {
+          "page_views": 4,
+          "page_views_non_bot": 3
+        },
+        "/apps/tally.html": {
+          "page_views": 4,
+          "page_views_non_bot": 4
+        },
+        "/apps/timer.html": {
+          "page_views": 4,
+          "page_views_non_bot": 3
+        },
+        "/games/2048.html": {
+          "page_views": 2,
+          "page_views_non_bot": 2
+        },
+        "/games/afterglow.html": {
+          "page_views": 3,
+          "page_views_non_bot": 2
+        },
+        "/games/cinder.html": {
+          "page_views": 2,
+          "page_views_non_bot": 2
+        },
+        "/games/echo-rounds.html": {
+          "page_views": 4,
+          "page_views_non_bot": 2
+        },
+        "/games/empty-hands.html": {
+          "page_views": 5,
+          "page_views_non_bot": 3
+        },
+        "/games/lightfare.html": {
+          "page_views": 2,
+          "page_views_non_bot": 2
+        },
+        "/games/minesweeper.html": {
+          "page_views": 1,
+          "page_views_non_bot": 1
+        },
+        "/games/saltline.html": {
+          "page_views": 3,
+          "page_views_non_bot": 1
+        },
+        "/games/simon.html": {
+          "page_views": 3,
+          "page_views_non_bot": 2
+        },
+        "/games/tint.html": {
+          "page_views": 8,
+          "page_views_non_bot": 4
+        },
+        "/games/trace.html": {
+          "page_views": 3,
+          "page_views_non_bot": 2
+        },
+        "/games/typewreck.html": {
+          "page_views": 4,
+          "page_views_non_bot": 2
+        },
+        "/games/wordfire.html": {
+          "page_views": 4,
+          "page_views_non_bot": 2
+        }
+      }
+    },
+    {
+      "date": "2026-12-09",
+      "page_views": 366,
+      "page_views_non_bot": 196,
+      "page_views_bot": 170,
+      "all_get_2xx": 554,
+      "paths": {
+        "/": {
+          "page_views": 109,
+          "page_views_non_bot": 68
+        },
+        "/apps/coin.html": {
+          "page_views": 10,
+          "page_views_non_bot": 6
+        },
+        "/apps/convert.html": {
+          "page_views": 8,
+          "page_views_non_bot": 4
+        },
+        "/apps/dice.html": {
+          "page_views": 11,
+          "page_views_non_bot": 6
+        },
+        "/apps/index.html": {
+          "page_views": 17,
+          "page_views_non_bot": 4
+        },
+        "/apps/tally.html": {
+          "page_views": 10,
+          "page_views_non_bot": 4
+        },
+        "/apps/timer.html": {
+          "page_views": 11,
+          "page_views_non_bot": 6
+        },
+        "/games/2048.html": {
+          "page_views": 12,
+          "page_views_non_bot": 4
+        },
+        "/games/afterglow.html": {
+          "page_views": 12,
+          "page_views_non_bot": 7
+        },
+        "/games/cinder.html": {
+          "page_views": 12,
+          "page_views_non_bot": 6
+        },
+        "/games/echo-rounds.html": {
+          "page_views": 10,
+          "page_views_non_bot": 6
+        },
+        "/games/empty-hands.html": {
+          "page_views": 9,
+          "page_views_non_bot": 4
+        },
+        "/games/lightfare.html": {
+          "page_views": 8,
+          "page_views_non_bot": 4
+        },
+        "/games/minesweeper.html": {
+          "page_views": 10,
+          "page_views_non_bot": 4
+        },
+        "/games/saltline.html": {
+          "page_views": 9,
+          "page_views_non_bot": 4
+        },
+        "/games/simon.html": {
+          "page_views": 11,
+          "page_views_non_bot": 4
+        },
+        "/games/tint.html": {
+          "page_views": 64,
+          "page_views_non_bot": 38
+        },
+        "/games/trace.html": {
+          "page_views": 12,
+          "page_views_non_bot": 6
+        },
+        "/games/typewreck.html": {
+          "page_views": 10,
+          "page_views_non_bot": 6
+        },
+        "/games/wordfire.html": {
+          "page_views": 11,
+          "page_views_non_bot": 5
+        }
+      }
+    },
+    {
+      "date": "2026-12-10",
+      "page_views": 164,
+      "page_views_non_bot": 121,
+      "page_views_bot": 43,
+      "all_get_2xx": 257,
+      "paths": {
+        "/": {
+          "page_views": 79,
+          "page_views_non_bot": 58
+        },
+        "/apps/coin.html": {
+          "page_views": 5,
+          "page_views_non_bot": 4
+        },
+        "/apps/convert.html": {
+          "page_views": 3,
+          "page_views_non_bot": 3
+        },
+        "/apps/dice.html": {
+          "page_views": 4,
+          "page_views_non_bot": 3
+        },
+        "/apps/index.html": {
+          "page_views": 5,
+          "page_views_non_bot": 3
+        },
+        "/apps/tally.html": {
+          "page_views": 4,
+          "page_views_non_bot": 3
+        },
+        "/apps/timer.html": {
+          "page_views": 4,
+          "page_views_non_bot": 3
+        },
+        "/games/2048.html": {
+          "page_views": 3,
+          "page_views_non_bot": 2
+        },
+        "/games/afterglow.html": {
+          "page_views": 4,
+          "page_views_non_bot": 3
+        },
+        "/games/cinder.html": {
+          "page_views": 3,
+          "page_views_non_bot": 3
+        },
+        "/games/echo-rounds.html": {
+          "page_views": 3,
+          "page_views_non_bot": 3
+        },
+        "/games/empty-hands.html": {
+          "page_views": 5,
+          "page_views_non_bot": 3
+        },
+        "/games/lightfare.html": {
+          "page_views": 4,
+          "page_views_non_bot": 3
+        },
+        "/games/minesweeper.html": {
+          "page_views": 3,
+          "page_views_non_bot": 3
+        },
+        "/games/saltline.html": {
+          "page_views": 4,
+          "page_views_non_bot": 4
+        },
+        "/games/simon.html": {
+          "page_views": 2,
+          "page_views_non_bot": 2
+        },
+        "/games/tint.html": {
+          "page_views": 19,
+          "page_views_non_bot": 10
+        },
+        "/games/trace.html": {
+          "page_views": 3,
+          "page_views_non_bot": 2
+        },
+        "/games/typewreck.html": {
+          "page_views": 3,
+          "page_views_non_bot": 3
+        },
+        "/games/wordfire.html": {
+          "page_views": 4,
+          "page_views_non_bot": 3
+        }
+      }
+    },
+    {
+      "date": "2026-12-11",
+      "page_views": 461,
+      "page_views_non_bot": 270,
+      "page_views_bot": 191,
+      "all_get_2xx": 603,
+      "paths": {
+        "/": {
+          "page_views": 174,
+          "page_views_non_bot": 153
+        },
+        "/apps/coin.html": {
+          "page_views": 12,
+          "page_views_non_bot": 4
+        },
+        "/apps/convert.html": {
+          "page_views": 13,
+          "page_views_non_bot": 6
+        },
+        "/apps/dice.html": {
+          "page_views": 12,
+          "page_views_non_bot": 4
+        },
+        "/apps/index.html": {
+          "page_views": 15,
+          "page_views_non_bot": 5
+        },
+        "/apps/tally.html": {
+          "page_views": 11,
+          "page_views_non_bot": 4
+        },
+        "/apps/timer.html": {
+          "page_views": 13,
+          "page_views_non_bot": 5
+        },
+        "/games/2048.html": {
+          "page_views": 14,
+          "page_views_non_bot": 6
+        },
+        "/games/afterglow.html": {
+          "page_views": 13,
+          "page_views_non_bot": 5
+        },
+        "/games/cinder.html": {
+          "page_views": 13,
+          "page_views_non_bot": 5
+        },
+        "/games/echo-rounds.html": {
+          "page_views": 12,
+          "page_views_non_bot": 5
+        },
+        "/games/empty-hands.html": {
+          "page_views": 35,
+          "page_views_non_bot": 13
+        },
+        "/games/lightfare.html": {
+          "page_views": 12,
+          "page_views_non_bot": 5
+        },
+        "/games/minesweeper.html": {
+          "page_views": 14,
+          "page_views_non_bot": 6
+        },
+        "/games/saltline.html": {
+          "page_views": 14,
+          "page_views_non_bot": 7
+        },
+        "/games/simon.html": {
+          "page_views": 14,
+          "page_views_non_bot": 6
+        },
+        "/games/tint.html": {
+          "page_views": 14,
+          "page_views_non_bot": 6
+        },
+        "/games/trace.html": {
+          "page_views": 13,
+          "page_views_non_bot": 5
+        },
+        "/games/trivet.html": {
+          "page_views": 15,
+          "page_views_non_bot": 9
+        },
+        "/games/typewreck.html": {
+          "page_views": 13,
+          "page_views_non_bot": 5
+        },
+        "/games/wordfire.html": {
+          "page_views": 15,
+          "page_views_non_bot": 6
+        }
+      }
+    },
+    {
+      "date": "2026-12-12",
+      "page_views": 267,
+      "page_views_non_bot": 141,
+      "page_views_bot": 126,
+      "all_get_2xx": 398,
+      "paths": {
+        "/": {
+          "page_views": 90,
+          "page_views_non_bot": 66
+        },
+        "/apps/coin.html": {
+          "page_views": 8,
+          "page_views_non_bot": 3
+        },
+        "/apps/convert.html": {
+          "page_views": 9,
+          "page_views_non_bot": 3
+        },
+        "/apps/dice.html": {
+          "page_views": 9,
+          "page_views_non_bot": 3
+        },
+        "/apps/index.html": {
+          "page_views": 14,
+          "page_views_non_bot": 6
+        },
+        "/apps/tally.html": {
+          "page_views": 9,
+          "page_views_non_bot": 4
+        },
+        "/apps/timer.html": {
+          "page_views": 8,
+          "page_views_non_bot": 3
+        },
+        "/games/2048.html": {
+          "page_views": 9,
+          "page_views_non_bot": 4
+        },
+        "/games/afterglow.html": {
+          "page_views": 8,
+          "page_views_non_bot": 3
+        },
+        "/games/cinder.html": {
+          "page_views": 8,
+          "page_views_non_bot": 3
+        },
+        "/games/echo-rounds.html": {
+          "page_views": 10,
+          "page_views_non_bot": 5
+        },
+        "/games/empty-hands.html": {
+          "page_views": 8,
+          "page_views_non_bot": 4
+        },
+        "/games/lightfare.html": {
+          "page_views": 7,
+          "page_views_non_bot": 3
+        },
+        "/games/minesweeper.html": {
+          "page_views": 9,
+          "page_views_non_bot": 4
+        },
+        "/games/saltline.html": {
+          "page_views": 7,
+          "page_views_non_bot": 3
+        },
+        "/games/simon.html": {
+          "page_views": 10,
+          "page_views_non_bot": 5
+        },
+        "/games/tint.html": {
+          "page_views": 7,
+          "page_views_non_bot": 3
+        },
+        "/games/trace.html": {
+          "page_views": 8,
+          "page_views_non_bot": 3
+        },
+        "/games/trivet.html": {
+          "page_views": 10,
+          "page_views_non_bot": 4
+        },
+        "/games/typewreck.html": {
+          "page_views": 7,
+          "page_views_non_bot": 3
+        },
+        "/games/wordfire.html": {
+          "page_views": 12,
+          "page_views_non_bot": 6
+        }
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "page_views": 687,
+      "page_views_non_bot": 153,
+      "page_views_bot": 534,
+      "all_get_2xx": 809,
+      "paths": {
+        "/": {
+          "page_views": 145,
+          "page_views_non_bot": 84
+        },
+        "/apps/coin.html": {
+          "page_views": 25,
+          "page_views_non_bot": 2
+        },
+        "/apps/convert.html": {
+          "page_views": 24,
+          "page_views_non_bot": 1
+        },
+        "/apps/dice.html": {
+          "page_views": 22,
+          "page_views_non_bot": 1
+        },
+        "/apps/index.html": {
+          "page_views": 26,
+          "page_views_non_bot": 1
+        },
+        "/apps/tally.html": {
+          "page_views": 24,
+          "page_views_non_bot": 1
+        },
+        "/apps/timer.html": {
+          "page_views": 25,
+          "page_views_non_bot": 3
+        },
+        "/games/2048.html": {
+          "page_views": 26,
+          "page_views_non_bot": 4
+        },
+        "/games/afterglow.html": {
+          "page_views": 25,
+          "page_views_non_bot": 3
+        },
+        "/games/cinder.html": {
+          "page_views": 28,
+          "page_views_non_bot": 6
+        },
+        "/games/echo-rounds.html": {
+          "page_views": 26,
+          "page_views_non_bot": 2
+        },
+        "/games/empty-hands.html": {
+          "page_views": 23,
+          "page_views_non_bot": 3
+        },
+        "/games/gavel.html": {
+          "page_views": 29,
+          "page_views_non_bot": 5
+        },
+        "/games/lightfare.html": {
+          "page_views": 26,
+          "page_views_non_bot": 5
+        },
+        "/games/minesweeper.html": {
+          "page_views": 25,
+          "page_views_non_bot": 2
+        },
+        "/games/saltline.html": {
+          "page_views": 26,
+          "page_views_non_bot": 3
+        },
+        "/games/simon.html": {
+          "page_views": 25,
+          "page_views_non_bot": 3
+        },
+        "/games/tint.html": {
+          "page_views": 30,
+          "page_views_non_bot": 9
+        },
+        "/games/trace.html": {
+          "page_views": 29,
+          "page_views_non_bot": 6
+        },
+        "/games/trivet.html": {
+          "page_views": 28,
+          "page_views_non_bot": 4
+        },
+        "/games/typewreck.html": {
+          "page_views": 25,
+          "page_views_non_bot": 2
+        },
+        "/games/wordfire.html": {
+          "page_views": 25,
+          "page_views_non_bot": 3
+        }
+      }
+    },
+    {
+      "date": "2026-12-14",
+      "page_views": 268,
+      "page_views_non_bot": 101,
+      "page_views_bot": 167,
+      "all_get_2xx": 361,
+      "paths": {
+        "/": {
+          "page_views": 70,
+          "page_views_non_bot": 45
+        },
+        "/apps/coin.html": {
+          "page_views": 7,
+          "page_views_non_bot": 2
+        },
+        "/apps/convert.html": {
+          "page_views": 8,
+          "page_views_non_bot": 2
+        },
+        "/apps/dice.html": {
+          "page_views": 8,
+          "page_views_non_bot": 2
+        },
+        "/apps/index.html": {
+          "page_views": 11,
+          "page_views_non_bot": 2
+        },
+        "/apps/tally.html": {
+          "page_views": 7,
+          "page_views_non_bot": 2
+        },
+        "/apps/timer.html": {
+          "page_views": 8,
+          "page_views_non_bot": 2
+        },
+        "/games/2048.html": {
+          "page_views": 7,
+          "page_views_non_bot": 2
+        },
+        "/games/afterglow.html": {
+          "page_views": 8,
+          "page_views_non_bot": 2
+        },
+        "/games/cinder.html": {
+          "page_views": 9,
+          "page_views_non_bot": 3
+        },
+        "/games/echo-rounds.html": {
+          "page_views": 9,
+          "page_views_non_bot": 2
+        },
+        "/games/empty-hands.html": {
+          "page_views": 8,
+          "page_views_non_bot": 2
+        },
+        "/games/gavel.html": {
+          "page_views": 36,
+          "page_views_non_bot": 11
+        },
+        "/games/lightfare.html": {
+          "page_views": 6,
+          "page_views_non_bot": 2
+        },
+        "/games/minesweeper.html": {
+          "page_views": 8,
+          "page_views_non_bot": 2
+        },
+        "/games/saltline.html": {
+          "page_views": 7,
+          "page_views_non_bot": 2
+        },
+        "/games/simon.html": {
+          "page_views": 7,
+          "page_views_non_bot": 2
+        },
+        "/games/tint.html": {
+          "page_views": 9,
+          "page_views_non_bot": 3
+        },
+        "/games/trace.html": {
+          "page_views": 7,
+          "page_views_non_bot": 2
+        },
+        "/games/trivet.html": {
+          "page_views": 11,
+          "page_views_non_bot": 3
+        },
+        "/games/typewreck.html": {
+          "page_views": 9,
+          "page_views_non_bot": 3
+        },
+        "/games/wordfire.html": {
+          "page_views": 8,
+          "page_views_non_bot": 3
+        }
+      }
+    },
+    {
+      "date": "2026-12-15",
+      "page_views": 125,
+      "page_views_non_bot": 84,
+      "page_views_bot": 41,
+      "all_get_2xx": 134,
+      "paths": {
+        "/": {
+          "page_views": 57,
+          "page_views_non_bot": 36
+        },
+        "/apps/coin.html": {
+          "page_views": 1,
+          "page_views_non_bot": 1
+        },
+        "/apps/convert.html": {
+          "page_views": 3,
+          "page_views_non_bot": 3
+        },
+        "/apps/dice.html": {
+          "page_views": 2,
+          "page_views_non_bot": 2
+        },
+        "/apps/index.html": {
+          "page_views": 5,
+          "page_views_non_bot": 2
+        },
+        "/apps/tally.html": {
+          "page_views": 4,
+          "page_views_non_bot": 4
+        },
+        "/apps/timer.html": {
+          "page_views": 3,
+          "page_views_non_bot": 2
+        },
+        "/games/2048.html": {
+          "page_views": 1,
+          "page_views_non_bot": 1
+        },
+        "/games/afterglow.html": {
+          "page_views": 4,
+          "page_views_non_bot": 4
+        },
+        "/games/cinder.html": {
+          "page_views": 3,
+          "page_views_non_bot": 2
+        },
+        "/games/echo-rounds.html": {
+          "page_views": 3,
+          "page_views_non_bot": 2
+        },
+        "/games/empty-hands.html": {
+          "page_views": 3,
+          "page_views_non_bot": 3
+        },
+        "/games/gavel.html": {
+          "page_views": 7,
+          "page_views_non_bot": 4
+        },
+        "/games/lightfare.html": {
+          "page_views": 2,
+          "page_views_non_bot": 2
+        },
+        "/games/minesweeper.html": {
+          "page_views": 2,
+          "page_views_non_bot": 1
+        },
+        "/games/saltline.html": {
+          "page_views": 5,
+          "page_views_non_bot": 2
+        },
+        "/games/simon.html": {
+          "page_views": 2,
+          "page_views_non_bot": 1
+        },
+        "/games/tint.html": {
+          "page_views": 4,
+          "page_views_non_bot": 3
+        },
+        "/games/trace.html": {
+          "page_views": 5,
+          "page_views_non_bot": 2
+        },
+        "/games/trivet.html": {
+          "page_views": 4,
+          "page_views_non_bot": 3
+        },
+        "/games/typewreck.html": {
+          "page_views": 3,
+          "page_views_non_bot": 3
+        },
+        "/games/wordfire.html": {
+          "page_views": 2,
+          "page_views_non_bot": 1
+        }
+      }
+    },
+    {
+      "date": "2026-12-16",
+      "page_views": 511,
+      "page_views_non_bot": 100,
+      "page_views_bot": 411,
+      "all_get_2xx": 731,
+      "paths": {
+        "/": {
+          "page_views": 105,
+          "page_views_non_bot": 57
+        },
+        "/apps/coin.html": {
+          "page_views": 16,
+          "page_views_non_bot": 2
+        },
+        "/apps/convert.html": {
+          "page_views": 15,
+          "page_views_non_bot": 1
+        },
+        "/apps/dice.html": {
+          "page_views": 17,
+          "page_views_non_bot": 3
+        },
+        "/apps/index.html": {
+          "page_views": 23,
+          "page_views_non_bot": 1
+        },
+        "/apps/tally.html": {
+          "page_views": 15,
+          "page_views_non_bot": 1
+        },
+        "/apps/timer.html": {
+          "page_views": 20,
+          "page_views_non_bot": 1
+        },
+        "/games/2048.html": {
+          "page_views": 20,
+          "page_views_non_bot": 2
+        },
+        "/games/afterglow.html": {
+          "page_views": 21,
+          "page_views_non_bot": 4
+        },
+        "/games/cinder.html": {
+          "page_views": 17,
+          "page_views_non_bot": 1
+        },
+        "/games/echo-rounds.html": {
+          "page_views": 17,
+          "page_views_non_bot": 1
+        },
+        "/games/empty-hands.html": {
+          "page_views": 16,
+          "page_views_non_bot": 2
+        },
+        "/games/gavel.html": {
+          "page_views": 27,
+          "page_views_non_bot": 1
+        },
+        "/games/lightfare.html": {
+          "page_views": 15,
+          "page_views_non_bot": 1
+        },
+        "/games/minesweeper.html": {
+          "page_views": 18,
+          "page_views_non_bot": 2
+        },
+        "/games/saltline.html": {
+          "page_views": 16,
+          "page_views_non_bot": 1
+        },
+        "/games/simon.html": {
+          "page_views": 15,
+          "page_views_non_bot": 1
+        },
+        "/games/tint.html": {
+          "page_views": 20,
+          "page_views_non_bot": 1
+        },
+        "/games/trace.html": {
+          "page_views": 17,
+          "page_views_non_bot": 3
+        },
+        "/games/trivet.html": {
+          "page_views": 46,
+          "page_views_non_bot": 10
+        },
+        "/games/typewreck.html": {
+          "page_views": 18,
+          "page_views_non_bot": 3
+        },
+        "/games/wordfire.html": {
+          "page_views": 17,
+          "page_views_non_bot": 1
+        }
+      }
+    },
+    {
+      "date": "2026-12-17",
+      "page_views": 35,
+      "page_views_non_bot": 13,
+      "page_views_bot": 22,
+      "all_get_2xx": 47,
+      "paths": {
+        "/": {
+          "page_views": 23,
+          "page_views_non_bot": 9
+        },
+        "/apps/dice.html": {
+          "page_views": 1,
+          "page_views_non_bot": 1
+        },
+        "/games/2048.html": {
+          "page_views": 1,
+          "page_views_non_bot": 0
+        },
+        "/games/empty-hands.html": {
+          "page_views": 1,
+          "page_views_non_bot": 1
+        },
+        "/games/gavel.html": {
+          "page_views": 1,
+          "page_views_non_bot": 0
+        },
+        "/games/lightfare.html": {
+          "page_views": 1,
+          "page_views_non_bot": 0
+        },
+        "/games/minesweeper.html": {
+          "page_views": 1,
+          "page_views_non_bot": 0
+        },
+        "/games/simon.html": {
+          "page_views": 2,
+          "page_views_non_bot": 0
+        },
+        "/games/trivet.html": {
+          "page_views": 1,
+          "page_views_non_bot": 0
+        },
+        "/games/typewreck.html": {
+          "page_views": 2,
+          "page_views_non_bot": 1
+        },
+        "/games/wordfire.html": {
+          "page_views": 1,
+          "page_views_non_bot": 1
+        }
+      }
+    }
+  ]
+}

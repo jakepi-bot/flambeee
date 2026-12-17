@@ -59,7 +59,7 @@ Legs (design-handoff Story 205 plus Story 211 contract, all normative):
                 live countdown timer handles remain and #nextPalette
                 is gone.
   red-anchor    static checks against base d0756cb must name the cache
-                pin mismatch: cache 51 served with 52 expected. A silent
+                pin mismatch: cache 51 served with 53 expected. A silent
                 exit 2 is a FAIL.
 
 Exit discipline: PASS 0 / FAIL 1 / RED 2 / SKIP 3. Missing Playwright
@@ -118,7 +118,7 @@ SLIDER_HIT_PX = 44
 COPIED_MS = 2000
 STORAGE_KEY = "flambeee-tint-best"
 AVG_DECIMALS = 1
-EXPECTED_CACHE = 52
+EXPECTED_CACHE = 53
 EXPECTED_PRECACHE = 28
 TINT_NAME = "TINT"
 TINT_DESC = ("See a color, then mix it back from memory. Five rounds, "
