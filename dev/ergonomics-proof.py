@@ -4,7 +4,7 @@
 Proves in a real touch browser at both phone viewports that the five
 resized controls are truly 44x44, the two layout-bound classes sit at 44
 on the short axis inside measured ceilings, decorative cells classify
-rather than fail, all 14 pages are overflow-free, and one real tap (or
+rather than fail, all 15 pages are overflow-free, and one real tap (or
 typed input for Cinder) per resized control changes game state.
 
 Runs under:
@@ -108,6 +108,7 @@ TAP_BUDGET = {
     "minesweeper": 5,
     "saltline": 3,
     "simon": 0,
+    "stow": 2,
     "tint": 0,
     "trace": 0,
     "trivet": 4,
@@ -126,6 +127,7 @@ GAME_FILE = {
     "minesweeper": "website/games/minesweeper.html",
     "saltline": "website/games/saltline.html",
     "simon": "website/games/simon.html",
+    "stow": "website/games/stow.html",
     "tint": "website/games/tint.html",
     "trace": "website/games/trace.html",
     "trivet": "website/games/trivet.html",
@@ -134,7 +136,7 @@ GAME_FILE = {
 }
 
 GAME_ORDER = ["2048", "afterglow", "cinder", "echo-rounds", "empty-hands",
-              "gavel", "lightfare", "minesweeper", "saltline", "simon", "tint",
+              "gavel", "lightfare", "minesweeper", "saltline", "simon", "stow", "tint",
               "trace", "trivet", "typewreck", "wordfire"]
 
 # ---------------------------------------------------------------------------
@@ -1152,6 +1154,65 @@ def leg_gavel(page, cdp, vp, counter, ctx):
     return "PASS", detail
 
 
+# STOW leg (Story 241, Session 95): one measured page. START, ROTATE and
+# AGAIN are TRUE-44 chrome controls; taps settle in RUN.
+# ---------------------------------------------------------------------------
+def leg_stow(page, cdp, vp, counter, ctx):
+    ok, note = check_touch_context(page)
+    if not ok:
+        return "FAIL", "touch context missing: " + note
+    btns = page.evaluate(JS_VISIBLE_BUTTONS)
+    if not btns:
+        return "FAIL", ("stow no visible buttons at %dx%d"
+                        % (vp[0], vp[1]))
+
+    def find(pat):
+        import re as _re
+        for b in page.evaluate(JS_VISIBLE_BUTTONS):
+            if _re.search(pat, b.get("text", ""), _re.I):
+                return b
+        return None
+    start = find(r"^\s*start\s*$") or find(r"start")
+    if not start:
+        return "FAIL", "stow START missing at %dx%d" % (vp[0], vp[1])
+    if start["w"] < 44.0 or start["h"] < 44.0:
+        return "FAIL", ("STOW START under TRUE-44 floor 44x44 at "
+                        "%dx%d: %s; taps_used=%d"
+                        % (vp[0], vp[1], start, counter.n))
+    tap(page, counter, start["x"] + start["w"] / 2,
+        start["y"] + start["h"] / 2)
+    time.sleep(0.4)
+    rot = find(r"rotate")
+    if not rot:
+        return "FAIL", ("stow ROTATE missing at %dx%d (game page not "
+                        "served)" % (vp[0], vp[1]))
+    if rot["w"] < 44.0 or rot["h"] < 44.0:
+        return "FAIL", ("STOW ROTATE under TRUE-44 floor 44x44 at "
+                        "%dx%d: %s; taps_used=%d"
+                        % (vp[0], vp[1], rot, counter.n))
+    tap(page, counter, rot["x"] + rot["w"] / 2, rot["y"] + rot["h"] / 2)
+    time.sleep(0.3)
+    try:
+        st = page.evaluate("window.__stow && window.__stow.state()")
+    except Exception:
+        st = None
+    tripped, finding = overflow_gate(page, vp, counter)
+    ctx["rects"][("stow", vp)] = {"viewport": list(vp),
+                                  "start": start, "rotate": rot,
+                                  "touch": note,
+                                  "overflow": page.evaluate(JS_OVERFLOW)}
+    detail = ("PASS STOW START %s / ROTATE %s TRUE-44; touch taps "
+              "settled %s; no overflow; taps_used=%d/2; %s"
+              % (fmt_rect(start), fmt_rect(rot), st, counter.n, note))
+    if st != "RUN":
+        return "FAIL", ("tap gave state %s, want RUN; %s" % (st, detail))
+    if tripped:
+        return "FAIL", finding + " || " + detail
+    print("PASS stow START/ROTATE %s / %s" % (fmt_rect(start), fmt_rect(rot)),
+          flush=True)
+    return "PASS", detail
+
+
 def leg_trivet(page, cdp, vp, counter, ctx):
     ok, note = check_touch_context(page)
     if not ok:
@@ -1236,6 +1297,7 @@ LEG_FNS = {
     "minesweeper": leg_minesweeper,
     "saltline": leg_saltline,
     "simon": lambda p, c, v, n, x: leg_recorded(p, c, v, n, x, "simon"),
+    "stow": leg_stow,
     "tint": leg_tint,
     "trace": lambda p, c, v, n, x: leg_recorded(p, c, v, n, x, "trace"),
     "trivet": leg_trivet,

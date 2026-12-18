@@ -59,7 +59,7 @@ Legs (design-handoff Story 205 plus Story 211 contract, all normative):
                 live countdown timer handles remain and #nextPalette
                 is gone.
   red-anchor    static checks against base d0756cb must name the cache
-                pin mismatch: cache 51 served with 53 expected. A silent
+                pin mismatch: cache 51 served with the live pin expected. A silent
                 exit 2 is a FAIL.
 
 Exit discipline: PASS 0 / FAIL 1 / RED 2 / SKIP 3. Missing Playwright
@@ -118,8 +118,8 @@ SLIDER_HIT_PX = 44
 COPIED_MS = 2000
 STORAGE_KEY = "flambeee-tint-best"
 AVG_DECIMALS = 1
-EXPECTED_CACHE = 53
-EXPECTED_PRECACHE = 28
+EXPECTED_CACHE = 54
+EXPECTED_PRECACHE = 29
 TINT_NAME = "TINT"
 TINT_DESC = ("See a color, then mix it back from memory. Five rounds, "
              "one palette a day.")
@@ -127,7 +127,8 @@ TINT_HREF = "games/tint.html"
 HERO_THIRTEEN = "Thirteen games, one arcade."   # red-anchor hero probe (base 92f8c2f era; kept as the old-hero probe)
 HERO_FOURTEEN = "Fourteen games, one arcade."   # live hub Session 88 to Session 89
 HERO_FIFTEEN = "Fifteen games, one arcade."     # live hub since Session 90 (GAVEL)
-HERO_LIVE = HERO_FIFTEEN
+HERO_SIXTEEN = "Sixteen games, one arcade."     # live hub since Session 95 (STOW)
+HERO_LIVE = HERO_SIXTEEN
 SHARE_URL = "https://flambeee.com/games/tint.html"
 FALLBACK_LINE = ("Copy unavailable. Select the result text and copy it.")
 
@@ -947,7 +948,7 @@ def leg_static(site):
     page_ids = len(set(re.findall(r'id="([^"]+)"', texts[1] or "")))
     return ("PASS", "game file, 9 constants, 12 probes, 21 DOM ids, "
                     "cache %d, precache %d with tint after trace, hub card "
-                    "after TRACE, hero fifteen; page ids=%d unique (roster "
+                    "after TRACE, hero sixteen; page ids=%d unique (roster "
                     "vs page, never conflated)"
                     % (EXPECTED_CACHE, EXPECTED_PRECACHE, page_ids))
 

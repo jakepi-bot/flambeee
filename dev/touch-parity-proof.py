@@ -27,7 +27,7 @@ for assertions only.
 Per-game tap budgets, first screen to core verb (a tap is one
 touchscreen.tap call or one CDP touch event):
   2048 4, afterglow 4, cinder 5, echo-rounds 8, empty-hands 5,
-  lightfare 5, gavel 6, minesweeper 5, saltline 3, simon 4, tint 12, trace 8,
+  lightfare 5, gavel 6, minesweeper 5, saltline 3, simon 4, stow 5, tint 12, trace 8,
   trivet 4, typewreck 4, wordfire 6. Over budget FAILs even if the verb fires.
 
 Cinder methodology note: the name is typed into the real #promptInput
@@ -39,8 +39,8 @@ forge uses the keyboard Enter key (genuine user input; TRACE ships no
 forge button) after the CDP touch draw.
 
 Exit discipline (Story 152): PASS 0 / FAIL 1 / RED 2 / SKIP 3.
-Full matrix is 15 games x 2 viewports = 30 touch probes plus 3 keyboard
-assertions plus 1 frozen-span check = 34 checks. Green is 34/34 PASS,
+Full matrix is 16 games x 2 viewports = 32 touch probes plus 3 keyboard
+assertions plus 1 frozen-span check = 36 checks. Green is 36/36 PASS,
 or TRACE UNPROVEN-with-reason with the rest PASS. Red-anchor mode runs
 the SALTLINE legs against the base and exits 2 when both viewports FAIL
 with the named finding. Filter flags print SKIPPED for every
@@ -110,6 +110,7 @@ TAP_BUDGET = {
     "minesweeper": 5,
     "saltline": 3,
     "simon": 4,
+    "stow": 5,
     "tint": 12,
     "trace": 8,
     "trivet": 4,
@@ -128,6 +129,7 @@ GAME_FILE = {
     "minesweeper": "website/games/minesweeper.html",
     "saltline": "website/games/saltline.html",
     "simon": "website/games/simon.html",
+    "stow": "website/games/stow.html",
     "tint": "website/games/tint.html",
     "trace": "website/games/trace.html",
     "trivet": "website/games/trivet.html",
@@ -839,6 +841,76 @@ def leg_gavel(page, cdp, vp, counter, ctx):
     return "PASS", detail
 
 
+STOW_CELL_JS = """(function (a) {
+  var cx = Array.isArray(a) ? a[0] : a.cx, cy = Array.isArray(a) ? a[1] : a.cy;
+  var els = document.querySelectorAll('#board .cell');
+  for (var i = 0; i < els.length; i++) {
+    if (els[i].getAttribute('data-x') === String(cx) &&
+        els[i].getAttribute('data-y') === String(cy)) {
+      var r = els[i].getBoundingClientRect();
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    }
+  }
+  return null;
+})"""
+
+
+def leg_stow(page, cdp, vp, counter, ctx):
+    """Core verb pack: real taps on START, ROTATE, then a board anchor
+    cell; placed rises by 1 per tap and ROTATE advances orientation."""
+    ok, note = check_touch_context(page)
+    if not ok:
+        return "FAIL", "touch context missing: " + note
+
+    def btn(pat):
+        b = page.evaluate(GAVEL_FIND_JS, pat)
+        if not b:
+            raise RuntimeError("stow button %r not found" % pat)
+        return b
+
+    def stow():
+        try:
+            return page.evaluate(
+                "window.__stow ? { state: window.__stow.state(),"
+                " placed: window.__stow.placed(),"
+                " orient: (window.__stow.piece() || {}).orient }"
+                " : null")
+        except Exception:
+            return None
+
+    cur = stow()
+    if not cur or cur.get("state") != "TITLE":
+        return "FAIL", "did not land on TITLE (state=%s)" % (
+            (cur or {}).get("state"),)
+    b = btn(r"^\s*start\s*$")
+    tap(page, counter, b["x"], b["y"])
+    time.sleep(0.4)
+    if not poll(lambda: (stow() or {}).get("state") == "RUN", 10.0):
+        return "FAIL", "START never entered RUN; taps_used=%d" % counter.n
+    b = btn(r"rotate")
+    tap(page, counter, b["x"], b["y"])
+    time.sleep(0.3)
+    cur = stow()
+    orient1 = (cur or {}).get("orient")
+    cell = page.evaluate(STOW_CELL_JS, [0, 4])
+    if not cell:
+        return "FAIL", "anchor cell (0,4) missing; taps_used=%d" % counter.n
+    tap(page, counter, cell["x"], cell["y"])
+    time.sleep(0.4)
+    cur = stow()
+    placed = (cur or {}).get("placed")
+    ov = page.evaluate(JS_OVERFLOW)
+    ctx["rects"][("stow", vp)] = {"viewport": list(vp), "overflow": ov}
+    detail = ("start/rotate/anchor taps at %dx%d: ROTATE orient %r, "
+              "tap placed %r; taps_used=%d/5; %s"
+              % (vp[0], vp[1], orient1, placed, counter.n, note))
+    if placed != 1:
+        return "FAIL", detail
+    if ov["sw"] > ov["iw"]:
+        return "FAIL", detail + " OVERFLOW"
+    return "PASS", detail
+
+
 def leg_lightfare(page, cdp, vp, counter, ctx):
     ok, note = check_touch_context(page)
     if not ok:
@@ -1291,6 +1363,7 @@ LEG_FNS = {
     "minesweeper": leg_minesweeper,
     "saltline": leg_saltline,
     "simon": leg_simon,
+    "stow": leg_stow,
     "tint": leg_tint,
     "trace": leg_trace,
     "trivet": leg_trivet,
@@ -1299,7 +1372,7 @@ LEG_FNS = {
 }
 
 GAME_ORDER = ["2048", "afterglow", "cinder", "echo-rounds", "empty-hands",
-              "gavel", "lightfare", "minesweeper", "saltline", "simon", "tint",
+              "gavel", "lightfare", "minesweeper", "saltline", "simon", "stow", "tint",
               "trace", "trivet", "typewreck", "wordfire"]
 
 

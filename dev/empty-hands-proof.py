@@ -1297,8 +1297,8 @@ EDGE_LEVEL_WANT = ("0.5", "null", "Infinity", "-5")
 WAITING_STEMS = ("pass", "hold", "skip", "undo", "wait", "defer",
                  "stall", "pause")
 FIXTURE_REL = "dev/fixtures/wait-rename-evasion.html"
-SW_CACHE_EXPECTED = 53
-SW_PRECACHE_EXPECTED = 28
+SW_CACHE_EXPECTED = 54
+SW_PRECACHE_EXPECTED = 29
 RED_BASE_SHA = "d0756cb"
 G6A_BOX = {"never_give_ok": False, "never_give_detail": ""}
 STRUCT_BOX = {"hits": None}
@@ -1328,7 +1328,7 @@ def check_cache_version(root):
     ok = (ver == SW_CACHE_EXPECTED and len(entries) == SW_PRECACHE_EXPECTED)
     return record(
         "cache-version", ok,
-        "CACHE_VERSION=%s want 53, precache=%d want 28" % (ver, len(entries)))
+        "CACHE_VERSION=%s want 54, precache=%d want 29" % (ver, len(entries)))
 
 
 def _tokens(s):
@@ -2111,7 +2111,7 @@ def run_red_anchor(root, port, anchor):
     Session 91: the only harness delta this wave is the cache pin (51 to
     52), so the anchor first proves the pin bites the shipped base: base
     sw.js serves 51, the harness wants 52. That mismatch exits 2 naming
-    cache 51 (want 53) before any gameplay leg runs.
+    cache 51 (want the live pin) before any gameplay leg runs.
     """
     import re as _re
     try:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Story 232: cold-browser live channel test of all 15 games and 6 apps.
+"""Story 232: cold-browser live channel test of all 16 games and 6 apps.
 
 Session 93 demand-channel verification day. Deterministic Playwright harness.
 Default base is the live host https://flambeee.com; the green run is always
@@ -39,13 +39,13 @@ HTTP_TIMEOUT_S = 15             # min 5, max 60
 RUN_BUDGET_S = 300              # min 120, max 600
 DESKTOP_VIEWPORT_W = 1280       # fixed
 DESKTOP_VIEWPORT_H = 800        # fixed
-EXPECTED_PAGES = 21             # exact
-EXPECTED_GAMES = 15             # exact
+EXPECTED_PAGES = 22             # exact
+EXPECTED_GAMES = 16             # exact
 EXPECTED_APPS = 6               # exact
-EXPECTED_GAME_CARDS = 15        # exact
+EXPECTED_GAME_CARDS = 16        # exact
 EXPECTED_APP_CARDS = 6          # exact
-EXPECTED_CACHE = 53             # pins website/sw.js CACHE_VERSION
-EXPECTED_PRECACHE = 28          # pins website/sw.js PRECACHE_URLS entries
+EXPECTED_CACHE = 54             # pins website/sw.js CACHE_VERSION
+EXPECTED_PRECACHE = 29          # pins website/sw.js PRECACHE_URLS entries
 FRESH_CONTEXT_PER_PAGE = True   # no shared state, always true
 CACHE_BYPASS = True             # always true
 MAX_NAV_RETRIES = 1             # timeout path only (0..1)
@@ -54,12 +54,12 @@ MAX_NAV_RETRIES = 1             # timeout path only (0..1)
 EXPECTED_GAME_ORDER = [
     "wordfire", "minesweeper", "simon", "2048", "cinder", "afterglow",
     "echo-rounds", "typewreck", "saltline", "empty-hands", "lightfare",
-    "trace", "tint", "trivet", "gavel",
+    "trace", "tint", "trivet", "gavel", "stow",
 ]
 # Expected app slugs in the hub apps grid (href apps/<slug>[.html]).
 EXPECTED_APP_ORDER = ["index", "timer", "tally", "dice", "coin", "convert"]
 
-HERO_PARAGRAPH = "Fifteen games, one arcade. All free, all in your browser."
+HERO_PARAGRAPH = "Sixteen games, one arcade. All free, all in your browser."
 HUB_VERSION = "v0.73.2"
 
 # Leaf rows: (path, expected title, kind) where kind selects the marker and
@@ -81,6 +81,7 @@ LEAF_ROWS = [
     ("games/echo-rounds.html", "Echo Rounds | Flambeee", "echo-rounds"),
     ("games/empty-hands.html", "Empty Hands | Flambeee", "empty-hands"),
     ("games/gavel.html", "GAVEL | Flambeee", "gavel"),
+    ("games/stow.html", "STOW | Flambeee", "stow"),
     ("games/lightfare.html", "LIGHTFARE | Flambeee", "lightfare"),
     ("games/minesweeper.html", "\U0001F525 Flambeee Minesweeper", "h1-board-full"),
     ("games/saltline.html", "Saltline | Flambeee", "saltline"),
@@ -107,6 +108,7 @@ EXPECTED_H1 = {
     "echo-rounds": "ECHO ROUNDS",
     "empty-hands": "EMPTY HANDS",
     "gavel": "GAVEL",
+    "stow": "STOW",
     "lightfare": "LIGHTFARE",
     "saltline": "SALTLINE",
     "simon": "\U0001F525 Flambeee Simon",
@@ -137,20 +139,20 @@ def self_check():
         problems.append("RUN_BUDGET_S out of range 120..600")
     if DESKTOP_VIEWPORT_W != 1280 or DESKTOP_VIEWPORT_H != 800:
         problems.append("viewport must be exactly 1280x800")
-    if EXPECTED_PAGES != 21 or len(LEAF_ROWS) != 21:
-        problems.append("EXPECTED_PAGES/LEAF_ROWS must be exactly 21")
-    if EXPECTED_GAMES != 15 or EXPECTED_APPS != 6:
-        problems.append("game/app split must be 15/6")
-    if EXPECTED_GAME_CARDS != 15 or EXPECTED_APP_CARDS != 6:
-        problems.append("hub card counts must be 15/6")
-    if EXPECTED_CACHE != 53 or EXPECTED_PRECACHE != 28:
-        problems.append("cache pins must be 53/28")
+    if EXPECTED_PAGES != 22 or len(LEAF_ROWS) != 22:
+        problems.append("EXPECTED_PAGES/LEAF_ROWS must be exactly 22")
+    if EXPECTED_GAMES != 16 or EXPECTED_APPS != 6:
+        problems.append("game/app split must be 16/6")
+    if EXPECTED_GAME_CARDS != 16 or EXPECTED_APP_CARDS != 6:
+        problems.append("hub card counts must be 16/6")
+    if EXPECTED_CACHE != 54 or EXPECTED_PRECACHE != 29:
+        problems.append("cache pins must be 54/29")
     if FRESH_CONTEXT_PER_PAGE is not True or CACHE_BYPASS is not True:
         problems.append("fresh context and cache bypass must be true")
     if MAX_NAV_RETRIES != 1:
         problems.append("MAX_NAV_RETRIES must be 1")
-    if len(EXPECTED_GAME_ORDER) != 15 or len(EXPECTED_APP_ORDER) != 6:
-        problems.append("hub order lists must be 15/6")
+    if len(EXPECTED_GAME_ORDER) != 16 or len(EXPECTED_APP_ORDER) != 6:
+        problems.append("hub order lists must be 16/6")
     return problems
 
 
@@ -322,6 +324,23 @@ def probe_page(page, kind):
         if bidt != "BID" or passt != "PASS":
             return False, marker_text, "", "control miss: BID/PASS text got %r/%r" % (bidt, passt)
         return True, marker_text, "#screen visible + BID/PASS + stepper present-in-DOM", ""
+    if kind == "stow":
+        # TITLE state: #board lives inside hidden #runBlock until START,
+        # so h1 + visible START are the anchored controls (same shape as
+        # the gavel row: screen visible, primary button present).
+        ok, why = need("#screen", "#screen")
+        if not ok:
+            return False, marker_text, "", "control miss: " + why
+        ok, why = need("#startBtn", "START button")
+        if not ok:
+            return False, marker_text, "", "control miss: " + why
+        try:
+            startt = page.locator("#startBtn").first.inner_text().strip()
+        except Exception as e:
+            return False, marker_text, "", "START text read failed: %s" % e
+        if startt != "START":
+            return False, marker_text, "", "START text got %r" % startt
+        return True, marker_text, "#screen + START visible", ""
     if kind == "lightfare":
         ok, why = need("#board", "#board maze")
         if not ok:
@@ -629,9 +648,9 @@ def run_hub_browser_checks(browser, base, log):
             out["checks"].append(("games grid readable", False, str(e)[:150]))
             out["ok"] = False
         if ngame == EXPECTED_GAME_CARDS and game_slugs == EXPECTED_GAME_ORDER:
-            out["checks"].append(("15 game cards in shipped order", True, ",".join(game_slugs)))
+            out["checks"].append(("16 game cards in shipped order", True, ",".join(game_slugs)))
         else:
-            out["checks"].append(("15 game cards in shipped order", False,
+            out["checks"].append(("16 game cards in shipped order", False,
                                   "count=%r slugs=%r" % (ngame, game_slugs)))
             out["ok"] = False
         # App cards in #apps
@@ -661,7 +680,7 @@ def run_hub_browser_checks(browser, base, log):
             out["checks"].append(("What is New names %s" % HUB_VERSION, False, "not found"))
             out["ok"] = False
         if re.search(r"[Cc]ache version 53", body):
-            out["checks"].append(("hub states cache version 53", True, "Cache version 53"))
+            out["checks"].append(("hub states cache version 53 (v0.73.2 note; live value rides sw.js)", True, "Cache version 53"))
         else:
             out["checks"].append(("hub states cache version 53", False, "not found"))
             out["ok"] = False
@@ -694,9 +713,9 @@ def run_http_hub_checks(base, log):
     m = re.search(r"CACHE_VERSION\s*=\s*(\d+)", text)
     ver = int(m.group(1)) if m else None
     if ver == EXPECTED_CACHE:
-        out["checks"].append(("sw CACHE_VERSION = 53", True, "CACHE_VERSION = %d" % ver))
+        out["checks"].append(("sw CACHE_VERSION = %d" % EXPECTED_CACHE, True, "CACHE_VERSION = %d" % ver))
     else:
-        out["checks"].append(("sw CACHE_VERSION = 53", False, "got %r" % ver))
+        out["checks"].append(("sw CACHE_VERSION = %d" % EXPECTED_CACHE, False, "got %r" % ver))
         out["ok"] = False
     out["sw_version"] = ver
     m2 = re.search(r"PRECACHE_URLS\s*=\s*\[(.*?)\]", text, re.S)
@@ -707,9 +726,9 @@ def run_http_hub_checks(base, log):
         n = -1
     out["precache_n"] = n
     if n == EXPECTED_PRECACHE:
-        out["checks"].append(("sw PRECACHE_URLS 28 entries", True, "28 entries"))
+        out["checks"].append(("sw PRECACHE_URLS %d entries" % EXPECTED_PRECACHE, True, "%d entries" % n))
     else:
-        out["checks"].append(("sw PRECACHE_URLS 28 entries", False, "got %r" % n))
+        out["checks"].append(("sw PRECACHE_URLS %d entries" % EXPECTED_PRECACHE, False, "got %r" % n))
         out["ok"] = False
     # Served index sha vs repo sha.
     st2, ct2, ibody = http_get(base + "/", HTTP_TIMEOUT_S)
