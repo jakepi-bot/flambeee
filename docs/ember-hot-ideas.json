@@ -1,32 +1,32 @@
 [
   {
-    "audience": "casual and roguelite browser players on desktop and phone",
-    "core_mechanic": "Move only: the sword auto-swings at the nearest slime, dash with Space or an on-screen button, collect XP gems, pick one of three upgrades per level, survive the King Slime boss arriving every 60 seconds.",
-    "monetization": "free on itch.io",
-    "retrieved_at": "2026-12-17T07:13:06Z",
-    "source_domain": "muziyi97.itch.io",
-    "source_url": "https://muziyi97.itch.io/tiny-knight-arena/devlog/1865710/tiny-knight-arena-is-live-launch-day",
-    "title": "Tiny Knight Arena: a bite-size survivors-like with an auto-swinging sword",
-    "why_hot": "Brand-new December 2026 free browser survivors-like built around one removed verb (the sword auto-swings so movement is the whole skill), with a 60 second boss clock and one-of-three upgrades that fit a sub-five-minute phone session."
+    "audience": "casual mobile browser horror players",
+    "core_mechanic": "Press CLOSE to shut the elevator door; read the hallway for mimics, extra passengers and fake chases; 15 floors, 15 real survivors, one button.",
+    "monetization": "free, no account",
+    "retrieved_at": "2026-12-18T07:13:24Z",
+    "source_domain": "blog.lumio.games",
+    "source_url": "https://blog.lumio.games/posts/elevator-design.html",
+    "title": "The Last Elevator: one CLOSE button decides who rides",
+    "why_hot": "A one-button browser horror game that hit 2.37 million views in eight hours on a single CLOSE control, with 15 floors and 15 survivors to read from small tells; a genuinely new 2026 release with a 2-3 minute run."
   },
   {
-    "audience": "competitive browser players on desktop and phone",
-    "core_mechanic": "Drive a spinning top by momentum (WASD, Shift dash, Space hop), collide to hit harder with speed, drain the rival's spin or knock it out of the arena; first to 3 points, sudden death after 90 seconds.",
-    "monetization": "free, non-profit, no ads or in-game purchases",
-    "retrieved_at": "2026-12-17T07:13:06Z",
-    "source_domain": "indiedb.com",
-    "source_url": "https://www.indiedb.com/news/devran-is-in-open-beta-real-time-1v1-spinning-top-duels-in-the-browser",
-    "title": "Devran: real-time 1v1 spinning top duels in the browser",
-    "why_hot": "A real-time 1v1 physics-duel browser game in open beta November 2026, free and ad-free, with momentum-driven top combat, a 3-top team, and a 90 second sudden death clock that fits a 10-minute browser session."
+    "audience": "TikTok viewers on phone",
+    "core_mechanic": "One-button skill games whose full play loop fits a fifteen-second clip, plus daily puzzle formats.",
+    "monetization": "free in browser",
+    "retrieved_at": "2026-12-18T07:13:24Z",
+    "source_domain": "dinogame.gg",
+    "source_url": "https://dinogame.gg/blog/browser-games-on-tiktok-2026",
+    "title": "Browser Games on TikTok 2026: one-button loops win the feed",
+    "why_hot": "A 2026 trend read: short one-button browser game clips travel on TikTok because the whole loop fits a fifteen-second video and viewers can play without leaving the flow."
   },
   {
-    "audience": "casual puzzle and creative browser players on desktop",
-    "core_mechanic": "Draw a creature in the box; closed shapes become hollow bodies, circles under a body become wheels, lines reaching down become legs with knees; an evolution strategy trains a gait in Web Workers; real physics decides if it crosses each puzzle level.",
-    "monetization": "free, no sign-up",
-    "retrieved_at": "2026-12-17T07:13:06Z",
-    "source_domain": "producthunt.com",
-    "source_url": "https://producthunt.com/products/draw-me-a-river",
-    "title": "Draw Me a River: doodle a creature, an evolved gait carries it",
-    "why_hot": "A genuinely new browser mechanic: your doodle becomes the character and an in-browser evolution strategy learns how to move it, so every failure is a hint across 11 levels; Product Hunt launch and WebGL/Box2D browser-only build."
+    "audience": "casual daily browser arcade players on phone",
+    "core_mechanic": "Tap to dodge, eat, and survive with one button; ten short rounds a day on the same course for everyone, with instant retry and fast-time replays.",
+    "monetization": "free in browser",
+    "retrieved_at": "2026-12-18T07:13:24Z",
+    "source_domain": "loopchomp.com",
+    "source_url": "https://loopchomp.com/devlog.html",
+    "title": "Loop Chomp: one-tap daily Sprint on a shared course",
+    "why_hot": "A solo 2026 browser game that found a daily shared-course Sprint mode: ten short rounds a day, instant retries on the same round, and a 10,000 pageview day after one newsletter mention."
   }
 ]
