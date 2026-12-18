@@ -600,7 +600,8 @@ def leg_s5(root, label):
             stow_card = re.search(
                 r"\s*<div class=\"game-card\">\s*<img class=\"game-shot\""
                 r" src=\"assets/game-stow\.png\"[^>]*>\s*<div "
-                r"class=\"game-name\">STOW</div>.*?</div>\s*</div>",
+                r"class=\"game-name\">STOW</div>.*?"
+                r"href=\"games/stow\.html\">Play</a>\s*</div>",
                 cur_norm, re.S)
             if stow_card:
                 cur_norm = (cur_norm[:stow_card.start()]
