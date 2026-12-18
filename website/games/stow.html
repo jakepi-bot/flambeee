@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STOW | Flambeee</title>
+<style>
+  /* STOW (Session 95, Story 239). Single file, no build, no dependency,
+   * no network after load. Untimed packing puzzle: 14 dealt pieces into a
+   * 6 by 5 hold. States TITLE / RUN / END on one screen, no timers.
+   * Tuning lives in CONFIG below, nowhere else. Test surface
+   * window.__stow is gameplay-neutral (precedent: window.__gavel). */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { max-width: 100%; overflow-x: hidden; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #12101a;
+    color: #ece7db;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px;
+  }
+  .back-link { align-self: flex-start; color: #ece7db; text-decoration: none; font-size: 14px; opacity: 0.7; }
+  .back-link:hover { opacity: 1; }
+  h1 { margin: 12px 0 2px; font-size: 1.5rem; letter-spacing: 6px; color: #8ad8ff; }
+  .tagline { font-size: 0.85rem; opacity: 0.75; margin-bottom: 10px; text-align: center; max-width: 560px; }
+  .hud { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 10px; font-size: 0.9rem; width: 100%; max-width: 480px; }
+  .hud .item { background: #1b1726; padding: 5px 12px; border-radius: 8px; border: 1px solid #3a3450; white-space: nowrap; }
+  #screen { width: 100%; max-width: 480px; display: flex; flex-direction: column; align-items: center; }
+  .panel { width: 100%; text-align: center; }
+  .panel p { font-size: 0.95rem; line-height: 1.6; }
+  #status-line { min-height: 1.6em; font-size: 0.9rem; color: #ffb3b3; margin-bottom: 8px; overflow-wrap: break-word; }
+  #board {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    width: min(288px, 100%);
+    border: 2px solid #4a4266;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #17131f;
+    margin: 0 auto 10px;
+  }
+  .cell {
+    aspect-ratio: 1 / 1;
+    border: 1px solid #2c2740;
+    background: #1d1929;
+    touch-action: manipulation;
+    cursor: pointer;
+  }
+  .cell.filled { background: #ffd97a; border-color: #8a6d2f; }
+  .cell.ghost {
+    background: repeating-linear-gradient(45deg, #2e6f8f 0 6px, #255a75 6px 12px);
+    border: 2px dashed #8ad8ff;
+  }
+  .cell.anchor { outline: 2px solid #ffffff; outline-offset: -2px; }
+  .tray { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 10px; min-height: 48px; }
+  #tray-name { font-size: 0.95rem; font-weight: 700; }
+  #tray-shape { display: grid; gap: 2px; }
+  .tray-cell { width: 14px; height: 14px; border-radius: 2px; background: #2c2740; }
+  .tray-cell.on { background: #8ad8ff; }
+  button.action {
+    display: block;
+    width: 100%;
+    min-height: 52px;
+    background: #e94560;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 22px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    cursor: pointer;
+    font-family: inherit;
+    touch-action: manipulation;
+  }
+  button.action:hover { background: #ff5a75; }
+  button.action:focus-visible { outline: 2px solid #ff5a75; outline-offset: 2px; }
+  button.action.secondary { background: #2b3a5f; min-height: 48px; font-size: 0.95rem; }
+  button.action.secondary:hover { background: #36497a; }
+  #end-title { font-size: 1.15rem; font-weight: 700; color: #8ad8ff; margin-bottom: 6px; }
+  #endBlock p { margin-bottom: 4px; }
+  #titleBlock button, #endBlock button { margin-top: 14px; }
+  #instruct { margin-top: 10px; font-size: 0.85rem; opacity: 0.75; text-align: center; max-width: 560px; }
+  .keys { margin-top: 12px; font-size: 0.8rem; opacity: 0.6; text-align: center; max-width: 560px; }
+</style>
+<link rel="canonical" href="https://flambeee.com/games/stow.html">
+<meta property="og:title" content="STOW | Flambeee">
+<meta property="og:description" content="Fourteen pieces, one small hold. Rotate each piece, tap a square to set it down, fill a row to clear it.">
+<meta property="og:url" content="https://flambeee.com/games/stow.html">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"STOW","url":"https://flambeee.com/games/stow.html","description":"Fourteen pieces, one small hold. Rotate each piece, tap a square to set it down, fill a row to clear it."}</script>
+</head>
+<body>
+<a class="back-link" href="../index.html">&larr; All games</a>
+<h1>STOW</h1>
+<p class="tagline">Fourteen pieces. One small hold.</p>
+
+<div class="hud" id="hud" hidden>
+  <span class="item" id="hudScore">Score 0</span>
+  <span class="item" id="hudPiece">Piece 1 of 14</span>
+  <span class="item" id="hudBest">Best -</span>
+</div>
+
+<div id="screen" data-state="TITLE">
+  <div class="panel" id="titleBlock">
+    <p>Fourteen pieces fill one small hold. Rotate each piece, tap a square to set it down, fill a row to clear it.</p>
+    <button class="action" id="startBtn" type="button">START</button>
+  </div>
+
+  <div class="panel" id="runBlock" hidden>
+    <p id="status-line"></p>
+    <div id="board" role="grid" aria-label="Hold, 6 by 5"></div>
+    <div class="tray">
+      <span id="tray-name">Piece</span>
+      <div id="tray-shape"></div>
+    </div>
+    <button class="action secondary" id="rotateBtn" type="button">ROTATE</button>
+  </div>
+
+  <div class="panel" id="endBlock" hidden>
+    <p id="end-title"></p>
+    <p id="end-score"></p>
+    <p id="end-detail"></p>
+    <p id="end-best"></p>
+    <button class="action" id="againBtn" type="button">AGAIN</button>
+  </div>
+
+  <p id="instruct">Tap a square to set the piece down there. Fill a whole row of 6 to clear it.</p>
+</div>
+
+<p class="keys">Space or Enter starts and places. Arrow keys move the piece. R rotates.</p>
+
+<script>
+'use strict';
+/* ---------- CONFIG (contract tuning table, change numbers only here) ---------- */
+var CONFIG = {
+  COLS: 6,
+  ROWS: 5,
+  PIECES: 14,
+  PTS_CELL: 10,
+  PTS_CLEAR: 150,
+  ANIM_MS: 120,
+  W_I3: 2,
+  W_V3: 1,
+  W_I4: 1,
+  W_O: 2,
+  W_T: 2,
+  W_S: 1,
+  W_Z: 1,
+  W_L: 1,
+  W_J: 1,
+  BEST_KEY: 'flambeee-stow-best'
+};
+/* Numeric bounds for the CONFIG tuning table (Session 91 GAVEL shape).
+ * BEST_KEY is a string and is excluded: MIN/MAX cover numeric keys only. */
+var CONFIG_MIN = {
+  COLS: 4,
+  ROWS: 4,
+  PIECES: 10,
+  PTS_CELL: 5,
+  PTS_CLEAR: 50,
+  ANIM_MS: 0,
+  W_I3: 0,
+  W_V3: 0,
+  W_I4: 0,
+  W_O: 0,
+  W_T: 0,
+  W_S: 0,
+  W_Z: 0,
+  W_L: 0,
+  W_J: 0
+};
+var CONFIG_MAX = {
+  COLS: 8,
+  ROWS: 8,
+  PIECES: 18,
+  PTS_CELL: 20,
+  PTS_CLEAR: 300,
+  ANIM_MS: 240,
+  W_I3: 4,
+  W_V3: 3,
+  W_I4: 3,
+  W_O: 4,
+  W_T: 4,
+  W_S: 3,
+  W_Z: 3,
+  W_L: 3,
+  W_J: 3
+};
+
+/* Canonical mulberry32: every intermediate op wraps to 32 bits. */
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    var t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+/* ---------- Pure core (shared by live play and the expert probe) ---------- */
+var SHAPES = {
+  I3: [[0, 0], [1, 0], [2, 0]],
+  V3: [[0, 0], [0, 1], [1, 1]],
+  I4: [[0, 0], [1, 0], [2, 0], [3, 0]],
+  O: [[0, 0], [1, 0], [0, 1], [1, 1]],
+  T: [[0, 0], [1, 0], [2, 0], [1, 1]],
+  S: [[1, 0], [2, 0], [0, 1], [1, 1]],
+  Z: [[0, 0], [1, 0], [1, 1], [2, 1]],
+  L: [[0, 0], [0, 1], [0, 2], [1, 2]],
+  J: [[1, 0], [1, 1], [1, 2], [0, 2]]
+};
+var SHAPE_ORDER = ['I3', 'V3', 'I4', 'O', 'T', 'S', 'Z', 'L', 'J'];
+function weightOf(name) {
+  if (name === 'I3') return CONFIG.W_I3;
+  if (name === 'V3') return CONFIG.W_V3;
+  if (name === 'I4') return CONFIG.W_I4;
+  if (name === 'O') return CONFIG.W_O;
+  if (name === 'T') return CONFIG.W_T;
+  if (name === 'S') return CONFIG.W_S;
+  if (name === 'Z') return CONFIG.W_Z;
+  if (name === 'L') return CONFIG.W_L;
+  return CONFIG.W_J;
+}
+/* Fixed bag order I3,I3,V3,I4,O,O,T,T,S,Z,L,J at defaults (built from weights). */
+function buildBag() {
+  var bag = [];
+  var i, w;
+  for (i = 0; i < SHAPE_ORDER.length; i++) {
+    w = weightOf(SHAPE_ORDER[i]);
+    var k;
+    for (k = 0; k < w; k++) bag.push(SHAPE_ORDER[i]);
+  }
+  return bag;
+}
+function normalizeCells(cells) {
+  var mx = cells[0][0], my = cells[0][1], i;
+  for (i = 1; i < cells.length; i++) {
+    if (cells[i][0] < mx) mx = cells[i][0];
+    if (cells[i][1] < my) my = cells[i][1];
+  }
+  var out = [];
+  for (i = 0; i < cells.length; i++) out.push([cells[i][0] - mx, cells[i][1] - my]);
+  return out;
+}
+function cellsKey(cells) {
+  var parts = [];
+  var i;
+  for (i = 0; i < cells.length; i++) parts.push(cells[i][0] * 100 + cells[i][1]);
+  parts.sort(function (a, b) { return a - b; });
+  return parts.join(',');
+}
+/* Distinct rotations in generation order: rotate (x,y)->(y,-x), normalize,
+ * dedupe keeping the first. */
+function rotationsOf(name) {
+  var rots = [normalizeCells(SHAPES[name])];
+  var seen = {};
+  seen[cellsKey(rots[0])] = true;
+  var cur = rots[0];
+  var step;
+  for (step = 0; step < 3; step++) {
+    var rot = [];
+    var i;
+    for (i = 0; i < cur.length; i++) rot.push([cur[i][1], -cur[i][0]]);
+    cur = normalizeCells(rot);
+    var k = cellsKey(cur);
+    if (!seen[k]) { seen[k] = true; rots.push(cur); }
+  }
+  return rots;
+}
+var ROTATIONS = {};
+(function () {
+  var i;
+  for (i = 0; i < SHAPE_ORDER.length; i++) ROTATIONS[SHAPE_ORDER[i]] = rotationsOf(SHAPE_ORDER[i]);
+})();
+function bboxOf(cells) {
+  var bw = 0, bh = 0, i;
+  for (i = 0; i < cells.length; i++) {
+    if (cells[i][0] + 1 > bw) bw = cells[i][0] + 1;
+    if (cells[i][1] + 1 > bh) bh = cells[i][1] + 1;
+  }
+  return { bw: bw, bh: bh };
+}
+function emptyBoard() {
+  var b = [];
+  var y, x;
+  for (y = 0; y < CONFIG.ROWS; y++) {
+    var row = [];
+    for (x = 0; x < CONFIG.COLS; x++) row.push(0);
+    b.push(row);
+  }
+  return b;
+}
+function copyBoard(b) {
+  var out = [], y;
+  for (y = 0; y < b.length; y++) out.push(b[y].slice());
+  return out;
+}
+function legalOn(board, cells, ax, ay) {
+  var i;
+  for (i = 0; i < cells.length; i++) {
+    var bx = ax + cells[i][0], by = ay + cells[i][1];
+    if (bx < 0 || bx >= CONFIG.COLS || by < 0 || by >= CONFIG.ROWS) return false;
+    if (board[by][bx]) return false;
+  }
+  return true;
+}
+/* Place on a copy and clear full rows in place (no gravity). */
+function applyOn(board, cells, ax, ay) {
+  var b = copyBoard(board);
+  var i, y, x;
+  for (i = 0; i < cells.length; i++) b[ay + cells[i][1]][ax + cells[i][0]] = 1;
+  var clears = 0;
+  for (y = 0; y < CONFIG.ROWS; y++) {
+    var full = true;
+    for (x = 0; x < CONFIG.COLS; x++) { if (!b[y][x]) { full = false; break; } }
+    if (full) {
+      for (x = 0; x < CONFIG.COLS; x++) b[y][x] = 0;
+      clears++;
+    }
+  }
+  return { board: b, clears: clears };
+}
+function fitsAnywhere(board, name) {
+  var rots = ROTATIONS[name];
+  var oi, ax, ay;
+  for (oi = 0; oi < rots.length; oi++) {
+    var bb = bboxOf(rots[oi]);
+    for (ay = 0; ay <= CONFIG.ROWS - bb.bh; ay++) {
+      for (ax = 0; ax <= CONFIG.COLS - bb.bw; ax++) {
+        if (legalOn(board, rots[oi], ax, ay)) return true;
+      }
+    }
+  }
+  return false;
+}
+function rowsumAfter(b) {
+  var s = 0, y, x;
+  for (y = 0; y < b.length; y++) for (x = 0; x < b[y].length; x++) if (b[y][x]) s += y;
+  return s;
+}
+function gapsAfter(b) {
+  var g = 0, x, y;
+  for (x = 0; x < CONFIG.COLS; x++) {
+    var seen = false;
+    for (y = 0; y < CONFIG.ROWS; y++) {
+      if (b[y][x]) seen = true;
+      else if (seen) g++;
+    }
+  }
+  return g;
+}
+function tupleGreater(a, b) {
+  var i;
+  for (i = 0; i < a.length; i++) {
+    if (a[i] !== b[i]) return a[i] > b[i];
+  }
+  return false;
+}
+/* One rng draw per piece from the weighted bag. */
+function derivePieces(seed) {
+  var rng = mulberry32(seed | 0);
+  var bag = buildBag();
+  var out = [];
+  var i;
+  for (i = 0; i < CONFIG.PIECES; i++) {
+    var idx = Math.floor(rng() * bag.length);
+    if (idx > bag.length - 1) idx = bag.length - 1;
+    if (idx < 0) idx = 0;
+    out.push(bag[idx]);
+  }
+  return out;
+}
+/* Pure expert policy: enumerate orientation asc, ay asc, ax asc; keep the
+ * first placement whose tuple (clears, rowsum, -gaps, ay, -ax, -orient) is
+ * strictly greater than the best so far. Never touches live state. */
+function expertPure(s) {
+  var seed = s | 0;
+  var pieces = derivePieces(seed);
+  var board = emptyBoard();
+  var score = 0, clearsTot = 0;
+  var moves = [];
+  var full = false;
+  var pi;
+  for (pi = 0; pi < pieces.length; pi++) {
+    var name = pieces[pi];
+    if (pi > 0 && !fitsAnywhere(board, name)) break;
+    var rots = ROTATIONS[name];
+    var bestTuple = null;
+    var best = null;
+    var oi, ay, ax;
+    for (oi = 0; oi < rots.length; oi++) {
+      var bb = bboxOf(rots[oi]);
+      for (ay = 0; ay <= CONFIG.ROWS - bb.bh; ay++) {
+        for (ax = 0; ax <= CONFIG.COLS - bb.bw; ax++) {
+          if (!legalOn(board, rots[oi], ax, ay)) continue;
+          var res = applyOn(board, rots[oi], ax, ay);
+          var tup = [res.clears, rowsumAfter(res.board), -gapsAfter(res.board), ay, -ax, -oi];
+          if (bestTuple === null || tupleGreater(tup, bestTuple)) {
+            bestTuple = tup;
+            best = { orient: oi, ax: ax, ay: ay, clears: res.clears, board: res.board, ncells: rots[oi].length };
+          }
+        }
+      }
+    }
+    if (best === null) break;
+    score += CONFIG.PTS_CELL * best.ncells + CONFIG.PTS_CLEAR * best.clears;
+    clearsTot += best.clears;
+    moves.push({ piece: name, orient: best.orient, ax: best.ax, ay: best.ay, clears: best.clears, scoreAfter: score });
+    board = best.board;
+    if (moves.length === CONFIG.PIECES) full = true;
+  }
+  return { seed: seed, score: score, placed: moves.length, clears: clearsTot, full: full, pieces: pieces, moves: moves };
+}
+
+/* ---------- Live run state ---------- */
+var state = 'TITLE'; /* TITLE | RUN | END */
+var seed = readSeed();
+var pieces = [];
+var board = emptyBoard();
+var score = 0;
+var placed = 0;
+var clearsTot = 0;
+var curOrient = 0;
+var anchorAx = 0;
+var anchorAy = 0;
+var lastCommit = 0;
+var memBest = 0; /* in-memory best for the session when storage is blocked */
+
+function readSeed() {
+  try {
+    var m = /[?&]seed=(-?\d+)/.exec(window.location.search || '');
+    if (m) return parseInt(m[1], 10) | 0;
+  } catch (e) {}
+  return (Date.now() | 0);
+}
+
+/* ---------- Best score (single key, sanitized, silent on denial) ---------- */
+function sanitizeBest(v) {
+  if (typeof v === 'number') {
+    if (!isFinite(v) || Math.floor(v) !== v || v < 0 || v > 99999999) return 0;
+    return v;
+  }
+  if (typeof v === 'string' && v !== '') {
+    var n = Number(v);
+    if (!isFinite(n) || Math.floor(n) !== n || n < 0 || n > 99999999) return 0;
+    return n;
+  }
+  return 0;
+}
+function loadBest() {
+  try {
+    var raw = localStorage.getItem(CONFIG.BEST_KEY);
+    if (raw === null || typeof raw === 'undefined') return memBest;
+    var parsed;
+    try { parsed = JSON.parse(raw); } catch (e) { return memBest; }
+    if (parsed === null || typeof parsed === 'undefined') return memBest;
+    return sanitizeBest(parsed);
+  } catch (e) { return memBest; }
+}
+/* Single shared predicate for every best display: loadBest() > 0 means a
+ * record exists, anything else means no record. */
+function hasBest() { return loadBest() > 0; }
+function saveBestIfBeats(v) {
+  if (v > memBest) {
+    memBest = v;
+    try { localStorage.setItem(CONFIG.BEST_KEY, JSON.stringify(v)); } catch (e) {}
+  }
+}
+
+/* ---------- DOM ---------- */
+var screenEl = document.getElementById('screen');
+var hudEl = document.getElementById('hud');
+var hudScoreEl = document.getElementById('hudScore');
+var hudPieceEl = document.getElementById('hudPiece');
+var hudBestEl = document.getElementById('hudBest');
+var titleBlockEl = document.getElementById('titleBlock');
+var startBtn = document.getElementById('startBtn');
+var runBlockEl = document.getElementById('runBlock');
+var statusLineEl = document.getElementById('status-line');
+var boardEl = document.getElementById('board');
+var trayNameEl = document.getElementById('tray-name');
+var trayShapeEl = document.getElementById('tray-shape');
+var rotateBtn = document.getElementById('rotateBtn');
+var endBlockEl = document.getElementById('endBlock');
+var endTitleEl = document.getElementById('end-title');
+var endScoreEl = document.getElementById('end-score');
+var endDetailEl = document.getElementById('end-detail');
+var endBestEl = document.getElementById('end-best');
+var againBtn = document.getElementById('againBtn');
+
+var cellEls = [];
+(function buildBoardDom() {
+  var y, x;
+  for (y = 0; y < CONFIG.ROWS; y++) {
+    for (x = 0; x < CONFIG.COLS; x++) {
+      var d = document.createElement('div');
+      d.className = 'cell';
+      d.setAttribute('data-x', String(x));
+      d.setAttribute('data-y', String(y));
+      (function (cx, cy, el) {
+        el.addEventListener('click', function () { tryTap(cx, cy); });
+      })(x, y, d);
+      boardEl.appendChild(d);
+      cellEls.push(d);
+    }
+  }
+})();
+
+function currentCells() {
+  if (state !== 'RUN') return null;
+  var name = pieces[placed];
+  if (!name) return null;
+  return ROTATIONS[name][curOrient];
+}
+function presentPiece() {
+  curOrient = 0;
+  var cells = ROTATIONS[pieces[placed]][0];
+  var bb = bboxOf(cells);
+  anchorAx = 0;
+  anchorAy = CONFIG.ROWS - bb.bh;
+  statusLineEl.textContent = '';
+}
+function startRun() {
+  pieces = derivePieces(seed);
+  board = emptyBoard();
+  score = 0;
+  placed = 0;
+  clearsTot = 0;
+  lastCommit = 0;
+  state = 'RUN';
+  presentPiece();
+  render();
+}
+function tryPlace(ax, ay) {
+  if (state !== 'RUN') return;
+  if (Date.now() - lastCommit < CONFIG.ANIM_MS) return; /* commit guard */
+  var cells = currentCells();
+  if (!cells) return;
+  if (!legalOn(board, cells, ax, ay)) {
+    statusLineEl.textContent = 'No fit there.';
+    render();
+    return;
+  }
+  var res = applyOn(board, cells, ax, ay);
+  board = res.board;
+  score += CONFIG.PTS_CELL * cells.length + CONFIG.PTS_CLEAR * res.clears;
+  clearsTot += res.clears;
+  placed++;
+  lastCommit = Date.now();
+  if (placed >= CONFIG.PIECES) {
+    endRun(true);
+    return;
+  }
+  if (!fitsAnywhere(board, pieces[placed])) {
+    endRun(false);
+    return;
+  }
+  presentPiece();
+  render();
+}
+function tryTap(cx, cy) {
+  if (state !== 'RUN') return;
+  tryPlace(cx, cy);
+}
+function doRotate() {
+  if (state !== 'RUN') return;
+  var name = pieces[placed];
+  if (!name) return;
+  var rots = ROTATIONS[name];
+  curOrient = (curOrient + 1) % rots.length;
+  var bb = bboxOf(rots[curOrient]);
+  if (anchorAx > CONFIG.COLS - bb.bw) anchorAx = CONFIG.COLS - bb.bw;
+  if (anchorAy > CONFIG.ROWS - bb.bh) anchorAy = CONFIG.ROWS - bb.bh;
+  if (anchorAx < 0) anchorAx = 0;
+  if (anchorAy < 0) anchorAy = 0;
+  if (rots.length > 1 && !legalOn(board, rots[curOrient], anchorAx, anchorAy)) {
+    statusLineEl.textContent = 'No fit there. Rotate or tap another square.';
+  } else if (rots.length > 1) {
+    statusLineEl.textContent = '';
+  }
+  render();
+}
+function moveAnchor(dx, dy) {
+  if (state !== 'RUN') return;
+  var cells = currentCells();
+  if (!cells) return;
+  var bb = bboxOf(cells);
+  anchorAx += dx;
+  anchorAy += dy;
+  if (anchorAx < 0) anchorAx = 0;
+  if (anchorAy < 0) anchorAy = 0;
+  if (anchorAx > CONFIG.COLS - bb.bw) anchorAx = CONFIG.COLS - bb.bw;
+  if (anchorAy > CONFIG.ROWS - bb.bh) anchorAy = CONFIG.ROWS - bb.bh;
+  render();
+}
+function endRun(full) {
+  state = 'END';
+  saveBestIfBeats(score);
+  render();
+  endTitleEl.textContent = full ? 'All stowed.' : 'No room.';
+}
+
+function renderTray(cells) {
+  trayShapeEl.innerHTML = '';
+  if (state !== 'RUN' || !cells) {
+    trayNameEl.textContent = '';
+    return;
+  }
+  trayNameEl.textContent = 'Piece: ' + pieces[placed];
+  var bb = bboxOf(cells);
+  trayShapeEl.style.gridTemplateColumns = 'repeat(' + bb.bw + ', 14px)';
+  var on = {};
+  var i;
+  for (i = 0; i < cells.length; i++) on[cells[i][0] + ',' + cells[i][1]] = true;
+  var y, x;
+  for (y = 0; y < bb.bh; y++) {
+    for (x = 0; x < bb.bw; x++) {
+      var d = document.createElement('div');
+      d.className = 'tray-cell' + (on[x + ',' + y] ? ' on' : '');
+      trayShapeEl.appendChild(d);
+    }
+  }
+}
+
+function render() {
+  screenEl.setAttribute('data-state', state);
+  titleBlockEl.hidden = (state !== 'TITLE');
+  runBlockEl.hidden = (state !== 'RUN');
+  endBlockEl.hidden = (state !== 'END');
+  hudEl.hidden = (state === 'TITLE');
+  var cells = currentCells();
+  var ghostOn = (state === 'RUN' && cells && legalOn(board, cells, anchorAx, anchorAy)) ? cells : null;
+  var ghostSet = {};
+  if (ghostOn) {
+    var gi;
+    for (gi = 0; gi < ghostOn.length; gi++) ghostSet[(anchorAx + ghostOn[gi][0]) + ',' + (anchorAy + ghostOn[gi][1])] = true;
+  }
+  var idx = 0, y, x;
+  for (y = 0; y < CONFIG.ROWS; y++) {
+    for (x = 0; x < CONFIG.COLS; x++) {
+      var el = cellEls[idx++];
+      var cls = 'cell';
+      if (board[y][x]) cls += ' filled';
+      else if (ghostSet[x + ',' + y]) cls += ' ghost';
+      if (state === 'RUN' && x === anchorAx && y === anchorAy) cls += ' anchor';
+      el.className = cls;
+    }
+  }
+  renderTray(cells);
+  if (state === 'RUN') {
+    hudScoreEl.textContent = 'Score ' + score;
+    hudPieceEl.textContent = 'Piece ' + (placed + 1) + ' of ' + CONFIG.PIECES;
+  } else if (state === 'END') {
+    hudScoreEl.textContent = 'Score ' + score;
+    hudPieceEl.textContent = 'Placed ' + placed + ' of ' + CONFIG.PIECES;
+    endScoreEl.textContent = 'Score ' + score + '.';
+    endDetailEl.textContent = 'Placed ' + placed + ' of ' + CONFIG.PIECES + '. Rows cleared: ' + clearsTot + '.';
+    endBestEl.textContent = hasBest() ? 'Best score: ' + loadBest() + '.' : 'No best score yet.';
+  }
+  var b = loadBest();
+  var hb = hasBest();
+  hudBestEl.textContent = 'Best ' + (hb ? b : '-');
+}
+
+/* ---------- Input ---------- */
+function blurOnDown(btn) {
+  btn.addEventListener('pointerdown', function () { btn.blur(); });
+}
+blurOnDown(startBtn);
+blurOnDown(rotateBtn);
+blurOnDown(againBtn);
+startBtn.addEventListener('click', function () { if (state === 'TITLE') startRun(); });
+againBtn.addEventListener('click', function () { if (state === 'END') startRun(); });
+rotateBtn.addEventListener('click', function () { doRotate(); });
+
+document.addEventListener('keydown', function (e) {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  var code = e.code || '';
+  var isSpace = code === 'Space';
+  var isEnter = code === 'Enter' || code === 'NumpadEnter';
+  var isArrow = code === 'ArrowLeft' || code === 'ArrowRight' || code === 'ArrowUp' || code === 'ArrowDown';
+  var isR = code === 'KeyR';
+  if (!isSpace && !isEnter && !isArrow && !isR) return;
+  e.preventDefault();
+  if (e.repeat) return; /* held-key auto-repeat is ignored */
+  if (isArrow) {
+    if (code === 'ArrowLeft') moveAnchor(-1, 0);
+    else if (code === 'ArrowRight') moveAnchor(1, 0);
+    else if (code === 'ArrowUp') moveAnchor(0, -1);
+    else moveAnchor(0, 1);
+    return;
+  }
+  if (isR) {
+    doRotate();
+    return;
+  }
+  /* Space / Enter */
+  if (state === 'TITLE') startRun();
+  else if (state === 'RUN') tryPlace(anchorAx, anchorAy);
+  else if (state === 'END') startRun();
+});
+
+/* ---------- Probe surface (binding shape). Read-only except expert. ---------- */
+window.__stow = {
+  version: 1,
+  config: function () {
+    return {
+      COLS: CONFIG.COLS, ROWS: CONFIG.ROWS, PIECES: CONFIG.PIECES,
+      PTS_CELL: CONFIG.PTS_CELL, PTS_CLEAR: CONFIG.PTS_CLEAR, ANIM_MS: CONFIG.ANIM_MS,
+      W_I3: CONFIG.W_I3, W_V3: CONFIG.W_V3, W_I4: CONFIG.W_I4,
+      W_O: CONFIG.W_O, W_T: CONFIG.W_T, W_S: CONFIG.W_S,
+      W_Z: CONFIG.W_Z, W_L: CONFIG.W_L, W_J: CONFIG.W_J,
+      BEST_KEY: CONFIG.BEST_KEY
+    };
+  },
+  bounds: function () {
+    return { config: CONFIG, min: CONFIG_MIN, max: CONFIG_MAX };
+  },
+  state: function () { return state; },
+  board: function () {
+    var out = [];
+    var y, x;
+    for (y = 0; y < CONFIG.ROWS; y++) {
+      var s = '';
+      for (x = 0; x < CONFIG.COLS; x++) s += board[y][x] ? '1' : '0';
+      out.push(s);
+    }
+    return out;
+  },
+  piece: function () {
+    if (state !== 'RUN') return null;
+    var name = pieces[placed];
+    if (!name) return null;
+    var cells = ROTATIONS[name][curOrient];
+    var out = [];
+    var i;
+    for (i = 0; i < cells.length; i++) out.push([cells[i][0], cells[i][1]]);
+    return { name: name, orient: curOrient, cells: out };
+  },
+  score: function () { return score; },
+  placed: function () { return placed; },
+  clears: function () { return clearsTot; },
+  best: function () { return loadBest(); },
+  expert: function (s) { return expertPure(s); }
+};
+
+/* Boot renders TITLE. Nothing scored, nothing stored, nothing loaded. */
+memBest = loadBest();
+render();
+</script>
+</body>
+</html>
