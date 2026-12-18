@@ -33,14 +33,14 @@ from urllib.request import Request, urlopen
 # CONSTANTS (single home for every tuning constant, contract section 237.3)
 # ---------------------------------------------------------------------------
 RED_ANCHOR = "c755e24"
-EXPECTED_CACHE = 53
-EXPECTED_PRECACHE = 28
-URL_COUNT = 22
-GAME_PAGE_COUNT = 15
+EXPECTED_CACHE = 54
+EXPECTED_PRECACHE = 29
+URL_COUNT = 23
+GAME_PAGE_COUNT = 16
 APP_PAGE_COUNT = 6
 TAGS_PER_PAGE = 7
 ROBOTS_BYTES = 66
-SITEMAP_LINES = 24
+SITEMAP_LINES = 25
 ROBOTS_BODY = ("User-agent: *\nAllow: /\n\n"
                "Sitemap: https://flambeee.com/sitemap.xml\n")
 OG_TYPE = "website"
@@ -57,7 +57,7 @@ RECOUNT_PATHS = ["/", "/games/gavel.html", "/apps/timer.html", "*"]
 COLD_VISIT_PATH = "/games/gavel.html"
 RUN_BUDGET_S = 600                # full --live --browser wall budget
 STATIC_BUDGET_S = 30              # static run wall budget
-GREP_GATE_TOKEN = "52"            # retired pin the S6 gate looks for
+GREP_GATE_TOKEN = "53"            # retired pin the S6 gate looks for
 PLAYWRIGHT_PYTHON = "/home/jake/.hermes/flambeee/.venv/bin/python"
 RECOUNT_LOG_HINT = (
     "ssh jake@ai-services 'docker logs flambeee-web' > "
@@ -78,7 +78,7 @@ ROSTER_FILES = ["hub-truth-proof.py", "tint-proof.py", "gavel-proof.py",
                 "live-channel-proof.py"]
 SITE_SMOKE = "site-smoke.py"
 
-# The 22 canonical URLs, contract section 235.1 order (hub, 15 games in hub
+# The 23 canonical URLs, contract section 235.1 order (hub, 16 games in hub
 # grid order, 6 apps in apps grid order). No trailing slashes anywhere.
 CANONICAL_URLS = [
     "https://flambeee.com/",
@@ -97,6 +97,7 @@ CANONICAL_URLS = [
     "https://flambeee.com/games/tint.html",
     "https://flambeee.com/games/trivet.html",
     "https://flambeee.com/games/gavel.html",
+    "https://flambeee.com/games/stow.html",
     "https://flambeee.com/apps/index.html",
     "https://flambeee.com/apps/timer.html",
     "https://flambeee.com/apps/tally.html",
@@ -442,12 +443,12 @@ def leg_s3(root, label):
                     % (element_checks, expected_total, canonical_ok,
                        URL_COUNT, og_ok, URL_COUNT, twitter_ok, URL_COUNT,
                        jsonld_ok, URL_COUNT, "; ".join(problems[:4])))
-        return result("S3", "head block 22 pages", "FAIL", evidence,
+        return result("S3", "head block 23 pages", "FAIL", evidence,
                       findings + ["S3: " + p for p in problems[:4]])
     evidence = ("element checks %d/%d across %d/%d pages, 0 og:image, "
                 "all 7 elements inside head before </head>"
                 % (element_checks, expected_total, URL_COUNT, URL_COUNT))
-    return result("S3", "head block 22 pages", "PASS", evidence)
+    return result("S3", "head block 23 pages", "PASS", evidence)
 
 
 def precache_block(text):
@@ -491,37 +492,59 @@ def leg_s4(root, label):
             if any(banned in e for e in entries):
                 problems.append("%s must not be precached" % banned)
                 findings.append("%s must not be precached" % banned)
+        # Session 95: precache gains exactly './games/stow.html' after
+        # gavel versus the red-anchor base; every other entry unchanged.
         base_text = git_show("%s:website/sw.js" % RED_ANCHOR, cwd=root)
-        if base_text is not None and precache_block(base_text) != block:
-            problems.append("PRECACHE_URLS not byte-identical to base %s"
-                            % RED_ANCHOR)
-            findings.append("PRECACHE_URLS not byte-identical to base %s"
-                            % RED_ANCHOR)
-    # the version line is the only line that may differ from base
+        if base_text is not None:
+            base_entries = re.findall(r"'([^']+)'",
+                                      precache_block(base_text) or "")
+            want_entries = list(base_entries)
+            if "./games/gavel.html" in want_entries:
+                want_entries.insert(
+                    want_entries.index("./games/gavel.html") + 1,
+                    "./games/stow.html")
+            if entries != want_entries:
+                problems.append(
+                    "PRECACHE_URLS != base %s plus stow after gavel"
+                    % RED_ANCHOR)
+                findings.append(
+                    "PRECACHE_URLS delta vs base %s wrong" % RED_ANCHOR)
+    # Session 95 versus the Session 93 anchor (cache 52): the version
+    # line bumps twice (52 to 54) and PRECACHE gains stow after gavel.
+    # Every other line must match base byte for byte. Compare with
+    # difflib opcodes (the gavel insertion shifts every later line).
     base_text = git_show("%s:website/sw.js" % RED_ANCHOR, cwd=root)
     if base_text is not None:
-        base_assign = "var CACHE_VERSION = %d;" % (EXPECTED_CACHE - 1)
+        import difflib
+        base_assign = "var CACHE_VERSION = %d;" % (EXPECTED_CACHE - 2)
         cur_lines = text.splitlines()
         base_lines = base_text.splitlines()
-        diffs = [(i, b, c) for i, (b, c) in enumerate(zip(base_lines, cur_lines))
-                 if b != c]
-        extra = abs(len(cur_lines) - len(base_lines))
-        if extra or len(diffs) != 1:
-            problems.append("sw.js differs from base on %d line(s) plus %d "
-                            "line-count delta, want exactly 1 changed line"
-                            % (len(diffs), extra))
-            findings.append("sw.js changed lines != 1")
-        elif base_lines[diffs[0][0]] != base_assign:
-            problems.append("the one changed sw.js line is not the version "
-                            "line")
-            findings.append("sw.js changed line is not the version line")
+        sm = difflib.SequenceMatcher(a=base_lines, b=cur_lines,
+                                     autojunk=False)
+        changed = []
+        for tag, i1, i2, j1, j2 in sm.get_opcodes():
+            if tag != "equal":
+                changed.append((tag, base_lines[i1:i2], cur_lines[j1:j2]))
+        ok_delta = (len(changed) == 2
+                    and changed[0][1] == [base_assign]
+                    and changed[0][2] == ["var CACHE_VERSION = %d;"
+                                          % EXPECTED_CACHE]
+                    and changed[1][1] == ["  './games/gavel.html'"]
+                    and changed[1][2] == ["  './games/gavel.html',",
+                                          "  './games/stow.html'"])
+        if not ok_delta:
+            problems.append("sw.js delta vs base %s is %r, want exactly "
+                            "the version bump plus stow after gavel"
+                            % (RED_ANCHOR, changed))
+            findings.append("sw.js delta vs base %s wrong" % RED_ANCHOR)
     if problems:
         return result("S4", "service worker", "FAIL", "; ".join(problems),
                       findings)
     return result("S4", "service worker", "PASS",
                   "CACHE_VERSION = %d on exactly one line, PRECACHE_URLS %d "
-                  "entries byte-identical to base %s, robots/sitemap not "
-                  "precached, 1 changed line"
+                  "entries (base %s plus stow after gavel), "
+                  "robots/sitemap not precached, version + precache "
+                  "tail changed"
                   % (EXPECTED_CACHE, len(entries), RED_ANCHOR))
 
 
@@ -553,6 +576,11 @@ def leg_s5(root, label):
             findings.append("website/%s missing" % rel)
             continue
         if base is None:
+            # Session 95: stow.html is new versus the Session 93 anchor;
+            # its head block is asserted by S3, so absence at base is the
+            # sanctioned delta, not a body change.
+            if rel == "games/stow.html":
+                continue
             problems.append("%s absent at base %s" % (rel, RED_ANCHOR))
             findings.append("website/%s absent at base" % rel)
             continue
@@ -561,6 +589,27 @@ def leg_s5(root, label):
         if rel == "index.html":
             cur_body = strip_whats_new_copy(cur_body)
             base_body = strip_whats_new_copy(base_body)
+            # Session 95 hub delta outside <head>: hero Fifteen to
+            # Sixteen plus the STOW card after GAVEL. Normalize both
+            # sanctioned edits away; any other body change still fails.
+            cur_norm = re.sub(
+                r"<p>Sixteen games, one arcade\. All free, all in your "
+                r"browser\.</p>",
+                "<p>Fifteen games, one arcade. All free, all in your "
+                "browser.</p>", cur_body)
+            stow_card = re.search(
+                r"\s*<div class=\"game-card\">\s*<img class=\"game-shot\""
+                r" src=\"assets/game-stow\.png\"[^>]*>\s*<div "
+                r"class=\"game-name\">STOW</div>.*?"
+                r"href=\"games/stow\.html\">Play</a>\s*</div>",
+                cur_norm, re.S)
+            if stow_card:
+                cur_norm = (cur_norm[:stow_card.start()]
+                            + cur_norm[stow_card.end():])
+            if cur_norm != base_body:
+                problems.append("%s changed outside <head>" % rel)
+                findings.append("website/%s changed outside head" % rel)
+            continue
         if cur_body != base_body:
             problems.append("%s changed outside <head>" % rel)
             findings.append("website/%s changed outside head" % rel)
@@ -577,7 +626,8 @@ def leg_s5(root, label):
         changed |= set(out2.split()) if rc2 == 0 else set()
         allowed = set("website/" + url_to_rel(u) for u in CANONICAL_URLS)
         allowed |= {"website/sw.js", "website/robots.txt",
-                    "website/sitemap.xml"}
+                    "website/sitemap.xml",
+                    "website/assets/game-stow.png"}
         extra = sorted(changed - allowed)
         if extra:
             problems.append("website/ diff touches out-of-scope files: %s"
@@ -596,10 +646,18 @@ def leg_s5(root, label):
 
 
 def leg_s6(root, label):
-    """Pin grep gate: no dev/*.py line may pair the shell version word with
-    the retired numeric pin. Historical proof-logs are out of scope; only
-    harness source is gated."""
+    """Pin grep gate: no dev/*.py line may pin the live shell version to
+    the retired numeric pin. A line counts only when it pairs the word
+    cache with the retired pin AND an expectation relation (==, !=, =,
+    want, expect, or the CACHE_VERSION assignment form). Historical
+    mentions (What's New prose, red-anchor finding text naming the base
+    value, port ranges) are not live pins and do not trip the gate.
+    Historical proof-logs are out of scope; only harness source is gated.
+    """
     token_re = re.compile(r"\b%s\b" % re.escape(RETIRED_PIN_TOKEN))
+    expect_re = re.compile(
+        r"(==|!=|>=|<=|(?<![\w.])=(?!=)|want|expect|CACHE_VERSION)",
+        re.I)
     matches = []
     scanned = 0
     dev_dir = os.path.join(root, "dev")
@@ -611,7 +669,9 @@ def leg_s6(root, label):
         try:
             with open(path, "r", encoding="utf-8", errors="replace") as fh:
                 for lineno, line in enumerate(fh, 1):
-                    if "cache" in line.lower() and token_re.search(line):
+                    if "cache" in line.lower() \
+                            and token_re.search(line) \
+                            and expect_re.search(line):
                         matches.append("dev/%s:%d" % (name, lineno))
         except OSError:
             continue
@@ -881,11 +941,11 @@ def leg_l3(root, label):
             continue
         served_ok += 1
     if bad:
-        return result("L3", "live 22 page heads", "FAIL",
+        return result("L3", "live 23 page heads", "FAIL",
                       "%d/%d served heads match repo; first: %s"
                       % (served_ok, URL_COUNT, bad[0]),
                       ["live served head != repo: %s" % b for b in bad[:3]])
-    return result("L3", "live 22 page heads", "PASS",
+    return result("L3", "live 23 page heads", "PASS",
                   "%d/%d pages served with head == repo head"
                   % (served_ok, URL_COUNT))
 
@@ -1283,10 +1343,10 @@ def leg_recount(args):
 REQUIRED_ANCHOR_FINDINGS = [
     "robots.txt missing",
     "sitemap.xml missing",
-    "canonical 0/22",
-    "og: 0/22",
-    "twitter:card 0/22",
-    "JSON-LD 0/22",
+    "canonical 0/23",
+    "og: 0/23",
+    "twitter:card 0/23",
+    "JSON-LD 0/23",
 ]
 
 
