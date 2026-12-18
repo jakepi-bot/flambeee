@@ -1536,8 +1536,8 @@ def frozen_span_check(repo):
         if tc.get(name) != want:
             problems.append("%s target=%r want %r"
                             % (name, tc.get(name), want))
-    # Precaches: 25 entries in the base sw.js, 28 in the target (TINT
-    # then TRIVET then GAVEL appended). Read-only on both sides.
+    # Precaches: 25 entries in the base sw.js, 29 in the target (TINT
+    # then TRIVET then GAVEL then STOW appended). Read-only on both sides.
     def precount(ref):
         try:
             cp = subprocess.run(
@@ -1560,8 +1560,8 @@ def frozen_span_check(repo):
         pt = (len(re.findall(r"['\"][^'\"]+['\"]", m.group(1))) if m else None)
     except Exception:
         pt = None
-    if pb != 25 or pt != 28:
-        problems.append("PRECACHE count base=%s want 25 target=%s want 28"
+    if pb != 25 or pt != 29:
+        problems.append("PRECACHE count base=%s want 25 target=%s want 29"
                         % (pb, pt))
     ok = not problems
     detail = ("frozen span vs base %s: keydown handler %s; 10 constants %s; "
