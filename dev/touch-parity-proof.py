@@ -873,7 +873,10 @@ def leg_stow(page, cdp, vp, counter, ctx):
             return page.evaluate(
                 "window.__stow ? { state: window.__stow.state(),"
                 " placed: window.__stow.placed(),"
-                " orient: (window.__stow.piece() || {}).orient }"
+                " orient: (window.__stow.piece() || {}).orient,"
+                " name: (window.__stow.piece() || {}).name,"
+                " cells: (window.__stow.piece() || {}).cells,"
+                " board: window.__stow.board() }"
                 " : null")
         except Exception:
             return None
@@ -892,9 +895,33 @@ def leg_stow(page, cdp, vp, counter, ctx):
     time.sleep(0.3)
     cur = stow()
     orient1 = (cur or {}).get("orient")
-    cell = page.evaluate(STOW_CELL_JS, [0, 4])
+    # Legal anchor for the live orientation on the live board: the
+    # shape's own cells at (0, ROWS-bh) when in board, else scan.
+    cells = (cur or {}).get("cells") or []
+    board_rows = (cur or {}).get("board") or []
+    bh = (max(y for _x, y in cells) + 1) if cells else 1
+    bw = (max(x for x, _y in cells) + 1) if cells else 1
+    anchor = None
+    for ay in range(5 - bh + 1):
+        for ax in range(6 - bw + 1):
+            ok_place = True
+            for cx, cy in cells:
+                if board_rows[ay + cy][ax + cx] != "0":
+                    ok_place = False
+                    break
+            if ok_place:
+                anchor = (ax, ay)
+                break
+        if anchor is not None:
+            break
+    if anchor is None:
+        return "FAIL", ("no legal anchor for live piece %r; "
+                        "taps_used=%d" % ((cur or {}).get("name"),
+                                          counter.n))
+    cell = page.evaluate(STOW_CELL_JS, [anchor[0], anchor[1]])
     if not cell:
-        return "FAIL", "anchor cell (0,4) missing; taps_used=%d" % counter.n
+        return "FAIL", "anchor cell %r missing; taps_used=%d" \
+            % (anchor, counter.n)
     tap(page, counter, cell["x"], cell["y"])
     time.sleep(0.4)
     cur = stow()
