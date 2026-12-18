@@ -509,27 +509,34 @@ def leg_s4(root, label):
                     % RED_ANCHOR)
                 findings.append(
                     "PRECACHE_URLS delta vs base %s wrong" % RED_ANCHOR)
-    # the version line and the precache tail are the only lines that may
-    # differ from base (Session 95: version bump + one precache entry)
+    # Session 95 versus the Session 93 anchor (cache 52): the version
+    # line bumps twice (52 to 54) and PRECACHE gains stow after gavel.
+    # Every other line must match base byte for byte. Compare with
+    # difflib opcodes (the gavel insertion shifts every later line).
     base_text = git_show("%s:website/sw.js" % RED_ANCHOR, cwd=root)
     if base_text is not None:
+        import difflib
         base_assign = "var CACHE_VERSION = %d;" % (EXPECTED_CACHE - 2)
         cur_lines = text.splitlines()
         base_lines = base_text.splitlines()
-        diffs = [(i, b, c) for i, (b, c) in enumerate(zip(base_lines,
-                                                          cur_lines))
-                 if b != c]
-        extra = abs(len(cur_lines) - len(base_lines))
-        if extra != 1 or len(diffs) != 2:
-            problems.append("sw.js differs from base on %d line(s) plus %d "
-                            "line-count delta, want exactly 2 changed "
-                            "lines (version + precache tail)"
-                            % (len(diffs), extra))
-            findings.append("sw.js changed lines != 2")
-        elif base_lines[diffs[0][0]] != base_assign:
-            problems.append("the first changed sw.js line is not the "
-                            "version line")
-            findings.append("sw.js changed line is not the version line")
+        sm = difflib.SequenceMatcher(a=base_lines, b=cur_lines,
+                                     autojunk=False)
+        changed = []
+        for tag, i1, i2, j1, j2 in sm.get_opcodes():
+            if tag != "equal":
+                changed.append((tag, base_lines[i1:i2], cur_lines[j1:j2]))
+        ok_delta = (len(changed) == 2
+                    and changed[0][1] == [base_assign]
+                    and changed[0][2] == ["var CACHE_VERSION = %d;"
+                                          % EXPECTED_CACHE]
+                    and changed[1][1] == ["  './games/gavel.html'"]
+                    and changed[1][2] == ["  './games/gavel.html',",
+                                          "  './games/stow.html'"])
+        if not ok_delta:
+            problems.append("sw.js delta vs base %s is %r, want exactly "
+                            "the version bump plus stow after gavel"
+                            % (RED_ANCHOR, changed))
+            findings.append("sw.js delta vs base %s wrong" % RED_ANCHOR)
     if problems:
         return result("S4", "service worker", "FAIL", "; ".join(problems),
                       findings)
@@ -618,7 +625,8 @@ def leg_s5(root, label):
         changed |= set(out2.split()) if rc2 == 0 else set()
         allowed = set("website/" + url_to_rel(u) for u in CANONICAL_URLS)
         allowed |= {"website/sw.js", "website/robots.txt",
-                    "website/sitemap.xml"}
+                    "website/sitemap.xml",
+                    "website/assets/game-stow.png"}
         extra = sorted(changed - allowed)
         if extra:
             problems.append("website/ diff touches out-of-scope files: %s"
@@ -637,10 +645,18 @@ def leg_s5(root, label):
 
 
 def leg_s6(root, label):
-    """Pin grep gate: no dev/*.py line may pair the shell version word with
-    the retired numeric pin. Historical proof-logs are out of scope; only
-    harness source is gated."""
+    """Pin grep gate: no dev/*.py line may pin the live shell version to
+    the retired numeric pin. A line counts only when it pairs the word
+    cache with the retired pin AND an expectation relation (==, !=, =,
+    want, expect, or the CACHE_VERSION assignment form). Historical
+    mentions (What's New prose, red-anchor finding text naming the base
+    value, port ranges) are not live pins and do not trip the gate.
+    Historical proof-logs are out of scope; only harness source is gated.
+    """
     token_re = re.compile(r"\b%s\b" % re.escape(RETIRED_PIN_TOKEN))
+    expect_re = re.compile(
+        r"(==|!=|>=|<=|(?<![\w.])=(?!=)|want|expect|CACHE_VERSION)",
+        re.I)
     matches = []
     scanned = 0
     dev_dir = os.path.join(root, "dev")
@@ -652,7 +668,9 @@ def leg_s6(root, label):
         try:
             with open(path, "r", encoding="utf-8", errors="replace") as fh:
                 for lineno, line in enumerate(fh, 1):
-                    if "cache" in line.lower() and token_re.search(line):
+                    if "cache" in line.lower() \
+                            and token_re.search(line) \
+                            and expect_re.search(line):
                         matches.append("dev/%s:%d" % (name, lineno))
         except OSError:
             continue
