@@ -91,15 +91,17 @@ function mulberry32(a) {
 
 Pinned deals (14 pieces each, defaults):
 - seed 7: I3, I3, J, S, T, O, O, V3, T, S, I4, I3, Z, T
-- seed 42: T, O, L, S, V3, T, L, O, V3, L, S, I4, T, L
-- seed 1371: Z, L, I3, L, I4, T, I3, O, O, V3, L, I3, O, J
+- seed 42: T, O, L, S, V3, T, I4, T, L, O, V3, L, S, I4
+- seed 1371: Z, L, I3, L, I4, T, I3, I4, T, Z, V3, L, I3, O
+
+(Canonical mulberry32 deals, confirmed by the proof harness and design review ruling a. The original draft's seed 42 and 1371 lists were errata; the pinned expert vectors are unchanged.)
 
 FR-7 (`window.__stow` probe, exact, contract section 1.5). Gameplay-neutral (precedents `window.__gavel`, `window.__trivet`). Read-only except `expert`. Version 1.
 
 | Member | Returns |
 |---|---|
 | `version` | `1` |
-| `config()` | Object with all 16 numeric CONFIG keys plus `BEST_KEY` |
+| `config()` | Object with all 15 numeric CONFIG keys plus `BEST_KEY` |
 | `bounds()` | `{ config, min, max }` (CONFIG, CONFIG_MIN, CONFIG_MAX references, the GAVEL Session 91 shape) |
 | `state()` | `'TITLE'` or `'RUN'` or `'END'` |
 | `board()` | Copy of the hold: array of 5 strings length 6 over `'0'`/`'1'`, row 0 top. Fresh copy per call; mutating it changes nothing. |
@@ -126,7 +128,7 @@ FR-8 (storage, exact, contract section 1.6). The mechanic needs a best score, so
 - Denial: every storage access is try/catch-wrapped, silent on exception. An in-memory `memBest` fallback keeps the session display correct when storage is blocked. Blocked storage never shows an error and never blocks play.
 - Zero other storage. No play counter (STOW's run is short and replayable; the GAVEL precedent of best-only stands).
 
-FR-9 (CONFIG tuning table, exact, contract section 1.7). Single location for every number: one `CONFIG` block at the top of the script in `website/games/stow.html`, plus `CONFIG_MIN` and `CONFIG_MAX` blocks immediately after it (the Session 91 GAVEL shape: 16 numeric keys in all three objects, `BEST_KEY` string excluded from MIN/MAX, exposed via `bounds()`). Devs tune numbers only there. 17 CONFIG keys total, 16 numeric.
+FR-9 (CONFIG tuning table, exact, contract section 1.7). Single location for every number: one `CONFIG` block at the top of the script in `website/games/stow.html`, plus `CONFIG_MIN` and `CONFIG_MAX` blocks immediately after it (the Session 91 GAVEL shape: 15 numeric keys in all three objects, `BEST_KEY` string excluded from MIN/MAX, exposed via `bounds()`). Devs tune numbers only there. 16 CONFIG keys total, 15 numeric plus `BEST_KEY`. (Corrected at release per design review ruling b; the tuning table below is the contract.)
 
 | Name | Default | Min | Max | Unit / meaning |
 |---|---|---|---|---|
@@ -245,7 +247,7 @@ Given the page loaded, when the network is cut, then the full run still plays an
 - **AC-2.** States are exactly TITLE, RUN, END with the eight transition rows of FR-2 implemented verbatim, including the commit guard (ANIM_MS 120 ms on placement inputs only), the arrow-key anchor move, Space/Enter placement with `e.repeat` ignored, and AGAIN re-dealing the boot seed.
 - **AC-3.** Geometry: COLS 6, ROWS 5, the nine shapes with the canonical cells in FR-4, rotation by `(x, y) -> (y, -x)` then normalize, dedupe keeping the first, placement legality on shape cells, in-place row clear with no gravity, and the stuck check run only at piece presentation.
 - **AC-4.** Scoring is exact integer arithmetic: PTS_CELL 10 per cell (30 or 40 per piece), PTS_CLEAR 150 per cleared row, score = `10 x total_cells_placed + 150 x total_rows_cleared`, no randomness in scoring.
-- **AC-5.** CONFIG block at the top of the script carries all 17 keys with the defaults, mins, and maxes of FR-9; `CONFIG_MIN` and `CONFIG_MAX` cover exactly the 16 numeric keys with min <= default <= max; `BEST_KEY` is excluded from MIN/MAX; nothing is hardcoded outside this single location.
+- **AC-5.** CONFIG block at the top of the script carries all 16 keys with the defaults, mins, and maxes of FR-9; `CONFIG_MIN` and `CONFIG_MAX` cover exactly the 15 numeric keys with min <= default <= max; `BEST_KEY` is excluded from MIN/MAX; nothing is hardcoded outside this single location.
 - **AC-6.** `window.__stow` exposes exactly the 11 members of FR-7 at version 1; `board()` returns a fresh copy each call; `expert(seed)` is pure (no DOM, no storage, no wall time) and reproduces the three pinned vectors and the three pinned deals exactly.
 - **AC-7.** Storage: sanitizer accepts finite integers in [0, 99999999] and reads everything else as 0; writes happen at END only when the closing score strictly beats the stored best; all access try/catch-wrapped with an in-memory fallback; no display ever prints `Best score: 0.`; zero other storage keys and no play counter.
 - **AC-8.** Chrome and layout: every chrome button at least 44 px on the short axis; zero horizontal overflow at 375x667 and 320x568 in all three states; board renders at `min(288px, 100%)` with 48 px cells (288 x 240 px); the longest status string wraps without horizontal scrolling.

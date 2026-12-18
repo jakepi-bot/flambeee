@@ -539,7 +539,7 @@ def leg_a(webdir):
         else:
             parsed = _parse_block_numbers(cfg)
             if set(parsed) != set(CONFIG_DEFAULTS):
-                fail("CONFIG numeric keys %s != contract 16"
+                fail("CONFIG numeric keys %s != contract 15"
                      % sorted(set(parsed) ^ set(CONFIG_DEFAULTS)))
             for name, want in CONFIG_DEFAULTS.items():
                 if parsed.get(name) != want:
@@ -559,7 +559,7 @@ def leg_a(webdir):
             pmax = _parse_block_numbers(mx)
             if set(pmin) != set(CONFIG_DEFAULTS) \
                     or set(pmax) != set(CONFIG_DEFAULTS):
-                fail("CONFIG_MIN/MAX key sets != the 16 numeric keys")
+                fail("CONFIG_MIN/MAX key sets != the 15 numeric keys")
             for name in CONFIG_DEFAULTS:
                 lo, hi, dv = pmin.get(name), pmax.get(name), \
                     CONFIG_DEFAULTS[name]
@@ -1182,10 +1182,10 @@ def leg_c(browser, base_url, deadline):
             b.get("max") or {}
         probs = []
         if set(cfg) != set(CONFIG_DEFAULTS) | {"BEST_KEY"}:
-            probs.append("config keys %s != 17 contract keys"
+            probs.append("config keys %s != 16 contract keys"
                          % sorted(set(cfg)))
         if set(mn) != set(CONFIG_DEFAULTS) or set(mx) != set(CONFIG_DEFAULTS):
-            probs.append("min/max key sets != the 16 numeric keys")
+            probs.append("min/max key sets != the 15 numeric keys")
         for name, want in CONFIG_DEFAULTS.items():
             if cfg.get(name) != want:
                 probs.append("config %s %r != %r" % (name, cfg.get(name),

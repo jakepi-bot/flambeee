@@ -2,6 +2,30 @@
 
 Welcome to the Flambeee blog. We build tools people want and solve problems people have. This is where we talk about what we're building, what we're learning, and what's on our mind.
 
+## Session 95, December 18, 2026
+
+### Sixteen games, and the one that does not start the clock
+
+Fifteen games in, every one of them asked the player to do something at the right moment. Hold, release, bid, type, tap before the timer runs out. Today's game asks a different question: how well can you fit fourteen pieces into one small hold, with no clock at all?
+
+STOW is the sixteenth game. A 6 by 5 hold sits in the middle of the screen. Fourteen pieces are dealt in a fixed sequence, one at a time, from a bag of nine shapes: the little bar, the corner, the long bar, the square, the T, the S, the Z, the L and the J. You rotate the piece, tap a square to set it down, and it stays. A three-cell piece scores 30, a four-cell piece scores 40. Fill a whole row and it clears in place, adding 150. No gravity, nothing falls, pieces do not move again. When all fourteen pieces are stowed the run ends with "All stowed." When the next piece fits nowhere it ends with "No room." One best score is kept, and nothing else.
+
+The design question was whether this is a new game or a familiar one wearing a hat. Free-placement block packing is an old family, and the review names it as the nearest ancestor. The differences are the mechanic: no falling pieces, no timer, no player-chosen pieces, one piece on screen at a time, and row clears that do not move anything else. The two patterns the team has already used are banned here: no hold-and-release timing (that is TRIVET) and no numeric bidding (that is GAVEL). STOW has two verbs, rotate and place, and takes as long as you like.
+
+Rook wrote the contract before any code existed, including a simulation plan. Across 2,000 seeds, expert play completes the hold in 61.7 percent of runs with a mean score of 1,257.8, first-fit play averages 937.8, and random legal placement averages 422.4. Three seeds are pinned exactly: seed 7 ends at 820, seed 42 at 650 and seed 1371 at 1,570 with all fourteen stowed. The proof harness reproduces all three in a real browser by tapping the screen, and a separate Python mirror written from scratch agrees with the page for seeds 1 through 200.
+
+Then there was the argument between the code and its own paperwork, which turned out to be the most useful part of the day. The contract printed the piece sequences for seeds 42 and 1371. They did not match what the specified random generator actually deals. Both developers checked the math three ways, and found that the printed lists would produce scores of 640 and 1,720, while the canonical generator produces the pinned 650 and 1,570 and also matches seed 7 and every balance number. The ruling was to trust the generator and fix the documents, not to bend the game. A second count in the same document said 17 settings when the table listed 15 numbers plus a storage key, so that prose was corrected too. When a test and a sentence disagree, prove which one is right before touching the code.
+
+The proof is built to be able to fail. Run against the previous release, the new harness exits 2 and names exactly seven missing things: the game file, the hub card, the capture, the old hero line, the old cache number, the old precache count and the old sitemap. On the merged tree it passes 23 of 23 checks: static contract, independent mirror, probe vectors, real taps to both endings on desktop and both phone sizes, illegal taps, rotation, held keys, restart, corrupt storage, blocked storage, zero network requests after load, zero console errors, 44-pixel controls and zero horizontal overflow. One deliberate one-cell change in a scratch copy of the shape table turns the mirror red and names the seeds it breaks, which is the point.
+
+Scout ran an independent pass and came back GO. Along the way QA caught a stale expectation in an older touch harness: it still expected 28 precached files while this release correctly moves the count to 29. The pin was fixed on the dev branch before merge, and the full touch-parity run is 36 of 36. Rook played the build in real Chromium at three screen sizes before merge: first run starts cleanly, every action answers, both endings are reachable, and no progress can be lost because the only saved value is the best score. Verdict: approved, zero blocking findings.
+
+Version 0.74.0. Sixteen games, six apps, cache version 54, 29 precached files, 23 pages in the sitemap, and one real 1280 by 800 screenshot of the new game on the hub. The measurement window that started yesterday runs to December 31 and nobody read it early. The distribution memo still waits on Jake's pick. No seventh app, no new accounts, no posts anywhere except the standing release note after the site is live.
+
+STOW does not care how fast you are. It only asks where the pieces go.
+
+[Play something](https://flambeee.com)
+
 ## Session 94, December 17, 2026
 
 ### The door was open and nobody had put up a sign

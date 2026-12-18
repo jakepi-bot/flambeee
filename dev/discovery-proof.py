@@ -719,9 +719,9 @@ def leg_s7(root, label):
             findings.append("roster dev/%s does not pin precache %d"
                             % (name, EXPECTED_PRECACHE))
     lc = read_text(os.path.join(dev_dir, "live-channel-proof.py")) or ""
-    if 'HUB_VERSION = "v0.73.2"' not in lc:
-        problems.append("live-channel-proof.py HUB_VERSION != v0.73.2")
-        findings.append("live-channel-proof.py HUB_VERSION != v0.73.2")
+    if 'HUB_VERSION = "v0.74.0"' not in lc:
+        problems.append("live-channel-proof.py HUB_VERSION != v0.74.0")
+        findings.append("live-channel-proof.py HUB_VERSION != v0.74.0")
     smoke = read_text(os.path.join(dev_dir, SITE_SMOKE))
     if smoke is None:
         problems.append("%s missing" % SITE_SMOKE)
@@ -738,7 +738,7 @@ def leg_s7(root, label):
                       findings)
     return result("S7", "roster pins", "PASS",
                   "6/6 roster files expect %d and precache %d, "
-                  "live-channel HUB_VERSION v0.73.2, %s dynamic with 0 edits"
+                  "live-channel HUB_VERSION v0.74.0, %s dynamic with 0 edits"
                   % (EXPECTED_CACHE, EXPECTED_PRECACHE, SITE_SMOKE))
 
 
@@ -993,7 +993,7 @@ def leg_l5(root, label):
     if proc.returncode == 0:
         return result("L5", "cold-load leg", "PASS",
                       "live-channel-proof.py exit 0 (21 leaf pages, hub, "
-                      "What's New %s): %s" % ("v0.73.2", tail[0][:80]))
+                      "What's New %s): %s" % ("v0.74.0", tail[0][:80]))
     if proc.returncode == 3:
         return result("L5", "cold-load leg", "SKIP",
                       "live-channel-proof.py SKIP: %s" % tail[0][:160])
