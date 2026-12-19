@@ -67,8 +67,8 @@
 <div id="summary" style="display:none"></div>
 <div id="wrap"><canvas id="c" width="960" height="600"></canvas></div>
 <div id="touchControls"></div>
-<p id="touchHint">Left stick moves. Drag right side to look. FIRE shoots.</p>
-<p class="keys">WASD moves where you face. Arrow keys look. F fires along the crosshair. Space or Enter starts, R restarts. Click the canvas to grab pointer lock and look with the mouse. Controller support is new and unverified on physical hardware. Firing reveals you.</p>
+<p id="touchHint">Left stick moves. Drag right side to look. FIRE shoots. P or Start pauses. Controller status shows in the status line above. Controller support is new and unverified on physical hardware.</p>
+<p class="keys">WASD moves where you face. Arrow keys look. F fires along the crosshair. Space or Enter starts, R restarts. P pauses. Click the canvas to grab pointer lock and look with the mouse. Controller: left stick moves, right stick looks, right trigger fires (hold to repeat), A starts, advances and restarts, Start pauses. Controller support is new and unverified on physical hardware. Firing reveals you.</p>
 <script>
 'use strict';
 /* Echo Rounds (Story 128): first-person rebuild of the top-down prototype.
@@ -107,6 +107,7 @@ var STICK_RADIUS_PX = 56; /* CSS px max displacement */
 var STICK_DEADZONE_PX = 12; /* CSS px */
 var STICK_BASE_R_PX = 48; /* CSS px visual base radius */
 var FIRE_REPEAT_MS = 150; /* ms hold repeat */
+var PAD_STATUS_MS = 4000; /* ms touch-capable pad-status freshness window (Story 244) */
 var SUPPRESS_MOUSE_MS = 500; /* ms latch window: touchstart preventDefault suppresses the synthetic mouse sequence; the harness asserts no mouse-path side effect inside this window */
 var MAX_TRACKED_TOUCHES = 3; /* stick, look, fire */
 var TRANSITION_MS = 2500; /* Story 140 J6: inter-room overlay, run clock frozen inside */
@@ -137,6 +138,7 @@ var CONNECT_LINE = 'Controller detected. Controller support is new and unverifie
 var DISCONNECT_LINE = 'Controller disconnected. Keyboard and mouse active.';
 var LOCKED_LINE = 'Pointer lock active. Mouse look engaged.';
 var UNLOCKED_LINE = 'Mouse unlocked. Click the canvas to lock the mouse.';
+var PAUSE_LINE = 'Paused. P or Start to resume.';
 
 /* Run state (Story 140 J2: TITLE / RUN(roomIndex) / TRANSITION / WIN / LOSE). */
 var player = { x: PLAYER_START.x, y: PLAYER_START.y, yaw: 0, pitch: 0, visibleUntil: 0 };
@@ -145,6 +147,7 @@ var targets = [];
 var started = false, over = false, outcome = 'undecided', loseReason = '';
 var roomIndex = 1, roomsCleared = 0, clearedTotal = 0;
 var transitionActive = false, transEnterAt = 0, transUntil = 0, frozenMs = 0;
+var paused = false, pausedAt = 0, pausedMs = 0; /* Story 243: pause sub-state of RUN */
 var roomEntryAmmo = 0, roomEntryLog = [], roomClearedLog = [];
 var endSecLeft = 0, endSecUsed = 0;
 var startAt = 0, ammoLeft = AMMO_BUDGET, lastRemain = -1;
@@ -200,7 +203,9 @@ var fireTimer = 0, fireHeld = false;
 var touchStartBtn = null, touchFireBtn = null, touchControlsEl = null, touchHintEl = null, keysEl = null;
 var locked = false, lockDenied = false, acquiring = false, acqTimer = 0;
 var padConnected = false, padMapping = '', padMsg = '';
-var padPx = 0, padPy = 0, triggerHeld = false, aHeld = false;
+var padMsgAt = 0; /* Story 244: touch freshness stamp */
+var padPx = 0, padPy = 0, triggerHeld = false, aHeld = false, startHeld = false, trigEngaged = false;
+var stickNeutral = false, trigHoldBlock = false; /* Story 243: re-center / re-press required after resume */
 var projectedNaNCount = 0, clippedPoints = 0, frameErrors = 0;
 var frames = 0, slowFrames = 0, warmupLeft = 30, frameSamples = [];
 var floorCoverage = 0, horizonPresent = false;
@@ -239,10 +244,16 @@ function roomTargetPos() {
 function roomStart() {
   return roomIndex === 1 ? PLAYER_START : (roomIndex === 2 ? ROOM_START_2 : ROOM_START_3);
 }
+function pausedDelta(now) {
+  return paused ? (now - pausedAt) : 0;
+}
+function playNow(now) {
+  return now - pausedMs - pausedDelta(now);
+}
 function activeMs(now) {
   if (!started) return 0;
   var extra = transitionActive ? (now - transEnterAt) : 0;
-  var a = now - startAt - frozenMs - extra;
+  var a = now - startAt - frozenMs - pausedMs - pausedDelta(now) - extra;
   return a < 0 ? 0 : a;
 }
 function secLeftNow() {
@@ -559,31 +570,46 @@ function refreshHud() {
   clearedEl.textContent = String(clearedTotal);
 }
 function updateTime(now) {
-  if (!started || over || transitionActive) return;
+  if (!started || over || transitionActive || paused) return;
   var remain = Math.max(0, Math.ceil((RUN_MS - activeMs(now)) / 1000));
   if (remain !== lastRemain) {
     lastRemain = remain;
     timeEl.textContent = String(remain);
   }
 }
+function setPadMsg(msg) {
+  padMsg = msg;
+  padMsgAt = performance.now();
+  if (touchCapable && msg) {
+    /* Story 244: refresh shortly after the freshness window closes so the
+     * status falls through to the next row within 250 ms with no event. */
+    setTimeout(function () { updateStatus(); }, PAD_STATUS_MS + 100);
+  }
+}
+function padMsgFresh() {
+  if (!padMsg) return false;
+  if (!touchCapable) return true; /* shipped persistence: no TTL on non-touch */
+  return (performance.now() - padMsgAt) < PAD_STATUS_MS;
+}
 function endMessage() {
-  if (!over) return '';
+  if (!over) return ''; /* paused is never over (I2), so an end line cannot race row 1 */
   if (outcome === 'win') return 'RUN CLEAR. Every echo answered.';
   return 'OUT OF LIGHT. ' + (loseReason === 'timer' ? 'Timer expired.' : 'Ammo spent.');
 }
 function updateStatus() {
-  if (touchCapable) { statusEl.textContent = touchStatus(); renderTouchControls(); return; }
-  var end = endMessage();
   var s;
-  if (transitionActive) s = 'Room ' + roomIndex + ' clear. Ammo carries, clock held. Space or click pushes on.';
-  else if (end) s = end;
-  else if (padMsg) s = padMsg;
+  if (paused) s = PAUSE_LINE;
+  else if (transitionActive) s = touchCapable ? 'Room clear. Tap NEXT ROOM.' : 'Room ' + roomIndex + ' clear. Ammo carries, clock held. Space or click pushes on.';
+  else if (endMessage()) s = endMessage();
+  else if (padMsgFresh()) s = padMsg;
+  else if (touchCapable) s = started ? 'Room ' + roomIndex + ' of 3. ' + clearedTotal + ' of 15 cleared.' : 'Tap START to play.';
   else if (lockDenied && !locked) s = DENIED_LINE;
   else if (!started) s = 'Click to enter the dark room.';
   else if (locked) s = LOCKED_LINE;
   else s = UNLOCKED_LINE;
   if (padConnected && padMapping !== 'standard') s += ' non-standard layout.';
   statusEl.textContent = s;
+  if (touchCapable) renderTouchControls();
 }
 
 /* Run flow (Story 140 J2 state machine). */
@@ -591,6 +617,7 @@ function endRound(win, reason) {
   if (over) return;
   over = true;
   transitionActive = false;
+  paused = false; pausedAt = 0; /* Story 243 I2: defensive clear; pausedMs kept until next startRun() */
   lockPending = false; /* Story 130 T4: pending never goes stale across a round end. */
   outcome = win ? 'win' : 'lose';
   loseReason = reason || '';
@@ -623,6 +650,7 @@ function buildRoom(i) {
 }
 function enterTransition() {
   var now = performance.now();
+  if (paused) return; /* Story 243 I1: unreachable while paused; defensive */
   clearTouches(); /* Story 180: touches tracked at TRANSITION start clear */
   transitionActive = true; /* ROOM_CLEAR is an event, not a state */
   transEnterAt = now;
@@ -649,6 +677,7 @@ function startRun() {
   loseReason = '';
   roomIndex = 1; roomsCleared = 0; clearedTotal = 0;
   transitionActive = false; frozenMs = 0;
+  paused = false; pausedAt = 0; pausedMs = 0; /* Story 243: a new run never starts paused */
   roomEntryLog = []; roomClearedLog = [];
   endSecLeft = 0; endSecUsed = 0;
   startAt = performance.now();
@@ -732,8 +761,8 @@ function hideSummary() {
   el.innerHTML = '';
 }
 function fire() {
-  if (!started || over || transitionActive) return false;
-  var now = performance.now();
+  if (!started || over || transitionActive || paused) return false;
+  var now = playNow(performance.now());
   if (now - lastShotAt < FIRE_COOLDOWN_MS) return false; /* drops extra shots, no ammo lost */
   lastShotAt = now;
   updateTrig();
@@ -803,16 +832,66 @@ function fire() {
 function clearHeld() {
   keys = {};
   padPx = 0; padPy = 0;
-  triggerHeld = false; aHeld = false;
+  triggerHeld = false; aHeld = false; trigEngaged = false;
   clearTouches(); /* Story 180: touch state only; keyboard/pad lines above untouched */
 }
 window.addEventListener('blur', clearHeld);
 document.addEventListener('visibilitychange', function () {
   if (document.hidden) clearHeld();
 });
+/* Story 243 pause toggle helpers. canPause uses one performance.now() read
+ * for the predicate and the timestamp; the expiry-wins race refuses a
+ * pause edge at activeMs >= RUN_MS. */
+function canPause(now) {
+  return started && !over && !transitionActive && !paused && activeMs(now) < RUN_MS;
+}
+function pauseGame(now) {
+  paused = true;
+  pausedAt = now;
+  keys = {};
+  padPx = 0; padPy = 0;
+  trigEngaged = false;
+  stickNeutral = true;
+  clearTouches();
+  if (document.pointerLockElement === canvas && document.exitPointerLock) document.exitPointerLock();
+  updateStatus();
+}
+function resumeGame(now) {
+  pausedMs += now - pausedAt;
+  paused = false;
+  pausedAt = 0;
+  keys = {};
+  if (triggerHeld) trigHoldBlock = true; /* held trigger must release and re-press */
+  if (stickNeutral || padPx || padPy) stickNeutral = true;
+  padPx = 0; padPy = 0;
+  trigEngaged = false;
+  clearTouches();
+  updateStatus();
+}
+function togglePauseWith(now) {
+  if (paused) { resumeGame(now); return true; }
+  if (!canPause(now)) return false;
+  pauseGame(now);
+  return true;
+}
+
 window.addEventListener('keydown', function (e) {
   if (e.code === 'Escape') return;
   var c = e.code;
+  if (c === 'KeyP') {
+    if (!e.repeat) {
+      var nowP = performance.now();
+      if (paused) { resumeGame(nowP); return; }
+      if (canPause(nowP)) pauseGame(nowP);
+    }
+    return;
+  }
+  if (paused) {
+    /* Story 243: while paused no key is stored; Space, Enter and arrows
+     * still suppress the default (no page scroll), nothing else happens. */
+    if (c === 'Space' || c === 'Enter' || c === 'ArrowLeft' || c === 'ArrowRight' || c === 'ArrowUp' || c === 'ArrowDown') e.preventDefault();
+    return;
+  }
   if (c === 'Space' || c === 'Enter') {
     e.preventDefault();
     inputMode = 'keyboard';
@@ -825,7 +904,7 @@ window.addEventListener('keydown', function (e) {
     return;
   }
   if (c === 'KeyF') {
-    if (!e.repeat && started && !over && !transitionActive) { inputMode = 'keyboard'; fire(); }
+    if (!e.repeat && started && !over && !transitionActive && !paused) { inputMode = 'keyboard'; fire(); }
     return;
   }
   if (c === 'ArrowLeft' || c === 'ArrowRight' || c === 'ArrowUp' || c === 'ArrowDown') {
@@ -844,7 +923,7 @@ window.addEventListener('keyup', function (e) { keys[e.code] = false; });
  * whole round: while locked it is the primary look, and the same handler is
  * what the synthetic proof event exercises when lock is unavailable. */
 window.addEventListener('mousemove', function (e) {
-  if (!started || over || transitionActive) return;
+  if (!started || over || transitionActive || paused) return;
   var mx = num(e.movementX), my = num(e.movementY);
   if (!mx && !my) return;
   /* Story 130 T5: first evaluated mousemove after the latest acquisition. */
@@ -863,7 +942,7 @@ function denyLock() {
   lockPending = false; /* Story 130 T4: a denied lock never arms the probe. */
   if (!lockDenied) {
     lockDenied = true; /* latched for the session */
-    padMsg = '';
+    setPadMsg('');
     updateStatus();
   }
 }
@@ -896,7 +975,7 @@ document.addEventListener('pointerlockchange', function () {
   }
   acquiring = false;
   clearTimeout(acqTimer);
-  padMsg = '';
+  setPadMsg('');
   updateStatus();
 });
 document.addEventListener('pointerlockerror', function () {
@@ -909,6 +988,7 @@ document.addEventListener('pointerlockerror', function () {
  * mid-round never restarts and never spends ammo; firing while locked happens
  * on the next click, or on F at any time. */
 canvas.addEventListener('mousedown', function () {
+  if (paused) return; /* Story 243: ignored before any state write */
   inputMode = 'mouse';
   if (transitionActive) { advanceTransition(); requestLock(); return; }
   if (over) { startRun(); requestLock(); return; }
@@ -926,14 +1006,14 @@ function handlePadDisconnect() {
   padConnected = false;
   padMapping = '';
   padPx = 0; padPy = 0;
-  triggerHeld = false; aHeld = false;
-  padMsg = DISCONNECT_LINE;
+  triggerHeld = false; aHeld = false; trigEngaged = false;
+  setPadMsg(DISCONNECT_LINE);
   updateStatus();
 }
 function handlePadConnect(pad) {
   padConnected = true;
   padMapping = (pad && pad.mapping) ? pad.mapping : '';
-  padMsg = CONNECT_LINE;
+  setPadMsg(CONNECT_LINE);
   updateStatus();
 }
 window.addEventListener('gamepadconnected', function (e) {
@@ -955,7 +1035,7 @@ function pollPad(dt) {
   }
   if (!pad) {
     if (padConnected) handlePadDisconnect();
-    padPx = 0; padPy = 0; triggerHeld = false; aHeld = false;
+    padPx = 0; padPy = 0; triggerHeld = false; aHeld = false; startHeld = false; trigEngaged = false;
     return;
   }
   if (!padConnected) handlePadConnect(pad);
@@ -964,28 +1044,58 @@ function pollPad(dt) {
     if (map !== padMapping) { padMapping = map; updateStatus(); }
   }
   var ax = pad.axes || [];
-  padPx = dz(ax[0]);
-  padPy = dz(ax[1]);
+  var spx = dz(ax[0]), spy = dz(ax[1]);
   var rx = dz(ax[2]), ry = dz(ax[3]);
-  if (started && !over && !transitionActive && (rx || ry)) {
+  var btns = pad.buttons || [];
+  /* Story 243/244: process Start first so a same-frame Start press consumes
+   * the frame; latches mirror physical state on every poll, every state. */
+  var st = btns[9];
+  var sp = !!(st && (st.pressed || st.value > 0.5));
+  var startEdge = sp && !startHeld;
+  startHeld = sp;
+  if (startEdge) togglePauseWith(performance.now());
+  var gatesOpen = started && !over && !transitionActive && !paused;
+  var stickDead = false;
+  if (paused) {
+    padPx = 0; padPy = 0;
+    stickNeutral = true;
+    stickDead = true;
+  } else if (stickNeutral) {
+    if (!spx && !spy) stickNeutral = false;
+    else stickDead = true;
+  }
+  if (stickDead) { padPx = 0; padPy = 0; }
+  else { padPx = spx; padPy = spy; }
+  if (gatesOpen && (rx || ry)) {
     inputMode = 'pad';
     lookEvents++;
     player.yaw += rx * PAD_YAW_RATE * dt;
     player.pitch += (-ry) * PAD_PITCH_RATE * dt;
     clampLook();
   }
-  var btns = pad.buttons || [];
   var t = btns[7];
   var tv = t ? (typeof t.value === 'number' ? t.value : (t.pressed ? 1 : 0)) : 0;
   var trig = tv > PAD_TRIGGER_THRESHOLD;
-  if (trig && !triggerHeld && started && !over && !transitionActive) {
+  /* Story 244 hold-repeat: press edge fires once through fire(); while the
+   * trigger stays active, repeats attempt when playNow - lastShotAt >=
+   * FIRE_REPEAT_MS. trigEngaged latches until release or a gate boundary so
+   * a hold interrupted by pause or TRANSITION never auto-refires. */
+  if (!trig) trigHoldBlock = false;
+  if (trigHoldBlock) {
+    /* held through pause: no shot until release and re-press */
+  } else if (trig && !triggerHeld && gatesOpen) {
     inputMode = 'pad';
     fire();
+    trigEngaged = true;
+  } else if (trig && trigEngaged && gatesOpen && (playNow(performance.now()) - lastShotAt) >= FIRE_REPEAT_MS) {
+    fire();
   }
+  if (!trig) trigEngaged = false;
+  if (!gatesOpen) trigEngaged = false;
   triggerHeld = trig;
   var a = btns[0];
   var ap = !!(a && (a.pressed || a.value > 0.5));
-  if (ap && !aHeld) {
+  if (ap && !aHeld && !paused) {
     if (transitionActive) { inputMode = 'pad'; advanceTransition(); }
     else if (!started || over) { inputMode = 'pad'; startRun(); }
   }
@@ -1055,7 +1165,9 @@ function step(now) {
   }
   try {
     pollPad(dt);
-    if (transitionActive) {
+    if (paused) {
+      /* Story 243: pollPad still runs; world frozen; one frozen frame. */
+    } else if (transitionActive) {
       if (now >= transUntil) advanceTransition();
     } else if (started && !over) {
       applyLook(dt);
@@ -1072,11 +1184,11 @@ function step(now) {
       }
     }
     if (!over) {
-      draw(now);
+      draw(playNow(now));
       updateTime(now);
     } else if (!finalDrawn) {
       finalDrawn = true;
-      draw(now);
+      draw(playNow(now));
     }
   } catch (err) {
     frameErrors++; /* dropped frame, counted, loop keeps running */
@@ -1122,15 +1234,17 @@ function armFireRepeat() {
   if (fireTimer) { clearInterval(fireTimer); fireTimer = 0; }
   fireHeld = true;
   fireTimer = setInterval(function () {
-    if (!started || over || transitionActive) { disarmFire(); return; }
+    if (!started || over || transitionActive || paused) { disarmFire(); return; }
     fire();
   }, FIRE_REPEAT_MS);
 }
 function touchPrimaryAction() {
+  if (paused) return; /* Story 243: touch primary actions inert while paused */
   if (transitionActive) { advanceTransition(); return; }
   if (!started || over) { startRun(); return; }
 }
 function touchStatus() {
+  if (paused) return PAUSE_LINE;
   if (transitionActive) return 'Room clear. Tap NEXT ROOM.';
   if (over) {
     if (outcome === 'win') return 'RUN CLEAR. Every echo answered.';
@@ -1159,7 +1273,7 @@ function stickTo(dx, dy) {
 /* Per-frame stick drive at full MOVE_SPEED, same camera-relative basis as
  * applyMove (which stays byte-identical and still clamps every frame). */
 function applyTouchMove(dt) {
-  if (!started || over || transitionActive || !dt) return;
+  if (!started || over || transitionActive || paused || !dt) return;
   if (!stickX && !stickY) return;
   updateTrig();
   var vx = (cosY * (-stickY) + (-sinY) * stickX) * MOVE_SPEED;
@@ -1170,6 +1284,7 @@ function applyTouchMove(dt) {
 }
 function handleCanvasTouchStart(e) {
   if (e.cancelable) e.preventDefault();
+  if (paused) return; /* Story 243: consumed, no tracking or counters */
   if (trackedTouchCount() >= MAX_TRACKED_TOUCHES) return;
   touchStarts++;
   inputMode = 'touch';
@@ -1208,7 +1323,7 @@ function handleCanvasTouchMove(e) {
       var q = canvasCssPos(t);
       var dx = q.x - lookLX, dy = q.y - lookLY;
       lookLX = q.x; lookLY = q.y;
-      if (!started || over || transitionActive) continue;
+      if (!started || over || transitionActive || paused) continue;
       inputMode = 'touch';
       lookEvents++;
       player.yaw += dx * TOUCH_LOOK_SENS;
@@ -1234,6 +1349,7 @@ function handleCanvasTouchEnd(e) {
 function handleFireTouchStart(e) {
   if (e.cancelable) e.preventDefault();
   e.stopPropagation();
+  if (paused) return; /* Story 243: consumed, inert while paused */
   if (touchActiveIds.fire !== null) return;
   if (trackedTouchCount() >= MAX_TRACKED_TOUCHES) return;
   var t = e.changedTouches[0];
@@ -1246,6 +1362,7 @@ function handleFireTouchStart(e) {
 }
 function handleStartTouchStart(e) {
   if (e.cancelable) e.preventDefault();
+  if (paused) return; /* Story 243: consumed, no counters or primary action */
   touchStarts++;
   inputMode = 'touch';
   touchPrimaryAction();
@@ -1333,12 +1450,14 @@ window.__echo = {
   get secLeft() { return secLeftNow(); },
   get secUsed() { return secUsedNow(); },
   get transitionActive() { return transitionActive; },
+  get paused() { return paused; },
+  get pausedMs() { return pausedMs; },
   get roomEntryAmmo() { return roomEntryAmmo; },
   summary: function () { return summaryData(); },
   target: function (i) {
     var t = targets[i];
     if (!t) return null;
-    var now = performance.now();
+    var now = playNow(performance.now());
     return {
       x: t.x, y: t.y, cleared: t.cleared,
       lit: started && !over ? litNow(t, now) : false
