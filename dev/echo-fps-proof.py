@@ -1497,11 +1497,15 @@ def pause03(page, ctx):
                                % (cycles, pre.get('outcome')))
             sec0 = pre.get('secLeft')
             su0 = pre.get('secUsed') or 0.0
-            flags0 = lit_flags(page)
             t_wall0 = time.time()
             page.keyboard.press('p')
             if not wait_paused(page, True, 2.0):
                 return False, 'cycle %d: KeyP did not pause' % cycles
+            # Sample the lit baseline AFTER the pause is registered (same
+            # rule as _pause_cycle): a light-cycle flip between the
+            # pre-pause sample and the pause edge is a legal pre-pause
+            # change, not drift while paused.
+            flags0 = lit_flags(page)
             # ~100 Hz sampling across the pause.
             samples = []
             flags_mid = []
