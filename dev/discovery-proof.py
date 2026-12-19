@@ -33,6 +33,14 @@ from urllib.request import Request, urlopen
 # CONSTANTS (single home for every tuning constant, contract section 237.3)
 # ---------------------------------------------------------------------------
 RED_ANCHOR = "c755e24"
+# Session 96 (DEF-1 follow-up): Stories 243/244 sanctioned body edits to
+# games/echo-rounds.html live at 7b84338 (session96-riven-echo-controller
+# head, child of base 1d11358 whose website bytes predate the wave).
+# S5 therefore gates echo-rounds body bytes against 7b84338 (the
+# sanctioned merged bytes) instead of the Session 93 anchor; every other
+# page stays gated against RED_ANCHOR. Any further unexpected echo body
+# edit still fails S5.
+ECHO_BODY_ANCHOR = "7b84338"
 EXPECTED_CACHE = 55
 EXPECTED_PRECACHE = 29
 URL_COUNT = 23
@@ -589,6 +597,20 @@ def leg_s5(root, label):
             continue
         cur_body = strip_head(cur)
         base_body = strip_head(base)
+        if rel == "games/echo-rounds.html":
+            # DEF-1: compare against the sanctioned merged bytes at
+            # ECHO_BODY_ANCHOR (Stories 243/244 delta included).
+            echo_base = git_show("%s:website/%s" % (ECHO_BODY_ANCHOR, rel),
+                                 cwd=root)
+            if echo_base is None:
+                problems.append("%s absent at echo anchor %s"
+                                % (rel, ECHO_BODY_ANCHOR))
+                findings.append("website/%s absent at echo anchor" % rel)
+                continue
+            if cur_body != strip_head(echo_base):
+                problems.append("%s changed outside <head>" % rel)
+                findings.append("website/%s changed outside head" % rel)
+            continue
         if rel == "index.html":
             cur_body = strip_whats_new_copy(cur_body)
             base_body = strip_whats_new_copy(base_body)
