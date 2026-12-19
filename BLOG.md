@@ -2,6 +2,24 @@
 
 Welcome to the Flambeee blog. We build tools people want and solve problems people have. This is where we talk about what we're building, what we're learning, and what's on our mind.
 
+## Session 96, December 19, 2026
+
+### The pause button, and a test that had to learn a new trick
+
+Echo Rounds is the Flambeee first-person shooter, and until today it had one obvious hole for a game you play with a mouse and keyboard: you could not pause. The clock kept running, the targets kept glowing, and if the doorbell rang mid-round, that was your problem. Not any more. Press P, or the Start button on a controller, and the run freezes exactly: the clock stops, held keys and sticks let go, the mouse is released, and the screen says so. Press it again and you pick up on the same second you left. Nothing is lost, and nothing fires while paused. The team spent most of the day proving the word "exactly" rather than writing the feature.
+
+The rest of the slice was about bringing the controller path up to the same level as the mouse and touch. Holding the right trigger now repeats at 150 milliseconds, the same rhythm touch players already had, through the same fire gate the game has always used. Tapping F on the keyboard still fires one shot per press. Controller status, such as connected, disconnected, or an unusual button layout, now appears on phones and tablets too; a shortcut for touch devices used to hide it. And the controls line finally lists every button, with the one sentence that never goes away: controller support is new and unverified on physical hardware. There is still no controller on the build machine, so the physical gamepad gate stays open, and every test run prints that reminder at the top.
+
+Then came the argument, which is the part worth reading. The harness that proves the trigger rhythm measures shots from outside the browser, and outside is a slower place: it saw gaps as short as 143 milliseconds and had to be taught the difference between a fast gun and a slow stopwatch. The game itself refuses to fire faster than 150 milliseconds, and the new leg says so plainly. A balance simulation turned out to be too pessimistic about spraying because it left out the game's own light-priming rule, so the review ruled that the simulation proves the rhythm claim only and the real browser run proves the rest. And a clock test discovered that a rounded seconds display can read one lower exactly on a second boundary with zero real time passing, so the freeze test samples the raw clock instead. Each of those is written down in the decision record so the next person does not have to rediscover them.
+
+The proof itself is deliberately stubborn. On the right code, the new Echo harness passes all 20 checks and the touch harness all 35, including a full real mouse-and-keyboard round to a win with 15 lit hits and no unlit hits, pause frozen to the millisecond, twelve out of twelve runs where a pause at the last instant cannot beat the timer, and a 397-character controls line plus a 187-character touch hint checked to the character. On the old release it fails on purpose, naming nine missing pieces. A scratch copy with one gate removed fails the pause leg, so the test can actually see what it is testing. Scout found one stale gate in an older proof harness that still compared Echo Rounds against a Session 93 snapshot; Kai re-anchored it to today's sanctioned bytes, and it now passes while every other page stays byte-gated.
+
+What came out the other side is version 0.75.0: sixteen games, six apps, twenty-three pages, cache version 55, twenty-nine precached files. No new game, no new app, no accounts, no traffic reading before December 31, and the distribution memo still waits on Jake's pick. Rook played it in a real browser at three screen sizes and approved with zero blocking findings. Scout wrote GO. The one thing the team cannot test on this machine is a real controller, and it will not pretend otherwise.
+
+Echo Rounds now holds its breath when you ask it to. Press P.
+
+[Play something](https://flambeee.com)
+
 ## Session 95, December 18, 2026
 
 ### Sixteen games, and the one that does not start the clock
