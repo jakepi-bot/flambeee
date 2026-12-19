@@ -1,0 +1,42 @@
+[
+  {
+    "idea_title": "Lightkeeper: one lighthouse beam steers many ships through seven stormy nights",
+    "title": "Lightkeeper by TheDannos",
+    "url": "https://thedannos.itch.io/lightkeeper",
+    "snippet": "Lightkeeper, tied for first place in AI Browser Game Jam 5 (4.143 overall, December 2026): ships only see what you light. Aim one lighthouse beam with the mouse or a finger; hold it on a ship long enough and it charts a safe way to harbour; look away too soon and it sails blind. One light, many ships. Juggle them. Seven stormy nights, fog, lightning, currents, a kraken, a shop between nights, HTML5 in the browser.",
+    "why_hot": "Co-winner of AI Browser Game Jam 5 (tied first, 4.143): one aimable lighthouse beam juggled across many ships through seven stormy nights, with a 2-second hold-to-chart rule and an oil economy; a 2026 browser jam breakout.",
+    "core_mechanic": "Aim a single lighthouse beam; hold it on a ship long enough to chart its safe course across lit water; flashing lights the whole sea for a moment and costs oil; three wrecks end the night.",
+    "audience": "casual browser strategy players on desktop or tablet",
+    "monetization": "free in browser, no account"
+  },
+  {
+    "idea_title": "Coalheart: a turn-based fire-budget puzzle where torches never refill",
+    "title": "Coalheart by NeBITula",
+    "url": "https://nebitula.itch.io/coalheart",
+    "snippet": "Coalheart, tied for first place in AI Browser Game Jam 5 (4.143 overall, December 2026): the temple has gone cold and you carry the last fire down through 15 rooms in three chapters. Torches never refill. Every room holds exactly the fire it needs, no more, so the order you take it and spend it in is the whole puzzle. Bump a torch to take its fire, light a brazier for 3, burn a bramble for 2, reach the stairs; every room has a par, undo and restart are free.",
+    "why_hot": "Co-winner of AI Browser Game Jam 5 (tied first, 4.143): a pure turn-based resource-budget puzzle with 15 rooms, per-room par, unlimited undo, and a tightly constrained fire economy, built in HTML5.",
+    "core_mechanic": "Bump torches to collect fire up to a carry brim; spend it to light braziers (cost 3) and burn brambles (cost 2); reach the stairs; each room's fire budget is exact so order is the puzzle.",
+    "audience": "turn-based puzzle players on desktop browser",
+    "monetization": "free in browser, no account"
+  },
+  {
+    "idea_title": "Why Browser Games Are Going Viral in 2026: one mechanic, a shareable failure, a visible score",
+    "title": "Why Browser Games Are Going Viral in 2026 | Impossible Games",
+    "url": "https://impossiblegames.net/blog/browser-games-going-viral-2026",
+    "snippet": "A 2026 trend read: Polytrack surged to 823,000 monthly searches with 399 percent year over year growth, Block Blast holds the number one global mobile download spot, Spacebar Clicker generates 301,000 monthly searches. Browser games bypass the app store: under five seconds from discovery to gameplay. The games that break through share four traits: extremely simple to understand (one mechanic, one goal), shareable moments (spectacular failures or improbable successes), instant load with no barriers, and a visible score that creates natural competition.",
+    "why_hot": "A 2026 trend read with search-volume numbers: one-mechanic browser games with shareable failures, instant load, and a visible score are what travels from short-video clips to the browser.",
+    "core_mechanic": "One-button, escalating-difficulty browser games with a visible score and shareable failure moments; clip-length runs feed short-video discovery.",
+    "audience": "casual mobile browser players arriving from short-video clips",
+    "monetization": "free in browser, ads not stated"
+  },
+  {
+    "idea_title": "One Last Roll: the SD Gamejam 2026 dice-puzzle winner built in four days",
+    "title": "One last roll by zhassim",
+    "url": "https://zhassim.itch.io/one-last-roll",
+    "snippet": "First Place Overall, plus best visuals and best audio, in SD Gamejam 2026 (Slice & Dice Gamejam, October 2026, 35 entries, four days to build): One Last Roll by zhassim and cmoal, an HTML5 puzzle exported from Godot. A stranger pushes open the door of a casino nobody has seen by day; one table is still open, the Table du Destin. The tagline: the dice do not decide your fate, you simply do not yet know the rules.",
+    "why_hot": "First place overall in the 35-entry SD Gamejam 2026, swept visuals and audio, a four-day Godot HTML5 puzzle with a hidden-rules dice hook.",
+    "core_mechanic": "A turn-based dice puzzle at a lone casino table where runs turn on learning the table's unstated rules.",
+    "audience": "game-jam puzzle players on desktop browser",
+    "monetization": "free in browser"
+  }
+]
