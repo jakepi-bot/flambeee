@@ -33,7 +33,7 @@ from urllib.request import Request, urlopen
 # CONSTANTS (single home for every tuning constant, contract section 237.3)
 # ---------------------------------------------------------------------------
 RED_ANCHOR = "c755e24"
-EXPECTED_CACHE = 54
+EXPECTED_CACHE = 55
 EXPECTED_PRECACHE = 29
 URL_COUNT = 23
 GAME_PAGE_COUNT = 16
@@ -57,7 +57,7 @@ RECOUNT_PATHS = ["/", "/games/gavel.html", "/apps/timer.html", "*"]
 COLD_VISIT_PATH = "/games/gavel.html"
 RUN_BUDGET_S = 600                # full --live --browser wall budget
 STATIC_BUDGET_S = 30              # static run wall budget
-GREP_GATE_TOKEN = "53"            # retired pin the S6 gate looks for
+GREP_GATE_TOKEN = "54"            # retired pin the S6 gate looks for
 PLAYWRIGHT_PYTHON = "/home/jake/.hermes/flambeee/.venv/bin/python"
 RECOUNT_LOG_HINT = (
     "ssh jake@ai-services 'docker logs flambeee-web' > "
@@ -510,13 +510,16 @@ def leg_s4(root, label):
                 findings.append(
                     "PRECACHE_URLS delta vs base %s wrong" % RED_ANCHOR)
     # Session 95 versus the Session 93 anchor (cache 52): the version
-    # line bumps twice (52 to 54) and PRECACHE gains stow after gavel.
+    # line bumps 52 to 55 and PRECACHE gains stow after gavel.
     # Every other line must match base byte for byte. Compare with
     # difflib opcodes (the gavel insertion shifts every later line).
     base_text = git_show("%s:website/sw.js" % RED_ANCHOR, cwd=root)
     if base_text is not None:
         import difflib
-        base_assign = "var CACHE_VERSION = %d;" % (EXPECTED_CACHE - 2)
+        # Fixed anchor base value (52), NOT EXPECTED_CACHE - 2: after the
+        # Session 96 bump to 55 the derived expression would yield 53 and
+        # break the anchor (Story 245 classification trap).
+        base_assign = "var CACHE_VERSION = 52;"
         cur_lines = text.splitlines()
         base_lines = base_text.splitlines()
         sm = difflib.SequenceMatcher(a=base_lines, b=cur_lines,

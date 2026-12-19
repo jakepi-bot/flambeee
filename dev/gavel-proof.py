@@ -7,7 +7,7 @@ from Story 224 FR-5, CONFIG_MIN/CONFIG_MAX cover, shared hasBest predicate,
 END copy `No best bank yet.` / `Best bank: N.`, single self-contained file,
 zero storage keys beyond flambeee-gavel-best, zero network tokens, formula
 snippets, ordering invariants, hub card after TRIVET, hero sixteen,
-cache 54 / precache 29),
+cache 55 / precache 29),
 instrument legs against a pure Python mirror of the contract (mulberry32,
 six draws per lot in fixed order, lot derivation, EV, Cora/Bram/Mim rival
 bids with the copycat anchor, award, payoff, insolvency; expert policy
@@ -613,8 +613,8 @@ def static_leg(webdir):
         sw = ""
     if sw:
         m = re.search(r"CACHE_VERSION\s*=\s*(\d+)", sw)
-        if not m or int(m.group(1)) != 54:
-            fail("CACHE_VERSION != 54")
+        if not m or int(m.group(1)) != 55:
+            fail("CACHE_VERSION != 55")
         if len(re.findall(r"CACHE_VERSION\s*=", sw)) != 1:
             fail("CACHE_VERSION not on exactly one line")
         pm = re.search(r"PRECACHE_URLS\s*=\s*\[(.*?)\]", sw, re.S)
@@ -2456,7 +2456,7 @@ def red_findings(repo, base):
     bv = int(m.group(1)) if m else None
     if bv != 54:
         findings.append(
-            "RED: cache %s at base %s (want 54)" % (bv, base))
+            "RED: shell version %s at base %s (want 54)" % (bv, base))
     return findings
 
 
@@ -2532,7 +2532,7 @@ def main():
         record("static", "PASS",
                "CONFIG defaults+ranges, single file, zero banned "
                "tokens/keys, formulas, ordering, card after TRIVET, "
-               "hero sixteen, cache 54 / precache 29")
+               "hero sixteen, cache 55 / precache 29")
         say("CHECK static: PASS")
 
     for seed in (7, 42):
