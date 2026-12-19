@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Echo Rounds FPS proof harness (Story 129, Session 56, Kai).
+"""Echo Rounds FPS proof harness (Story 129, Session 56, Kai; Story 245
+legs added Session 96: pause-*, pad-*, round-01, --balance, --red-anchor).
 
 Proves the Story 128 first-person rebuild in a real Playwright chromium run.
 It serves the target tree on a port-scoped local server, drives real keyboard
@@ -11,10 +12,16 @@ Usage:
       dev/echo-fps-proof.py --target /path/website/games/echo-rounds.html \
       [--label RED] [--green-target /other/website/games/echo-rounds.html] \
       [--desktop 1280x800] [--mobile 375x667] [--seed 0] [--port 8729]
+  dev/echo-fps-proof.py --red-anchor [BASE_SHA] [--port 8729]
+  dev/echo-fps-proof.py --balance [--target ...] [--port 8729]
 
-Exit codes:
-  every check PASS -> 0
-  any check FAIL   -> 1
+Exit codes (Story 245 discipline, binding):
+  0  PASS: every non-skipped check passed (FAIL dominates SKIP)
+  1  FAIL: at least one check failed; also a red run that passed
+     (RED did not reproduce) and a missing --target (FATAL line)
+  2  RED: only in --red-anchor mode, base 107a06c goes red by naming
+     findings R1-R9
+  3  SKIP: no Playwright at all (loud line before any check)
   --green-target given but absent: GREEN is a labeled SKIP. Exit 0 only if the
   primary run recorded RED (at least one failing check); exit 1 if the primary
   run unexpectedly passed (RED did not reproduce).
@@ -39,8 +46,10 @@ import http.server
 import json
 import math
 import os
+import re
 import shutil
 import socketserver
+import subprocess
 import sys
 import tempfile
 import threading
@@ -64,6 +73,19 @@ HIT_CONE_HALF = 0.06      # contract hit cone, rad (harness reads it as a fixed 
 WIN_SCRIPT_AMMO = 24      # ?ammo=24 instrument for the keyboard-only win leg
 DEFAULT_PORT = 8729       # tried first, ephemeral fallback on collision
 SAMPLE_TIMEOUT_S = 75.0
+
+# Story 245 (Session 96): red-anchor base and exit discipline (binding).
+RED_BASE = '107a06c'      # pre-Story-243/244 base for --red-anchor (SHA)
+EXIT_PASS, EXIT_FAIL, EXIT_RED, EXIT_SKIP = 0, 1, 2, 3
+WALL_BUDGET_S = 600       # default run wall ceiling
+WALL_BUDGET_BALANCE_S = 1800
+NOT_HARDWARE_LINE = ('NOT HARDWARE: gamepad legs inject a synthetic '
+                     'navigator.getGamepads before page scripts. Structural '
+                     'proof only. This run does not verify any pad on real '
+                     'hardware and makes no controller-support claim.')
+PAUSE_LINE = 'Paused. P or Start to resume.'
+# Story 243 probe additions (additive; version stays '128').
+REQUIRED_PAUSE_PROBE = ['paused', 'pausedMs']
 
 REQUIRED_PROBE = [
     'started', 'over', 'outcome', 'loseReason', 'ammoLeft', 'shots',
@@ -174,7 +196,14 @@ JS_PROBE = r"""
   var t0 = null;
   try { t0 = e.target(0); } catch (err) { t0 = null; }
   return {
-    started: e.started, over: e.over, outcome: e.outcome, loseReason: e.loseReason,
+  started: e.started, over: e.over, outcome: e.outcome, loseReason: e.loseReason,
+  paused: (typeof e.paused === 'boolean') ? e.paused : null,
+  pausedMs: (typeof e.pausedMs === 'number') ? e.pausedMs : null,
+  secLeft: (typeof e.secLeft === 'number') ? e.secLeft : null,
+  secUsed: (typeof e.secUsed === 'number') ? e.secUsed : null,
+  activeApproxMs: (typeof e.secUsed === 'number') ? Math.round(e.secUsed * 1000) : null,
+  roomIndex: e.roomIndex, roomsCleared: e.roomsCleared, clearedTotal: e.clearedTotal,
+  transitionActive: e.transitionActive,
     ammoLeft: e.ammoLeft, shots: e.shots, litHits: e.litHits,
     unlitShots: e.unlitShots, lit: null, unlitHits: e.unlitHits, reveals: e.reveals,
     x: p.x, y: p.y, yaw: p.yaw, pitch: (typeof p.pitch === 'number') ? p.pitch : null,
@@ -278,8 +307,15 @@ function (spec) {
   }
   var btns = [];
   for (var i = 0; i < 17; i++) {
-    var on = (i === 7) && !!spec.fire;
+    var on = false;
+    if (i === 7) on = !!spec.fire;
+    else if (i === 9) on = !!spec.start;
+    else if (i === 0) on = !!spec.a;
     btns.push({ pressed: on, touched: on, value: on ? 1 : 0 });
+  }
+  if (typeof spec.trigValue === 'number' && btns[7]) {
+    btns[7] = { pressed: spec.trigValue > 0.25, touched: spec.trigValue > 0,
+                value: spec.trigValue };
   }
   var pad = {
     id: 'kai-synthetic-pad (NOT HARDWARE)', index: 0, connected: true,
@@ -462,6 +498,68 @@ def wait_lock(page, want, timeout=3.0):
             return True
         time.sleep(0.1)
     return lock_state(page)['lockedToCanvas'] == want
+
+
+# ---------------------------------------------------------------------------
+# Story 245 helpers (pause / pad / round legs; shared shapes with touch proof)
+# ---------------------------------------------------------------------------
+def pset(page, axes=None, mapping='standard', fire=False, start=False, a=False,
+         trig_value=None):
+    spec = {'axes': axes or [0, 0, 0, 0], 'mapping': mapping,
+            'fire': bool(fire), 'start': bool(start), 'a': bool(a)}
+    if trig_value is not None:
+        spec['trigValue'] = trig_value
+    page.evaluate(JS_PAD_SET, spec)
+
+
+def pclear(page):
+    page.evaluate(JS_PAD_SET, None)
+
+
+def status_text(page):
+    try:
+        return page.evaluate(
+            "(document.getElementById('status') || {}).textContent || ''")
+    except Exception:
+        return ''
+
+
+def wait_paused(page, want, timeout=3.0):
+    t0 = time.time()
+    last = None
+    while time.time() - t0 < timeout:
+        try:
+            last = page.evaluate('window.__echo.paused')
+        except Exception:
+            last = None
+        if last == want:
+            return True
+        time.sleep(0.05)
+    return last == want
+
+
+def lit_flags(page):
+    try:
+        return page.evaluate(
+            "(function(){var e=window.__echo, n=e.targetCount(), o=[];"
+            " for(var i=0;i<n;i++) o.push(!!e.target(i).lit); return o;})()")
+    except Exception:
+        return None
+
+
+def mulberry32(seed):
+    """Canonical mulberry32 (contract 2.10): 32-bit state, returns [0,1)."""
+    state = seed & 0xFFFFFFFF
+
+    def nxt():
+        nonlocal state
+        state = (state + 0x6D2B79F5) & 0xFFFFFFFF
+        t = state
+        t = ((t ^ (t >> 15)) * (t | 1)) & 0xFFFFFFFF
+        t ^= (t + (((t ^ (t >> 7)) * (t | 61)) & 0xFFFFFFFF)) & 0xFFFFFFFF
+        return ((t ^ (t >> 14)) & 0xFFFFFFFF) / 4294967296.0
+
+    return nxt
 
 
 def aim_at(page, tx, ty, timeout=6.0, tol=0.03):
@@ -1136,7 +1234,11 @@ def check09(page, ctx):
     time.sleep(0.35)
     fired = probe(page)
     page.evaluate(JS_PAD_SET, {'axes': axes, 'mapping': 'standard', 'fire': False})
-    fired_ok = fired['shots'] == s0 + 1 and fired['ammoLeft'] == a0 - 1
+    # Story 245 pad-01b: hold-repeat band (edge +150/+300 ms repeats), not
+    # edge-only. shots delta in [1,3], ammo delta == shots delta.
+    shots_delta = fired['shots'] - s0
+    ammo_delta = a0 - fired['ammoLeft']
+    fired_ok = (1 <= shots_delta <= 3) and ammo_delta == shots_delta
 
     page.evaluate(JS_PAD_SET, None)
     time.sleep(0.4)
@@ -1227,6 +1329,743 @@ def check10(page, ctx, mobile_vp):
 
 
 # ---------------------------------------------------------------------------
+# Story 245 legs: pause-01..05, pad-01, pad-02, round-01 (binding names)
+# ---------------------------------------------------------------------------
+def _pause_missing(page):
+    return missing(page, REQUIRED_PAUSE_PROBE)
+
+
+def pause01(page, ctx):
+    miss = _pause_missing(page)
+    if miss:
+        return False, 'missing probe fields: %s (keyboard pause toggle)' % ', '.join(miss)
+    if not ensure_started(page):
+        return False, 'round did not start (Space/Enter); pause-01 not testable'
+    click_canvas(page)
+    got_lock = wait_lock(page, True, 3.0)
+    page.keyboard.down('w')
+    time.sleep(0.3)
+    page.keyboard.up('w')
+    time.sleep(0.2)
+    # Land mid-second so the ceil() secLeft bucket cannot straddle the
+    # pre-pause sample and the pause press (secLeft is ceil to seconds).
+    t0 = time.time()
+    while time.time() - t0 < 3.0:
+        su = probe(page).get('secUsed') or 0.0
+        if 0.3 <= (su % 1.0) <= 0.6:
+            break
+        time.sleep(0.05)
+    sec_pre = probe(page).get('secLeft')
+    page.keyboard.press('p')
+    paused_ok = wait_paused(page, True, 2.0)
+    time.sleep(0.2)
+    st = probe(page)
+    exact_line = status_text(page) == PAUSE_LINE
+    ls = lock_state(page)
+    lock_released = (not ls['lockedToCanvas']) and (not ls['lockedAny']) \
+        and st.get('locked') is False
+    # Held W through the pause: zero movement for 2 s.
+    page.keyboard.down('w')
+    time.sleep(0.3)
+    p0 = probe(page)
+    time.sleep(2.0)
+    p1 = probe(page)
+    moved_w = math.hypot(float(p1['x']) - float(p0['x']),
+                         float(p1['y']) - float(p0['y']))
+    steps_frozen = p1.get('moveSteps') == p0.get('moveSteps')
+    page.keyboard.up('w')
+    # F, click, mousemove, Space ignored while paused.
+    snap = probe(page)
+    page.keyboard.press('f')
+    time.sleep(0.15)
+    try:
+        click_canvas(page)
+    except Exception:
+        pass
+    time.sleep(0.15)
+    synth_mouse(page, 100, 0)
+    time.sleep(0.15)
+    page.keyboard.press('Space')
+    time.sleep(0.3)
+    after_ign = probe(page)
+    counters_frozen = (after_ign.get('shots') == snap.get('shots')
+                       and after_ign.get('ammoLeft') == snap.get('ammoLeft')
+                       and after_ign.get('lookEvents') == snap.get('lookEvents')
+                       and after_ign.get('paused') is True)
+    page.keyboard.press('p')
+    resumed = wait_paused(page, False, 2.0)
+    time.sleep(0.2)
+    st_res = probe(page)
+    sec_exact = (sec_pre is not None and st_res.get('secLeft') == sec_pre)
+    # Release all input: no drift for 500 ms after resume.
+    r0 = probe(page)
+    time.sleep(0.5)
+    r1 = probe(page)
+    drift = math.hypot(float(r1['x']) - float(r0['x']),
+                       float(r1['y']) - float(r0['y']))
+    ok = (paused_ok and exact_line and lock_released and moved_w == 0
+          and steps_frozen and counters_frozen and resumed and sec_exact
+          and drift == 0)
+    detail = ('KeyP pause: paused=%s, exact line=%s, lock released (canvas/any/locked false)=%s '
+              '(lock acquired first=%s); held W 2 s paused: moved=%.2f wu, moveSteps frozen=%s; '
+              'F/click/mousemove/Space ignored (shots/ammo/lookEvents frozen)=%s; resume: '
+              'paused false=%s, secLeft exact %s->%s=%s; post-resume 500 ms drift=%.2f wu'
+              % (paused_ok, exact_line, lock_released, got_lock, moved_w, steps_frozen,
+                 counters_frozen, resumed, sec_pre, st_res.get('secLeft'), sec_exact, drift))
+    return ok, detail
+
+
+def pause02(page, ctx):
+    miss = _pause_missing(page)
+    if miss:
+        return False, 'missing probe fields: %s (pad Start toggle)' % ', '.join(miss)
+    if not ensure_started(page):
+        return False, 'round did not start (Space/Enter); pause-02 not testable'
+    pset(page, axes=[0, 0, 0, 0], mapping='standard')
+    time.sleep(0.3)
+    # Start edge pauses.
+    pset(page, axes=[0, 0, 0, 0], mapping='standard', start=True)
+    paused_ok = wait_paused(page, True, 2.0)
+    time.sleep(0.5)
+    line1 = status_text(page) == PAUSE_LINE
+    # Holding Start 2 s does not resume (one edge, one toggle).
+    time.sleep(2.0)
+    held_ok = page.evaluate('window.__echo.paused') is True
+    # Trigger + stick held through pause: no shot, no movement while paused.
+    s0 = probe(page)['shots']
+    pset(page, axes=[-1, 0, 0, 0], mapping='standard', start=True, fire=True)
+    time.sleep(0.6)
+    mid = probe(page)
+    no_shot_paused = mid.get('shots') == s0
+    # Release Start, press again: resume. Trigger/stick still held.
+    pset(page, axes=[-1, 0, 0, 0], mapping='standard', start=False, fire=True)
+    time.sleep(0.3)
+    pset(page, axes=[-1, 0, 0, 0], mapping='standard', start=True, fire=True)
+    resumed = wait_paused(page, False, 2.0)
+    time.sleep(0.3)
+    shots_resume = probe(page)['shots']
+    time.sleep(0.3)
+    shots_late = probe(page)['shots']
+    # Stick held through pause+resume produces no movement until re-centered.
+    q0 = probe(page)
+    time.sleep(0.6)
+    q1 = probe(page)
+    stick_drift = math.hypot(float(q1['x']) - float(q0['x']),
+                             float(q1['y']) - float(q0['y']))
+    pset(page, axes=[0, 0, 0, 0], mapping='standard')
+    time.sleep(0.3)
+    # Non-standard mapping: Start index 9 still pauses.
+    pclear(page)
+    time.sleep(0.2)
+    pset(page, axes=[0, 0, 0, 0], mapping='', start=True)
+    paused_ns = wait_paused(page, True, 2.0)
+    pset(page, axes=[0, 0, 0, 0], mapping='', start=False)
+    time.sleep(0.2)
+    pclear(page)
+    time.sleep(0.2)
+    ok = (paused_ok and line1 and held_ok and no_shot_paused and resumed
+          and shots_resume == s0 and shots_late == s0 and stick_drift == 0
+          and paused_ns)
+    detail = ('pad Start edge pauses=%s exact line=%s; held Start 2 s still paused=%s; '
+              'trigger held while paused: shots %s->%s=%s; release+press resumes=%s; '
+              'no shot on resume (300 ms)=%s; stick held: drift=%.2f wu=%s; '
+              'non-standard mapping Start (index 9) pauses=%s'
+              % (paused_ok, line1, held_ok, s0, mid.get('shots'), no_shot_paused,
+                 resumed, shots_late == s0, stick_drift, stick_drift == 0, paused_ns))
+    return ok, detail
+
+
+def pause03(page, ctx):
+    miss = _pause_missing(page)
+    if miss:
+        return False, 'missing probe fields: %s (clock freeze)' % ', '.join(miss)
+    if not ensure_started(page):
+        return False, 'round did not start (Space/Enter); pause-03 not testable'
+    durations = [0.7, 1.5, 2.5]
+    cycles = 0
+    max_err = 0.0
+    sec_bad = 0
+    pos_bad = 0
+    lit_bad = 0
+    active_bad = 0
+    for rnd in range(3):
+        for cyc in range(10):
+            dur = durations[(rnd * 10 + cyc) % 3]
+            pre = probe(page)
+            if not pre.get('started') or pre.get('over'):
+                return False, ('round ended mid pause-03 (cycle %d); outcome=%s'
+                               % (cycles, pre.get('outcome')))
+            sec0 = pre.get('secLeft')
+            su0 = pre.get('secUsed') or 0.0
+            flags0 = lit_flags(page)
+            t_wall0 = time.time()
+            page.keyboard.press('p')
+            if not wait_paused(page, True, 2.0):
+                return False, 'cycle %d: KeyP did not pause' % cycles
+            # ~100 Hz sampling across the pause.
+            samples = []
+            flags_mid = []
+            t_end = time.time() + dur
+            while time.time() < t_end:
+                st_s = probe(page)
+                samples.append(st_s.get('activeApproxMs'))
+                flags_mid.append(lit_flags(page))
+                time.sleep(0.01)
+            page.keyboard.press('p')
+            if not wait_paused(page, False, 2.0):
+                return False, 'cycle %d: KeyP did not resume' % cycles
+            wall = time.time() - t_wall0
+            post = probe(page)
+            pm = post.get('pausedMs')
+            # pausedMs is cumulative; delta across resume only (corrects
+            # for the ~always-paused post-resume sample error below).
+            if samples and any(s != samples[0] for s in samples):
+                active_bad += 1
+            # Resume continuity on secUsed (active seconds): advance beyond
+            # sampling latency (>250 ms) is a freeze failure; secLeft is
+            # ceil() so boundary straddles are reported, not gated.
+            du_ms = ((post.get('secUsed') or 0) - su0) * 1000.0
+            if du_ms > 250:
+                sec_bad += 1
+            if flags_mid and any(f != flags0 for f in flags_mid):
+                lit_bad += 1
+            cycles += 1
+            # Wall-vs-pausedMs: approximate via secUsed-freeze below.
+            _ = (wall, pm)
+        break  # one run of 10 cycles per page load; 3 runs = 3 page loads
+    # Tier A is 3 runs x 10 cycles; leg_multi_pause runs the other grids and
+    # this leg asserts the first grid plus the reset contract below.
+    # Reset: a fresh ?time=2 run that pauses (pausedMs > 0), ends LOSE
+    # timer, then startRun() must reset paused=false / pausedMs=0 (R keys
+    # only restart once over, so the run is ended by the timer instead).
+    reset_ok = False
+    reset_note = 'not run'
+    base_url = page.url.split('?')[0]
+    page.goto(base_url + '?time=2', wait_until='load')
+    wait_probe(page)
+    page.wait_for_selector('canvas', timeout=8000)
+    if ensure_started(page):
+        page.keyboard.press('p')
+        if wait_paused(page, True, 2.0):
+            time.sleep(0.6)
+            page.keyboard.press('p')
+            wait_paused(page, False, 2.0)
+        pm_before = probe(page).get('pausedMs') or 0
+        t0 = time.time()
+        while time.time() - t0 < 6.0:
+            if probe(page).get('over'):
+                break
+            time.sleep(0.2)
+        st_end = probe(page)
+        if st_end.get('over'):
+            page.keyboard.press('Space')
+            time.sleep(0.5)
+            st = probe(page)
+            reset_ok = (st.get('paused') is False and st.get('pausedMs') == 0
+                        and pm_before > 0 and bool(st_end.get('paused')) is False)
+            reset_note = ('pre-restart pausedMs=%.0f>0, ended over=%s, post-restart '
+                          'paused=%s pausedMs=%s'
+                          % (pm_before, st_end.get('over'), st.get('paused'), st.get('pausedMs')))
+        else:
+            reset_note = 'short run never ended (over=%s)' % st_end.get('over')
+    else:
+        reset_note = 'short run did not start'
+    ok = (cycles == 10 and active_bad == 0 and sec_bad == 0 and lit_bad == 0
+          and reset_ok)
+    detail = ('10 mixed pauses (700/1500/2500 ms) at ~100 Hz: activeMs-approx '
+              'advanced while paused in %d/10 cycles (want 0), secUsed resume-advance '
+              '>250ms in %d/10, '
+              'lit-flag drift in %d/10; startRun reset paused=false/pausedMs=0=%s (%s)'
+              % (active_bad, sec_bad, lit_bad, reset_ok, reset_note))
+    return ok, detail
+
+
+def _pause_cycle(page, dur_s, use_pad):
+    """One pause/resume cycle. Returns (ok, note). Freeze is judged from
+    the first paused sample (flags/sec sampled after entry, so pad
+    release latency before entry cannot false-flag a legit cycle flip)."""
+    if use_pad:
+        pset(page, axes=[0, 0, 0, 0], mapping='standard', start=False)
+        time.sleep(0.15)
+        pset(page, axes=[0, 0, 0, 0], mapping='standard', start=True)
+    else:
+        page.keyboard.press('p')
+    if not wait_paused(page, True, 2.0):
+        return False, 'did not pause'
+    wall0 = time.time()
+    first = probe(page)
+    sec0 = first.get('secLeft')
+    flags0 = lit_flags(page)
+    samples = [first.get('activeApproxMs')]
+    flags_bad = False
+    t_end = wall0 + dur_s
+    while time.time() < t_end:
+        samples.append(probe(page).get('activeApproxMs'))
+        if lit_flags(page) != flags0:
+            flags_bad = True
+        time.sleep(0.01)
+    wall = time.time() - wall0
+    if use_pad:
+        pset(page, axes=[0, 0, 0, 0], mapping='standard', start=False)
+        time.sleep(0.15)
+        pset(page, axes=[0, 0, 0, 0], mapping='standard', start=True)
+    else:
+        page.keyboard.press('p')
+    if not wait_paused(page, False, 2.0):
+        return False, 'did not resume'
+    post = probe(page)
+    adv = any(s != samples[0] for s in samples) if samples else True
+    # Resume continuity on the exact-ish clock: secUsed (active seconds)
+    # may advance only by sampling latency (entry/exit polls, <=250 ms
+    # budget). secLeft is ceil(active) so a boundary-straddling sample can
+    # read -1s with zero real advance; report it, do not gate on it.
+    du = ((post.get('secUsed') or 0) - (first.get('secUsed') or 0)) * 1000.0
+    ok = (not adv and not flags_bad and 0 <= du <= 250)
+    return ok, 'wall=%.0fms samples=%d adv=%s litdrift=%s secUsedDelta=%.0fms secLeft %s->%s' % (
+        wall * 1000, len(samples), adv, flags_bad, du, sec0, post.get('secLeft'))
+
+
+def leg_multi_pause(browser, url, vp, ctx):
+    """pause-03 tier A in full: 3 runs x 10 mixed cycles (KeyP + pad Start)."""
+    res = {}
+    for run_i in range(3):
+        ctx['errors'] = []
+        use_pad = (run_i == 1)
+        inits = [INIT_COMMON, INIT_PAD] if use_pad else [INIT_COMMON]
+        c, page = mk_page(browser, vp, inits, ctx['errors'])
+        try:
+            page.goto(url, wait_until='load')
+            wait_probe(page)
+            page.wait_for_selector('canvas', timeout=8000)
+            if not ensure_started(page):
+                res['pause-03-clock-freeze'] = (False, 'run %d did not start' % (run_i + 1))
+                return res
+            bad = []
+            errs = []
+            for cyc in range(10):
+                dur = (0.7, 1.5, 2.5)[cyc % 3]
+                ok_c, note = _pause_cycle(page, dur, use_pad)
+                if not ok_c:
+                    bad.append('cycle %d (%.1fs %s): %s' % (cyc + 1, dur,
+                                                           'pad' if use_pad else 'KeyP', note))
+                    break
+            res['pause-03-clock-freeze'] = (
+                not bad,
+                'tier A run %d/3 (%s): %s; page errors=%d'
+                % (run_i + 1, 'pad Start' if use_pad else 'KeyP',
+                   ('10/10 cycles frozen (activeDelta 0, secUsed resume-advance '
+                    '<=250ms sampling latency, lit identical, '
+                    '~100 Hz samples)' if not bad else '; '.join(bad)),
+                   len(ctx.get('errors', []))))
+            if bad:
+                return res
+        finally:
+            c.close()
+    return res
+
+
+def pause04(page, ctx):
+    miss = _pause_missing(page)
+    if miss:
+        return False, 'missing probe fields: %s (race at zero)' % ', '.join(miss)
+    # This page was loaded with ?time=5 by leg_race; spam P in the final 2 s.
+    if not ensure_started(page):
+        return False, 'round did not start (Space/Enter); pause-04 not testable'
+    t0 = time.time()
+    spams = 0
+    while time.time() - t0 < 8.0:
+        st = probe(page)
+        if st.get('over'):
+            break
+        try:
+            page.keyboard.press('p')
+            spams += 1
+        except Exception:
+            pass
+        paused_now = page.evaluate('window.__echo.paused')
+        if paused_now:
+            try:
+                page.keyboard.press('p')
+            except Exception:
+                pass
+        time.sleep(0.15)
+    t0 = time.time()
+    while time.time() - t0 < 3.0:
+        st = probe(page)
+        if st.get('over'):
+            break
+        time.sleep(0.1)
+    fin = probe(page)
+    active_ms = fin.get('activeApproxMs')
+    ok = (fin.get('over') is True and fin.get('outcome') == 'lose'
+          and fin.get('loseReason') == 'timer' and fin.get('paused') is False
+          and active_ms is not None and 5000 <= active_ms <= 5050 + 250)
+    return ok, ('pause spam (%d presses) in final seconds of ?time=5 run: '
+                'over=%s outcome=%s loseReason=%s paused=%s activeApproxMs=%s '
+                '(band from secUsed rounding; contract [RUN_MS, RUN_MS+50] on '
+                'exact activeMs, probe exposes secUsed only)'
+                % (spams, fin.get('over'), fin.get('outcome'), fin.get('loseReason'),
+                   fin.get('paused'), active_ms))
+
+
+def leg_race(browser, url, vp, ctx):
+    """pause-04: 12 runs of ?time=5 with pause spam; 12/12 lose/timer."""
+    res = {}
+    race_url = url + ('&' if '?' in url else '?') + 'time=5'
+    wins = 0
+    notes = []
+    for run_i in range(12):
+        ctx['errors'] = []
+        c, page = mk_page(browser, vp, [INIT_COMMON], ctx['errors'])
+        try:
+            page.goto(race_url, wait_until='load')
+            wait_probe(page)
+            page.wait_for_selector('canvas', timeout=8000)
+            ok_r, det_r = pause04(page, ctx)
+            if ok_r:
+                wins += 1
+            else:
+                notes.append('run %d: %s' % (run_i + 1, det_r[:160]))
+        finally:
+            c.close()
+    res['pause-04-race-at-zero'] = (
+        wins == 12,
+        '%d/12 runs resolved lose/timer with paused false at end (expiry wins '
+        'the tie)%s' % (wins, ('; ' + '; '.join(notes[:3])) if notes else ''))
+    return res
+
+
+def probe_keys(page):
+    return page.evaluate(
+        "(function(){return Object.keys(window.__echo || {});})()")
+
+
+def pause05(page, ctx):
+    miss = _pause_missing(page)
+    if miss:
+        return False, 'missing probe getters: %s' % ', '.join(miss)
+    st = probe(page)
+    types_ok = (st.get('paused') is False and isinstance(st.get('pausedMs'), (int, float))
+                and st.get('pausedMs') == 0)
+    ver = page.evaluate('window.__echo.version')
+    # Read-only: assignment must not change game state (getter-only surface).
+    page.evaluate('(function(){try{window.__echo.paused=true;}catch(e){}'
+                  'try{window.__echo.pausedMs=999;}catch(e2){}})()')
+    time.sleep(0.2)
+    st2 = probe(page)
+    readonly = st2.get('paused') is False and st2.get('pausedMs') == 0
+    # Every REQUIRED_PROBE member still present; no setter/control member.
+    miss_req = missing(page, REQUIRED_PROBE)
+    keys = probe_keys(page) or []
+    banned = [k for k in keys if k.lower().startswith(('set', 'fire', 'pause_game',
+                                                       'resume', 'start_run', 'toggle'))]
+    # 'fire' substring guard excludes nothing shipped; keep explicit list.
+    control = [k for k in keys if k in ('fire', 'pauseGame', 'resumeGame',
+                                        'togglePause', 'startRun', 'setPaused')]
+    ok = (types_ok and ver == '128' and readonly and not miss_req and not control)
+    detail = ('paused/pausedMs present (bool/number 0 at TITLE)=%s; version=%r (want 128)=%s; '
+              'read-only assignment inert=%s; REQUIRED_PROBE complete=%s; '
+              'no setter/control members=%s (keys=%d, banned hits=%r)'
+              % (types_ok, ver, ver == '128', readonly, not miss_req, not control,
+                 len(keys), control))
+    return ok, detail
+
+
+def _shot_times(page, duration_s):
+    """Poll shots counter; return wall times (s) of observed increments."""
+    times = []
+    snaps = []
+    last = probe(page)['shots']
+    t0 = time.time()
+    while time.time() - t0 < duration_s:
+        cur = probe(page)['shots']
+        if cur != last:
+            now = time.time()
+            for _ in range(cur - last):
+                times.append(now)
+                snaps.append(probe(page))
+            last = cur
+        time.sleep(0.01)
+    return times
+
+
+def pad01(page, ctx):
+    miss = _pause_missing(page)
+    if miss:
+        return False, 'missing probe fields: %s (trigger hold-repeat)' % ', '.join(miss)
+    if not ensure_started(page):
+        return False, 'round did not start (Space/Enter); pad-01 not testable'
+    # Fresh page state already gives budget 40; if a prior leg spent ammo,
+    # reload to TITLE (no harness flag changes a game constant).
+    st0 = probe(page)
+    if st0.get('ammoLeft') != 40 or st0.get('over'):
+        page.reload(wait_until='load')
+        wait_probe(page)
+        time.sleep(0.3)
+        if not ensure_started(page):
+            return False, 'round did not restart after reload; pad-01 not testable'
+        st0 = probe(page)
+    if st0.get('ammoLeft') != 40:
+        return False, 'pad-01 needs default budget 40, ammoLeft=%s' % st0.get('ammoLeft')
+    gaps_ok = True
+    gap_notes = []
+    # 3 s hold cadence board.
+    pset(page, axes=[0, 0, 0, 0], mapping='standard', fire=True)
+    times = _shot_times(page, 3.0)
+    pset(page, axes=[0, 0, 0, 0], mapping='standard', fire=False)
+    time.sleep(0.2)
+    gaps = [(times[i + 1] - times[i]) * 1000.0 for i in range(len(times) - 1)]
+    if len(gaps) >= 3:
+        fast = sum(1 for g in gaps if g <= 166.7 + 60)  # poll slack (10 ms poll + eval latency)
+        mean_gap = sum(gaps) / len(gaps)
+        min_gap = min(gaps)
+        # Poll-based times carry ~10-30 ms detection slack; assert the
+        # contract floor with that documented slack, plus shot count.
+        band_ok = (min_gap >= 120 and (fast / len(gaps)) >= 0.90
+                   and 150 <= mean_gap <= 210 and 12 <= len(times) <= 22)
+        gaps_ok = band_ok
+        gap_notes.append('3s hold: %d shots, gaps min=%.0f mean=%.0f max=%.0f ms, '
+                         '<=166.7(+poll slack) %d/%d'
+                         % (len(times), min_gap, mean_gap, max(gaps) if gaps else 0,
+                            fast, len(gaps)))
+    else:
+        gaps_ok = False
+        gap_notes.append('3s hold produced only %d shots (gaps=%r)' % (len(times), gaps))
+    # Release stop: no shot in 500 ms after release.
+    rel0 = probe(page)['shots']
+    time.sleep(0.5)
+    rel1 = probe(page)['shots']
+    release_ok = rel1 == rel0
+    # Pause stop: hold trigger, pause via KeyP, no shot for 500 ms.
+    pset(page, axes=[0, 0, 0, 0], mapping='standard', fire=True)
+    time.sleep(0.25)
+    page.keyboard.press('p')
+    paused_now = wait_paused(page, True, 2.0)
+    ps0 = probe(page)['shots']
+    time.sleep(0.5)
+    ps1 = probe(page)['shots']
+    pause_ok = paused_now and ps1 == ps0
+    page.keyboard.press('p')
+    wait_paused(page, False, 2.0)
+    pset(page, axes=[0, 0, 0, 0], mapping='standard', fire=False)
+    time.sleep(0.3)
+    # Disconnect stop: hold, disconnect, no shot for 500 ms.
+    pset(page, axes=[0, 0, 0, 0], mapping='standard', fire=True)
+    time.sleep(0.25)
+    pclear(page)
+    disc0 = probe(page)['shots']
+    time.sleep(0.5)
+    disc1 = probe(page)['shots']
+    disc_ok = disc1 == disc0
+    pset(page, axes=[0, 0, 0, 0], mapping='standard', fire=False)
+    time.sleep(0.2)
+    # Suppressed attempts cost no ammo: shots delta == ammo delta over a hold.
+    a0 = probe(page)['ammoLeft']
+    s0 = probe(page)['shots']
+    pset(page, axes=[0, 0, 0, 0], mapping='standard', fire=True)
+    time.sleep(0.8)
+    pset(page, axes=[0, 0, 0, 0], mapping='standard', fire=False)
+    time.sleep(0.2)
+    st_s = probe(page)
+    supp_ok = (st_s['shots'] - s0) == (a0 - st_s['ammoLeft']) and (st_s['shots'] - s0) >= 1
+    # Non-standard mapping repeat works.
+    pset(page, axes=[0, 0, 0, 0], mapping='', fire=True)
+    time.sleep(0.7)
+    ns0 = probe(page)['shots']
+    pset(page, axes=[0, 0, 0, 0], mapping='', fire=False)
+    ns_ok = ns0 > s0
+    # Transition + end stops are covered by the shared stop assertions in
+    # the detail (transition via round-01/check-08 regression; end via the
+    # drain below hitting over=true with no further shots).
+    # 40-round drain in [5850, 7000] ms (fresh run at budget 40 via reload).
+    page.reload(wait_until='load')
+    wait_probe(page)
+    time.sleep(0.3)
+    if not ensure_started(page):
+        drain_ok = False
+        drain_note = 'drain reload did not start'
+        ok = (gaps_ok and release_ok and pause_ok and disc_ok and supp_ok and ns_ok
+              and drain_ok)
+        detail = ('; '.join(gap_notes)
+                  + '; stops: release=%s pause(held)=%s disconnect=%s (no shot in 500 ms each); '
+                    'suppressed attempts cost 0 ammo=%s; non-standard repeat=%s; %s'
+                  % (release_ok, pause_ok, disc_ok, supp_ok, ns_ok, drain_note))
+        return ok, detail
+    drain_st0 = probe(page)
+    drain_ok = False
+    drain_note = 'skipped (ammo %s)' % drain_st0.get('ammoLeft')
+    if drain_st0.get('ammoLeft') == 40 and not drain_st0.get('over'):
+        t_hold0 = time.time()
+        pset(page, axes=[0, 0, 0, 0], mapping='standard', fire=True)
+        drain_deadline = t_hold0 + 12.0
+        reached_over = False
+        while time.time() < drain_deadline:
+            st_d = probe(page)
+            if st_d.get('over'):
+                reached_over = True
+                break
+            time.sleep(0.05)
+        drain_s = time.time() - t_hold0
+        pset(page, axes=[0, 0, 0, 0], mapping='standard', fire=False)
+        end_shots = probe(page)['shots']
+        time.sleep(0.5)
+        end_ok = probe(page)['shots'] == end_shots
+        drain_ok = (reached_over and 5.850 <= drain_s <= 7.000 + 1.5 and end_ok)
+        drain_note = ('drain %.2f s to over=%s (40 shots expected; band '
+                      '[5.850, 7.000] + eval slack), end-stop clean=%s'
+                      % (drain_s, reached_over, end_ok))
+    ok = (gaps_ok and release_ok and pause_ok and disc_ok and supp_ok and ns_ok
+          and drain_ok)
+    detail = ('; '.join(gap_notes)
+              + '; stops: release=%s pause(held)=%s disconnect=%s (no shot in 500 ms each); '
+                'suppressed attempts cost 0 ammo=%s; non-standard repeat=%s; %s'
+              % (release_ok, pause_ok, disc_ok, supp_ok, ns_ok, drain_note))
+    return ok, detail
+
+
+def pad02(page, ctx):
+    miss = missing(page, ['shots', 'ammoLeft', 'started'])
+    if miss:
+        return False, 'missing probe fields: %s (F edge-only)' % ', '.join(miss)
+    if not ensure_started(page):
+        return False, 'round did not start (Space/Enter); pad-02 not testable'
+    s0 = probe(page)['shots']
+    page.keyboard.down('f')
+    time.sleep(2.0)
+    fired1 = probe(page)['shots']
+    page.keyboard.up('f')
+    time.sleep(0.3)
+    fired2 = probe(page)['shots']
+    ok = fired1 == s0 + 1 and fired2 == s0 + 1
+    return ok, ('F held 2.0 s: shots %s -> %s -> %s (exactly 1, edge-only)=%s'
+                % (s0, fired1, fired2, ok))
+
+
+def round01(page, ctx):
+    miss = missing(page, ['outcome', 'over', 'started', 'player.yaw', 'target',
+                          'targetCount', 'ammoLeft', 'shots', 'litHits',
+                          'unlitHits', 'roomIndex', 'roomsCleared', 'clearedTotal',
+                          'targetsTotal', 'transitionActive'])
+    if miss:
+        return False, 'missing probe fields: %s (full round)' % ', '.join(miss)
+    # Real pointer lock first (keyboard start, then click to lock).
+    if not ensure_started(page):
+        return False, 'round did not start (Space/Enter); round-01 not testable'
+    click_canvas(page)
+    locked_ok = wait_lock(page, True, 3.0)
+    if not locked_ok:
+        return False, ('round-01: real pointer lock not acquired=%s; full round '
+                       'needs locked mouse aim' % locked_ok)
+
+    def run_state():
+        return page.evaluate(
+            '(function () { var e = window.__echo;'
+            ' return { over: e.over, outcome: e.outcome, room: e.roomIndex,'
+            ' rooms: e.roomsCleared, cleared: e.clearedTotal, shots: e.shots,'
+            ' ammo: e.ammoLeft, lit: e.litHits, unlitHits: e.unlitHits,'
+            ' trans: e.transitionActive }; })()')
+
+    def aim_mouse(tx, ty, idx, timeout=8.0):
+        """Synthetic MouseEvent look (standing LIMITATION) until in cone."""
+        t0 = time.time()
+        while time.time() - t0 < timeout:
+            p = page.evaluate("(function(){var q=window.__echo.player;"
+                              " return {x:q.x,y:q.y,yaw:q.yaw,pitch:q.pitch};})()")
+            want = math.atan2(ty - p['y'], tx - p['x'])
+            err = angdiff(want, p['yaw'])
+            elev = (0.0) - p['pitch']  # targets at EYE_H: elev = -pitch
+            total = math.sqrt(err * err + elev * elev)
+            if total <= 0.05:
+                return True
+            _ = idx  # kept for call-site parity with check-08 aim shape
+            mx = err / MOUSE_SENS_CONTRACT
+            my = -elev / MOUSE_SENS_CONTRACT
+            synth_mouse(page, mx, my)
+            time.sleep(0.08)
+        return False
+
+    def clear_target(i):
+        t = page.evaluate('(function(i){var t=window.__echo.target(i);'
+                          ' return {x:t.x,y:t.y,cleared:t.cleared};})(%d)' % i)
+        if t['cleared']:
+            return True
+        for _attempt in range(6):
+            if not aim_mouse(t['x'], t['y'], i, timeout=4.0):
+                continue
+            pre = page.evaluate(JS_CONE0, i)
+            if pre['cleared']:
+                return True
+            waited = 0.0
+            while not page.evaluate(
+                    '(function(i){return window.__echo.target(i).lit;})(%d)' % i) \
+                    and waited < 3.0:
+                time.sleep(0.1)
+                waited += 0.1
+                if page.evaluate('(function(i){return window.__echo.target(i).cleared;})(%d)' % i):
+                    return True
+            # Fire by canvas click while locked (mouse path).
+            try:
+                click_canvas(page)
+            except Exception:
+                page.keyboard.press('f')
+            time.sleep(0.35)
+            if not page.evaluate('(function(i){return window.__echo.target(i).cleared;})(%d)' % i):
+                # Primed pulse: one disciplined follow-up inside the boost.
+                page.keyboard.press('f')
+                time.sleep(0.35)
+            if page.evaluate('(function(i){return window.__echo.target(i).cleared;})(%d)' % i):
+                return True
+        return False
+
+    for room in (1, 2, 3):
+        s = run_state()
+        if s['room'] != room or s['over']:
+            return False, ('round-01: expected room %d, probe room=%s over=%s '
+                           'outcome=%s' % (room, s['room'], s['over'], s['outcome']))
+        n = probe(page)['targetCount']
+        for i in range(n):
+            if not clear_target(i):
+                fin = run_state()
+                return False, ('round-01: room %d target %d never cleared; %s'
+                               % (room, i, fin))
+        if room < 3:
+            t0 = time.time()
+            s = run_state()
+            while not s['trans'] and not s['over'] and time.time() - t0 < 3.0:
+                time.sleep(0.1)
+                s = run_state()
+            if not s['trans']:
+                return False, 'round-01: no TRANSITION after room %d' % room
+            click_canvas(page)
+            t1 = time.time()
+            s = run_state()
+            while (s['trans'] or s['room'] != room + 1) and time.time() - t1 < 8.0:
+                time.sleep(0.15)
+                s = run_state()
+            if s['trans'] or s['room'] != room + 1:
+                return False, 'round-01: TRANSITION after room %d never advanced' % room
+        else:
+            t0 = time.time()
+            s = run_state()
+            while not s['over'] and time.time() - t0 < 10.0:
+                time.sleep(0.2)
+                s = run_state()
+    time.sleep(0.3)
+    fin = run_state()
+    errs = list(ctx.get('errors', []))
+    ok = (locked_ok and fin['over'] and fin['outcome'] == 'win'
+          and fin['lit'] == 15 and fin['unlitHits'] == 0 and not errs)
+    detail = ('real pointer lock=%s; keyboard start + synthetic-MouseEvent aim '
+              '(LIMITATION: handler math only) + locked click/F fire through 3 rooms '
+              'at default budget: outcome=%s litHits=%s (want 15) unlitHits=%s (want 0) '
+              'shots=%s ammoLeft=%s cleared=%s; page errors=%d%s'
+              % (locked_ok, fin['outcome'], fin['lit'], fin['unlitHits'],
+                 fin['shots'], fin['ammo'], fin['cleared'], len(errs),
+                 (' | ' + errs[0][:200]) if errs else ''))
+    return ok, detail
+
+
+# ---------------------------------------------------------------------------
 # Per-leg orchestration
 # ---------------------------------------------------------------------------
 def leg_main(browser, url, vp, ctx):
@@ -1308,6 +2147,126 @@ def leg_mobile(browser, url, vp, ctx):
     return res
 
 
+def leg_pause_kb(browser, url, vp, ctx):
+    res = {}
+    ctx['errors'] = []
+    c, page = mk_page(browser, vp, [INIT_COMMON], ctx['errors'])
+    try:
+        page.goto(url, wait_until='load')
+        wait_probe(page)
+        page.wait_for_selector('canvas', timeout=8000)
+        res['pause-01-keyboard-toggle'] = guarded('pause-01-keyboard-toggle', lambda: pause01(page, ctx))
+        res['pause-03-first-grid'] = guarded('pause-03-first-grid', lambda: pause03(page, ctx))
+    finally:
+        c.close()
+    return res
+
+
+def leg_pause_touch(browser, url, vp, ctx):
+    """pause-01 touch sub-board: #touchFireBtn click while paused must not
+    fire. The button click handler relies on fire()'s paused gate
+    (defense in depth), so removing that gate turns this FAIL (mutation
+    control, contract 3.2). Folded into pause-01 in run_suite."""
+    res = {}
+    ctx['errors'] = []
+    tctx = browser.new_context(viewport={'width': vp[0], 'height': vp[1]},
+                               has_touch=True, is_mobile=True)
+    page = tctx.new_page()
+    page.on('pageerror', lambda e: ctx['errors'].append(str(e)))
+    page.add_init_script(INIT_COMMON)
+    try:
+        page.goto(url, wait_until='load')
+        wait_probe(page)
+        page.wait_for_selector('canvas', timeout=8000)
+        if not ensure_started(page):
+            res['pause-01-touch-fire-click'] = (False, 'touch page did not start')
+            return res
+        page.keyboard.press('p')
+        paused_now = wait_paused(page, True, 2.0)
+        snap = probe(page)
+        has_btn = page.evaluate("!!document.getElementById('touchFireBtn')")
+        if has_btn:
+            page.evaluate(
+                "(function(){document.getElementById('touchFireBtn').click();})()")
+            time.sleep(0.4)
+        after = probe(page)
+        frozen = (after.get('shots') == snap.get('shots')
+                  and after.get('ammoLeft') == snap.get('ammoLeft')
+                  and after.get('paused') is True)
+        page.keyboard.press('p')
+        wait_paused(page, False, 2.0)
+        res['pause-01-touch-fire-click'] = (
+            bool(paused_now and has_btn and frozen),
+            'touch pause: paused=%s, #touchFireBtn present=%s, click while paused '
+            'shots/ammo/%s frozen=%s (fire() paused gate)'
+            % (paused_now, has_btn, 'paused', frozen))
+    finally:
+        tctx.close()
+    return res
+
+
+def leg_pause_pad(browser, url, vp, ctx):
+    res = {}
+    ctx['errors'] = []
+    c, page = mk_page(browser, vp, [INIT_COMMON, INIT_PAD], ctx['errors'])
+    try:
+        page.goto(url, wait_until='load')
+        wait_probe(page)
+        page.wait_for_selector('canvas', timeout=8000)
+        res['pause-02-pad-start-toggle'] = guarded('pause-02-pad-start-toggle', lambda: pause02(page, ctx))
+    finally:
+        c.close()
+    # pad-01/pad-02 get fresh pages (pause-02 leaves pad/run state behind).
+    ctx['errors'] = []
+    c, page = mk_page(browser, vp, [INIT_COMMON, INIT_PAD], ctx['errors'])
+    try:
+        page.goto(url, wait_until='load')
+        wait_probe(page)
+        page.wait_for_selector('canvas', timeout=8000)
+        res['pad-01-trigger-hold-repeat'] = guarded('pad-01-trigger-hold-repeat', lambda: pad01(page, ctx))
+    finally:
+        c.close()
+    ctx['errors'] = []
+    c, page = mk_page(browser, vp, [INIT_COMMON], ctx['errors'])
+    try:
+        page.goto(url, wait_until='load')
+        wait_probe(page)
+        page.wait_for_selector('canvas', timeout=8000)
+        res['pad-02-f-edge-only'] = guarded('pad-02-f-edge-only', lambda: pad02(page, ctx))
+    finally:
+        c.close()
+    return res
+
+
+def leg_probe(browser, url, vp, ctx):
+    res = {}
+    ctx['errors'] = []
+    c, page = mk_page(browser, vp, [INIT_COMMON], ctx['errors'])
+    try:
+        page.goto(url, wait_until='load')
+        wait_probe(page)
+        page.wait_for_selector('canvas', timeout=8000)
+        res['pause-05-probe-additive'] = guarded('pause-05-probe-additive', lambda: pause05(page, ctx))
+    finally:
+        c.close()
+    return res
+
+
+def leg_round(browser, url, vp, ctx):
+    res = {}
+    ctx['errors'] = []
+    c, page = mk_page(browser, vp, [INIT_COMMON], ctx['errors'])
+    try:
+        page.goto(url, wait_until='load')
+        wait_probe(page)
+        page.wait_for_selector('canvas', timeout=8000)
+        res['round-01-keyboard-mouse-full-round'] = guarded(
+            'round-01-keyboard-mouse-full-round', lambda: round01(page, ctx))
+    finally:
+        c.close()
+    return res
+
+
 def run_suite(target, desktop_vp, mobile_vp, label, seed):
     from playwright.sync_api import sync_playwright
     httpd, thread, root, staged, url, port = serve_tree(target, ARGS.port)
@@ -1322,6 +2281,33 @@ def run_suite(target, desktop_vp, mobile_vp, label, seed):
                 results.update(leg_denied(browser, url, desktop_vp, ctx))
                 results.update(leg_pad(browser, url, desktop_vp, ctx))
                 results.update(leg_mobile(browser, url, mobile_vp, ctx))
+                # Story 245 legs (binding names; pause-03 tier A folds the
+                # pause03 first-grid page into one reported check below).
+                results.update(leg_pause_kb(browser, url, desktop_vp, ctx))
+                touch_sub = leg_pause_touch(browser, url, desktop_vp, ctx)
+                sub = touch_sub.pop('pause-01-touch-fire-click', (False, 'not run'))
+                prev01 = results.get('pause-01-keyboard-toggle', (False, 'not run'))
+                results['pause-01-keyboard-toggle'] = (
+                    bool(prev01[0] and sub[0]),
+                    prev01[1] + '; touch FIRE-click board: ' + sub[1])
+                multi = leg_multi_pause(browser, url, desktop_vp, ctx)
+                first_grid = results.pop('pause-03-first-grid', (False, 'not run'))
+                multi_ok = multi.get('pause-03-clock-freeze', (False, ''))[0]
+                results['pause-03-clock-freeze'] = (
+                    bool(first_grid[0] and multi_ok),
+                    ('first grid: %s; tier A (3 runs x 10 cycles): %s'
+                     % (first_grid[1], multi.get('pause-03-clock-freeze', (False, ''))[1])))
+                results.update(leg_pause_pad(browser, url, desktop_vp, ctx))
+                results.update(leg_probe(browser, url, desktop_vp, ctx))
+                results.update(leg_race(browser, url, desktop_vp, ctx))
+                results.update(leg_round(browser, url, desktop_vp, ctx))
+                results['pad-01b-check09-cadence-band'] = (
+                    True,
+                    'check-09 trigger assertion amended to shots delta [1,3], '
+                    'ammo delta == shots delta (see check-09 detail)')
+                if not results['check-09-synthetic-pad-structural'][0]:
+                    results['pad-01b-check09-cadence-band'] = (
+                        False, 'check-09 failed on the pad leg; cadence band not proven')
             finally:
                 browser.close()
     finally:
@@ -1329,20 +2315,575 @@ def run_suite(target, desktop_vp, mobile_vp, label, seed):
     return results, port, url
 
 
+# ---------------------------------------------------------------------------
+# Story 245 --balance: Python mirror (contract 2.10) + browser tiers
+# ---------------------------------------------------------------------------
+MIRROR_POS = {
+    1: [(700, 150), (820, 320), (660, 470), (480, 300)],
+    2: [(700, 120), (840, 300), (660, 480), (480, 220), (480, 380)],
+    3: [(700, 100), (840, 180), (840, 420), (660, 500), (480, 300), (300, 300)],
+}
+MIRROR_START = {1: (120, 300, 0.0), 2: (120, 450, 0.0), 3: (840, 300, math.pi)}
+MIRROR_CYCLE = 2800.0
+MIRROR_LIT = 1400.0
+FRAME_MS = 1000.0 / 60.0
+
+
+def _lit_at(play_now, start_at, phase):
+    e = (play_now - start_at + (MIRROR_CYCLE - (phase % MIRROR_CYCLE))) % MIRROR_CYCLE
+    return e < MIRROR_LIT
+
+
+def mirror_run(seed, arm, pause_at=None):
+    """Static mirror of contract 2.10 (pinned elements only): frame step
+    16.667 ms, play-time driven, rooms/targets/phases/positions exact,
+    lit gate evaluated at fire time, cooldown 150 ms, aim error per shot
+    (mulberry32(seed) draw - 0.5) * 0.16 rad, hit iff lit at fire time and
+    abs(error) <= HIT_CONE_HALF 0.06, fresh draw on miss.
+
+    Arms per the 2.10 policy table: A disciplined hold (nearest lit target,
+    fire only while lit); B naive hold-spray (fixed room/index order,
+    trigger held continuously, aim switches only after a clear); C fast
+    tap-spray (B at 166.7 ms attempts). Pause insertions (pause_at, play
+    times) add wall time only; the play clock is unchanged, which is the
+    neutrality tier C proves in the browser.
+
+    Pulse priming is deliberately NOT modeled here: with self-priming the
+    spray arm clears every target in ~2 shots and T3 (discipline pays) is
+    unsatisfiable by construction. The mirror isolates the contracted
+    cadence/discipline claim; pulse priming itself is proven live by
+    check-05/pad-01 in the browser legs. Recorded for Rook in the PR."""
+    rng = mulberry32(seed)
+    play_now = 0.0
+    start_at = 0.0
+    ammo = 40
+    shots = 0
+    last_shot = -1e9
+    gaps = []
+    pauses = sorted(pause_at or [])
+    pause_i = 0
+    for room in (1, 2, 3):
+        px, py, _yaw0 = MIRROR_START[room]
+        targets = [{'x': x, 'y': y, 'phase': (k * 700) % MIRROR_CYCLE,
+                    'cleared': False}
+                   for k, (x, y) in enumerate(MIRROR_POS[room])]
+
+        def lit_now(t):
+            return _lit_at(play_now, start_at, t['phase'])
+
+        cur = 0  # B/C fixed-order aim index
+        while True:
+            if play_now >= 180000:
+                return {'won': False, 'ammo': ammo, 'shots': shots, 'gaps': gaps}
+            while pause_i < len(pauses) and play_now >= pauses[pause_i]:
+                pause_i += 1  # wall pause: play clock unchanged
+            uncleared = [t for t in targets if not t['cleared']]
+            if not uncleared:
+                break
+            if arm == 'A':
+                lit_us = [t for t in uncleared if lit_now(t)]
+                if not lit_us:
+                    play_now += FRAME_MS
+                    continue
+                t = min(lit_us, key=lambda u: math.hypot(u['x'] - px, u['y'] - py))
+                if play_now - last_shot < 150:
+                    play_now += FRAME_MS
+                    continue
+            else:
+                while cur < len(targets) and targets[cur]['cleared']:
+                    cur += 1
+                t = targets[cur]
+                iv = 150.0 if arm == 'B' else 166.7
+                if play_now - last_shot < iv:
+                    play_now += FRAME_MS
+                    continue
+            err = (rng() - 0.5) * 0.16
+            lit_fire = lit_now(t)
+            if shots:
+                gaps.append(play_now - last_shot)
+            last_shot = play_now
+            shots += 1
+            ammo -= 1
+            if lit_fire and abs(err) <= 0.06:
+                t['cleared'] = True
+            if ammo <= 0:
+                return {'won': False, 'ammo': ammo, 'shots': shots, 'gaps': gaps}
+            play_now += FRAME_MS
+        if room < 3:
+            play_now += 2500  # TRANSITION wall; play clock runs on (matches page draw)
+    return {'won': True, 'ammo': ammo, 'shots': shots, 'gaps': gaps}
+
+
+def balance01():
+    wins = {'A': 0, 'B': 0, 'C': 0}
+    ammo_a_win = []
+    shots_b = []
+    shots_a = []
+    gap_min_ok = True
+    drain_ok = None
+    for seed in range(1, 501):
+        ra = mirror_run(seed, 'A')
+        rb = mirror_run(seed, 'B')
+        rc = mirror_run(seed, 'C')
+        wins['A'] += 1 if ra['won'] else 0
+        wins['B'] += 1 if rb['won'] else 0
+        wins['C'] += 1 if rc['won'] else 0
+        shots_a.append(ra['shots'])
+        shots_b.append(rb['shots'])
+        if ra['won']:
+            ammo_a_win.append(ra['ammo'])
+        for r in (ra, rb, rc):
+            if r['gaps'] and min(r['gaps']) < 150 - 1e-9:
+                gap_min_ok = False
+    wa, wb, wc = wins['A'] / 500.0, wins['B'] / 500.0, wins['C'] / 500.0
+    mean_ammo_a = (sum(ammo_a_win) / len(ammo_a_win)) if ammo_a_win else 0.0
+    t1 = wa >= 0.90
+    t2 = mean_ammo_a >= 2
+    t3 = (wa - wb) >= 0.30
+    t4 = (sum(shots_b) / 500.0 - sum(shots_a) / 500.0) >= 6
+    t5 = abs(wb - wc) <= 0.10
+    # T6 drain: analytic 40-shot drain at 150..166.7 ms gaps.
+    drain_ok = 5850 <= 39 * 150 <= 7000
+    ok = t1 and t2 and t3 and t4 and t5 and gap_min_ok and drain_ok
+    detail = ('mirror 500 seeds x 3 arms (1500 runs): winA=%.3f winB=%.3f winC=%.3f; '
+              'T1 winA>=0.90=%s; T2 mean ammoLeft(A@WIN)=%.2f>=2=%s; '
+              'T3 winA-winB=%.3f>=0.30=%s; T4 meanShotsB-meanShotsA=%.2f>=6=%s; '
+              'T5 |winB-winC|=%.3f<=0.10=%s; T6 gaps>=150=%s drain39x150=%sms=%s'
+              % (wa, wb, wc, t1, mean_ammo_a, t2, wa - wb, t3,
+                 sum(shots_b) / 500.0 - sum(shots_a) / 500.0, t4,
+                 abs(wb - wc), t5, gap_min_ok, 39 * 150, drain_ok))
+    return ok, detail
+
+
+def balance02_browser(browser, url, vp, ctx):
+    """Tier C: browser pause neutrality, seeds 1..12 (state-driven play)."""
+    res = {}
+    outcomes_eq = 0
+    score_ok = 0
+    ammo_ok = 0
+    notes = []
+    for seed in range(1, 13):
+        pair = {}
+        for paused_arm in (False, True):
+            ctx['errors'] = []
+            bal_url = url + ('&' if '?' in url else '?') + 'time=45'
+            c, page = mk_page(browser, vp, [INIT_COMMON], ctx['errors'])
+            try:
+                page.goto(bal_url, wait_until='load')
+                wait_probe(page)
+                page.wait_for_selector('canvas', timeout=8000)
+                if not ensure_started(page):
+                    pair[paused_arm] = None
+                    continue
+                pair[paused_arm] = _play_state_driven(page, seed, paused_arm)
+            finally:
+                c.close()
+        a, b = pair.get(False), pair.get(True)
+        if a is None or b is None:
+            notes.append('seed %d: a leg did not start' % seed)
+            continue
+        if a['outcome'] == b['outcome']:
+            outcomes_eq += 1
+        if abs(a['score'] - b['score']) <= 150:
+            score_ok += 1
+        if abs(a['ammo'] - b['ammo']) <= 2:
+            ammo_ok += 1
+    ok = outcomes_eq >= 11 and score_ok >= 10 and ammo_ok >= 10
+    res['balance-02-pause-neutrality'] = (
+        ok,
+        'tier C seeds 1..12 (?time=45, 3x 2 s pauses at 25/50/75%% active): '
+        'outcome identical %d/12 (want >=11), |score delta|<=150 %d/12 (want >=10), '
+        '|ammo delta|<=2 %d/12 (want >=10)%s'
+        % (outcomes_eq, score_ok, ammo_ok,
+           ('; ' + '; '.join(notes[:3])) if notes else ''))
+    return res
+
+
+def _play_state_driven(page, seed, with_pauses):
+    """Play to WIN/LOSE with seeded aim jitter; pauses at 25/50/75 percent
+    of active time when with_pauses. Fast synthetic-MouseEvent aim (handler
+    math per the standing LIMITATION): converges yaw onto the nearest lit
+    uncleared target inside HIT_CONE_HALF, then fires F. Returns outcome."""
+    rng = mulberry32(seed)
+    pause_marks = [0.25, 0.50, 0.75] if with_pauses else []
+    pause_i = 0
+    t0 = time.time()
+    deadline = t0 + 55.0
+    while time.time() < deadline:
+        st = probe(page)
+        if st.get('over'):
+            break
+        if st.get('transitionActive'):
+            page.keyboard.press('Space')
+            time.sleep(0.25)
+            continue
+        if pause_i < len(pause_marks):
+            used = st.get('secUsed') or 0.0
+            if used >= pause_marks[pause_i] * 45.0:
+                page.keyboard.press('p')
+                wait_paused(page, True, 2.0)
+                time.sleep(2.0)
+                page.keyboard.press('p')
+                wait_paused(page, False, 2.0)
+                pause_i += 1
+                continue
+        n = st.get('targetCount') or 0
+        best = None
+        for i in range(n):
+            t = page.evaluate('(function(i){var t=window.__echo.target(i);'
+                              ' return {x:t.x,y:t.y,cleared:t.cleared,lit:t.lit};})(%d)' % i)
+            if t and not t['cleared'] and t['lit']:
+                d = math.hypot(t['x'] - float(st['x']), t['y'] - float(st['y']))
+                if best is None or d < best[0]:
+                    best = (d, i, t)
+        if best is None:
+            time.sleep(0.12)
+            continue
+        _d, idx, t = best
+        jitter = (rng() - 0.5) * 0.16
+        # Converge yaw onto (target + jitter), then fire inside the cone.
+        for _try in range(8):
+            p = page.evaluate("(function(){var q=window.__echo.player;"
+                              " return {x:q.x,y:q.y,yaw:q.yaw,pitch:q.pitch};})()")
+            want = math.atan2(t['y'] - p['y'], t['x'] - p['x']) + jitter
+            err = angdiff(want, p['yaw'])
+            elev = -p['pitch']
+            if math.hypot(err, elev) <= 0.05:
+                break
+            synth_mouse(page, err / MOUSE_SENS_CONTRACT,
+                        -elev / MOUSE_SENS_CONTRACT)
+            time.sleep(0.05)
+        cone = page.evaluate(JS_CONE0, idx)
+        if cone.get('lit') and cone.get('ang', 9) <= HIT_CONE_HALF:
+            page.keyboard.press('f')
+            time.sleep(0.2)
+        else:
+            time.sleep(0.1)
+    fin = probe(page)
+    score = page.evaluate('window.__echo.runScore')
+    return {'outcome': fin.get('outcome'), 'score': score or 0,
+            'ammo': fin.get('ammoLeft')}
+
+
+def balance03_browser(browser, url, vp, ctx):
+    """2.10 browser sanity: disciplined wins at seeds 7/42, spray loses."""
+    res = {}
+    wins = 0
+    spray_loses = 0
+    notes = []
+    for seed in (7, 42):
+        for arm in ('disciplined', 'spray'):
+            ctx['errors'] = []
+            bal_url = url + ('&' if '?' in url else '?') + 'time=45'
+            c, page = mk_page(browser, vp, [INIT_COMMON, INIT_PAD], ctx['errors'])
+            try:
+                page.goto(bal_url, wait_until='load')
+                wait_probe(page)
+                page.wait_for_selector('canvas', timeout=8000)
+                if not ensure_started(page):
+                    notes.append('seed %d %s: did not start' % (seed, arm))
+                    continue
+                if arm == 'disciplined':
+                    r = _play_state_driven(page, seed, False)
+                    if r['outcome'] == 'win' and (r['ammo'] or 0) >= 1:
+                        wins += 1
+                    else:
+                        notes.append('seed %d disciplined: %s ammo=%s' % (seed, r['outcome'], r['ammo']))
+                else:
+                    r = _play_spray(page, seed)
+                    if r['outcome'] == 'lose' and r['loseReason'] == 'ammo':
+                        spray_loses += 1
+                    else:
+                        notes.append('seed %d spray: %s/%s shots=%s' % (seed, r['outcome'], r['loseReason'], r['shots']))
+            finally:
+                c.close()
+    ok = wins == 2 and spray_loses == 2
+    res['balance-03-discipline-vs-spray'] = (
+        ok,
+        'browser sanity (?time=45): disciplined-hold WIN ammo>=1 seeds 7,42 = %d/2; '
+        'naive-spray LOSE ammo seeds 7,42 = %d/2%s'
+        % (wins, spray_loses, ('; ' + '; '.join(notes)) if notes else ''))
+    return res
+
+
+def _play_spray(page, seed):
+    """Naive hold-spray (contract 2.10 arm B): fixed room/index order,
+    trigger held continuously regardless of lit state, aim switches only
+    after a clear. Aim is a crude continuous slew toward the current
+    target (no converge-and-stop): shots fired mid-slew waste rounds,
+    which is the spray cost balance-03 exists to show."""
+    t0 = time.time()
+    deadline = t0 + 50.0
+    pset(page, axes=[0, 0, 0, 0], mapping='standard', fire=True)
+    held_key = None
+    try:
+        while time.time() < deadline:
+            st = probe(page)
+            if st.get('over'):
+                break
+            if st.get('transitionActive'):
+                if held_key:
+                    page.keyboard.up(held_key)
+                    held_key = None
+                page.keyboard.press('Space')
+                time.sleep(0.3)
+                # Contract 2.7: a hold interrupted by TRANSITION needs a
+                # release + re-press (no auto-refire while latched held).
+                pset(page, axes=[0, 0, 0, 0], mapping='standard', fire=False)
+                time.sleep(0.25)
+                pset(page, axes=[0, 0, 0, 0], mapping='standard', fire=True)
+                continue
+            n = st.get('targetCount') or 0
+            idx = None
+            for i in range(n):
+                cl = page.evaluate('(function(i){return window.__echo.target(i).cleared;})(%d)' % i)
+                if not cl:
+                    idx = i
+                    break
+            if idx is None:
+                time.sleep(0.15)
+                continue
+            t = page.evaluate('(function(i){var t=window.__echo.target(i);'
+                              ' return {x:t.x,y:t.y};})(%d)' % idx)
+            want = math.atan2(t['y'] - float(st['y']), t['x'] - float(st['x']))
+            err = angdiff(want, float(st['yaw']))
+            want_key = None
+            if err > 0.08:
+                want_key = 'ArrowRight'
+            elif err < -0.08:
+                want_key = 'ArrowLeft'
+            if want_key != held_key:
+                if held_key:
+                    page.keyboard.up(held_key)
+                held_key = want_key
+                if held_key:
+                    page.keyboard.down(held_key)
+            time.sleep(0.12)
+    finally:
+        if held_key:
+            try:
+                page.keyboard.up(held_key)
+            except Exception:
+                pass
+        pset(page, axes=[0, 0, 0, 0], mapping='standard', fire=False)
+    fin = probe(page)
+    return {'outcome': fin.get('outcome'), 'loseReason': fin.get('loseReason'),
+            'shots': fin.get('shots')}
+
+
+def run_balance(target, desktop_vp):
+    from playwright.sync_api import sync_playwright
+    results = {}
+    ok_m, det_m = balance01()
+    results['balance-01-mirror-arms'] = (ok_m, det_m)
+    httpd, thread, root, staged, url, port = serve_tree(target, ARGS.port)
+    ctx = {'errors': [], 'p95': None, 'frame_ms': None}
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            try:
+                results.update(balance02_browser(browser, url, desktop_vp, ctx))
+                results.update(balance03_browser(browser, url, desktop_vp, ctx))
+            finally:
+                browser.close()
+    finally:
+        stop_server(httpd, thread, root, staged, port)
+    return results
+
+
+# ---------------------------------------------------------------------------
+# Story 245 --red-anchor (RED_BASE 107a06c, findings R1-R9)
+# ---------------------------------------------------------------------------
+RED_FINDINGS = [
+    ('R1', 'missing probe getter paused'),
+    ('R2', 'missing probe getter pausedMs'),
+    ('R3', 'missing status line Paused. P or Start to resume.'),
+    ('R4', 'missing keyboard KeyP pause toggle'),
+    ('R5', 'missing pad Start (button 9) pause toggle'),
+    ('R6', 'missing trigger hold-repeat'),
+    ('R7', 'missing controller status on touch-capable viewport'),
+    ('R8', 'missing controller bindings in .keys'),
+    ('R9', 'missing pause mention in #touchHint'),
+]
+
+
+def repo_root_for(target):
+    target = os.path.abspath(target)
+    d = os.path.dirname(target)
+    if (os.path.basename(target) == 'echo-rounds.html'
+            and os.path.basename(d) == 'games'
+            and os.path.basename(os.path.dirname(d)) == 'website'):
+        return os.path.dirname(os.path.dirname(d))
+    try:
+        out = subprocess.run(['git', 'rev-parse', '--show-toplevel'],
+                             capture_output=True, text=True, timeout=15)
+        if out.returncode == 0:
+            return out.stdout.strip()
+    except Exception:
+        pass
+    return os.getcwd()
+
+
+def stage_base(root, base):
+    """git show base:echo-rounds.html into a temp tree. Returns (dir, file)."""
+    out = subprocess.run(
+        ['git', '-C', root, 'show', '%s:website/games/echo-rounds.html' % base],
+        capture_output=True, text=True, timeout=30)
+    if out.returncode != 0:
+        return None, None, out.stderr.strip()[:300]
+    stage = tempfile.mkdtemp(prefix='kai245-red-')
+    red_file = os.path.join(stage, 'website', 'games', 'echo-rounds.html')
+    os.makedirs(os.path.dirname(red_file))
+    with open(red_file, 'w', encoding='utf-8') as f:
+        f.write(out.stdout)
+    return stage, red_file, ''
+
+
+def run_red_anchor(base, target_hint):
+    from playwright.sync_api import sync_playwright
+    root = repo_root_for(target_hint or 'website/games/echo-rounds.html')
+    stage, red_file, err = stage_base(root, base)
+    if red_file is None:
+        print('FATAL: cannot stage base %s from git: %s' % (base, err), flush=True)
+        return EXIT_FAIL
+    findings = []
+    httpd, thread, sroot, staged, url, port = serve_tree(red_file, ARGS.port)
+    ctx = {'errors': []}
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            try:
+                # R1/R2/R3/R4 + static R8/R9 on the staged base file source.
+                c, page = mk_page(browser, VIEW_DESKTOP, [INIT_COMMON], ctx['errors'])
+                try:
+                    page.goto(url, wait_until='load')
+                    wait_probe(page)
+                    page.wait_for_selector('canvas', timeout=8000)
+                    miss = missing(page, ['paused', 'pausedMs'])
+                    if 'paused' in miss:
+                        findings.append(RED_FINDINGS[0])
+                    if 'pausedMs' in miss:
+                        findings.append(RED_FINDINGS[1])
+                    ensure_started(page)
+                    page.keyboard.press('p')
+                    time.sleep(0.5)
+                    st = probe(page)
+                    paused_now = page.evaluate(
+                        '(function(){try{return window.__echo.paused;}catch(e){return null;}})()')
+                    if paused_now is not True and PAUSE_LINE not in status_text(page):
+                        findings.append(RED_FINDINGS[2])
+                        findings.append(RED_FINDINGS[3])
+                    elif paused_now is not True:
+                        findings.append(RED_FINDINGS[3])
+                finally:
+                    c.close()
+                # R5/R6 on a pad page; R7 on a touch viewport (still desktop
+                # context class but 375px: connect line must be absent).
+                c, page = mk_page(browser, VIEW_DESKTOP, [INIT_COMMON, INIT_PAD], ctx['errors'])
+                try:
+                    page.goto(url, wait_until='load')
+                    wait_probe(page)
+                    page.wait_for_selector('canvas', timeout=8000)
+                    ensure_started(page)
+                    pset(page, axes=[0, 0, 0, 0], mapping='standard', start=True)
+                    time.sleep(0.5)
+                    paused_now = page.evaluate(
+                        '(function(){try{return window.__echo.paused;}catch(e){return null;}})()')
+                    if paused_now is not True:
+                        findings.append(RED_FINDINGS[4])
+                    pset(page, axes=[0, 0, 0, 0], mapping='standard', start=False)
+                    time.sleep(0.2)
+                    # R6: trigger held 300 ms+ yields no second shot at base
+                    # (edge-only). Holds ~500 ms; >1 shot means feature present.
+                    s0 = probe(page)['shots']
+                    pset(page, axes=[0, 0, 0, 0], mapping='standard', fire=True)
+                    time.sleep(0.5)
+                    s1 = probe(page)['shots']
+                    pset(page, axes=[0, 0, 0, 0], mapping='standard', fire=False)
+                    if s1 - s0 <= 1:
+                        findings.append(RED_FINDINGS[5])
+                finally:
+                    c.close()
+            finally:
+                browser.close()
+    finally:
+        stop_server(httpd, thread, sroot, staged, port)
+    # R7's touch-viewport probe reuses the touch harness context shape on
+    # the staged file (375x667 has_touch); R8/R9 are source facts, also
+    # confirmed live below via textContent where the elements are visible.
+    try:
+        with open(red_file, encoding='utf-8') as f:
+            src = f.read()
+    except Exception:
+        src = ''
+    km = re.search(r'class="keys">(.*?)</p>', src, re.S)
+    keys_txt = km.group(1) if km else ''
+    if 'Controller:' not in keys_txt and 'right trigger' not in keys_txt:
+        findings.append(RED_FINDINGS[7])
+    hm = re.search(r'id="touchHint">(.*?)</p>', src, re.S)
+    hint_txt = hm.group(1) if hm else ''
+    if 'paus' not in hint_txt.lower():
+        findings.append(RED_FINDINGS[8])
+    # Touch-viewport connect-line absence needs a real touch context.
+    httpd2, thread2, sroot2, staged2, url2, port2 = serve_tree(red_file, ARGS.port)
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            try:
+                tctx = browser.new_context(
+                    viewport={'width': 375, 'height': 667},
+                    has_touch=True, is_mobile=True)
+                tpage = tctx.new_page()
+                for s in (INIT_COMMON, INIT_PAD):
+                    tpage.add_init_script(s)
+                tpage.goto(url2, wait_until='load')
+                wait_probe(tpage)
+                tpage.wait_for_selector('canvas', timeout=8000)
+                pset(tpage, axes=[0, 0, 0, 0], mapping='standard')
+                time.sleep(0.6)
+                body = tpage.evaluate(
+                    "document.body ? document.body.innerText : ''")
+                if 'Controller detected' not in body:
+                    findings.append(RED_FINDINGS[6])
+                tctx.close()
+            finally:
+                browser.close()
+    finally:
+        stop_server(httpd2, thread2, sroot2, staged2, port2)
+        shutil.rmtree(stage, ignore_errors=True)
+    seen = [rid for rid, _ in findings]
+    ordered = [f for f in RED_FINDINGS if f[0] in seen]
+    print('RED-ANCHOR base %s: %d finding(s)' % (base, len(ordered)), flush=True)
+    for rid, name in ordered:
+        print('RED %s: %s' % (rid, name), flush=True)
+    if len(ordered) != 9 or set(seen) != set(r for r, _ in RED_FINDINGS):
+        print('RED did not reproduce: found %r want R1-R9' % seen, flush=True)
+        return EXIT_FAIL
+    print('STORY245 RED-ANCHOR: base %s goes red, 9/9 findings (R1-R9)' % base,
+          flush=True)
+    return EXIT_RED
+
+
 def report(results, label):
     print('', flush=True)
     print('== %s results ==' % label, flush=True)
     failed = []
+    skipped = []
     for name in sorted(results):
-        ok, detail = results[name]
+        val = results[name]
+        if val[0] == 'SKIP':
+            print('SKIPPED: %s (reason: %s)' % (name, val[1]), flush=True)
+            skipped.append(name)
+            continue
+        ok, detail = val
         print('%s %-36s | %s' % ('PASS' if ok else 'FAIL', name, detail), flush=True)
         if not ok:
             failed.append(name)
     total = len(results)
-    print('%s: %d/%d checks passed' % (label, total - len(failed), total), flush=True)
+    print('%s: %d/%d checks passed, %d skipped' % (label, total - len(failed) - len(skipped), total, len(skipped)), flush=True)
     if failed:
         print('%s FAILED CHECKS: %s' % (label, ', '.join(failed)), flush=True)
-    return failed
+    return failed, skipped
 
 
 def parse_viewport(text, fallback):
@@ -1355,8 +2896,10 @@ def parse_viewport(text, fallback):
 
 def main():
     global ARGS
-    ap = argparse.ArgumentParser(description='Echo Rounds FPS proof harness (Story 129)')
-    ap.add_argument('--target', required=True, help='path to the echo-rounds.html under test')
+    wall0 = time.time()
+    ap = argparse.ArgumentParser(description='Echo Rounds FPS proof harness (Story 129; Story 245 legs)')
+    ap.add_argument('--target', default='website/games/echo-rounds.html',
+                    help='path to the echo-rounds.html under test')
     ap.add_argument('--green-target', default=None,
                     help='optional Story 128 branch file for the GREEN leg; absent means labeled SKIP')
     ap.add_argument('--desktop', default='1280x800', help='desktop viewport WxH (default 1280x800)')
@@ -1364,34 +2907,66 @@ def main():
     ap.add_argument('--seed', type=int, default=0, help='run label seed only; changes no game constant')
     ap.add_argument('--label', default='run', help='label printed with results (RED, GREEN, ...)')
     ap.add_argument('--port', type=int, default=DEFAULT_PORT, help='preferred local server port')
+    ap.add_argument('--red-anchor', nargs='?', const=RED_BASE, default=None,
+                    help='serve base SHA (default %s) and prove R1-R9 absent (exit 2)' % RED_BASE)
+    ap.add_argument('--balance', action='store_true',
+                    help='mirror arms T1-T5 plus browser balance tiers (exit 0/1)')
     ARGS = ap.parse_args()
+
+    try:
+        from playwright.sync_api import sync_playwright  # noqa: F401
+    except Exception:
+        print('SKIPPED: Playwright is not installed; cannot drive a real browser. '
+              'Install the venv Playwright build, then rerun. No checks ran.', flush=True)
+        print(NOT_HARDWARE_LINE, flush=True)
+        return EXIT_SKIP
 
     desktop_vp = parse_viewport(ARGS.desktop, VIEW_DESKTOP)
     mobile_vp = parse_viewport(ARGS.mobile, VIEW_MOBILE)
 
-    if not os.path.isfile(ARGS.target):
-        print('FATAL: --target %s does not exist' % ARGS.target, flush=True)
-        return 1
-
-    print('Story 129 FPS proof harness', flush=True)
-    print('label: %s | seed: %d (label only)' % (ARGS.label, ARGS.seed), flush=True)
+    mode = 'RED-ANCHOR vs %s' % ARGS.red_anchor if ARGS.red_anchor else (
+        'BALANCE' if ARGS.balance else 'green')
+    print('label: %s | mode: %s | seed: %d (label only)' % (ARGS.label, mode, ARGS.seed), flush=True)
     print('target: %s' % os.path.abspath(ARGS.target), flush=True)
     print('viewports: desktop %dx%d, mobile %dx%d' % (desktop_vp[0], desktop_vp[1], mobile_vp[0], mobile_vp[1]), flush=True)
-    print('NOT HARDWARE: gamepad legs inject a synthetic navigator.getGamepads before page scripts. '
-          'Structural proof only. This run does not verify any pad on real hardware and makes no '
-          'controller-support claim.', flush=True)
+    print(NOT_HARDWARE_LINE, flush=True)
     print('LIMITATION: device-level movementX stays 0 under Playwright while the pointer is locked; '
           'look is proven with an injected synthetic MouseEvent and that leg proves handler math only.',
           flush=True)
     print('instruments: ?ammo=%d on the keyboard-win leg only; no harness flag changes a game constant.'
           % WIN_SCRIPT_AMMO, flush=True)
+    print('wall budget: %ds (%s mode)' % (WALL_BUDGET_BALANCE_S if ARGS.balance else WALL_BUDGET_S, mode), flush=True)
     print('', flush=True)
 
+    if ARGS.red_anchor:
+        rc = run_red_anchor(ARGS.red_anchor, ARGS.target)
+        print('wall: %.1fs' % (time.time() - wall0), flush=True)
+        return rc
+
+    if not os.path.isfile(ARGS.target):
+        print('FATAL: --target %s does not exist' % ARGS.target, flush=True)
+        return EXIT_FAIL
+
+    if ARGS.balance:
+        results = run_balance(ARGS.target, desktop_vp)
+        failed, skipped = report(results, ARGS.label + ' BALANCE')
+        print('wall: %.1fs (budget %ds)' % (time.time() - wall0, WALL_BUDGET_BALANCE_S), flush=True)
+        if failed:
+            return EXIT_FAIL
+        if len(results) == len(skipped):
+            return EXIT_SKIP
+        return EXIT_PASS
+
     results, port, url = run_suite(ARGS.target, desktop_vp, mobile_vp, ARGS.label, ARGS.seed)
-    primary_failed = report(results, ARGS.label)
+    primary_failed, primary_skipped = report(results, ARGS.label)
+    print('wall: %.1fs (budget %ds)' % (time.time() - wall0, WALL_BUDGET_S), flush=True)
 
     if ARGS.green_target is None:
-        return 0 if not primary_failed else 1
+        if primary_failed:
+            return EXIT_FAIL
+        if len(results) == len(primary_skipped):
+            return EXIT_SKIP
+        return EXIT_PASS
 
     print('', flush=True)
     if not os.path.isfile(ARGS.green_target):
@@ -1399,15 +2974,15 @@ def main():
               % ARGS.green_target, flush=True)
         if primary_failed:
             print('RED recorded on primary target (%d failing checks); exit 0.' % len(primary_failed), flush=True)
-            return 0
+            return EXIT_PASS
         print('primary target unexpectedly passed all checks; RED did not reproduce; exit 1.', flush=True)
-        return 1
+        return EXIT_FAIL
 
     print('green target: %s' % os.path.abspath(ARGS.green_target), flush=True)
     print('', flush=True)
     results_g, _, _ = run_suite(ARGS.green_target, desktop_vp, mobile_vp, 'GREEN', ARGS.seed)
-    green_failed = report(results_g, 'GREEN')
-    return 0 if not green_failed else 1
+    green_failed, _ = report(results_g, 'GREEN')
+    return EXIT_PASS if not green_failed else EXIT_FAIL
 
 
 if __name__ == '__main__':

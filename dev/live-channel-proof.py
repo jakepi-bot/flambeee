@@ -44,7 +44,7 @@ EXPECTED_GAMES = 16             # exact
 EXPECTED_APPS = 6               # exact
 EXPECTED_GAME_CARDS = 16        # exact
 EXPECTED_APP_CARDS = 6          # exact
-EXPECTED_CACHE = 54             # pins website/sw.js CACHE_VERSION
+EXPECTED_CACHE = 55             # pins website/sw.js CACHE_VERSION
 EXPECTED_PRECACHE = 29          # pins website/sw.js PRECACHE_URLS entries
 FRESH_CONTEXT_PER_PAGE = True   # no shared state, always true
 CACHE_BYPASS = True             # always true
@@ -145,8 +145,8 @@ def self_check():
         problems.append("game/app split must be 16/6")
     if EXPECTED_GAME_CARDS != 16 or EXPECTED_APP_CARDS != 6:
         problems.append("hub card counts must be 16/6")
-    if EXPECTED_CACHE != 54 or EXPECTED_PRECACHE != 29:
-        problems.append("cache pins must be 54/29")
+    if EXPECTED_CACHE != 55 or EXPECTED_PRECACHE != 29:
+        problems.append("cache pins must be 55/29")
     if FRESH_CONTEXT_PER_PAGE is not True or CACHE_BYPASS is not True:
         problems.append("fresh context and cache bypass must be true")
     if MAX_NAV_RETRIES != 1:

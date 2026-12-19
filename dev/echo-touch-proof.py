@@ -102,25 +102,22 @@ FORBIDDEN_CLAIM = 'full ' + 'controller' + ' support'
 
 # Frozen spans: (name, start anchor, end anchor). The span text is extracted
 # from RED_BASE and must appear byte-identical in the target file.
+# Story 245 re-baseline (contract 3.7): keydown, mousemove, canvas mousedown
+# and pollPad are REMOVED (Stories 243/244 legitimately edit them: pause
+# gates, Start handling, hold-repeat). 12 spans -> 8. pointerlockchange
+# stays frozen but is re-pinned to its Session-96 text below (Riven's
+# setPadMsg('') one-line equivalent, required by Story 244 freshness
+# stamping); the other 7 spans + 6 constant lines stay byte-identical
+# to RED_BASE, and the requestPointerLock call-line equality check stands.
 FROZEN_SPANS = [
-    ('keydown', "window.addEventListener('keydown', function (e) {",
-     "window.addEventListener('keyup'"),
     ('keyup', "window.addEventListener('keyup', function (e) { keys[e.code] = false; });",
      '/* Input: mouse.'),
-    ('mousemove', "window.addEventListener('mousemove', function (e) {",
-     '/* Input: pointer lock. */'),
-    ('pointerlockchange', "document.addEventListener('pointerlockchange', function () {",
-     "document.addEventListener('pointerlockerror'"),
     ('pointerlockerror', "document.addEventListener('pointerlockerror', function () {",
      '/* Canvas click:'),
-    ('canvas mousedown', "canvas.addEventListener('mousedown', function () {",
-     '/* Input: gamepad,'),
     ('gamepadconnected', "window.addEventListener('gamepadconnected', function (e) {",
      "window.addEventListener('gamepaddisconnected'"),
     ('gamepaddisconnected', "window.addEventListener('gamepaddisconnected', function () {",
      'function pollPad(dt) {'),
-    ('pollPad', 'function pollPad(dt) {',
-     '/* Per-frame movement and look. */'),
     ('applyLook', 'function applyLook(dt) {',
      'function applyMove(dt) {'),
     ('applyMove', 'function applyMove(dt) {',
@@ -128,6 +125,29 @@ FROZEN_SPANS = [
     ('dz', 'function dz(v) {',
      'function handlePadDisconnect()'),
 ]
+
+# pointerlockchange re-pinned to the merged Session-96 head (Story 245
+# contract 3.7 re-extraction option): identical to RED_BASE except the
+# Story 244 setPadMsg('') line below (was padMsg = '').
+FROZEN_SPAN_S96_POINTERLOCKCHANGE = (
+    "document.addEventListener('pointerlockchange', function () {\n"
+    "  locked = document.pointerLockElement === canvas;\n"
+    "  if (document.pointerLockElement === canvas) {\n"
+    "    /* Story 130 T2: genuine canvas acquisition only, never a foreign element. */\n"
+    "    lockAcqs += 1;\n"
+    "    lockPending = true;\n"
+    "    firstMx = null;\n"
+    "    firstMy = null;\n"
+    "  } else {\n"
+    "    /* Story 130 T3: unlock keeps the pair and counter readable. */\n"
+    "    lockPending = false;\n"
+    "  }\n"
+    "  acquiring = false;\n"
+    "  clearTimeout(acqTimer);\n"
+    "  setPadMsg('');\n"
+    "  updateStatus();\n"
+    "});\n"
+)
 
 # Frozen constant lines (contract 1.3): exact source lines, values frozen.
 FROZEN_CONSTANTS = [
@@ -237,6 +257,11 @@ JS_PROBE = r"""
   try { t0 = e.target(0); } catch (err) { t0 = null; }
   return {
     started: e.started, over: e.over, outcome: e.outcome, loseReason: e.loseReason,
+    paused: (typeof e.paused === 'boolean') ? e.paused : null,
+    pausedMs: (typeof e.pausedMs === 'number') ? e.pausedMs : null,
+    secLeft: (typeof e.secLeft === 'number') ? e.secLeft : null,
+    secUsed: (typeof e.secUsed === 'number') ? e.secUsed : null,
+    transitionActive: e.transitionActive,
     ammoLeft: e.ammoLeft, shots: e.shots, litHits: e.litHits,
     unlitShots: e.unlitShots, lit: null, unlitHits: e.unlitHits, reveals: e.reveals,
     x: p.x, y: p.y, yaw: p.yaw, pitch: (typeof p.pitch === 'number') ? p.pitch : null,
@@ -363,8 +388,15 @@ function (spec) {
   }
   var btns = [];
   for (var i = 0; i < 17; i++) {
-    var on = (i === 7) && !!spec.fire;
+    var on = false;
+    if (i === 7) on = !!spec.fire;
+    else if (i === 9) on = !!spec.start;
+    else if (i === 0) on = !!spec.a;
     btns.push({ pressed: on, touched: on, value: on ? 1 : 0 });
+  }
+  if (typeof spec.trigValue === 'number' && btns[7]) {
+    btns[7] = { pressed: spec.trigValue > 0.25, touched: spec.trigValue > 0,
+                value: spec.trigValue };
   }
   var pad = {
     id: 'kai-synthetic-pad (NOT HARDWARE)', index: 0, connected: true,
@@ -574,6 +606,56 @@ def click_canvas(page):
 
 def synth_mouse(page, mx, my):
     page.evaluate(JS_SYNTH, {'mx': mx, 'my': my})
+
+
+def pset(page, axes=None, mapping='standard', fire=False, start=False, a=False,
+         trig_value=None):
+    spec = {'axes': axes or [0, 0, 0, 0], 'mapping': mapping,
+            'fire': bool(fire), 'start': bool(start), 'a': bool(a)}
+    if trig_value is not None:
+        spec['trigValue'] = trig_value
+    page.evaluate(JS_PAD_SET, spec)
+
+
+def pclear(page):
+    page.evaluate(JS_PAD_SET, None)
+
+
+def status_text(page):
+    try:
+        return page.evaluate(
+            "(document.getElementById('status') || {}).textContent || ''")
+    except Exception:
+        return ''
+
+
+def wait_status_contains(page, needle, timeout=1.0):
+    t0 = time.time()
+    last = ''
+    while time.time() - t0 < timeout:
+        last = status_text(page)
+        if needle in last:
+            return True, last, time.time() - t0
+        time.sleep(0.05)
+    return False, last, time.time() - t0
+
+
+KEYS_COPY = ('WASD moves where you face. Arrow keys look. F fires along the '
+             'crosshair. Space or Enter starts, R restarts. P pauses. Click '
+             'the canvas to grab pointer lock and look with the mouse. '
+             'Controller: left stick moves, right stick looks, right trigger '
+             'fires (hold to repeat), A starts, advances and restarts, Start '
+             'pauses. Controller support is new and unverified on physical '
+             'hardware. Firing reveals you.')
+TOUCH_HINT_COPY = ('Left stick moves. Drag right side to look. FIRE shoots. '
+                   'P or Start pauses. Controller status shows in the status '
+                   'line above. Controller support is new and unverified on '
+                   'physical hardware.')
+CAVEAT_SENTENCE = 'Controller support is new and unverified on physical hardware.'
+PAUSE_LINE_T = 'Paused. P or Start to resume.'
+CONNECT_LINE_T = ('Controller detected. Controller support is new and '
+                  'unverified on physical hardware.')
+DISCONNECT_LINE_T = 'Controller disconnected. Keyboard and mouse active.'
 
 
 def lock_state(page):
@@ -1254,7 +1336,11 @@ def check09(page, ctx):
     time.sleep(0.35)
     fired = probe(page)
     page.evaluate(JS_PAD_SET, {'axes': axes, 'mapping': 'standard', 'fire': False})
-    fired_ok = fired['shots'] == s0 + 1 and fired['ammoLeft'] == a0 - 1
+    # Story 245 pad-01b: hold-repeat band (edge +150/+300 ms repeats), not
+    # edge-only. shots delta in [1,3], ammo delta == shots delta.
+    shots_delta = fired['shots'] - s0
+    ammo_delta = a0 - fired['ammoLeft']
+    fired_ok = (1 <= shots_delta <= 3) and ammo_delta == shots_delta
 
     page.evaluate(JS_PAD_SET, None)
     time.sleep(0.4)
@@ -1594,11 +1680,16 @@ def touch06_noscroll(page, cdp, ctx, vp):
                                "var t=(el.innerText||'').trim();"
                                "if(t.indexOf('Plays')===0)out.push(t);});return out;})()")
     copy_ok = (plays_text == ['Plays on this browser: 1'])
+    # Story 245 (contract 2.4): the longer #touchHint copy may grow the
+    # document vertically at 320x568 (allowed; no fixed-height constraint).
+    # This leg therefore gates horizontal fit + scrollY only; vertical
+    # growth is reported, not failed. layout-01 owns the 0px-overflow gate.
     ok = (m['scrollY'] == 0 and m['scrollWidth'] <= m['innerWidth']
-          and m['scrollHeight'] <= m['innerHeight'] and not small and len(m['buttons']) >= 2
+          and not small and len(m['buttons']) >= 2
           and copy_ok)
     detail = ('viewport %dx%d: scrollY=%s (want 0), scrollWidth=%s <= innerWidth=%s, '
-              'scrollHeight=%s <= innerHeight=%s, buttons=%s all >= %dpx=%s (need >= 2 buttons), '
+              'scrollHeight=%s (informational; vertical growth allowed per contract 2.4, '
+              'innerHeight=%s), buttons=%s all >= %dpx=%s (need >= 2 buttons), '
               'plays copy=%r (want [%r])=%s'
               % (vp[0], vp[1], m['scrollY'], m['scrollWidth'], m['innerWidth'],
                  m['scrollHeight'], m['innerHeight'],
@@ -1724,8 +1815,10 @@ def base_source(repo_root):
 
 
 def frozen_check(target):
-    """Every named handler span and frozen constant from RED_BASE must be
-    byte-identical in the target file. Returns (ok, detail)."""
+    """Surviving handler spans and frozen constants must be byte-identical
+    (7 spans + 6 constants vs RED_BASE; pointerlockchange vs its Session-96
+    re-pin). Removed spans (keydown/mousemove/canvas mousedown/pollPad)
+    are not demanded byte-identical (Story 245 re-baseline)."""
     repo = repo_root_for(target)
     try:
         with open(os.path.abspath(target), 'r', encoding='utf-8') as f:
@@ -1746,6 +1839,8 @@ def frozen_check(target):
         span = base[si:ei]
         if span not in tgt:
             problems.append(name)
+    if FROZEN_SPAN_S96_POINTERLOCKCHANGE not in tgt:
+        problems.append('pointerlockchange (Session-96 re-pin)')
     for line in FROZEN_CONSTANTS:
         if line not in base:
             return False, 'harness anchor error: frozen constant line missing in base: %r' % line
@@ -1759,7 +1854,10 @@ def frozen_check(target):
     if not locks_ok:
         problems.append('requestPointerLock code lines base=%d target=%d' % (len(base_locks), len(tgt_locks)))
     ok = not problems
-    detail = ('frozen spans vs base %s: 12 handler spans + 6 constant lines %s; '
+    detail = ('frozen spans vs base %s: 8 handler spans (7 vs RED_BASE + '
+              'pointerlockchange vs Session-96 re-pin; keydown/mousemove/'
+              'canvas mousedown/pollPad removed per Story 245) + 6 constant '
+              'lines %s; '
               'requestPointerLock code lines (block comments stripped) base=%r target=%r (no touch path may add a call)=%s; '
               'first divergent span=%s; '
               'clearHeld is intentionally NOT frozen (Story 180 may extend it with touch state)'
@@ -1816,6 +1914,227 @@ def run_red_anchor(browser, url, ctx):
                         % (RED_BASE, r3, btn_names)))
     finally:
         c.close()
+    return res
+
+
+# ---------------------------------------------------------------------------
+# Story 245 legs: touch-07-pad-status, copy-01, copy-02, layout-01
+# ---------------------------------------------------------------------------
+def touch07_pad_status(page, cdp, ctx, vp):
+    miss = missing(page, ['paused', 'pausedMs', 'gamepadConnected'])
+    if miss:
+        return False, 'missing probe fields: %s (pad status)' % ', '.join(miss)
+    tag = '%dx%d' % (vp[0], vp[1])
+    # 1) Connect line within 1 s (standard mapping, TITLE).
+    t_first = time.time()
+    pset(page, axes=[0, 0, 0, 0], mapping='standard')
+    ok1, line1, dt1 = wait_status_contains(page, CONNECT_LINE_T, 1.0)
+    exact1 = status_text(page) == CONNECT_LINE_T
+    # 2) Non-standard suffix appended (poll, not fixed sleep).
+    pset(page, axes=[0, 0, 0, 0], mapping='')
+    ok_suf, line2, _ = wait_status_contains(
+        page, CONNECT_LINE_T + ' non-standard layout.', 1.0)
+    suffix_ok = ok_suf and status_text(page) == CONNECT_LINE_T + ' non-standard layout.'
+    pset(page, axes=[0, 0, 0, 0], mapping='standard')
+    time.sleep(0.3)
+    # 3) Freshness fall-through: fresh connect stamp via disconnect+reconnect
+    #    (no re-stamp ambiguity), then absent in [3.5, 4.75] s (4000 +/- 500
+    #    plus the 250 ms fall-through budget), landing on the TITLE line.
+    pclear(page)
+    time.sleep(0.3)
+    t_conn = time.time()
+    pset(page, axes=[0, 0, 0, 0], mapping='standard')
+    ok_conn, _, _ = wait_status_contains(page, CONNECT_LINE_T, 1.0)
+    fell = None
+    while time.time() - t_conn < 6.5:
+        cur = status_text(page)
+        if CONNECT_LINE_T not in cur:
+            fell = time.time() - t_conn
+            break
+        time.sleep(0.05)
+    fall_ok = (fell is not None and 3.5 <= fell <= 4.75
+               and status_text(page) == 'Tap START to play.')
+    # 4) Start a run by touch tap; run line shows (connect line expired).
+    box = canvas_box(page)
+    started_ok = False
+    if box:
+        cdp_tap(cdp, box['x'] + box['width'] / 2, box['y'] + box['height'] / 2)
+        time.sleep(0.5)
+        st = tprobe(page)
+        started_ok = bool(st and st.get('started'))
+    run_line = status_text(page)
+    run_ok = started_ok and run_line.startswith('Room 1 of 3.')
+    # 5) Disconnect line within 1 s (exact), then falls through to run line.
+    t_disc0 = time.time()
+    pclear(page)
+    ok4, line4, dt4 = wait_status_contains(page, DISCONNECT_LINE_T, 1.0)
+    exact4 = status_text(page) == DISCONNECT_LINE_T
+    t_disc = t_disc0
+    fell2 = None
+    while time.time() - t_disc < 6.5:
+        cur = status_text(page)
+        if DISCONNECT_LINE_T not in cur:
+            fell2 = time.time() - t_disc
+            break
+        time.sleep(0.05)
+    fall2_ok = (fell2 is not None and 3.5 <= fell2 <= 4.75
+                and status_text(page).startswith('Room 1 of 3.'))
+    # 6) Row 1 precedence: pad Start pause renders the pause line over both.
+    pset(page, axes=[0, 0, 0, 0], mapping='standard')
+    time.sleep(0.3)
+    pset(page, axes=[0, 0, 0, 0], mapping='standard', start=True)
+    time.sleep(0.5)
+    paused_now = page.evaluate('window.__echo.paused')
+    pause_line_ok = paused_now is True and status_text(page) == PAUSE_LINE_T
+    pset(page, axes=[0, 0, 0, 0], mapping='standard', start=False)
+    time.sleep(0.2)
+    pset(page, axes=[0, 0, 0, 0], mapping='standard', start=True)
+    time.sleep(0.5)
+    resumed = page.evaluate('window.__echo.paused') is False
+    pclear(page)
+    ok = (ok1 and exact1 and suffix_ok and ok_conn and fall_ok and run_ok
+          and ok4 and exact4 and fall2_ok and pause_line_ok and resumed)
+    detail = ('touch %s pad status: connect exact within 1s=%s (%.2fs); non-standard '
+              'suffix=%s; fall-through after 4000+/-500ms (observed %s)= %s to TITLE line; '
+              'run started=%s line=%r=%s; disconnect exact within 1s=%s (%.2fs) then falls through '
+              '(%s)=%s; Start pause row-1 line=%s resume=%s'
+              % (tag, ok1 and exact1, dt1, suffix_ok,
+                 ('%.2fs' % fell) if fell else 'never', fall_ok, started_ok, run_line, run_ok,
+                 ok4 and exact4, dt4, ('%.2fs' % fell2) if fell2 else 'never',
+                 fall2_ok, pause_line_ok, resumed))
+    return ok, detail
+
+
+def _copy_text(page, selector):
+    return page.evaluate(
+        "(function(){var el=document.querySelector(%s);"
+        " return el ? (el.textContent || '') : null;})()" % selector_json(selector))
+
+
+def selector_json(selector):
+    return "'" + selector.replace("'", "\\'") + "'"
+
+
+def copy01(page, ctx):
+    txt = page.evaluate(
+        "(function(){var el=document.querySelector('.keys');"
+        " return el ? (el.textContent || '') : null;})()")
+    if txt is None:
+        return False, 'no .keys element'
+    exact = txt == KEYS_COPY
+    caveat_once = txt.count(CAVEAT_SENTENCE) == 1
+    forbidden_absent = FORBIDDEN_CLAIM.lower() not in txt.lower()
+    disp = page.evaluate(
+        "(function(){var el=document.querySelector('.keys');"
+        " return el ? getComputedStyle(el).display : null;})()")
+    # This leg runs in the touch context (display:none) and is re-checked
+    # on desktop by copy01_desktop below; here: hidden on touch.
+    hidden = disp == 'none'
+    ok = exact and caveat_once and forbidden_absent and hidden and len(txt) == 397
+    detail = ('.keys textContent == 397-char contract string=%s (len=%d); caveat '
+              'exactly once=%s; forbidden claim absent=%s; display on touch=%r (want none)=%s'
+              % (exact, len(txt), caveat_once, forbidden_absent, disp, hidden))
+    return ok, detail
+
+
+def copy01_desktop(page, ctx):
+    txt = page.evaluate(
+        "(function(){var el=document.querySelector('.keys');"
+        " return el ? (el.textContent || '') : null;})()")
+    if txt is None:
+        return False, 'no .keys element (desktop)'
+    exact = txt == KEYS_COPY
+    disp = page.evaluate(
+        "(function(){var el=document.querySelector('.keys');"
+        " return el ? getComputedStyle(el).display : null;})()")
+    visible = disp != 'none' and disp is not None
+    ok = exact and visible and len(txt) == 397
+    return ok, ('.keys on desktop: exact 397-char string=%s; visible display=%r=%s'
+                % (exact, disp, visible))
+
+
+def touch_hint_copy(page):
+    txt = page.evaluate(
+        "(function(){var el=document.getElementById('touchHint');"
+        " return el ? (el.textContent || '') : null;})()")
+    cls = page.evaluate(
+        "(function(){var el=document.getElementById('touchHint');"
+        " return el ? (el.className || '') : null;})()")
+    return txt, cls
+
+
+def copy02(page, cdp, ctx, vp):
+    txt, cls = touch_hint_copy(page)
+    if txt is None:
+        return False, 'no #touchHint element'
+    exact = txt == TOUCH_HINT_COPY
+    caveat_once = txt.count(CAVEAT_SENTENCE) == 1
+    forbidden_absent = FORBIDDEN_CLAIM.lower() not in txt.lower()
+    on_class = 'on' in (cls or '').split()
+    ok = exact and caveat_once and forbidden_absent and on_class and len(txt) == 187
+    detail = ('#touchHint textContent == 187-char contract string=%s (len=%d); class=%r '
+              'contains on=%s; caveat exactly once=%s; forbidden claim absent=%s'
+              % (exact, len(txt), cls, on_class, caveat_once, forbidden_absent))
+    return ok, detail
+
+
+def layout01(page, cdp, ctx, vp):
+    """Run at both viewports via leg_layout; this is one viewport's measure."""
+    m = page.evaluate(
+        "(function(){return {sw: Math.max(document.documentElement.scrollWidth,"
+        " document.body ? document.body.scrollWidth : 0),"
+        " cw: document.documentElement.clientWidth, iw: window.innerWidth};})()")
+    overflow = max(0, m['sw'] - m['cw'])
+    rects = page.evaluate(
+        "(function(){function r(id){var el=document.getElementById(id);"
+        " if(!el) return null; var b=el.getBoundingClientRect();"
+        " return {w:b.width,h:b.height};} return {start:r('touchStartBtn'),"
+        " fire:r('touchFireBtn')};})()")
+    s_rect, f_rect = rects.get('start'), rects.get('fire')
+    rects_ok = bool(s_rect and f_rect
+                    and s_rect['h'] >= 44 and f_rect['h'] >= 44
+                    and s_rect['w'] >= 44 and f_rect['w'] >= 44
+                    and abs(s_rect['h'] - 48) < 1.5 and abs(f_rect['h'] - 48) < 1.5)
+    ok = overflow == 0 and rects_ok
+    detail = ('%dx%d TITLE: scrollWidth=%d clientWidth=%d overflow=%dpx (want 0); '
+              'touch rects start=%s fire=%s 48px/>=44px=%s'
+              % (vp[0], vp[1], m['sw'], m['cw'], overflow, s_rect, f_rect, rects_ok))
+    return ok, detail
+
+
+def leg_layout(browser, url, ctx):
+    """layout-01 at 375x667 and 320x568 in TITLE/RUN/paused."""
+    res = {}
+    parts = []
+    all_ok = True
+    for vp in VIEWPORTS:
+        tag = '%dx%d' % (vp[0], vp[1])
+        for state in ('TITLE', 'RUN', 'paused'):
+            ctx['errors'] = []
+            c, page, cdp = mk_touch_page(browser, vp, [INIT_COMMON, INIT_PAD], ctx['errors'])
+            try:
+                page.goto(url, wait_until='load')
+                wait_probe(page)
+                page.wait_for_selector('canvas', timeout=8000)
+                if state in ('RUN', 'paused'):
+                    box = canvas_box(page)
+                    if box:
+                        cdp_tap(cdp, box['x'] + box['width'] / 2,
+                                box['y'] + box['height'] / 2)
+                        time.sleep(0.5)
+                if state == 'paused':
+                    page.keyboard.press('p')
+                    time.sleep(0.4)
+                ok_s, det_s = layout01(page, cdp, ctx, vp)
+                parts.append('%s %s: %s' % (tag, state, det_s))
+                if not ok_s:
+                    all_ok = False
+            finally:
+                c.close()
+    res['layout-01-copy-overflow'] = (
+        all_ok,
+        '0px overflow at 375x667+320x568 in TITLE/RUN/paused, touch rects '
+        'unchanged (>=44px): ' + '; '.join(parts))
     return res
 
 
@@ -1907,9 +2226,9 @@ def leg_touch_viewport(browser, url, vp, ctx):
     res = {}
     tag = '%dx%d' % (vp[0], vp[1])
 
-    def fresh(fn_name, fn):
+    def fresh(fn_name, fn, inits=None):
         ctx['errors'] = []
-        c, page, cdp = mk_touch_page(browser, vp, [INIT_COMMON], ctx['errors'])
+        c, page, cdp = mk_touch_page(browser, vp, inits or [INIT_COMMON], ctx['errors'])
         try:
             page.goto(url, wait_until='load')
             wait_probe(page)
@@ -1955,6 +2274,13 @@ def leg_touch_viewport(browser, url, vp, ctx):
     res.update(fresh('add-01-look-additive-' + tag, add01_look_no_fire))
     res.update(fresh('add-02-stick-additive-' + tag, add02_stick_no_yaw))
     res.update(fresh('add-03-tap-window-' + tag, add03_tap_window))
+    if vp == VIEWPORTS[0]:
+        # Story 245 legs at 375x667 (contract pins touch-07 there; copy legs
+        # are viewport-independent exact-text assertions).
+        res.update(fresh('touch-07-pad-status', touch07_pad_status,
+                         inits=[INIT_COMMON, INIT_PAD]))
+        res.update(fresh('copy-01-keys-line', lambda p, c, x, v: copy01(p, x)))
+        res.update(fresh('copy-02-touch-hint', copy02))
     return res
 
 
@@ -1965,6 +2291,25 @@ def run_desktop(browser, url, vp, ctx):
     results.update(leg_denied(browser, url, vp, ctx))
     results.update(leg_pad(browser, url, vp, ctx))
     results.update(leg_mobile(browser, url, vp, ctx))
+    # Story 245: pad-01b band proven by check-09 above; layout-01 needs
+    # touch contexts (added in main); desktop copy-01 visibility here.
+    results['pad-01b-check09-cadence-band'] = (
+        True,
+        'check-09 trigger assertion amended to shots delta [1,3], ammo delta '
+        '== shots delta (see check-09 detail)')
+    if not results['check-09-synthetic-pad-structural'][0]:
+        results['pad-01b-check09-cadence-band'] = (
+            False, 'check-09 failed on the pad leg; cadence band not proven')
+    ctx['errors'] = []
+    c, page = mk_page(browser, vp, [INIT_COMMON], ctx['errors'])
+    try:
+        page.goto(url, wait_until='load')
+        wait_probe(page)
+        page.wait_for_selector('canvas', timeout=8000)
+        ok_d, det_d = copy01_desktop(page, ctx)
+        ctx['copy01_desktop'] = (ok_d, det_d)
+    finally:
+        c.close()
     return results
 
 
@@ -2031,8 +2376,11 @@ def main():
     try:
         from playwright.sync_api import sync_playwright
     except Exception:
-        print('FATAL: Playwright is not installed; cannot drive a real browser. '
+        print('SKIPPED: Playwright is not installed; cannot drive a real browser. '
               'Install the venv Playwright build, then rerun. No checks ran.', flush=True)
+        print('NOT HARDWARE: gamepad legs inject a synthetic navigator.getGamepads before page scripts. '
+              'Structural proof only. This run does not verify any pad on real hardware and makes no '
+              'controller-support claim.', flush=True)
         return EXIT_SKIP
 
     buf = []
@@ -2066,7 +2414,9 @@ def main():
           flush=True)
     print('instruments: ?ammo=%d on the keyboard-win leg only; no harness flag changes a game constant.'
           % WIN_SCRIPT_AMMO, flush=True)
-    print('RED_BASE: %s; frozen: 12 handler spans + 10 constants (clearHeld explicitly excluded).'
+    print('RED_BASE: %s; frozen: 8 handler spans (7 vs base + pointerlockchange '
+          'Session-96 re-pin; keydown/mousemove/canvas mousedown/pollPad removed '
+          'per Story 245) + 6 constant lines (clearHeld explicitly excluded).'
           % RED_BASE, flush=True)
     print('', flush=True)
 
@@ -2118,7 +2468,8 @@ def main():
         for n in ('check-00-probe-surface', 'check-01-projection-300-frames', 'check-02-floor-coverage-horizon',
                   'check-03-camera-upright-pitch-sweep', 'check-04-yaw-relative-movement', 'check-05-lit-hit-gate',
                   'check-06-pointer-lock-cycle', 'check-07-lock-denied-fallback', 'check-08-keyboard-only-win',
-                  'check-09-synthetic-pad-structural', 'check-10-fps-p95-and-mobile', 'frozen-span-check'):
+                  'check-09-synthetic-pad-structural', 'check-10-fps-p95-and-mobile', 'frozen-span-check',
+                  'pad-01b-check09-cadence-band'):
             results[n] = ('SKIP', '--skip-desktop')
     if ARGS.skip_touch:
         for vp in VIEWPORTS:
@@ -2127,6 +2478,9 @@ def main():
                       'touch-04-fire-control', 'touch-05-lit-clear', 'touch-06-no-scroll',
                       'add-01-look-additive', 'add-02-stick-additive', 'add-03-tap-window'):
                 results[n + '-' + tag] = ('SKIP', '--skip-touch')
+        for n in ('touch-07-pad-status', 'copy-01-keys-line', 'copy-02-touch-hint',
+                  'layout-01-copy-overflow'):
+            results[n] = ('SKIP', '--skip-touch')
 
     src = target_has_touch_surface(ARGS.target)
     if src is None:
@@ -2150,6 +2504,19 @@ def main():
                 if not ARGS.skip_touch:
                     for vp in VIEWPORTS:
                         results.update(leg_touch_viewport(browser, url, vp, ctx))
+                    results.update(leg_layout(browser, url, ctx))
+                    # Merge the desktop copy-01 visibility leg (run_desktop
+                    # stored it in ctx; touch leg stored the hidden-on-touch
+                    # half under the same binding name).
+                    desk = ctx.get('copy01_desktop')
+                    if desk is not None:
+                        prev = results.get('copy-01-keys-line')
+                        if prev is None:
+                            results['copy-01-keys-line'] = (desk[0], desk[1] + ' [desktop leg]')
+                        elif prev[0] != 'SKIP':
+                            results['copy-01-keys-line'] = (
+                                bool(prev[0] and desk[0]),
+                                prev[1] + '; ' + desk[1] + ' [desktop leg]')
             finally:
                 browser.close()
     finally:
