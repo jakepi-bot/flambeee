@@ -1,0 +1,82 @@
+[
+  {
+    "idea_title": "Slopwater: pilot a tiny submarine through an alien ocean in a 24-wonder browser game",
+    "title": "Slopwater: how this browser game was built",
+    "url": "https://browsergaming.com/games/slopwater",
+    "snippet": "Slopwater, released December 2026 and verified playable December 19, 2026: pilot a tiny submarine through an alien ocean in a Three.js and WebGL 2 browser game. 24 wonders, 16 regions, 16 caves and 8 echoes, sonar ping, headlights, a controller works for every action, touch controls on phones, 2.7 MB first load, free, no account. Built by Theo with GPT-6.3 Astra; HDR via WebGPU canvas.",
+    "why_hot": "Fresh December 2026 browser-native undersea exploration game verified playable December 19: 24 wonders, 16 regions, controller and touch support, a 2.7 MB first load, an AI-built WebGL2/WebGPU showcase.",
+    "core_mechanic": "Pilot a tiny submarine through 16 alien-ocean regions; pass through rings to chart 24 wonders, ping sonar with E, switch headlights with F, find 16 caves and 8 echoes on a Tab map.",
+    "audience": "browser exploration players on desktop and phone",
+    "monetization": "free, no account"
+  },
+  {
+    "idea_title": "Bloodball: the One More Run IV winner where every shot costs health",
+    "title": "Bloodball by Thatham",
+    "url": "https://thatham.itch.io/bloodball",
+    "snippet": "Bloodball won the One More Run IV arcade game jam in December 2026: every shot costs health, so each kill is paid for out of your own bar; playable in the browser with a keyboard or controller, free, no account. The same jam's second place, Rock Paper Scissors Swap, changes its rules every ten seconds.",
+    "why_hot": "First-place winner of the One More Run IV game jam announced December 2026: a one-line constraint (every shot costs health) with keyboard and controller support, playable in the browser for free.",
+    "core_mechanic": "Shoot enemies at the cost of your own health; every shot is paid from the same bar the enemies attack, so survival is a spending problem.",
+    "audience": "arcade action players on desktop browser with keyboard or controller",
+    "monetization": "free in browser, no account"
+  },
+  {
+    "idea_title": "State of AI and Browser Games 2027: 4,893 live browser games, 492,323 counted plays",
+    "title": "State of AI and Browser Games (2027) - Foundplay",
+    "url": "https://foundplay.io/research/state-of-ai-and-browser-games-2027",
+    "snippet": "Foundplay's December 16, 2026 catalog snapshot: 4,893 live free browser games, 492,323 counted plays from 474,212 unique visitors across 228 countries; Three.js powers 66.2 percent of detected engines, 77 WebGPU games average 8.2x more plays, phone visits convert to Play at 59.4 percent vs 51.6 percent on computers, 72.9 percent host on creator-owned domains, 362 verified AI-built games average 1.7x more plays, and only 55.7 percent of games are confirmed phone-friendly.",
+    "why_hot": "A December 16, 2026 catalog snapshot with hard numbers: 4,893 live browser games, 492,323 counted plays, phone conversion at 59.4 percent beats desktop, WebGPU games average 8.2x plays, creator-owned domains host 72.9 percent.",
+    "core_mechanic": "Catalog-wide trend data, not a game: the wins go to phone-friendly, WebGPU-enabled, browser-native games hosted on creator-owned domains, with a visible Play click as the counted event.",
+    "audience": "browser game developers and distributors",
+    "monetization": "research report"
+  },
+  {
+    "idea_title": "AI Browser Game Jam 6 opens December 19, 2026 with a $100 top multiplayer prize",
+    "title": "We're sponsoring Focaccai's AI Browser Game Jam 6 | IRT",
+    "url": "https://irt.io/blog/ai-jam-6",
+    "snippet": "Focaccai's sixth AI Browser Game Jam on itch.io runs December 19, 2026 to January 4, 2027: every entry must be free and playable in a browser with no download; sponsor IRT puts a $100 prize on the top-ranked online multiplayer web game and players rate entries on itch.io until January 12; jam 5 drew 309 entries and 1,929 ratings.",
+    "why_hot": "Timely: the sixth AI browser game jam opens the same day as this session, entries to January 4, 2027, 309 entries and 1,929 ratings in jam 5, a $100 multiplayer prize.",
+    "core_mechanic": "A two-week jam where every entrant ships a free HTML5 or WebGL browser game; players rate entries on Overall, Fun, Graphics, Audio, Theme and AI usage.",
+    "audience": "AI-assisted solo browser game makers",
+    "monetization": "prizes, free entries"
+  },
+  {
+    "idea_title": "The 2026 State of Web Gaming: 37 percent of web gamers play multiple times per day",
+    "title": "The 2026 State of Web Gaming: Developer & Player Study - Poki",
+    "url": "https://poki.com/blog/state-of-web-gaming-report-2026",
+    "snippet": "Poki's 2026 developer and player study, fieldwork May 11 to 19, 2026: 37 percent of web gamers play web games multiple times per day, 27 percent spend more than $50 on gaming purchases each month, 90 percent multitask while playing, 62 percent have downloaded or purchased a game after discovering it on the web, 53 percent of studios plan to port mobile games to the browser, 46 percent see discoverability as the leading benefit.",
+    "why_hot": "A 2026 industry study with percentages: 37 percent play multiple times a day, 27 percent spend over $50 a month, 62 percent discover games on the web first, 53 percent of studios plan browser ports.",
+    "core_mechanic": "Survey trend data: web gaming is a discovery funnel and a habitual daily-check medium; phone conversion and discoverability drive studio interest.",
+    "audience": "browser game studios and platform operators",
+    "monetization": "study"
+  },
+  {
+    "idea_title": "Web Games in 2026: 945 Vibe Jam entries as supply outruns attention",
+    "title": "Web Games in 2026: Is Game Development Moving to the Browser? - CreateGame.ai",
+    "url": "https://creategame.ai/blog/are-games-moving-to-the-web/",
+    "snippet": "Cursor Vibe Jam 2026 ran April 1 to May 1 with 945 browser-game entries and more than 242,000 plays; a Colyseus analysis counts 48 games on its multiplayer framework, implying about 320 online-multiplayer entries, roughly a third of the jam; the read: entries fell from 2025 while quality rose, and supply now grows faster than attention, so curation platforms matter more.",
+    "why_hot": "A 2026 read with numbers: 945 jam entries, 242,000 plays, about a third of entries with real-time multiplayer; the browser is the first platform for prototypes, and discoverability is the constraint.",
+    "core_mechanic": "Trend analysis: short, browser-first games with instant links and shared runs; multiplayer is the breakout growth edge in AI-built jams.",
+    "audience": "indie developers and browsers-first studios",
+    "monetization": "analysis"
+  },
+  {
+    "idea_title": "5 Browser Games That Went Viral in 2026 and why they stuck",
+    "title": "5 Browser Games That Went Viral in 2026 And Why They Stuck - Sushi Party",
+    "url": "https://sushiparty.org/blog/5-browser-games-went-viral-2026-why-they-stuck",
+    "snippet": "A December 2026 list of five viral browser games leading with Your AI Slop Bores Me, a social experiment disguised as a game; the recurring traits: one legible mechanic, a shareable result, instant load, a visible score, and free browser play with no sign-up.",
+    "why_hot": "A 2026 viral-play breakdown: five browser games with a shared recipe (one legible mechanic, shareable result, instant load, visible score, no sign-up).",
+    "core_mechanic": "One-mechanic browser games designed around a shareable result and a visible score; the share is the growth loop.",
+    "audience": "casual browser players arriving from social clips",
+    "monetization": "free, ads not stated"
+  },
+  {
+    "idea_title": "Hellway 66: a top-down arcade highway shooter built with Godot 4.7 for the browser",
+    "title": "Hellway 66 v1.0.0 is Live - Play Free in Your Browser!",
+    "url": "https://wkd1973.itch.io/hellway-66/devlog/1808488/hellway-66-v100-is-live-play-free-in-your-browser",
+    "snippet": "Hellway 66 v1.0.0 released November 26, 2026: a top-down desert-highway arcade shooter playable in the browser with HTML5 and WebGL, no download, built with Godot 4.7; 12 playable vehicles, fuel management, oncoming traffic, chained kills and multi-phase sector bosses at 140+ km/h.",
+    "why_hot": "A November 26, 2026 Web release built with Godot 4.7: 12 vehicles, fuel management and boss phases in one free browser HTML5/WebGL build.",
+    "core_mechanic": "Drive a top-down highway shooter at speed: manage fuel, weave through oncoming traffic, chain kills and survive multi-phase sector bosses.",
+    "audience": "arcade action players on desktop browser",
+    "monetization": "free in browser"
+  }
+]

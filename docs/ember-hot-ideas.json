@@ -1,32 +1,32 @@
 [
   {
-    "audience": "casual browser strategy players on desktop or tablet",
-    "core_mechanic": "Aim a single lighthouse beam; hold it on a ship long enough to chart its safe course across lit water; flashing lights the whole sea for a moment and costs oil; three wrecks end the night.",
-    "monetization": "free in browser, no account",
-    "retrieved_at": "2026-12-19T07:15:05Z",
-    "source_domain": "thedannos.itch.io",
-    "source_url": "https://thedannos.itch.io/lightkeeper",
-    "title": "Lightkeeper: one lighthouse beam steers many ships through seven stormy nights",
-    "why_hot": "Co-winner of AI Browser Game Jam 5 (tied first, 4.143): one aimable lighthouse beam juggled across many ships through seven stormy nights, with a 2-second hold-to-chart rule and an oil economy; a 2026 browser jam breakout."
+    "audience": "AI-assisted solo browser game makers",
+    "core_mechanic": "A two-week jam where every entrant ships a free HTML5 or WebGL browser game; players rate entries on Overall, Fun, Graphics, Audio, Theme and AI usage.",
+    "monetization": "prizes, free entries",
+    "retrieved_at": "2026-12-20T07:14:45Z",
+    "source_domain": "irt.io",
+    "source_url": "https://irt.io/blog/ai-jam-6",
+    "title": "AI Browser Game Jam 6 opens December 19, 2026 with a $100 top multiplayer prize",
+    "why_hot": "Timely: the sixth AI browser game jam opens the same day as this session, entries to January 4, 2027, 309 entries and 1,929 ratings in jam 5, a $100 multiplayer prize."
   },
   {
-    "audience": "turn-based puzzle players on desktop browser",
-    "core_mechanic": "Bump torches to collect fire up to a carry brim; spend it to light braziers (cost 3) and burn brambles (cost 2); reach the stairs; each room's fire budget is exact so order is the puzzle.",
-    "monetization": "free in browser, no account",
-    "retrieved_at": "2026-12-19T07:15:05Z",
-    "source_domain": "nebitula.itch.io",
-    "source_url": "https://nebitula.itch.io/coalheart",
-    "title": "Coalheart: a turn-based fire-budget puzzle where torches never refill",
-    "why_hot": "Co-winner of AI Browser Game Jam 5 (tied first, 4.143): a pure turn-based resource-budget puzzle with 15 rooms, per-room par, unlimited undo, and a tightly constrained fire economy, built in HTML5."
+    "audience": "browser exploration players on desktop and phone",
+    "core_mechanic": "Pilot a tiny submarine through 16 alien-ocean regions; pass through rings to chart 24 wonders, ping sonar with E, switch headlights with F, find 16 caves and 8 echoes on a Tab map.",
+    "monetization": "free, no account",
+    "retrieved_at": "2026-12-20T07:14:45Z",
+    "source_domain": "browsergaming.com",
+    "source_url": "https://browsergaming.com/games/slopwater",
+    "title": "Slopwater: pilot a tiny submarine through an alien ocean in a 24-wonder browser game",
+    "why_hot": "Fresh December 2026 browser-native undersea exploration game verified playable December 19: 24 wonders, 16 regions, controller and touch support, a 2.7 MB first load, an AI-built WebGL2/WebGPU showcase."
   },
   {
-    "audience": "casual mobile browser players arriving from short-video clips",
-    "core_mechanic": "One-button, escalating-difficulty browser games with a visible score and shareable failure moments; clip-length runs feed short-video discovery.",
-    "monetization": "free in browser, ads not stated",
-    "retrieved_at": "2026-12-19T07:15:05Z",
-    "source_domain": "impossiblegames.net",
-    "source_url": "https://impossiblegames.net/blog/browser-games-going-viral-2026",
-    "title": "Why Browser Games Are Going Viral in 2026: one mechanic, a shareable failure, a visible score",
-    "why_hot": "A 2026 trend read with search-volume numbers: one-mechanic browser games with shareable failures, instant load, and a visible score are what travels from short-video clips to the browser."
+    "audience": "arcade action players on desktop browser",
+    "core_mechanic": "Drive a top-down highway shooter at speed: manage fuel, weave through oncoming traffic, chain kills and survive multi-phase sector bosses.",
+    "monetization": "free in browser",
+    "retrieved_at": "2026-12-20T07:14:45Z",
+    "source_domain": "wkd1973.itch.io",
+    "source_url": "https://wkd1973.itch.io/hellway-66/devlog/1808488/hellway-66-v100-is-live-play-free-in-your-browser",
+    "title": "Hellway 66: a top-down arcade highway shooter built with Godot 4.7 for the browser",
+    "why_hot": "A November 26, 2026 Web release built with Godot 4.7: 12 vehicles, fuel management and boss phases in one free browser HTML5/WebGL build."
   }
 ]

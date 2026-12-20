@@ -103,6 +103,14 @@
     "sourced_idea": "Desk Grand Prix",
     "title_used": "A complete, charming 3D racer built in 42 minutes by one person with an AI assis"
   },
+  "https://browsergaming.com/games/slopwater": {
+    "domain": "browsergaming.com",
+    "first_seen": "2026-12-20",
+    "reuse_cooldown_sessions": 4,
+    "session": "session-97",
+    "sourced_idea": "Slopwater: pilot a tiny submarine through an alien ocean in a 24-wonder browser game",
+    "title_used": "Fresh December 2026 browser-native undersea exploration game verified playable D"
+  },
   "https://caen.co.jp/en/news/kyokara-omaeha-release": {
     "domain": "caen.co.jp",
     "first_seen": "2026-11-25",
@@ -350,6 +358,14 @@
     "session": "Session 81",
     "sourced_idea": "Rarity scoring: the rarest correct answer wins, seven prompts a day",
     "title_used": "Launched July 18 by a solo developer and called 2026's most viral game: seven da"
+  },
+  "https://irt.io/blog/ai-jam-6": {
+    "domain": "irt.io",
+    "first_seen": "2026-12-20",
+    "reuse_cooldown_sessions": 4,
+    "session": "session-97",
+    "sourced_idea": "AI Browser Game Jam 6 opens December 19, 2026 with a $100 top multiplayer prize",
+    "title_used": "Timely: the sixth AI browser game jam opens the same day as this session, entrie"
   },
   "https://itch.io/event/40264305": {
     "domain": "itch.io",
@@ -614,6 +630,14 @@
     "session": "Session 77, 2026-11-30",
     "sourced_idea": "Musubime: heat is the timer, letting go is the fail state",
     "title_used": "A one-input tension mechanic where the only failure is releasing, and the failur"
+  },
+  "https://wkd1973.itch.io/hellway-66/devlog/1808488/hellway-66-v100-is-live-play-free-in-your-browser": {
+    "domain": "wkd1973.itch.io",
+    "first_seen": "2026-12-20",
+    "reuse_cooldown_sessions": 4,
+    "session": "session-97",
+    "sourced_idea": "Hellway 66: a top-down arcade highway shooter built with Godot 4.7 for the browser",
+    "title_used": "A November 26, 2026 Web release built with Godot 4.7: 12 vehicles, fuel manageme"
   },
   "https://www.brainplay.makayis.com/en/blog/new-browser-games-november-2026": {
     "domain": "brainplay.makayis.com",
