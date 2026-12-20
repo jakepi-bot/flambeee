@@ -40,8 +40,11 @@ RED_ANCHOR = "c755e24"
 # sanctioned merged bytes) instead of the Session 93 anchor; every other
 # page stays gated against RED_ANCHOR. Any further unexpected echo body
 # edit still fails S5.
-ECHO_BODY_ANCHOR = "7b84338"
-EXPECTED_CACHE = 55
+# Session 97 (Story 248): re-pin to Riven's sanctioned Story 247 commit
+# 4ceedbd (session97-riven-echo-autopause head, auto-pause on blur/hidden).
+# S5 gates echo body bytes against 4ceedbd; unexpected edits still fail.
+ECHO_BODY_ANCHOR = "4ceedbd"
+EXPECTED_CACHE = 56
 EXPECTED_PRECACHE = 29
 URL_COUNT = 23
 GAME_PAGE_COUNT = 16
