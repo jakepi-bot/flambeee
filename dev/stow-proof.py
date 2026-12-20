@@ -692,8 +692,8 @@ def leg_a(webdir):
         sw = ""
     if sw:
         m = re.search(r"CACHE_VERSION\s*=\s*(\d+)", sw)
-        if not m or int(m.group(1)) != 55:
-            fail("CACHE_VERSION != 55")
+        if not m or int(m.group(1)) != 56:
+            fail("CACHE_VERSION != 56")
         if len(re.findall(r"CACHE_VERSION\s*=", sw)) != 1:
             fail("CACHE_VERSION not on exactly one line")
         pm = re.search(r"PRECACHE_URLS\s*=\s*\[(.*?)\]", sw, re.S)
@@ -728,10 +728,10 @@ def leg_a(webdir):
            "CONFIG 17 keys at defaults + bounds cover, bag order, "
            "canonical mulberry32, 11 probe members, forbidden-token "
            "scan clean, hub truth 16 cards hero Sixteen card after "
-           "GAVEL capture 1280x800 cache 55 precache 29 sitemap 23")
+           "GAVEL capture 1280x800 cache 56 precache 29 sitemap 23")
     say("CHECK legA: PASS CONFIG/bounds/bag/rng/probe/forbidden-scan, "
         "hub truth pins (16 cards, Sixteen, card after GAVEL, "
-        "1280x800, cache 55, precache 29, sitemap 23)")
+        "1280x800, cache 56, precache 29, sitemap 23)")
     return True
 
 

@@ -23,7 +23,7 @@ Five legs, each reported as CHECK <leg>: PASS or FAIL:
   leg D  offline fallback   network genuinely blocked at the request layer,
                             browser HTTP cache cleared first, a direct image
                             fetch must fail before the page loads, service
-                            worker fresh at CACHE_VERSION 55, all 20 hub image
+                            worker fresh at CACHE_VERSION 56, all 20 hub image
                             slots fire data-fallback="true" with a placeholder
                             currentSrc, no broken-image icon, card height
                             within 2 px of online, Echo modal offline usable,
@@ -85,7 +85,7 @@ OFFLINE_SLOTS_EXPECTED = 20          # 16 cards + banner + modal + 2 brand marks
 OFFLINE_LOAD_SLOTS = 19              # same, minus the modal (src set on open)
 ONLINE_IMAGES_WITH_SRC = 19
 RUN_BUDGET_S = 300
-CACHE_VERSION_EXPECTED = 55
+CACHE_VERSION_EXPECTED = 56
 PRECACHE_EXPECTED = 29
 DEFAULT_PORT = 8977
 NAV_TIMEOUT_MS = 20000

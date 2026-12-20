@@ -3,7 +3,7 @@
 
 Proves the TRIVET hold-and-release loop live in a real Chromium: a static
 leg over the shipped tree (13 CONFIG constants with the new ARM_MS guard
-row, scoring formula, zero storage/network tokens, cache 55 / precache 29,
+row, scoring formula, zero storage/network tokens, cache 56 / precache 29,
 hub card after TINT, hero sixteen), a deterministic mirror leg (?seed=7
 total 487, ?seed=42 total 492 with all five round pts printed, per-round
 t/x/pts against the in-page expert), a skill-gradient leg (expert mean >=
@@ -325,8 +325,8 @@ def static_leg(webdir):
         sw = ""
     if sw:
         m = re.search(r"CACHE_VERSION\s*=\s*(\d+)", sw)
-        if not m or int(m.group(1)) != 55:
-            fail("CACHE_VERSION != 55")
+        if not m or int(m.group(1)) != 56:
+            fail("CACHE_VERSION != 56")
         if len(re.findall(r"CACHE_VERSION\s*=", sw)) != 1:
             fail("CACHE_VERSION not on exactly one line")
         pm = re.search(r"PRECACHE_URLS\s*=\s*\[(.*?)\]", sw, re.S)
@@ -364,7 +364,7 @@ def static_leg(webdir):
     if fails:
         return fails
     say("PASS static: 13 CONFIG constants, formula, zero banned tokens, "
-        "cache 55 / precache 29, card after TINT, hero sixteen")
+        "cache 56 / precache 29, card after TINT, hero sixteen")
     return fails
 
 
@@ -2466,7 +2466,7 @@ def main():
         record("static", "FAIL", "; ".join(fails))
         say("CHECK static: FAIL")
     else:
-        record("static", "PASS", "13 constants, formula, cache 55/29, "
+        record("static", "PASS", "13 constants, formula, cache 56/29, "
                "card, hero")
         say("CHECK static: PASS")
 

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Echo Rounds touch proof harness (Story 183, Session 77, Kai).
+"""Echo Rounds touch proof harness (Story 183, Session 77, Kai;
+Story 248 leg added Session 97: autopause-touch-01-no-strand).
 
 Zero-website-bytes proof that the desktop path did not regress and the
 Story 180 touch surface works in a real browser with emulated touch.
@@ -231,6 +232,13 @@ window.__kaiLastPad = null;
     try { navigator.getGamepads = impl; } catch (e2) {}
   }
 })();
+"""
+
+INIT_AUTOPAUSE = r"""
+window.__kaiBlur = 0;
+window.__kaiVis = 0;
+window.addEventListener('blur', function () { window.__kaiBlur++; }, true);
+document.addEventListener('visibilitychange', function () { window.__kaiVis++; }, true);
 """
 
 JS_MISSING = r"""
@@ -2139,6 +2147,182 @@ def leg_layout(browser, url, ctx):
 
 
 # ---------------------------------------------------------------------------
+# Story 248 leg: autopause-touch-01-no-strand (binding name; contract 2.1)
+# ---------------------------------------------------------------------------
+def _ap_touch_forced_hidden(page, hidden):
+    page.evaluate(
+        "function (h) { try { Object.defineProperty(document, 'hidden', "
+        "{ configurable: true, get: function () { return h; } }); } "
+        "catch (e) {} document.dispatchEvent(new Event('visibilitychange')); }",
+        hidden)
+
+
+def _ap_touch_wait_paused(page, want, timeout=3.0):
+    t0 = time.time()
+    last = None
+    while time.time() - t0 < timeout:
+        try:
+            last = page.evaluate('window.__echo.paused')
+        except Exception:
+            last = None
+        if last == want:
+            return True
+        time.sleep(0.05)
+    return last == want
+
+
+def autopause_touch01(browser, url, vp, ctx):
+    """Touch-only never pauses (no strand); pad and keyboard controls do."""
+    notes = []
+    all_ok = True
+
+    def fresh_touch(inits):
+        ctx['errors'] = []
+        c, page, cdp = mk_touch_page(browser, vp, inits, ctx['errors'])
+        page.goto(url, wait_until='load')
+        wait_probe(page)
+        page.wait_for_selector('canvas', timeout=8000)
+        return c, page, cdp
+
+    def blur_edge(page):
+        page.evaluate("window.dispatchEvent(new Event('blur'))")
+
+    # --- touch-only: inputMode 'touch', no pad ---
+    c, page, cdp = fresh_touch([INIT_COMMON, INIT_AUTOPAUSE])
+    try:
+        ok_start, box = touch_start_run(page, cdp)
+        if not ok_start:
+            return False, 'autopause-touch-01: touch tap-start failed'
+        time.sleep(0.3)
+        st0 = tprobe(page)
+        mode0 = st0.get('inputMode')
+        if mode0 != 'touch':
+            # touch_start_run tapped the canvas; inputMode must be touch.
+            notes.append('touch-only setup inputMode=%r (want touch)' % mode0)
+            all_ok = False
+        # move + fire by touch (prove the surface is live)
+        s_fire0 = probe(page).get('shots')
+        center, _txt = fire_button_center(page)
+        if center:
+            cdp_tap(cdp, center[0], center[1])
+            time.sleep(0.3)
+        fired = (probe(page).get('shots') or 0) > (s_fire0 or 0)
+        notes.append('touch-only setup: tap-start ok, FIRE tap fired=%s' % fired)
+        # blur + forced-hidden edges must NOT pause; clock keeps running.
+        su0 = probe(page).get('secUsed') or 0.0
+        blur_edge(page)
+        time.sleep(0.3)
+        _ap_touch_forced_hidden(page, True)
+        time.sleep(0.8)
+        st_mid = probe(page)
+        su1 = st_mid.get('secUsed') or 0.0
+        not_paused = st_mid.get('paused') is False
+        clock_adv = su1 > su0
+        # touch stick zeroes (clearHeld ran): stick probe reads ~0 after
+        # edges with no touch held (touchActive released by clearTouches).
+        stick = (tprobe(page).get('stick') or {})
+        stick_zero = abs(float(stick.get('x') or 0)) < 1e-9 \
+            and abs(float(stick.get('y') or 0)) < 1e-9
+        notes.append('touch-only blur+hidden: paused stays false=%s '
+                     'secUsed advances %.2f->%.2f=%s stickZero=%s'
+                     % (not_paused, su0, su1, clock_adv, stick_zero))
+        all_ok = all_ok and not_paused and clock_adv and stick_zero
+        _ap_touch_forced_hidden(page, False)
+        time.sleep(0.3)
+        # touch still works after return: FIRE tap fires again + stick moves.
+        s2 = probe(page).get('shots')
+        if center:
+            cdp_tap(cdp, center[0], center[1])
+            time.sleep(0.3)
+        still_fires = (probe(page).get('shots') or 0) > (s2 or 0)
+        ox = box['x'] + box['width'] * 0.20
+        oy = box['y'] + box['height'] / 2
+        p_pre = tprobe(page)
+        cdp_event(cdp, 'touchStart', [{'x': ox, 'y': oy, 'id': 1}])
+        time.sleep(0.05)
+        for i in range(1, 7):
+            cdp_event(cdp, 'touchMove', [{'x': ox + 60.0 * i / 6, 'y': oy, 'id': 1}])
+            time.sleep(0.05)
+        time.sleep(0.4)
+        p_post = tprobe(page)
+        cdp_event(cdp, 'touchEnd', [])
+        moved = math.hypot(float(p_post['x']) - float(p_pre['x']),
+                           float(p_post['y']) - float(p_pre['y'])) > 5
+        still_paused_false = probe(page).get('paused') is False
+        notes.append('touch-only after return: FIRE works=%s stick moves=%s '
+                     'still not paused=%s' % (still_fires, moved,
+                                               still_paused_false))
+        all_ok = all_ok and still_fires and moved and still_paused_false
+    finally:
+        c.close()
+
+    # --- positive control (i): same touch context WITH synthetic pad ---
+    c, page, cdp = fresh_touch([INIT_COMMON, INIT_PAD, INIT_AUTOPAUSE])
+    try:
+        ok_start, _box = touch_start_run(page, cdp)
+        if not ok_start:
+            return False, '; '.join(notes) + '; control(i) tap-start failed'
+        time.sleep(0.3)
+        pset(page, axes=[0, 0, 0, 0], mapping='standard')
+        time.sleep(0.4)
+        pad_on = probe(page).get('gamepadConnected') is True
+        blur_edge(page)
+        ap_pad = _ap_touch_wait_paused(page, True, 2.0)
+        row1 = status_text(page) == PAUSE_LINE_T
+        # pad Start resumes (release then press).
+        pset(page, axes=[0, 0, 0, 0], mapping='standard', start=False)
+        time.sleep(0.3)
+        pset(page, axes=[0, 0, 0, 0], mapping='standard', start=True)
+        resumed = _ap_touch_wait_paused(page, False, 2.0)
+        pset(page, axes=[0, 0, 0, 0], mapping='standard', start=False)
+        time.sleep(0.2)
+        notes.append('control(i) pad-connected touch: padConnected=%s '
+                     'blur auto-pauses=%s row1=%s pad Start resumes=%s'
+                     % (pad_on, ap_pad, row1, resumed))
+        all_ok = all_ok and pad_on and ap_pad and row1 and resumed
+    finally:
+        c.close()
+
+    # --- positive control (ii): keyboard-driven touch context ---
+    c, page, cdp = fresh_touch([INIT_COMMON, INIT_AUTOPAUSE])
+    try:
+        ok_start, _box = touch_start_run(page, cdp)
+        if not ok_start:
+            return False, '; '.join(notes) + '; control(ii) tap-start failed'
+        time.sleep(0.3)
+        # Drive by keyboard so inputMode becomes 'keyboard'.
+        page.keyboard.press('w')
+        time.sleep(0.3)
+        mode_kb = probe(page).get('inputMode')
+        blur_edge(page)
+        ap_kb = _ap_touch_wait_paused(page, True, 2.0)
+        row1_kb = status_text(page) == PAUSE_LINE_T
+        page.keyboard.press('p')
+        resumed_kb = _ap_touch_wait_paused(page, False, 2.0)
+        notes.append('control(ii) keyboard-driven touch: inputMode=%r=%s '
+                     'blur auto-pauses=%s row1=%s P resumes=%s'
+                     % (mode_kb, mode_kb == 'keyboard', ap_kb, row1_kb,
+                        resumed_kb))
+        all_ok = all_ok and (mode_kb == 'keyboard') and ap_kb and row1_kb \
+            and resumed_kb
+    finally:
+        c.close()
+
+    errs = list(ctx.get('errors', []))
+    if errs:
+        all_ok = False
+    return all_ok, '; '.join(notes) + '; page errors=%d' % len(errs)
+
+
+def leg_autopause_touch(browser, url, ctx):
+    res = {}
+    res['autopause-touch-01-no-strand'] = guarded(
+        'autopause-touch-01-no-strand',
+        lambda: autopause_touch01(browser, url, VIEWPORTS[0], ctx))
+    return res
+
+
+# ---------------------------------------------------------------------------
 # Per-leg orchestration
 # ---------------------------------------------------------------------------
 def leg_main(browser, url, vp, ctx):
@@ -2479,7 +2663,7 @@ def main():
                       'add-01-look-additive', 'add-02-stick-additive', 'add-03-tap-window'):
                 results[n + '-' + tag] = ('SKIP', '--skip-touch')
         for n in ('touch-07-pad-status', 'copy-01-keys-line', 'copy-02-touch-hint',
-                  'layout-01-copy-overflow'):
+                  'layout-01-copy-overflow', 'autopause-touch-01-no-strand'):
             results[n] = ('SKIP', '--skip-touch')
 
     src = target_has_touch_surface(ARGS.target)
@@ -2505,6 +2689,8 @@ def main():
                     for vp in VIEWPORTS:
                         results.update(leg_touch_viewport(browser, url, vp, ctx))
                     results.update(leg_layout(browser, url, ctx))
+                    # Story 248: autopause-touch-01-no-strand (binding name).
+                    results.update(leg_autopause_touch(browser, url, ctx))
                     # Merge the desktop copy-01 visibility leg (run_desktop
                     # stored it in ctx; touch leg stored the hidden-on-touch
                     # half under the same binding name).
