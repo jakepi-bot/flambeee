@@ -835,15 +835,25 @@ function clearHeld() {
   triggerHeld = false; aHeld = false; trigEngaged = false;
   clearTouches(); /* Story 180: touch state only; keyboard/pad lines above untouched */
 }
-window.addEventListener('blur', clearHeld);
+window.addEventListener('blur', onBlurHidden);
 document.addEventListener('visibilitychange', function () {
-  if (document.hidden) clearHeld();
+  if (document.hidden) onBlurHidden();
 });
 /* Story 243 pause toggle helpers. canPause uses one performance.now() read
  * for the predicate and the timestamp; the expiry-wins race refuses a
  * pause edge at activeMs >= RUN_MS. */
 function canPause(now) {
   return started && !over && !transitionActive && !paused && activeMs(now) < RUN_MS;
+}
+function canAutoPause(now) {
+  var resumePathPresent = (!touchCapable) || padConnected || (inputMode !== 'touch');
+  return canPause(now) && resumePathPresent;
+}
+function onBlurHidden() {
+  if (paused) return;
+  var now = performance.now();
+  if (canAutoPause(now)) pauseGame(now);
+  else clearHeld();
 }
 function pauseGame(now) {
   paused = true;
