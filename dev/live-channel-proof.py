@@ -60,7 +60,7 @@ EXPECTED_GAME_ORDER = [
 EXPECTED_APP_ORDER = ["index", "timer", "tally", "dice", "coin", "convert"]
 
 HERO_PARAGRAPH = "Sixteen games, one arcade. All free, all in your browser."
-HUB_VERSION = "v0.75.0"
+HUB_VERSION = "v0.75.1"
 
 # Leaf rows: (path, expected title, kind) where kind selects the marker and
 # control probes implemented in probe_page(). Titles are verbatim shipped
@@ -679,10 +679,10 @@ def run_hub_browser_checks(browser, base, log):
         else:
             out["checks"].append(("What is New names %s" % HUB_VERSION, False, "not found"))
             out["ok"] = False
-        if re.search(r"[Cc]ache version 55", body):
-            out["checks"].append(("hub states cache version 55 (v0.75.0 note; live value rides sw.js)", True, "Cache version 55"))
+        if re.search(r"[Cc]ache version 56", body):
+            out["checks"].append(("hub states cache version 56 (v0.75.1 note; live value rides sw.js)", True, "Cache version 56"))
         else:
-            out["checks"].append(("hub states cache version 55", False, "not found"))
+            out["checks"].append(("hub states cache version 56", False, "not found"))
             out["ok"] = False
     except Exception as e:
         out["checks"].append(("hub browser load", False, "%s: %s" % (type(e).__name__, str(e)[:200])))
