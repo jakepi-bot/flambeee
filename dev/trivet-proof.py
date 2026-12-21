@@ -3,8 +3,8 @@
 
 Proves the TRIVET hold-and-release loop live in a real Chromium: a static
 leg over the shipped tree (13 CONFIG constants with the new ARM_MS guard
-row, scoring formula, zero storage/network tokens, cache 56 / precache 29,
-hub card after TINT, hero sixteen), a deterministic mirror leg (?seed=7
+row, scoring formula, zero storage/network tokens, cache 57 / precache 30,
+hub card after TINT, hero seventeen), a deterministic mirror leg (?seed=7
 total 487, ?seed=42 total 492 with all five round pts printed, per-round
 t/x/pts against the in-page expert), a skill-gradient leg (expert mean >=
 420, novice mean <= 320, separation >= 80 over seeds 1..200), run-entry
@@ -126,7 +126,7 @@ CARD_DESC = ("Hold the hot tray while it sways, then let go over the "
              "center. Five trays, no saves.")
 CARD_ALT = ("TRIVET game with a swaying tray above the trivet center "
             "mark and the hold button below")
-HERO_LINE = "Sixteen games, one arcade. All free, all in your browser."
+HERO_LINE = "Seventeen games, one arcade. All free, all in your browser."
 ROUND_LINE_RE = re.compile(r"^Tray [1-5] of 5\. Total \d+\.$")
 RESULT_LINE_RE = re.compile(r"^Set down [+-]\d+ px from center\. \d+ pts\.$")
 MISS_LINE = "Clatter. Missed the trivet. 0 pts."
@@ -325,15 +325,15 @@ def static_leg(webdir):
         sw = ""
     if sw:
         m = re.search(r"CACHE_VERSION\s*=\s*(\d+)", sw)
-        if not m or int(m.group(1)) != 56:
-            fail("CACHE_VERSION != 56")
+        if not m or int(m.group(1)) != 57:
+            fail("CACHE_VERSION != 57")
         if len(re.findall(r"CACHE_VERSION\s*=", sw)) != 1:
             fail("CACHE_VERSION not on exactly one line")
         pm = re.search(r"PRECACHE_URLS\s*=\s*\[(.*?)\]", sw, re.S)
         entries = (re.findall(r"'([^']+)'", pm.group(1))
                    if pm else [])
-        if len(entries) != 29:
-            fail("precache count %d != 29" % len(entries))
+        if len(entries) != 30:
+            fail("precache count %d != 30" % len(entries))
         if "./games/trivet.html" not in entries:
             fail("precache missing './games/trivet.html'")
         ti = entries.index("./games/tint.html") if \
@@ -350,7 +350,7 @@ def static_leg(webdir):
         hub = ""
     if hub:
         if HERO_LINE not in hub:
-            fail("hero line not sixteen")
+            fail("hero line not seventeen")
         for needle, label in ((CARD_NAME, "card name"),
                               (CARD_DESC, "card desc"),
                               (CARD_ALT, "card alt"),
@@ -364,7 +364,7 @@ def static_leg(webdir):
     if fails:
         return fails
     say("PASS static: 13 CONFIG constants, formula, zero banned tokens, "
-        "cache 56 / precache 29, card after TINT, hero sixteen")
+        "cache 57 / precache 30, card after TINT, hero seventeen")
     return fails
 
 
@@ -2466,7 +2466,7 @@ def main():
         record("static", "FAIL", "; ".join(fails))
         say("CHECK static: FAIL")
     else:
-        record("static", "PASS", "13 constants, formula, cache 56/29, "
+        record("static", "PASS", "13 constants, formula, cache 57/30, "
                "card, hero")
         say("CHECK static: PASS")
 

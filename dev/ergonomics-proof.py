@@ -26,7 +26,7 @@ NOT-A-CONTROL. LAYOUT-BOUND prints only when the numbers sit inside
 their ceilings; a missing number is a FAIL, never a bound.
 LAYOUT-BOUND is never PASS and never FAIL.
 
-Story 195 (Session 81) chrome-set leg: the fourteen declared chrome
+Story 195 (Session 81) chrome-set leg: the seventeen declared chrome
 controls are enumerated in code by page + selector, measured with
 getBoundingClientRect in a real Chromium touch context at 375x667 and
 320x568, short axis min(w, h) >= 44.0 px hard FAIL below, TRUE-44
@@ -39,10 +39,12 @@ arithmetic 12 x 44 + 11 x 2 = 550 > 343 holds). Every raised control
 gets one real touch tap with a state assertion and a per-control tap
 budget. Fold legs: Minesweeper 320 board bottom <= 568, 2048 320
 control row == 44 with the board top unmoved, Simon 320 scroll <= 76 px,
-Wordfire scroll allowed with +47 px stated. Overflow gate on all five
+Wordfire scroll allowed with +47 px stated. Overflow gate on all six
 measured pages at both viewports. --red-anchor 57dceae serves a scratch
 extraction of the base (never a checkout in the main tree, removed on
-exit) and exits 2 naming all fourteen pre-fix controls at both viewports.
+exit) and exits 2 naming all fourteen pre-fix controls at both viewports
+(the three SLUICE controls are SKIPPED there: the game file does not
+exist at that base).
 
 Exit discipline (Story 152): PASS 0 / FAIL 1 / RED 2 / SKIP 3.
 """
@@ -109,6 +111,7 @@ TAP_BUDGET = {
     "saltline": 3,
     "simon": 0,
     "stow": 2,
+    "sluice": 2,
     "tint": 0,
     "trace": 0,
     "trivet": 4,
@@ -128,6 +131,7 @@ GAME_FILE = {
     "saltline": "website/games/saltline.html",
     "simon": "website/games/simon.html",
     "stow": "website/games/stow.html",
+    "sluice": "website/games/sluice.html",
     "tint": "website/games/tint.html",
     "trace": "website/games/trace.html",
     "trivet": "website/games/trivet.html",
@@ -136,14 +140,14 @@ GAME_FILE = {
 }
 
 GAME_ORDER = ["2048", "afterglow", "cinder", "echo-rounds", "empty-hands",
-              "gavel", "lightfare", "minesweeper", "saltline", "simon", "stow", "tint",
+              "gavel", "lightfare", "minesweeper", "saltline", "simon", "stow", "sluice", "tint",
               "trace", "trivet", "typewreck", "wordfire"]
 
 # ---------------------------------------------------------------------------
 # Chrome-set leg (Story 195, Session 81, Kai). Zero website bytes.
 # ---------------------------------------------------------------------------
 
-# 195.1: the fourteen declared chrome controls, enumerated in code by
+# 195.1: the seventeen declared chrome controls, enumerated in code by
 # page + selector. The release claim is whatever this list measures.
 CHROME_CONTROLS = [
     ("wordfire", "#stdBtn"),
@@ -160,11 +164,15 @@ CHROME_CONTROLS = [
     ("simon", 'button[data-diff="classic"]'),
     ("simon", 'button[data-diff="hard"]'),
     ("2048", "#size"),
+    ("sluice", "#pourLeftBtn"),
+    ("sluice", "#pourRightBtn"),
+    ("sluice", "#undoBtn"),
 ]
 
-# The five measured pages (four chrome pages plus EMPTY HANDS, which
+# The six measured pages (five chrome pages plus EMPTY HANDS, which
 # carries the third layout-bound class and the overflow gate only).
-CHROME_PAGES = ["2048", "empty-hands", "minesweeper", "simon", "wordfire"]
+CHROME_PAGES = ["2048", "empty-hands", "minesweeper", "simon", "wordfire",
+                "sluice"]
 
 # 195.4 constants (all live in this file).
 SHORT_AXIS_FLOOR = 44.0
@@ -191,7 +199,9 @@ MS_CELL_COUNT = {"easy": 81, "medium": 256, "hard": 480}
 # 2 allows the single retry Story 195 plan B permits. Single digits.
 # "minesweeper #clockSetupCell" is the setup tap that starts the clock so
 # the Reset assertion has a running clock to restart; it is not a
-# declared control and is never counted as one.
+# declared control and is never counted as one. "sluice #startBtn" is the
+# setup tap into RUN so the declared pour/undo chrome exists to measure
+# and tap; it is likewise not a declared control.
 CHROME_CONTROL_TAP_BUDGET = {
     ("wordfire", "#stdBtn"): 2,
     ("wordfire", "#hardBtn"): 2,
@@ -208,6 +218,10 @@ CHROME_CONTROL_TAP_BUDGET = {
     ("simon", 'button[data-diff="classic"]'): 2,
     ("simon", 'button[data-diff="hard"]'): 2,
     ("2048", "#size"): 2,
+    ("sluice", "#startBtn"): 2,
+    ("sluice", "#pourLeftBtn"): 1,
+    ("sluice", "#pourRightBtn"): 1,
+    ("sluice", "#undoBtn"): 1,
 }
 
 # Per-page tap budget including setup taps (EMPTY HANDS needs none: the
@@ -218,6 +232,7 @@ CHROME_PAGE_TAP_BUDGET = {
     "minesweeper": 9,
     "simon": 6,
     "wordfire": 8,
+    "sluice": 5,
 }
 
 # Hit sets consumed by the green-run summary (14/14, 3/3, 5/5, 14/14).
@@ -1213,6 +1228,61 @@ def leg_stow(page, cdp, vp, counter, ctx):
     return "PASS", detail
 
 
+def leg_sluice(page, cdp, vp, counter, ctx):
+    """SLUICE ergonomics (Story 252): overflow gate at TITLE and RUN,
+    declared chrome START / POUR LEFT / POUR RIGHT / UNDO recorded at
+    >= 44 px short axis, one real touch tap on START into RUN."""
+    ok, note = check_touch_context(page)
+    if not ok:
+        return "FAIL", "touch context missing: " + note
+    tripped, finding = overflow_gate(page, vp, counter)
+    if tripped:
+        return "FAIL", finding
+    start = rect_of(page, "#startBtn")
+    if not start or not start.get("visible"):
+        return "FAIL", ("sluice #startBtn missing at TITLE %dx%d "
+                        "(game page not served); taps_used=%d"
+                        % (vp[0], vp[1], counter.n))
+    measured = {"#startBtn": start}
+    try:
+        cx, cy = button_center(page, "#startBtn")
+    except RuntimeError as exc:
+        return "FAIL", ("sluice #startBtn not tappable (%s); "
+                        "taps_used=%d" % (exc, counter.n))
+    counter.n += 1
+    page.touchscreen.tap(int(round(cx)), int(round(cy)))
+    time.sleep(0.4)
+    if not poll(lambda: page.evaluate(
+            "window.__sluice && window.__sluice.state()") == "RUN", 6.0):
+        return "FAIL", ("sluice START never entered RUN; taps_used=%d"
+                        % counter.n)
+    for sel in ("#pourLeftBtn", "#pourRightBtn", "#undoBtn"):
+        r = rect_of(page, sel)
+        if not r or not r.get("visible"):
+            return "FAIL", ("%s missing in RUN at %dx%d; taps_used=%d"
+                            % (sel, vp[0], vp[1], counter.n))
+        measured[sel] = r
+    tripped_run, finding_run = overflow_gate(page, vp, counter)
+    small = ["%s %s" % (s, fmt_rect(r))
+             for s, r in measured.items()
+             if r["w"] < 44.0 or r["h"] < 44.0]
+    ctx["rects"][("sluice", vp)] = {"viewport": list(vp),
+                                    "controls": measured, "touch": note,
+                                    "overflow": page.evaluate(JS_OVERFLOW)}
+    if small:
+        return "FAIL", ("sluice declared controls under 44x44: %s; "
+                        "taps_used=%d" % ("; ".join(small), counter.n))
+    detail = ("PASS sluice declared chrome (%s); TITLE and RUN no "
+              "overflow; taps_used=%d/2; %s"
+              % (", ".join("%s %s" % (s, fmt_rect(r))
+                           for s, r in measured.items()),
+                 counter.n, note))
+    if tripped_run:
+        return "FAIL", finding_run + " || " + detail
+    print("PASS sluice recorded (%s)" % detail.split(";")[0], flush=True)
+    return "PASS", detail
+
+
 def leg_trivet(page, cdp, vp, counter, ctx):
     ok, note = check_touch_context(page)
     if not ok:
@@ -1298,6 +1368,7 @@ LEG_FNS = {
     "saltline": leg_saltline,
     "simon": lambda p, c, v, n, x: leg_recorded(p, c, v, n, x, "simon"),
     "stow": leg_stow,
+    "sluice": leg_sluice,
     "tint": leg_tint,
     "trace": lambda p, c, v, n, x: leg_recorded(p, c, v, n, x, "trace"),
     "trivet": leg_trivet,
@@ -1307,7 +1378,7 @@ LEG_FNS = {
 
 
 # ---------------------------------------------------------------------------
-# Chrome-set leg (Story 195, Session 81): the fourteen declared controls,
+# Chrome-set leg (Story 195, Session 81): the seventeen declared controls,
 # three layout-bound classes, one real tap + state assertion per raised
 # control, fold and overflow gates. Zero website bytes.
 # ---------------------------------------------------------------------------
@@ -1544,8 +1615,9 @@ def chrome_record_tap(game, sel, vp, good, detail, fails):
     name = "chrome-tap-%s-%s-%dx%d" % (game, slug(sel), vp[0], vp[1])
     record(name, "PASS" if good else "FAIL", detail)
     print(("TAP-OK " if good else "TAP-FAIL ") + detail, flush=True)
-    # Only the declared controls count toward the 14/14 tap claim; setup
-    # taps (the Minesweeper clock cell) are recorded but never counted.
+    # Only the declared controls count toward the 17/17 tap claim; setup
+    # taps (the Minesweeper clock cell, the SLUICE start button) are
+    # recorded but never counted.
     if good and (game, sel) in CHROME_CONTROLS:
         CHROME_TAP_HITS.add((game, sel, vp))
     elif not good:
@@ -1862,12 +1934,78 @@ def chrome_status(fails, note, taps):
                        note))
 
 
+SLUICE_STATUS_JS = """(function () {
+  var s = document.getElementById('status-line');
+  var p = window.__sluice;
+  return { status: s ? s.textContent : null,
+           state: p ? p.state() : null,
+           moves: p ? p.moves() : null,
+           selected: p ? p.selected() : null };
+})"""
+
+
+def chrome_sluice(page, cdp, vp, taps, ctx):
+    """SLUICE chrome (Story 252): overflow gate on the load state, one
+    real touch tap on START into RUN, TRUE-44 measurement of the
+    declared POUR LEFT / POUR RIGHT / UNDO chrome, then one real touch
+    tap per declared control with a state assertion."""
+    fails = []
+    ok, note = check_touch_context(page)
+    if not ok:
+        return "FAIL", "touch context missing: " + note
+    chrome_overflow(page, vp, taps, "sluice", fails)
+    start = rect_of(page, "#startBtn")
+    if not start or not start.get("visible") \
+            or min(start["w"], start["h"]) < SHORT_AXIS_FLOOR:
+        return "FAIL", ("sluice #startBtn missing or below TRUE-44 floor "
+                        "44x44 at %dx%d (%s)"
+                        % (vp[0], vp[1],
+                           fmt_rect(start) if start else "missing"))
+    try:
+        cx, cy = button_center(page, "#startBtn")
+    except RuntimeError as exc:
+        return "FAIL", "sluice #startBtn not tappable (%s)" % exc
+    taps.tap(page, ("sluice", "#startBtn"), cx, cy)
+    time.sleep(0.4)
+    if not poll(lambda: page.evaluate(
+            "window.__sluice && window.__sluice.state()") == "RUN", 6.0):
+        return "FAIL", ("sluice START never entered RUN; taps_used=%d"
+                        % taps.n)
+    chrome_measure(page, "sluice", vp, ctx, fails)
+
+    def probe():
+        return page.evaluate(SLUICE_STATUS_JS)
+
+    for sel, label, pred in (
+            ("#pourLeftBtn", "sluice POUR LEFT no-selection",
+             lambda d: d.get("status") == "Pick a jug first."
+             and d.get("state") == "RUN" and d.get("moves") == 0
+             and d.get("selected") is None),
+            ("#pourRightBtn", "sluice POUR RIGHT no-selection",
+             lambda d: d.get("status") == "Pick a jug first."
+             and d.get("state") == "RUN" and d.get("moves") == 0
+             and d.get("selected") is None),
+            ("#undoBtn", "sluice UNDO empty",
+             lambda d: d.get("status") == "Nothing to take back."
+             and d.get("state") == "RUN" and d.get("moves") == 0)):
+        good, msg = chrome_tap_assert(page, taps, "sluice", sel, probe,
+                                      pred, label)
+        chrome_record_tap("sluice", sel, vp, good, msg, fails)
+    if fails:
+        return "FAIL", "; ".join(fails)
+    return "PASS", ("sluice chrome green; START %s; POUR LEFT/RIGHT and "
+                    "UNDO TRUE-44 and tap-asserted; taps_used=%d/%d; %s"
+                    % (fmt_rect(start), taps.n,
+                       CHROME_PAGE_TAP_BUDGET.get("sluice", 0), note))
+
+
 CHROME_FNS = {
     "2048": chrome_2048,
     "empty-hands": chrome_empty_hands,
     "minesweeper": chrome_minesweeper,
     "simon": chrome_simon,
     "wordfire": chrome_wordfire,
+    "sluice": chrome_sluice,
 }
 
 
@@ -1918,9 +2056,12 @@ def run_chrome_probe(browser, base_url, game, vp, ctx, deadline):
 
 
 def run_chrome_red(browser, base_url, ctx, anchor, selected):
-    """Story 195 red leg: measure the fourteen declared controls against the
-    base extraction at both viewports. Every control under 44 on the short
-    axis is a named RED finding carrying its measured rect."""
+    """Story 195 red leg: measure the declared controls against the
+    base extraction at both viewports. Controls whose game page is
+    absent at that base (SLUICE, Session 98) are SKIPPED, so the
+    pre-fix set measured here stays the original fourteen. Every
+    control under 44 on the short axis is a named RED finding carrying
+    its measured rect."""
     for game, sel in CHROME_CONTROLS:
         for vp in (VIEWPORT_A, VIEWPORT_B):
             name = "red-chrome-%s-%s-%dx%d" % (game, slug(sel), vp[0], vp[1])
@@ -2034,9 +2175,11 @@ def chrome_summary():
                and (g, s, VIEWPORT_B) in CHROME_TAP_HITS)
     coin44 = all(("empty-hands", "#row .coin.end", vp) in CHROME_TRUE44_HITS
                  for vp in (VIEWPORT_A, VIEWPORT_B))
-    print("CHROME TRUE-44: %d/14 declared controls at both viewports "
-          "(%d/28 measurements, floor %.1f px short axis)"
-          % (n44, n44_meas, SHORT_AXIS_FLOOR), flush=True)
+    nctl = len(CHROME_CONTROLS)
+    npages = len(CHROME_PAGES)
+    print("CHROME TRUE-44: %d/%d declared controls at both viewports "
+          "(%d/%d measurements, floor %.1f px short axis)"
+          % (n44, nctl, n44_meas, nctl * 2, SHORT_AXIS_FLOOR), flush=True)
     print("CHROME ROSTER: EMPTY HANDS .coin.end %s (44.0x44.0, 24/24 coin "
           "rects short>=44; moved LAYOUT-BOUND -> TRUE-44 in Session 87; "
           "%s geometry exception closed)"
@@ -2046,12 +2189,13 @@ def chrome_summary():
           "at both viewports (%d/4 measurements); three exceptions became "
           "two on Session 87"
           % (nlay, len(CHROME_LAYOUT_HITS)), flush=True)
-    print("CHROME OVERFLOW: %d/5 measured pages at both viewports (%d/10, "
+    print("CHROME OVERFLOW: %d/%d measured pages at both viewports (%d/%d, "
           "documentElement.scrollWidth == viewport width)"
-          % (novf, len(CHROME_OVERFLOW_HITS)), flush=True)
-    print("CHROME TAP/STATE: %d/14 declared controls at both viewports "
-          "(%d/28 real touch taps with state assertions)"
-          % (ntap, len(CHROME_TAP_HITS)), flush=True)
+          % (novf, npages, len(CHROME_OVERFLOW_HITS), npages * 2),
+          flush=True)
+    print("CHROME TAP/STATE: %d/%d declared controls at both viewports "
+          "(%d/%d real touch taps with state assertions)"
+          % (ntap, nctl, len(CHROME_TAP_HITS), nctl * 2), flush=True)
     for _n, st, det in [c for c in CHECKS if c[0].startswith("chrome-fold-")]:
         print("CHROME FOLD %s: %s" % (st, det), flush=True)
 
@@ -2126,9 +2270,19 @@ def run_red_anchor(browser, base_url, ctx, anchor):
                           flush=True)
                     continue
                 try:
-                    page.goto("%s/games/%s.html" % (base_url, game),
-                              wait_until="load", timeout=20000)
+                    resp = page.goto("%s/games/%s.html" % (base_url, game),
+                                     wait_until="load", timeout=20000)
                     time.sleep(0.4)
+                    if resp is not None and resp.status >= 400:
+                        # Controls declared after this base (SLUICE,
+                        # Session 98) have no page there: not pre-fix
+                        # controls, and they never gate this anchor.
+                        record(name, "SKIP", "SKIPPED: %s absent at base "
+                                             "%s (not a pre-fix control)"
+                               % (game, anchor))
+                        print("SKIPPED: %s (reason: %s absent at base %s)"
+                              % (name, game, anchor), flush=True)
+                        continue
                     r = rect_of(page, sel)
                 except Exception as exc:
                     record(name, "FAIL", "exception %s: %s"

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Story 232: cold-browser live channel test of all 16 games and 6 apps.
+"""Story 232: cold-browser live channel test of all 17 games and 6 apps.
 
 Session 93 demand-channel verification day. Deterministic Playwright harness.
 Default base is the live host https://flambeee.com; the green run is always
@@ -39,13 +39,13 @@ HTTP_TIMEOUT_S = 15             # min 5, max 60
 RUN_BUDGET_S = 300              # min 120, max 600
 DESKTOP_VIEWPORT_W = 1280       # fixed
 DESKTOP_VIEWPORT_H = 800        # fixed
-EXPECTED_PAGES = 22             # exact
-EXPECTED_GAMES = 16             # exact
+EXPECTED_PAGES = 23             # exact
+EXPECTED_GAMES = 17             # exact
 EXPECTED_APPS = 6               # exact
-EXPECTED_GAME_CARDS = 16        # exact
+EXPECTED_GAME_CARDS = 17        # exact
 EXPECTED_APP_CARDS = 6          # exact
-EXPECTED_CACHE = 56             # pins website/sw.js CACHE_VERSION
-EXPECTED_PRECACHE = 29          # pins website/sw.js PRECACHE_URLS entries
+EXPECTED_CACHE = 57             # pins website/sw.js CACHE_VERSION
+EXPECTED_PRECACHE = 30          # pins website/sw.js PRECACHE_URLS entries
 FRESH_CONTEXT_PER_PAGE = True   # no shared state, always true
 CACHE_BYPASS = True             # always true
 MAX_NAV_RETRIES = 1             # timeout path only (0..1)
@@ -54,12 +54,12 @@ MAX_NAV_RETRIES = 1             # timeout path only (0..1)
 EXPECTED_GAME_ORDER = [
     "wordfire", "minesweeper", "simon", "2048", "cinder", "afterglow",
     "echo-rounds", "typewreck", "saltline", "empty-hands", "lightfare",
-    "trace", "tint", "trivet", "gavel", "stow",
+    "trace", "tint", "trivet", "gavel", "stow", "sluice",
 ]
 # Expected app slugs in the hub apps grid (href apps/<slug>[.html]).
 EXPECTED_APP_ORDER = ["index", "timer", "tally", "dice", "coin", "convert"]
 
-HERO_PARAGRAPH = "Sixteen games, one arcade. All free, all in your browser."
+HERO_PARAGRAPH = "Seventeen games, one arcade. All free, all in your browser."
 HUB_VERSION = "v0.75.0"
 
 # Leaf rows: (path, expected title, kind) where kind selects the marker and
@@ -82,6 +82,7 @@ LEAF_ROWS = [
     ("games/empty-hands.html", "Empty Hands | Flambeee", "empty-hands"),
     ("games/gavel.html", "GAVEL | Flambeee", "gavel"),
     ("games/stow.html", "STOW | Flambeee", "stow"),
+    ("games/sluice.html", "SLUICE - Flambeee", "sluice"),
     ("games/lightfare.html", "LIGHTFARE | Flambeee", "lightfare"),
     ("games/minesweeper.html", "\U0001F525 Flambeee Minesweeper", "h1-board-full"),
     ("games/saltline.html", "Saltline | Flambeee", "saltline"),
@@ -109,6 +110,7 @@ EXPECTED_H1 = {
     "empty-hands": "EMPTY HANDS",
     "gavel": "GAVEL",
     "stow": "STOW",
+    "sluice": "SLUICE",
     "lightfare": "LIGHTFARE",
     "saltline": "SALTLINE",
     "simon": "\U0001F525 Flambeee Simon",
@@ -139,20 +141,20 @@ def self_check():
         problems.append("RUN_BUDGET_S out of range 120..600")
     if DESKTOP_VIEWPORT_W != 1280 or DESKTOP_VIEWPORT_H != 800:
         problems.append("viewport must be exactly 1280x800")
-    if EXPECTED_PAGES != 22 or len(LEAF_ROWS) != 22:
-        problems.append("EXPECTED_PAGES/LEAF_ROWS must be exactly 22")
-    if EXPECTED_GAMES != 16 or EXPECTED_APPS != 6:
-        problems.append("game/app split must be 16/6")
-    if EXPECTED_GAME_CARDS != 16 or EXPECTED_APP_CARDS != 6:
-        problems.append("hub card counts must be 16/6")
-    if EXPECTED_CACHE != 56 or EXPECTED_PRECACHE != 29:
-        problems.append("cache pins must be 56/29")
+    if EXPECTED_PAGES != 23 or len(LEAF_ROWS) != 23:
+        problems.append("EXPECTED_PAGES/LEAF_ROWS must be exactly 23")
+    if EXPECTED_GAMES != 17 or EXPECTED_APPS != 6:
+        problems.append("game/app split must be 17/6")
+    if EXPECTED_GAME_CARDS != 17 or EXPECTED_APP_CARDS != 6:
+        problems.append("hub card counts must be 17/6")
+    if EXPECTED_CACHE != 57 or EXPECTED_PRECACHE != 30:
+        problems.append("cache pins must be 57/30")
     if FRESH_CONTEXT_PER_PAGE is not True or CACHE_BYPASS is not True:
         problems.append("fresh context and cache bypass must be true")
     if MAX_NAV_RETRIES != 1:
         problems.append("MAX_NAV_RETRIES must be 1")
-    if len(EXPECTED_GAME_ORDER) != 16 or len(EXPECTED_APP_ORDER) != 6:
-        problems.append("hub order lists must be 16/6")
+    if len(EXPECTED_GAME_ORDER) != 17 or len(EXPECTED_APP_ORDER) != 6:
+        problems.append("hub order lists must be 17/6")
     return problems
 
 
@@ -328,6 +330,23 @@ def probe_page(page, kind):
         # TITLE state: #board lives inside hidden #runBlock until START,
         # so h1 + visible START are the anchored controls (same shape as
         # the gavel row: screen visible, primary button present).
+        ok, why = need("#screen", "#screen")
+        if not ok:
+            return False, marker_text, "", "control miss: " + why
+        ok, why = need("#startBtn", "START button")
+        if not ok:
+            return False, marker_text, "", "control miss: " + why
+        try:
+            startt = page.locator("#startBtn").first.inner_text().strip()
+        except Exception as e:
+            return False, marker_text, "", "START text read failed: %s" % e
+        if startt != "START":
+            return False, marker_text, "", "START text got %r" % startt
+        return True, marker_text, "#screen + START visible", ""
+    if kind == "sluice":
+        # TITLE state: #jugs and the pour/undo panel are hidden until
+        # START, so h1 + visible START are the anchored controls (same
+        # shape as the stow row).
         ok, why = need("#screen", "#screen")
         if not ok:
             return False, marker_text, "", "control miss: " + why
