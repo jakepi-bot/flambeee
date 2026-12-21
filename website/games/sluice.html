@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SLUICE - Flambeee</title>
+<style>
+  /* SLUICE (Session 98, Story 250). One file, no build, no dependency,
+   * no network after load. Four jugs stand on a path: pick one, pour it
+   * into an immediate neighbour only, and hit both marked amounts before
+   * the pour budget runs out. States TITLE / RUN / END on one screen, no
+   * timers, no dice after the deal. Tuning lives in CONFIG below, nowhere
+   * else. Test surface window.__sluice is gameplay-neutral (precedent:
+   * window.__stow). */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { max-width: 100%; overflow-x: hidden; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #12101a;
+    color: #ece7db;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px;
+  }
+  .back-link { align-self: flex-start; color: #ece7db; text-decoration: none; font-size: 14px; opacity: 0.7; }
+  .back-link:hover { opacity: 1; }
+  h1 { margin: 12px 0 2px; font-size: 1.5rem; letter-spacing: 6px; color: #8ad8ff; }
+  .tagline { font-size: 0.85rem; opacity: 0.75; margin-bottom: 10px; text-align: center; max-width: 560px; }
+  .hud { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 10px; font-size: 0.9rem; width: 100%; max-width: 560px; }
+  .hud .item { background: #1b1726; padding: 5px 12px; border-radius: 8px; border: 1px solid #3a3450; white-space: nowrap; }
+  #screen { width: 100%; max-width: 560px; display: flex; flex-direction: column; align-items: center; }
+  .panel { width: 100%; text-align: center; }
+  .panel p { font-size: 0.95rem; line-height: 1.6; }
+  #status-line { min-height: 1.6em; font-size: 0.9rem; color: #ffb3b3; margin-bottom: 8px; overflow-wrap: break-word; text-align: center; }
+  #jugs { display: flex; gap: 6px; width: 100%; margin-bottom: 10px; }
+  .jug {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 168px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 3px;
+    padding: 6px 3px;
+    background: #1b1726;
+    border: 2px solid #3a3450;
+    border-radius: 8px;
+    color: #ece7db;
+    font-family: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .jug:hover { border-color: #4a4266; }
+  .jug:focus-visible { outline: 2px solid #8ad8ff; outline-offset: 2px; }
+  .jug.picked { outline: 2px solid #8ad8ff; outline-offset: -4px; background: #20243a; }
+  .jug.marked { border-color: #ffd97a; }
+  .jug-num { font-size: 0.78rem; opacity: 0.8; letter-spacing: 1px; }
+  .jug-vessel {
+    position: relative;
+    width: 100%;
+    flex: 1 1 auto;
+    min-height: 52px;
+    background: #14101d;
+    border: 1px solid #2c2740;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .jug-fill { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: #2e6f8f; }
+  .jug-amt { font-size: 1rem; font-weight: 700; line-height: 1.1; }
+  .jug-cap { font-size: 0.72rem; opacity: 0.75; line-height: 1.1; }
+  .jug-mark { font-size: 0.72rem; color: #ffd97a; line-height: 1.1; }
+  .pour-row { display: flex; gap: 8px; width: 100%; margin-bottom: 8px; }
+  button.action {
+    display: block;
+    width: 100%;
+    min-height: 52px;
+    background: #e94560;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 18px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    cursor: pointer;
+    font-family: inherit;
+    touch-action: manipulation;
+  }
+  button.action:hover { background: #ff5a75; }
+  button.action:focus-visible { outline: 2px solid #ff5a75; outline-offset: 2px; }
+  button.action.secondary { background: #2b3a5f; min-height: 48px; font-size: 0.95rem; }
+  button.action.secondary:hover { background: #36497a; }
+  #titleBlock .how { margin-top: 6px; }
+  #titleBlock button, #endBlock button { margin-top: 14px; }
+  #end-title { font-size: 1.15rem; font-weight: 700; color: #8ad8ff; margin-bottom: 6px; }
+  #endBlock p { margin-bottom: 4px; }
+  .keys { margin-top: 12px; font-size: 0.8rem; opacity: 0.6; text-align: center; max-width: 560px; overflow-wrap: break-word; }
+</style>
+<link rel="canonical" href="https://flambeee.com/games/sluice.html">
+<meta property="og:title" content="SLUICE - Flambeee">
+<meta property="og:description" content="Four jugs in a row. Pour between neighbours, hit both marks, and spend every pour like it costs you.">
+<meta property="og:url" content="https://flambeee.com/games/sluice.html">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"SLUICE - Flambeee","url":"https://flambeee.com/games/sluice.html","description":"Four jugs in a row. Pour between neighbours, hit both marks, and spend every pour like it costs you."}</script>
+</head>
+<body>
+<a class="back-link" href="../index.html">&larr; All games</a>
+<h1>SLUICE</h1>
+<p class="tagline">Four jugs. Two marks. Every pour counts.</p>
+
+<div class="hud" id="hud" hidden>
+  <span class="item" id="hudPours">Pours left: 0</span>
+  <span class="item" id="hudMoves">Moves: 0</span>
+  <span class="item" id="hudMarks">Marks: 0 of 2</span>
+</div>
+
+<div id="screen" data-state="TITLE">
+  <p id="status-line">Press START to play.</p>
+
+  <div id="jugs" hidden></div>
+
+  <div class="panel" id="titleBlock">
+    <p class="how">Pick a jug, then pour it left or right into its neighbour. Match both marked jugs exactly before your pours run out.</p>
+    <button class="action" id="startBtn" type="button">START</button>
+  </div>
+
+  <div class="panel" id="runBlock" hidden>
+    <div class="pour-row">
+      <button class="action" id="pourLeftBtn" type="button">POUR LEFT</button>
+      <button class="action" id="pourRightBtn" type="button">POUR RIGHT</button>
+    </div>
+    <button class="action secondary" id="undoBtn" type="button">UNDO</button>
+  </div>
+
+  <div class="panel" id="endBlock" hidden>
+    <p id="end-title"></p>
+    <p id="end-status"></p>
+    <p id="end-score"></p>
+    <p id="end-best"></p>
+    <button class="action" id="againBtn" type="button">AGAIN</button>
+  </div>
+</div>
+
+<p class="keys">Keys: 1 to 4 pick a jug. A or Left pours left. D or Right pours right. U takes a pour back. Space starts.</p>
+
+<script>
+'use strict';
+/* ---------- CONFIG (contract tuning table, change numbers only here) ---------- */
+var CONFIG = {
+  W_MIN: 18,
+  W_SPAN: 11,
+  SOL_MIN: 4,
+  SOL_MAX: 10,
+  E0_MIN: 4,
+  SLACK: 4,
+  BFS_MAX: 12,
+  GEN_MAX_ATTEMPTS: 400,
+  PTS_MARK: 100,
+  PTS_ERR: 10,
+  PTS_WIN_BASE: 400,
+  PTS_WIN_PER_POUR: 20,
+  ANIM_MS: 120,
+  BEST_KEY: 'flambeee-sluice-best'
+};
+/* Numeric bounds for the CONFIG tuning table (STOW precedent).
+ * BEST_KEY is a string and is excluded: MIN/MAX cover numeric keys only. */
+var CONFIG_MIN = {
+  W_MIN: 12,
+  W_SPAN: 1,
+  SOL_MIN: 2,
+  SOL_MAX: 6,
+  E0_MIN: 1,
+  SLACK: 2,
+  BFS_MAX: 10,
+  GEN_MAX_ATTEMPTS: 100,
+  PTS_MARK: 50,
+  PTS_ERR: 5,
+  PTS_WIN_BASE: 200,
+  PTS_WIN_PER_POUR: 10,
+  ANIM_MS: 80
+};
+var CONFIG_MAX = {
+  W_MIN: 24,
+  W_SPAN: 17,
+  SOL_MIN: 6,
+  SOL_MAX: 12,
+  E0_MIN: 8,
+  SLACK: 8,
+  BFS_MAX: 16,
+  GEN_MAX_ATTEMPTS: 2000,
+  PTS_MARK: 200,
+  PTS_ERR: 20,
+  PTS_WIN_BASE: 600,
+  PTS_WIN_PER_POUR: 40,
+  ANIM_MS: 250
+};
+
+/* Frozen structural constants: four jugs on a path, left to right, and the
+ * six directed neighbour pairs in the fixed order used by the UI, the BFS
+ * and every replay: (0,1), (1,0), (1,2), (2,1), (2,3), (3,2). Not tuning. */
+var CAPS = [12, 10, 14, 11];
+var PAIRS = [[0, 1], [1, 0], [1, 2], [2, 1], [2, 3], [3, 2]];
+var JUGS = 4;
+
+/* Canonical mulberry32: every intermediate op wraps to 32 bits. */
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    var t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+/* ---------- Pure core: deal, search, scoring (shared with expert) ---------- */
+function markValueOf(amounts, targets) {
+  return (amounts[targets[0][0]] === targets[0][1] ? 1 : 0) +
+         (amounts[targets[1][0]] === targets[1][1] ? 1 : 0);
+}
+function errorOf(amounts, targets) {
+  return Math.abs(amounts[targets[0][0]] - targets[0][1]) +
+         Math.abs(amounts[targets[1][0]] - targets[1][1]);
+}
+function stateKey(a) { return a[0] + ',' + a[1] + ',' + a[2] + ',' + a[3]; }
+
+/* Breadth-first search over amount tuples. Neighbours expand in the fixed
+ * six-pair order, illegal transfers are skipped, depth is capped at
+ * BFS_MAX, the first goal dequeued wins and the path is rebuilt from the
+ * parent links. Returns the pour list, or null when nothing is proven. */
+function bfs(startAmt, targets) {
+  var t1 = targets[0][0], v1 = targets[0][1];
+  var t2 = targets[1][0], v2 = targets[1][1];
+  var nodes = [{ amt: startAmt.slice(), parent: -1, pour: null, depth: 0 }];
+  var seen = {};
+  seen[stateKey(startAmt)] = true;
+  var head = 0;
+  while (head < nodes.length) {
+    var node = nodes[head];
+    var amt = node.amt;
+    if (amt[t1] === v1 && amt[t2] === v2) {
+      var path = [];
+      var cur = head;
+      while (nodes[cur].parent >= 0) {
+        path.push(nodes[cur].pour);
+        cur = nodes[cur].parent;
+      }
+      path.reverse();
+      return path;
+    }
+    if (node.depth < CONFIG.BFS_MAX) {
+      var p;
+      for (p = 0; p < PAIRS.length; p++) {
+        var s = PAIRS[p][0], d = PAIRS[p][1];
+        var t = Math.min(amt[s], CAPS[d] - amt[d]);
+        if (t <= 0) continue;
+        var nxt = amt.slice();
+        nxt[s] -= t;
+        nxt[d] += t;
+        var key = stateKey(nxt);
+        if (seen[key]) continue;
+        seen[key] = true;
+        nodes.push({ amt: nxt, parent: head, pour: [s, d], depth: node.depth + 1 });
+      }
+    }
+    head++;
+  }
+  return null;
+}
+
+/* Deal generation: a pure function of the seed. One stream per seed level,
+ * GEN_MAX_ATTEMPTS draws of a full attempt, then the level steps to
+ * seed + 1 and a fresh stream starts. */
+function generateDeal(seed) {
+  var s = seed | 0;
+  for (;;) {
+    var rng = mulberry32(s);
+    var attempt;
+    for (attempt = 0; attempt < CONFIG.GEN_MAX_ATTEMPTS; attempt++) {
+      var W = CONFIG.W_MIN + Math.floor(rng() * CONFIG.W_SPAN);
+      var amt = [0, 0, 0, 0];
+      var w;
+      for (w = 0; w < W; w++) {
+        var idx = Math.floor(rng() * 4);
+        while (amt[idx] >= CAPS[idx]) idx = Math.floor(rng() * 4);
+        amt[idx] += 1;
+      }
+      var t1 = Math.floor(rng() * 4);
+      var t2 = Math.floor(rng() * 4);
+      while (t2 === t1) t2 = Math.floor(rng() * 4);
+      var v1 = 1 + Math.floor(rng() * (CAPS[t1] - 1));
+      var v2 = 1 + Math.floor(rng() * (CAPS[t2] - 1));
+      var E0 = Math.abs(amt[t1] - v1) + Math.abs(amt[t2] - v2);
+      var targets = [[t1, v1], [t2, v2]];
+      var sol = bfs(amt, targets);
+      if (sol !== null && sol.length >= CONFIG.SOL_MIN &&
+          sol.length <= CONFIG.SOL_MAX && E0 >= CONFIG.E0_MIN) {
+        return {
+          amounts: amt,
+          targets: targets,
+          pours: sol,
+          budget: sol.length + CONFIG.SLACK,
+          E0: E0
+        };
+      }
+    }
+    s = (s + 1) | 0;
+  }
+}
+
+/* Exact integer scoring, no randomness. */
+function scoreOf(amounts, targets, E0, moves) {
+  var exact = markValueOf(amounts, targets);
+  var E = errorOf(amounts, targets);
+  var score = CONFIG.PTS_MARK * exact + CONFIG.PTS_ERR * Math.max(0, E0 - E);
+  if (exact === 2) {
+    score += Math.max(0, CONFIG.PTS_WIN_BASE - CONFIG.PTS_WIN_PER_POUR * moves);
+  }
+  return score;
+}
+
+/* Pure expert: replay the proven pour list from the dealt amounts. No DOM,
+ * no storage, no live state. */
+function expertPure(s) {
+  var seed = s | 0;
+  var deal = generateDeal(seed);
+  var amt = deal.amounts.slice();
+  var i;
+  for (i = 0; i < deal.pours.length; i++) {
+    var sd = deal.pours[i];
+    var t = Math.min(amt[sd[0]], CAPS[sd[1]] - amt[sd[1]]);
+    amt[sd[0]] -= t;
+    amt[sd[1]] += t;
+  }
+  var moves = deal.pours.length;
+  var pours = [];
+  for (i = 0; i < deal.pours.length; i++) pours.push([deal.pours[i][0], deal.pours[i][1]]);
+  return {
+    seed: seed,
+    score: scoreOf(amt, deal.targets, deal.E0, moves),
+    moves: moves,
+    budget: deal.budget,
+    solved: true,
+    amounts0: deal.amounts.slice(),
+    targets: [[deal.targets[0][0], deal.targets[0][1]],
+              [deal.targets[1][0], deal.targets[1][1]]],
+    pours: pours
+  };
+}
+
+/* ---------- Live run state ---------- */
+var state = 'TITLE'; /* TITLE | RUN | END */
+var bootSeed = readSeed();
+var deal = generateDeal(bootSeed);
+var amounts = deal.amounts.slice();
+var moves = 0;
+var selected = null;
+var undoSlot = null;
+var outcome = '';
+var lastScore = 0;
+var statusText = 'Press START to play.';
+var lastCommit = -1e9; /* commit guard clock, pour inputs only */
+var memBest = 0; /* in-memory best for the session when storage is blocked */
+
+function readSeed() {
+  try {
+    var m = /[?&]seed=(-?\d+)/.exec(window.location.search || '');
+    if (m) return parseInt(m[1], 10) | 0;
+  } catch (e) {}
+  return (Date.now() | 0);
+}
+
+/* ---------- Best score (single key, sanitized, silent on denial) ---------- */
+function sanitizeBest(v) {
+  if (typeof v === 'number') {
+    if (!isFinite(v) || Math.floor(v) !== v || v < 0 || v > 99999999) return 0;
+    return v;
+  }
+  if (typeof v === 'string' && v !== '') {
+    var n = Number(v);
+    if (!isFinite(n) || Math.floor(n) !== n || n < 0 || n > 99999999) return 0;
+    return n;
+  }
+  return 0;
+}
+function loadBest() {
+  try {
+    var raw = localStorage.getItem(CONFIG.BEST_KEY);
+    if (raw === null || typeof raw === 'undefined') return memBest;
+    var parsed;
+    try { parsed = JSON.parse(raw); } catch (e) { return memBest; }
+    if (parsed === null || typeof parsed === 'undefined') return memBest;
+    return sanitizeBest(parsed);
+  } catch (e) { return memBest; }
+}
+/* Single shared predicate for every best display: loadBest() > 0 means a
+ * record exists, anything else means no record. */
+function hasBest() { return loadBest() > 0; }
+function saveBestIfBeats(v) {
+  if (v > memBest) {
+    memBest = v;
+    try { localStorage.setItem(CONFIG.BEST_KEY, JSON.stringify(v)); } catch (e) {}
+  }
+}
+
+/* ---------- DOM ---------- */
+var screenEl = document.getElementById('screen');
+var hudEl = document.getElementById('hud');
+var hudPoursEl = document.getElementById('hudPours');
+var hudMovesEl = document.getElementById('hudMoves');
+var hudMarksEl = document.getElementById('hudMarks');
+var statusLineEl = document.getElementById('status-line');
+var jugsEl = document.getElementById('jugs');
+var titleBlockEl = document.getElementById('titleBlock');
+var startBtn = document.getElementById('startBtn');
+var runBlockEl = document.getElementById('runBlock');
+var pourLeftBtn = document.getElementById('pourLeftBtn');
+var pourRightBtn = document.getElementById('pourRightBtn');
+var undoBtn = document.getElementById('undoBtn');
+var endBlockEl = document.getElementById('endBlock');
+var endTitleEl = document.getElementById('end-title');
+var endStatusEl = document.getElementById('end-status');
+var endScoreEl = document.getElementById('end-score');
+var endBestEl = document.getElementById('end-best');
+var againBtn = document.getElementById('againBtn');
+
+var jugEls = [];
+(function buildJugs() {
+  var i;
+  for (i = 0; i < JUGS; i++) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'jug';
+    b.setAttribute('data-jug', String(i));
+    var num = document.createElement('span');
+    num.className = 'jug-num';
+    var vessel = document.createElement('span');
+    vessel.className = 'jug-vessel';
+    var fill = document.createElement('span');
+    fill.className = 'jug-fill';
+    vessel.appendChild(fill);
+    var amtEl = document.createElement('span');
+    amtEl.className = 'jug-amt';
+    var capEl = document.createElement('span');
+    capEl.className = 'jug-cap';
+    var markEl = document.createElement('span');
+    markEl.className = 'jug-mark';
+    b.appendChild(num);
+    b.appendChild(vessel);
+    b.appendChild(amtEl);
+    b.appendChild(capEl);
+    b.appendChild(markEl);
+    (function (idx) {
+      b.addEventListener('click', function () { pickJug(idx); });
+    })(i);
+    jugsEl.appendChild(b);
+    jugEls.push({ root: b, num: num, fill: fill, amt: amtEl, cap: capEl, mark: markEl });
+  }
+})();
+
+function markValue(i) {
+  if (deal.targets[0][0] === i) return deal.targets[0][1];
+  if (deal.targets[1][0] === i) return deal.targets[1][1];
+  return 0;
+}
+
+function renderJugs() {
+  var i;
+  for (i = 0; i < JUGS; i++) {
+    var e = jugEls[i];
+    var a = amounts[i];
+    var v = markValue(i);
+    e.num.textContent = String(i + 1);
+    e.amt.textContent = String(a);
+    e.cap.textContent = 'cap ' + CAPS[i];
+    if (v > 0) {
+      e.mark.hidden = false;
+      e.mark.textContent = 'mark ' + v;
+    } else {
+      e.mark.hidden = true;
+      e.mark.textContent = '';
+    }
+    e.fill.style.height = Math.round(a * 100 / CAPS[i]) + '%';
+    e.root.className = 'jug' + (selected === i ? ' picked' : '') + (v > 0 ? ' marked' : '');
+    e.root.setAttribute('aria-pressed', selected === i ? 'true' : 'false');
+  }
+}
+
+function render() {
+  screenEl.setAttribute('data-state', state);
+  titleBlockEl.hidden = (state !== 'TITLE');
+  runBlockEl.hidden = (state !== 'RUN');
+  endBlockEl.hidden = (state !== 'END');
+  jugsEl.hidden = (state === 'TITLE');
+  hudEl.hidden = (state === 'TITLE');
+  statusLineEl.hidden = (state === 'END');
+  statusLineEl.textContent = statusText;
+  if (state !== 'TITLE') {
+    hudPoursEl.textContent = 'Pours left: ' + (deal.budget - moves);
+    hudMovesEl.textContent = 'Moves: ' + moves;
+    hudMarksEl.textContent = 'Marks: ' + markValueOf(amounts, deal.targets) + ' of 2';
+  }
+  renderJugs();
+  if (state === 'END') {
+    var exact = markValueOf(amounts, deal.targets);
+    if (outcome === 'win') {
+      endTitleEl.textContent = 'Both marks hit.';
+      endStatusEl.textContent = 'All ' + moves + ' pours counted.';
+    } else {
+      endTitleEl.textContent = 'Out of pours.';
+      endStatusEl.textContent = exact === 1 ? 'One mark hit.' : 'No marks hit.';
+    }
+    endScoreEl.textContent = 'Score: ' + lastScore + '.';
+    endBestEl.textContent = hasBest() ? 'Best score: ' + loadBest() + '.' : 'No best score yet.';
+  }
+}
+
+/* ---------- Transitions ---------- */
+function startRun() {
+  deal = generateDeal(bootSeed);
+  amounts = deal.amounts.slice();
+  moves = 0;
+  selected = null;
+  undoSlot = null;
+  outcome = '';
+  lastScore = 0;
+  lastCommit = -1e9;
+  state = 'RUN';
+  statusText = 'Pick a jug, then pour left or right.';
+  render();
+}
+function endRun(result) {
+  outcome = result;
+  state = 'END';
+  lastScore = scoreOf(amounts, deal.targets, deal.E0, moves);
+  saveBestIfBeats(lastScore);
+  render();
+}
+function pickJug(i) {
+  if (state !== 'RUN') return;
+  if (selected === i) {
+    selected = null;
+    statusText = 'Pick a jug, then pour left or right.';
+  } else {
+    selected = i;
+    statusText = 'Jug ' + (i + 1) + ' picked. Pour left or right.';
+  }
+  render();
+}
+function doPour(step) {
+  if (state !== 'RUN') return;
+  /* Commit guard: pour inputs only, ANIM_MS after an executed pour. */
+  if (performance.now() - lastCommit < CONFIG.ANIM_MS) return;
+  if (selected === null) {
+    statusText = 'Pick a jug first.';
+    render();
+    return;
+  }
+  var s = selected;
+  var d = s + step;
+  if (d < 0 || d >= JUGS) {
+    statusText = 'That pour moves nothing.';
+    render();
+    return;
+  }
+  var t = Math.min(amounts[s], CAPS[d] - amounts[d]);
+  if (t <= 0) {
+    statusText = 'That pour moves nothing.';
+    render();
+    return;
+  }
+  undoSlot = amounts.slice();
+  amounts[s] -= t;
+  amounts[d] += t;
+  moves += 1;
+  selected = null;
+  lastCommit = performance.now();
+  /* Win is checked before the budget, so the budget-th pour can still win. */
+  if (markValueOf(amounts, deal.targets) === 2) { endRun('win'); return; }
+  if (moves === deal.budget) { endRun('lose'); return; }
+  statusText = 'Pick a jug, then pour left or right.';
+  render();
+}
+function doUndo() {
+  if (state !== 'RUN') return;
+  if (undoSlot === null || moves <= 0) {
+    statusText = 'Nothing to take back.';
+    render();
+    return;
+  }
+  amounts = undoSlot.slice();
+  undoSlot = null;
+  moves -= 1;
+  selected = null;
+  statusText = 'Pour taken back.';
+  render();
+}
+
+/* ---------- Input ---------- */
+function blurOnDown(btn) {
+  btn.addEventListener('pointerdown', function () { btn.blur(); });
+}
+blurOnDown(startBtn);
+blurOnDown(againBtn);
+blurOnDown(pourLeftBtn);
+blurOnDown(pourRightBtn);
+blurOnDown(undoBtn);
+startBtn.addEventListener('click', function () { if (state === 'TITLE') startRun(); });
+againBtn.addEventListener('click', function () { if (state === 'END') startRun(); });
+pourLeftBtn.addEventListener('click', function () { doPour(-1); });
+pourRightBtn.addEventListener('click', function () { doPour(1); });
+undoBtn.addEventListener('click', function () { doUndo(); });
+
+document.addEventListener('keydown', function (e) {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  var code = e.code || '';
+  var isSpace = code === 'Space';
+  var isEnter = code === 'Enter' || code === 'NumpadEnter';
+  var isLeft = code === 'ArrowLeft';
+  var isRight = code === 'ArrowRight';
+  var isA = code === 'KeyA';
+  var isD = code === 'KeyD';
+  var isU = code === 'KeyU';
+  var digit = -1;
+  if (code.indexOf('Digit') === 0 && code.length === 6) digit = code.charCodeAt(5) - 49;
+  else if (code.indexOf('Numpad') === 0 && code.length === 7) digit = code.charCodeAt(6) - 49;
+  var isPick = digit >= 0 && digit <= 3;
+  if (!(isSpace || isEnter || isLeft || isRight || isA || isD || isU || isPick)) return;
+  e.preventDefault(); /* one physical press, one transition, no page scroll */
+  if (e.repeat) return; /* held-key auto-repeat is ignored */
+  if (isPick) { pickJug(digit); return; }
+  if (isA || isLeft) { doPour(-1); return; }
+  if (isD || isRight) { doPour(1); return; }
+  if (isU) { doUndo(); return; }
+  /* Space / Enter: start at TITLE, again at END, focused control in RUN. */
+  if (state === 'TITLE' || state === 'END') { startRun(); return; }
+  var ae = document.activeElement;
+  if (ae === pourLeftBtn) doPour(-1);
+  else if (ae === pourRightBtn) doPour(1);
+  else if (ae === undoBtn) doUndo();
+});
+
+/* ---------- Probe surface (binding shape). Read-only except expert. ---------- */
+function copyOf(src) {
+  var out = {};
+  var k;
+  for (k in src) {
+    if (Object.prototype.hasOwnProperty.call(src, k)) out[k] = src[k];
+  }
+  return out;
+}
+window.__sluice = {
+  version: 1,
+  config: function () { return copyOf(CONFIG); },
+  bounds: function () {
+    return { config: copyOf(CONFIG), min: copyOf(CONFIG_MIN), max: copyOf(CONFIG_MAX) };
+  },
+  state: function () { return state; },
+  amounts: function () { return amounts.slice(); },
+  targets: function () {
+    return [[deal.targets[0][0], deal.targets[0][1]],
+            [deal.targets[1][0], deal.targets[1][1]]];
+  },
+  selected: function () { return selected; },
+  poursLeft: function () { return deal.budget - moves; },
+  moves: function () { return moves; },
+  best: function () { return loadBest(); },
+  expert: function (s) { return expertPure(s); }
+};
+
+/* Boot renders TITLE. Nothing scored, nothing stored, nothing written. */
+memBest = loadBest();
+render();
+</script>
+</body>
+</html>
