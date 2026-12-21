@@ -1,32 +1,32 @@
 [
   {
-    "audience": "AI-assisted solo browser game makers",
-    "core_mechanic": "A two-week jam where every entrant ships a free HTML5 or WebGL browser game; players rate entries on Overall, Fun, Graphics, Audio, Theme and AI usage.",
-    "monetization": "prizes, free entries",
-    "retrieved_at": "2026-12-20T07:14:45Z",
-    "source_domain": "irt.io",
-    "source_url": "https://irt.io/blog/ai-jam-6",
-    "title": "AI Browser Game Jam 6 opens December 19, 2026 with a $100 top multiplayer prize",
-    "why_hot": "Timely: the sixth AI browser game jam opens the same day as this session, entries to January 4, 2027, 309 entries and 1,929 ratings in jam 5, a $100 multiplayer prize."
+    "audience": "casual browser players",
+    "core_mechanic": "Three casual browser winners: tidy critters, fish with a magnet, balance bins.",
+    "monetization": "free browser games, cash prizes",
+    "retrieved_at": "2026-12-21T07:14:34Z",
+    "source_domain": "itch.io",
+    "source_url": "https://itch.io/jam/jamkadium-2026",
+    "title": "JAMKADIUM 2026 winners: critter clutter, Magnet Fishing, Balance Bin",
+    "why_hot": "A 2026 casual browser jam from a 25-year portal company, with three legible top winners: critter clutter, Magnet Fishing, Balance Bin."
   },
   {
-    "audience": "browser exploration players on desktop and phone",
-    "core_mechanic": "Pilot a tiny submarine through 16 alien-ocean regions; pass through rings to chart 24 wonders, ping sonar with E, switch headlights with F, find 16 caves and 8 echoes on a Tab map.",
-    "monetization": "free, no account",
-    "retrieved_at": "2026-12-20T07:14:45Z",
-    "source_domain": "browsergaming.com",
-    "source_url": "https://browsergaming.com/games/slopwater",
-    "title": "Slopwater: pilot a tiny submarine through an alien ocean in a 24-wonder browser game",
-    "why_hot": "Fresh December 2026 browser-native undersea exploration game verified playable December 19: 24 wonders, 16 regions, controller and touch support, a 2.7 MB first load, an AI-built WebGL2/WebGPU showcase."
-  },
-  {
-    "audience": "arcade action players on desktop browser",
-    "core_mechanic": "Drive a top-down highway shooter at speed: manage fuel, weave through oncoming traffic, chain kills and survive multi-phase sector bosses.",
+    "audience": "cozy browser players, mouse and keyboard",
+    "core_mechanic": "Cast, strike when the float dives, and reel against line tension to land fish on a rainy neon canal.",
     "monetization": "free in browser",
-    "retrieved_at": "2026-12-20T07:14:45Z",
-    "source_domain": "wkd1973.itch.io",
-    "source_url": "https://wkd1973.itch.io/hellway-66/devlog/1808488/hellway-66-v100-is-live-play-free-in-your-browser",
-    "title": "Hellway 66: a top-down arcade highway shooter built with Godot 4.7 for the browser",
-    "why_hot": "A November 26, 2026 Web release built with Godot 4.7: 12 vehicles, fuel management and boss phases in one free browser HTML5/WebGL build."
+    "retrieved_at": "2026-12-21T07:14:34Z",
+    "source_domain": "neongamewall.com",
+    "source_url": "https://neongamewall.com/game/mirai-bay",
+    "title": "Mirai Bay: first-person fishing on a rainy neon canal",
+    "why_hot": "A cozy first-person fishing loop with a tension-based reel and a light live-mode presence, listed December 20, 2026."
+  },
+  {
+    "audience": "browser game players and curators",
+    "core_mechanic": "Curated catalog view: browsers-first games leaning on physics and 3D rendering, discovery via curation.",
+    "monetization": "free catalog",
+    "retrieved_at": "2026-12-21T07:14:34Z",
+    "source_domain": "reddit.com",
+    "source_url": "https://www.reddit.com/r/IndieGaming/comments/1segxw0/we_curate_31k_indie_html5_browser_games_heres",
+    "title": "We curate 31K+ indie and HTML5 browser games: what the 2026 web scene looks like",
+    "why_hot": "A 2026 curation view across 31,000+ browser games describing the physics-and-3D wave and discovery as the bottleneck."
   }
 ]
