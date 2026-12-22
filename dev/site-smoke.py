@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Flambeee live-site smoke harness (Story 175, Session 75).
 
-Proves the deployed copy is the repo copy: a STATIC leg over all 23 pages
-(hub, 16 games, 6 app pages) plus a headless-Chromium desktop leg over all 23
+Proves the deployed copy is the repo copy: a STATIC leg over all 24 pages
+(hub, 17 games, 6 app pages) plus a headless-Chromium desktop leg over all 24
 and a mobile leg over the hub plus 3 fixed sampled games.
 
 Modes: --base (default https://flambeee.com), --local (serve website/ on
@@ -29,8 +29,8 @@ import time
 import urllib.request
 import urllib.error
 
-PAGE_COUNT = 23
-PRECACHE_EXPECTED = 29
+PAGE_COUNT = 24
+PRECACHE_EXPECTED = 30
 
 GAME_PAGES = [
     "games/2048.html",
@@ -47,6 +47,7 @@ GAME_PAGES = [
     "games/trivet.html",
     "games/gavel.html",
     "games/stow.html",
+    "games/sluice.html",
     "games/typewreck.html",
     "games/wordfire.html",
 ]
@@ -344,6 +345,7 @@ GAME_ANCHORS = {
     "games/trivet.html": ("#screen", "buttons"),
     "games/gavel.html": ("#screen", "buttons"),
     "games/stow.html": ("#screen", "buttons"),
+    "games/sluice.html": ("#screen", "buttons"),
     "games/typewreck.html": ("canvas", "none"),
     "games/wordfire.html": ("#board", "none"),
 }

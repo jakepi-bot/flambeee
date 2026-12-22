@@ -27,7 +27,8 @@ for assertions only.
 Per-game tap budgets, first screen to core verb (a tap is one
 touchscreen.tap call or one CDP touch event):
   2048 4, afterglow 4, cinder 5, echo-rounds 8, empty-hands 5,
-  lightfare 5, gavel 6, minesweeper 5, saltline 3, simon 4, stow 5, tint 12, trace 8,
+  lightfare 5, gavel 6, minesweeper 5, saltline 3, simon 4, stow 5, sluice 4,
+  tint 12, trace 8,
   trivet 4, typewreck 4, wordfire 6. Over budget FAILs even if the verb fires.
 
 Cinder methodology note: the name is typed into the real #promptInput
@@ -39,8 +40,8 @@ forge uses the keyboard Enter key (genuine user input; TRACE ships no
 forge button) after the CDP touch draw.
 
 Exit discipline (Story 152): PASS 0 / FAIL 1 / RED 2 / SKIP 3.
-Full matrix is 16 games x 2 viewports = 32 touch probes plus 3 keyboard
-assertions plus 1 frozen-span check = 36 checks. Green is 36/36 PASS,
+Full matrix is 17 games x 2 viewports = 34 touch probes plus 3 keyboard
+assertions plus 1 frozen-span check = 38 checks. Green is 38/38 PASS,
 or TRACE UNPROVEN-with-reason with the rest PASS. Red-anchor mode runs
 the SALTLINE legs against the base and exits 2 when both viewports FAIL
 with the named finding. Filter flags print SKIPPED for every
@@ -111,6 +112,7 @@ TAP_BUDGET = {
     "saltline": 3,
     "simon": 4,
     "stow": 5,
+    "sluice": 4,
     "tint": 12,
     "trace": 8,
     "trivet": 4,
@@ -130,6 +132,7 @@ GAME_FILE = {
     "saltline": "website/games/saltline.html",
     "simon": "website/games/simon.html",
     "stow": "website/games/stow.html",
+    "sluice": "website/games/sluice.html",
     "tint": "website/games/tint.html",
     "trace": "website/games/trace.html",
     "trivet": "website/games/trivet.html",
@@ -938,6 +941,146 @@ def leg_stow(page, cdp, vp, counter, ctx):
     return "PASS", detail
 
 
+SLUICE_JUG_JS = """(function (a) {
+  var i = a.i, cap = a.cap, scroll = !!a.scroll;
+  function rect(el) {
+    var r = el.getBoundingClientRect();
+    if (!(r.width > 0 && r.height > 0)) return null;
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2,
+             w: r.width, h: r.height, area: r.width * r.height };
+  }
+  var direct = document.querySelector('[data-jug="' + i + '"]') ||
+    document.querySelector('[data-jug="' + (i + 1) + '"]') ||
+    document.querySelector('[data-index="' + i + '"]') ||
+    document.querySelector('[data-jug-index="' + i + '"]');
+  var target = direct;
+  if (!target) {
+    var needle = 'cap ' + cap, best = null;
+    var all = document.querySelectorAll('body *');
+    for (var k = 0; k < all.length; k++) {
+      var el = all[k];
+      if ((el.textContent || '').indexOf(needle) < 0) continue;
+      var cls = String(el.className || '') + ' ' + String(el.id || '');
+      if (!/jug/i.test(cls) && !el.hasAttribute('data-jug')) continue;
+      var rr = rect(el);
+      if (rr && (!best || rr.area < best.area)) { best = rr; target = el; }
+    }
+  }
+  if (!target) return null;
+  if (scroll && target.scrollIntoView)
+    target.scrollIntoView({ block: 'center' });
+  var out = rect(target);
+  if (out) out.area = out.w * out.h;
+  return out;
+})"""
+
+
+def leg_sluice(page, cdp, vp, counter, ctx):
+    """Core verb pack: real taps on START, pick a jug, then POUR LEFT or
+    POUR RIGHT; the transfer moves exactly the clamped amount, moves
+    rises by one and poursLeft drops by one."""
+    ok, note = check_touch_context(page)
+    if not ok:
+        return "FAIL", "touch context missing: " + note
+
+    caps = [12, 10, 14, 11]
+    pairs = [(0, 1), (1, 0), (1, 2), (2, 1), (2, 3), (3, 2)]
+
+    def btn(pat):
+        b = page.evaluate(GAVEL_FIND_JS, pat)
+        if not b:
+            raise RuntimeError("sluice button %r not found" % pat)
+        if not (0 <= b["y"] <= vp[1]):
+            page.evaluate(
+                "(function (pat) { var re = new RegExp(pat, 'i');"
+                " var bs = document.querySelectorAll('button');"
+                " for (var i = 0; i < bs.length; i++) {"
+                "   var t = ((bs[i].innerText || bs[i].textContent)"
+                "           || '').trim();"
+                "   if (re.test(t)) {"
+                "     bs[i].scrollIntoView({ block: 'center' });"
+                "     return true; } } return false; })", pat)
+            time.sleep(0.25)
+            b = page.evaluate(GAVEL_FIND_JS, pat)
+            if not b:
+                raise RuntimeError("sluice button %r lost after scroll"
+                                   % pat)
+        return b
+
+    def sluice():
+        try:
+            return page.evaluate(
+                "window.__sluice ? { state: window.__sluice.state(),"
+                " amounts: window.__sluice.amounts(),"
+                " selected: window.__sluice.selected(),"
+                " moves: window.__sluice.moves(),"
+                " poursLeft: window.__sluice.poursLeft() } : null")
+        except Exception:
+            return None
+
+    cur = sluice()
+    if not cur or cur.get("state") != "TITLE":
+        return "FAIL", "did not land on TITLE (state=%s)" % (
+            (cur or {}).get("state"),)
+    b = btn(r"^\s*start\s*$")
+    tap(page, counter, b["x"], b["y"])
+    time.sleep(0.4)
+    if not poll(lambda: (sluice() or {}).get("state") == "RUN", 10.0):
+        return "FAIL", "START never entered RUN; taps_used=%d" % counter.n
+    cur = sluice()
+    amounts0 = cur.get("amounts")
+    if not isinstance(amounts0, list) or len(amounts0) != 4:
+        return "FAIL", "amounts %r not a 4-list; taps_used=%d" % (
+            amounts0, counter.n)
+    choice = None
+    for (s, d) in pairs:
+        t = min(amounts0[s], caps[d] - amounts0[d])
+        if t > 0:
+            choice = (s, d, t)
+            break
+    if choice is None:
+        return "FAIL", "no legal pour from dealt amounts %r" % (amounts0,)
+    s, d, t = choice
+    rect = page.evaluate(SLUICE_JUG_JS, {"i": s, "cap": caps[s],
+                                         "scroll": True})
+    if not rect:
+        return "FAIL", "jug %d rect missing; taps_used=%d" % (
+            s + 1, counter.n)
+    time.sleep(0.2)
+    tap(page, counter, rect["x"], rect["y"])
+    time.sleep(0.3)
+    cur = sluice()
+    if cur.get("selected") != s:
+        return "FAIL", ("tap did not pick jug %d (selected=%r); "
+                        "taps_used=%d" % (s + 1, cur.get("selected"),
+                                          counter.n))
+    b = btn(r"^\s*pour left\s*$" if d == s - 1
+            else r"^\s*pour right\s*$")
+    tap(page, counter, b["x"], b["y"])
+    time.sleep(0.4)
+    cur = sluice()
+    want = list(amounts0)
+    want[s] -= t
+    want[d] += t
+    ov = page.evaluate(JS_OVERFLOW)
+    ctx["rects"][("sluice", vp)] = {"viewport": list(vp), "overflow": ov}
+    detail = ("start/pick/pour taps at %dx%d: jug %d poured %d units "
+              "into jug %d, amounts %r -> %r, moves %r, poursLeft %r; "
+              "taps_used=%d/4; %s"
+              % (vp[0], vp[1], s + 1, t, d + 1, amounts0,
+                 cur.get("amounts"), cur.get("moves"),
+                 cur.get("poursLeft"), counter.n, note))
+    if cur.get("amounts") != want:
+        return "FAIL", detail
+    if cur.get("moves") != 1:
+        return "FAIL", detail
+    if cur.get("poursLeft") is None or cur.get("poursLeft") < 1:
+        return "FAIL", detail
+    if ov["sw"] > ov["iw"]:
+        return "FAIL", detail + " OVERFLOW"
+    return "PASS", detail
+
+
 def leg_lightfare(page, cdp, vp, counter, ctx):
     ok, note = check_touch_context(page)
     if not ok:
@@ -1391,6 +1534,7 @@ LEG_FNS = {
     "saltline": leg_saltline,
     "simon": leg_simon,
     "stow": leg_stow,
+    "sluice": leg_sluice,
     "tint": leg_tint,
     "trace": leg_trace,
     "trivet": leg_trivet,
@@ -1399,7 +1543,7 @@ LEG_FNS = {
 }
 
 GAME_ORDER = ["2048", "afterglow", "cinder", "echo-rounds", "empty-hands",
-              "gavel", "lightfare", "minesweeper", "saltline", "simon", "stow", "tint",
+              "gavel", "lightfare", "minesweeper", "saltline", "simon", "stow", "sluice", "tint",
               "trace", "trivet", "typewreck", "wordfire"]
 
 
@@ -1536,8 +1680,9 @@ def frozen_span_check(repo):
         if tc.get(name) != want:
             problems.append("%s target=%r want %r"
                             % (name, tc.get(name), want))
-    # Precaches: 25 entries in the base sw.js, 29 in the target (TINT
-    # then TRIVET then GAVEL then STOW appended). Read-only on both sides.
+    # Precaches: 25 entries in the base sw.js, 30 in the target (TINT
+    # then TRIVET then GAVEL then STOW then SLUICE appended). Read-only
+    # on both sides.
     def precount(ref):
         try:
             cp = subprocess.run(
@@ -1560,8 +1705,8 @@ def frozen_span_check(repo):
         pt = (len(re.findall(r"['\"][^'\"]+['\"]", m.group(1))) if m else None)
     except Exception:
         pt = None
-    if pb != 25 or pt != 29:
-        problems.append("PRECACHE count base=%s want 25 target=%s want 29"
+    if pb != 25 or pt != 30:
+        problems.append("PRECACHE count base=%s want 25 target=%s want 30"
                         % (pb, pt))
     ok = not problems
     detail = ("frozen span vs base %s: keydown handler %s; 10 constants %s; "

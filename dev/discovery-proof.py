@@ -44,14 +44,14 @@ RED_ANCHOR = "c755e24"
 # 4ceedbd (session97-riven-echo-autopause head, auto-pause on blur/hidden).
 # S5 gates echo body bytes against 4ceedbd; unexpected edits still fail.
 ECHO_BODY_ANCHOR = "4ceedbd"
-EXPECTED_CACHE = 56
-EXPECTED_PRECACHE = 29
-URL_COUNT = 23
-GAME_PAGE_COUNT = 16
+EXPECTED_CACHE = 57
+EXPECTED_PRECACHE = 30
+URL_COUNT = 24
+GAME_PAGE_COUNT = 17
 APP_PAGE_COUNT = 6
 TAGS_PER_PAGE = 7
 ROBOTS_BYTES = 66
-SITEMAP_LINES = 25
+SITEMAP_LINES = 26
 ROBOTS_BODY = ("User-agent: *\nAllow: /\n\n"
                "Sitemap: https://flambeee.com/sitemap.xml\n")
 OG_TYPE = "website"
@@ -89,7 +89,7 @@ ROSTER_FILES = ["hub-truth-proof.py", "tint-proof.py", "gavel-proof.py",
                 "live-channel-proof.py"]
 SITE_SMOKE = "site-smoke.py"
 
-# The 23 canonical URLs, contract section 235.1 order (hub, 16 games in hub
+# The 24 canonical URLs, contract section 235.1 order (hub, 17 games in hub
 # grid order, 6 apps in apps grid order). No trailing slashes anywhere.
 CANONICAL_URLS = [
     "https://flambeee.com/",
@@ -109,6 +109,7 @@ CANONICAL_URLS = [
     "https://flambeee.com/games/trivet.html",
     "https://flambeee.com/games/gavel.html",
     "https://flambeee.com/games/stow.html",
+    "https://flambeee.com/games/sluice.html",
     "https://flambeee.com/apps/index.html",
     "https://flambeee.com/apps/timer.html",
     "https://flambeee.com/apps/tally.html",
@@ -454,12 +455,12 @@ def leg_s3(root, label):
                     % (element_checks, expected_total, canonical_ok,
                        URL_COUNT, og_ok, URL_COUNT, twitter_ok, URL_COUNT,
                        jsonld_ok, URL_COUNT, "; ".join(problems[:4])))
-        return result("S3", "head block 23 pages", "FAIL", evidence,
+        return result("S3", "head block 24 pages", "FAIL", evidence,
                       findings + ["S3: " + p for p in problems[:4]])
     evidence = ("element checks %d/%d across %d/%d pages, 0 og:image, "
                 "all 7 elements inside head before </head>"
                 % (element_checks, expected_total, URL_COUNT, URL_COUNT))
-    return result("S3", "head block 23 pages", "PASS", evidence)
+    return result("S3", "head block 24 pages", "PASS", evidence)
 
 
 def precache_block(text):
@@ -503,8 +504,9 @@ def leg_s4(root, label):
             if any(banned in e for e in entries):
                 problems.append("%s must not be precached" % banned)
                 findings.append("%s must not be precached" % banned)
-        # Session 95: precache gains exactly './games/stow.html' after
-        # gavel versus the red-anchor base; every other entry unchanged.
+        # Session 95: precache gains './games/stow.html' after gavel
+        # versus the red-anchor base; Session 98 adds './games/sluice.html'
+        # immediately after stow; every other entry unchanged.
         base_text = git_show("%s:website/sw.js" % RED_ANCHOR, cwd=root)
         if base_text is not None:
             base_entries = re.findall(r"'([^']+)'",
@@ -514,10 +516,14 @@ def leg_s4(root, label):
                 want_entries.insert(
                     want_entries.index("./games/gavel.html") + 1,
                     "./games/stow.html")
+            if "./games/stow.html" in want_entries:
+                want_entries.insert(
+                    want_entries.index("./games/stow.html") + 1,
+                    "./games/sluice.html")
             if entries != want_entries:
                 problems.append(
-                    "PRECACHE_URLS != base %s plus stow after gavel"
-                    % RED_ANCHOR)
+                    "PRECACHE_URLS != base %s plus stow after gavel plus "
+                    "sluice after stow" % RED_ANCHOR)
                 findings.append(
                     "PRECACHE_URLS delta vs base %s wrong" % RED_ANCHOR)
     # Session 95 versus the Session 93 anchor (cache 52): the version
@@ -545,10 +551,12 @@ def leg_s4(root, label):
                                           % EXPECTED_CACHE]
                     and changed[1][1] == ["  './games/gavel.html'"]
                     and changed[1][2] == ["  './games/gavel.html',",
-                                          "  './games/stow.html'"])
+                                          "  './games/stow.html',",
+                                          "  './games/sluice.html'"])
         if not ok_delta:
             problems.append("sw.js delta vs base %s is %r, want exactly "
-                            "the version bump plus stow after gavel"
+                            "the version bump plus stow after gavel plus "
+                            "sluice after stow"
                             % (RED_ANCHOR, changed))
             findings.append("sw.js delta vs base %s wrong" % RED_ANCHOR)
     if problems:
@@ -591,9 +599,10 @@ def leg_s5(root, label):
             continue
         if base is None:
             # Session 95: stow.html is new versus the Session 93 anchor;
-            # its head block is asserted by S3, so absence at base is the
-            # sanctioned delta, not a body change.
-            if rel == "games/stow.html":
+            # Session 98 adds sluice.html the same way. Their head blocks
+            # are asserted by S3, so absence at base is the sanctioned
+            # delta, not a body change.
+            if rel in ("games/stow.html", "games/sluice.html"):
                 continue
             problems.append("%s absent at base %s" % (rel, RED_ANCHOR))
             findings.append("website/%s absent at base" % rel)
@@ -618,10 +627,13 @@ def leg_s5(root, label):
             cur_body = strip_whats_new_copy(cur_body)
             base_body = strip_whats_new_copy(base_body)
             # Session 95 hub delta outside <head>: hero Fifteen to
-            # Sixteen plus the STOW card after GAVEL. Normalize both
-            # sanctioned edits away; any other body change still fails.
+            # Sixteen plus the STOW card after GAVEL; Session 98 moves
+            # the hero to Seventeen and adds the SLUICE card after STOW.
+            # Normalize the sanctioned edits away; any other body change
+            # still fails.
             cur_norm = re.sub(
-                r"<p>Sixteen games, one arcade\. All free, all in your "
+                r"<p>(?:Fifteen|Sixteen|Seventeen) games, one arcade\."
+                r" All free, all in your "
                 r"browser\.</p>",
                 "<p>Fifteen games, one arcade. All free, all in your "
                 "browser.</p>", cur_body)
@@ -634,6 +646,15 @@ def leg_s5(root, label):
             if stow_card:
                 cur_norm = (cur_norm[:stow_card.start()]
                             + cur_norm[stow_card.end():])
+            sluice_card = re.search(
+                r"\s*<div class=\"game-card\">\s*<img class=\"game-shot\""
+                r" src=\"assets/game-sluice\.png\"[^>]*>\s*<div "
+                r"class=\"game-name\">SLUICE</div>.*?"
+                r"href=\"games/sluice\.html\">Play</a>\s*</div>",
+                cur_norm, re.S)
+            if sluice_card:
+                cur_norm = (cur_norm[:sluice_card.start()]
+                            + cur_norm[sluice_card.end():])
             if cur_norm != base_body:
                 problems.append("%s changed outside <head>" % rel)
                 findings.append("website/%s changed outside head" % rel)
@@ -655,7 +676,8 @@ def leg_s5(root, label):
         allowed = set("website/" + url_to_rel(u) for u in CANONICAL_URLS)
         allowed |= {"website/sw.js", "website/robots.txt",
                     "website/sitemap.xml",
-                    "website/assets/game-stow.png"}
+                    "website/assets/game-stow.png",
+                    "website/assets/game-sluice.png"}
         extra = sorted(changed - allowed)
         if extra:
             problems.append("website/ diff touches out-of-scope files: %s"
@@ -668,7 +690,7 @@ def leg_s5(root, label):
     return result("S5", "head-only gate", "PASS",
                   "content outside <head> byte-identical to %s on all %d "
                   "files (What's New copy block exempt); website/ diff "
-                  "limited to the %d HTML files, sw.js and the 2 new static "
+                  "limited to the %d HTML files and the sanctioned static "
                   "files"
                   % (RED_ANCHOR, URL_COUNT, URL_COUNT))
 
@@ -969,11 +991,11 @@ def leg_l3(root, label):
             continue
         served_ok += 1
     if bad:
-        return result("L3", "live 23 page heads", "FAIL",
+        return result("L3", "live 24 page heads", "FAIL",
                       "%d/%d served heads match repo; first: %s"
                       % (served_ok, URL_COUNT, bad[0]),
                       ["live served head != repo: %s" % b for b in bad[:3]])
-    return result("L3", "live 23 page heads", "PASS",
+    return result("L3", "live 24 page heads", "PASS",
                   "%d/%d pages served with head == repo head"
                   % (served_ok, URL_COUNT))
 
@@ -1371,10 +1393,10 @@ def leg_recount(args):
 REQUIRED_ANCHOR_FINDINGS = [
     "robots.txt missing",
     "sitemap.xml missing",
-    "canonical 0/23",
-    "og: 0/23",
-    "twitter:card 0/23",
-    "JSON-LD 0/23",
+    "canonical 0/24",
+    "og: 0/24",
+    "twitter:card 0/24",
+    "JSON-LD 0/24",
 ]
 
 
