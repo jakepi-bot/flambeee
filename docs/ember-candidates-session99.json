@@ -1,0 +1,122 @@
+[
+  {
+    "idea_title": "Twin Tether Rally: two cars joined by one tether on a rally track",
+    "title": "Twin Tether Rally on DebutPlay (new browser game, December 20 2026)",
+    "url": "https://debutplay.com/game/twin-tether-rally/",
+    "snippet": "New browser game listed December 20, 2026: Twin Tether Rally by ieum-i. Racing, Web (HTML5). Two cars linked by a tether race a rally course; plays free in a browser tab with no install.",
+    "why_hot": "Fresh December 20, 2026 release with a two-body tether constraint as the whole hook, not a standard racing reskin.",
+    "core_mechanic": "Drive two tethered cars at once, keeping the tether slack enough to corner and taut enough to swing around obstacles.",
+    "audience": "single-player browser racing players",
+    "monetization": "free in browser, no install"
+  },
+  {
+    "idea_title": "Bungeoppang Rush: Korean street food tycoon",
+    "title": "Bungeoppang Rush: Korean Street Food Tycoon on DebutPlay (December 20 2026)",
+    "url": "https://debutplay.com/game/bungeoppang-rush-korean-street-food-tycoon/",
+    "snippet": "New browser simulation game listed December 20, 2026: Bungeoppang Rush: Korean Street Food Tycoon by Kimjunchol. Simulation, Web (HTML5), 91 on the DebutPlay board, free in a browser tab.",
+    "why_hot": "December 20, 2026 release with 91 upvotes on a day-one board and a specific food-stand fantasy rather than generic cooking.",
+    "core_mechanic": "Fill fish-shaped waffle irons, time the flip, and serve a rush of street-food orders without burning the batch.",
+    "audience": "casual browser simulation players",
+    "monetization": "free in browser, no install"
+  },
+  {
+    "idea_title": "Graveward March: action roguelite where the dead march with you",
+    "title": "Graveward March on PlayNewt (new browser game, December 20 2026)",
+    "url": "https://playnewt.com/games/graveward-march/",
+    "snippet": "Released December 20, 2026: Graveward March, a new action roguelite game by TrestleFoxWorks. Keyboard, action roguelite, plays free in a browser tab.",
+    "why_hot": "Brand new December 20, 2026 keyboard action roguelite on a curated new-games board.",
+    "core_mechanic": "Fight through roguelite rooms while a growing column of undead follows and can be spent as a resource.",
+    "audience": "keyboard action roguelite players",
+    "monetization": "free in browser"
+  },
+  {
+    "idea_title": "Drain it all: water plant automation idle game",
+    "title": "Drain it all on PlayNewt (new water plant automation idle game)",
+    "url": "https://playnewt.com/games/drain-it-all/",
+    "snippet": "New from Flygogo Games: Drain it all, a water plant automation idle game, 62 plays this week on PlayNewt. Free browser game, 2026.",
+    "why_hot": "Number one on the PlayNewt weekly board with 62 plays this week; automation idle with a plant-piping theme.",
+    "core_mechanic": "Route water through pipes and valves, automating a plant that keeps draining while you are away.",
+    "audience": "idle and automation browser players",
+    "monetization": "free in browser"
+  },
+  {
+    "idea_title": "Dish Pit: incremental dishwashing game",
+    "title": "Dish Pit on PlayNewt (new incremental dishwashing game, 2026)",
+    "url": "https://playnewt.com/games/dish-pit/",
+    "snippet": "New from bolodev: Dish Pit, an incremental dishwashing game, 35 plays this week on PlayNewt. Free browser game, 2026.",
+    "why_hot": "Second on the PlayNewt weekly board with 35 plays this week, an incremental loop built on a chore nobody glamourizes.",
+    "core_mechanic": "Wash a growing stack of dishes by hand, upgrade the sink and rack, and keep the counter from overflowing.",
+    "audience": "casual incremental browser players",
+    "monetization": "free in browser"
+  },
+  {
+    "idea_title": "Sudan Travels: coach driver between Sudan's cities",
+    "title": "Sudan Travels on Foundplay (best new browser games this week, December 2026)",
+    "url": "https://foundplay.io/games/sudan-travels",
+    "snippet": "Drive a coach between Sudan's cities and arrive on time. 1.7K plays this week, 4 comments, listed December 16, 2026 on Foundplay. Playable in a browser.",
+    "why_hot": "1.7K plays this week and 4 comments, a route-and-schedule driving game with a place-specific setting rather than generic traffic.",
+    "core_mechanic": "Drive a coach on intercity routes, manage the clock and the passengers, and arrive on schedule.",
+    "audience": "casual browser driving and simulation players",
+    "monetization": "free in browser"
+  },
+  {
+    "idea_title": "QB level: first-person quarterback, 75 yards in 90 seconds",
+    "title": "QB level on Foundplay (December 20 2026, phone-friendly browser game)",
+    "url": "https://foundplay.io/games/qb-level",
+    "snippet": "Drive 75 yards in 90 seconds as the quarterback. First-person football game, phone-friendly, 504 plays this week, listed December 20, 2026 on Foundplay.",
+    "why_hot": "504 plays this week, listed December 20, 2026, phone-friendly first-person football with a single clock-and-distance goal.",
+    "core_mechanic": "Read the defense from under center and advance 75 yards in 90 seconds as the quarterback.",
+    "audience": "phone-friendly sports browser players",
+    "monetization": "free in browser"
+  },
+  {
+    "idea_title": "Center This Div: drag a div to the exact center, 0.0001px threshold",
+    "title": "How I Built a Viral Web Game That Got 156K Views (dev.to, 2026)",
+    "url": "https://dev.to/raxxostudios/how-i-built-a-viral-web-game-that-got-156k-views-bgd",
+    "snippet": "Center This Div hit 156K views and 4,946 attempts in 48 hours from a single Reddit post. The 0.0001px threshold made it technically impossible to win, which drove engagement. No canvas, pure DOM.",
+    "why_hot": "156K views and 4,946 attempts in 48 hours from one post, with an impossible precision hook and a 3-second time to play.",
+    "core_mechanic": "Drag a div toward the center of the screen while a readout shows six-decimal pixel error against an unwinnable threshold.",
+    "audience": "web developers and casual one-minute players",
+    "monetization": "free, no accounts"
+  },
+  {
+    "idea_title": "Small Magic: spell sandbox where each spell is a physical verb",
+    "title": "Small Magic Game: The Fable 5.2 Wizard Sandbox (VibeGamer, 2026)",
+    "url": "https://vibegamer.io/blog/small-magic-game",
+    "snippet": "Small Magic is a free 3D wizard game in your browser with nine spells and about 1,800 physics pieces to destroy. A Cleave spell clip reached about 2.5 million views and 24,000 likes in 2026.",
+    "why_hot": "About 2.5 million views and 24,000 likes on one spell clip; nine spells each act as a distinct physical verb on a destructible physics world.",
+    "core_mechanic": "Pick one of nine spells, cast it into a physics world of cottages and towers, and watch each spell apply a different rule.",
+    "audience": "sandbox and physics browser players",
+    "monetization": "free in browser, open source"
+  },
+  {
+    "idea_title": "Flappy Link: fly as low as possible over a stadium",
+    "title": "Flappy Link: Glucode's viral flyover browser game (2026)",
+    "url": "https://glucode.com/blog/posts/flappy-link-how-glucode-turned-a-viral-flyover-into-a-very-south-african-game",
+    "snippet": "Flappy Link recorded more than 1.27 million plays and approximately 308,600 browser-based player identities between 1 and 9 September 2026. Tap to keep the plane airborne; the lower your clearance over the stadium, the higher your score.",
+    "why_hot": "More than 1.27 million plays in nine days, built on a scoring twist where flying closer to the roof is worth more.",
+    "core_mechanic": "Tap to stay airborne over a stadium and score by minimum clearance, clipping the roof or a bird to end the run.",
+    "audience": "casual one-tap browser players",
+    "monetization": "free in browser, global leaderboard"
+  },
+  {
+    "idea_title": "Plate Panic: roll a 25 kg weight plate away from the gym",
+    "title": "Plate Panic Game on VibeGamer (2026): roll a weight plate away from the gym",
+    "url": "https://vibegamer.io/blog/plate-panic-game",
+    "snippet": "Plate Panic is a free browser game in which you are a 25 kg weight plate that has broken loose in a gym. Posted November 24, 2026; the post had about 400,000 views and 1,500 likes. Plays on phones and computers, no download.",
+    "why_hot": "About 400,000 views and 1,500 likes; a runaway-object chase where speed and steering have to be managed against an accelerating pack.",
+    "core_mechanic": "Steer and brake a rolling weight plate down a track while gym-goers grab at it; three at once or one bodybuilder ends the run.",
+    "audience": "mobile and desktop casual browser players",
+    "monetization": "free in browser"
+  },
+  {
+    "idea_title": "Gamedev.js Jam 2026 winners: Bauhaus Builder and BUILDOBAN lead 481 entries",
+    "title": "Gamedev.js Jam 2026 winners announced (481 entries, 10,642 ratings)",
+    "url": "https://gamedevjs.com/competitions/gamedev-js-jam-2026-winners-announced/",
+    "snippet": "The seventh yearly Gamedev.js Jam 2026 drew a record 495 entries, 2,782 developers and 10,642 ratings. Top winners: Bauhaus Builder by madmarcel, BUILDOBAN by isu, Robo Dance by Insality, Rage Against The Sapiens, Heck Tech.",
+    "why_hot": "Record 495 entries and 10,642 ratings in 2026; the top winner Bauhaus Builder is a build-to-rule puzzle with a clean geometric constraint.",
+    "core_mechanic": "Place geometric pieces under Bauhaus design rules so each construction satisfies a shape constraint.",
+    "audience": "puzzle browser players and game jam followers",
+    "monetization": "free in browser"
+  }
+]

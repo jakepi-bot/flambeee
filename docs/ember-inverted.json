@@ -1,26 +1,26 @@
 [
   {
-    "concept_summary": "The fantasy of JAMKADIUM 2026 winners: critter clutter, Magnet Fishing, Balance Bin compressed into a single sixty-second burst: one map, one timer, no saves, no carryover. Every system from the source is kept but must pay out inside the minute. Leaderboards rank single bursts, and a run is over before a queue would even form.",
-    "first_experiment": "Prototype one sixty-second round and time twenty volunteers; if most immediately retry, the compressed loop carries the fantasy.",
+    "concept_summary": "The fantasy of Bungeoppang Rush: Korean street food tycoon stretched over a single persistent season lasting months: one meaningful decision per evening, no grinding, no catching up. Progress compounds across real calendar time and a missed week bends the story instead of ending it. The finale is scheduled, shared, and unrepeatable.",
+    "first_experiment": "Concierge test: run the core decision by hand over seven daily messages with three players; if day-seven return beats the source's second-session return, the long form has legs.",
     "inversion_axis": "session length",
-    "inverted_title": "JAMKADIUM in 60 Seconds",
-    "source_idea_title": "JAMKADIUM 2026 winners: critter clutter, Magnet Fishing, Balance Bin",
-    "why_it_is_opposite": "While the source sprawls across long commitments, this concept reverses the time scale: the same fantasy must resolve in one minute, so patience strategies from the source score nothing here."
+    "inverted_title": "The 100-Hour Bungeoppang",
+    "source_idea_title": "Bungeoppang Rush: Korean street food tycoon",
+    "why_it_is_opposite": "While the source fits short sessions, this concept flips the clock: one season here outlasts hundreds of source sessions, so the source habit of quick payoff actively hurts."
   },
   {
-    "concept_summary": "The same core loop as Mirai Bay: first-person fishing on a rainy neon canal, rebuilt end to end for hardcore instead of casual players. Controls, difficulty, session shape, and rewards assume hardcore: permadeath, no assists, and a public skill rating. Nothing in this build serves the old crowd; one client cannot satisfy both.",
-    "first_experiment": "Take one level from the source fantasy, apply the inverted tuning only, and playtest with five target players for ten minutes; a quit-rate on the opposite side of half from the source baseline confirms the audience split is real.",
-    "inversion_axis": "audience",
-    "inverted_title": "fishing for Hardcore",
-    "source_idea_title": "Mirai Bay: first-person fishing on a rainy neon canal",
-    "why_it_is_opposite": "While the source is tuned for casual players (cozy browser players, mouse and keyboard: gentle assists, no fail states, and bite-size sessions), this concept flips every tuning decision toward hardcore (permadeath, no assists, and a public skill rating), so the two builds want mutually exclusive players."
+    "concept_summary": "The fantasy of Twin Tether Rally: two cars joined by one tether on a rally track replanted on one shared map where every player acts at once and every move is visible. Resources, storms, and scarcities hit everyone simultaneously, so private optimization loses to public negotiation. The game only functions above fifty concurrent players.",
+    "first_experiment": "Moderated crowd test: put fifteen volunteers on one shared board for twenty minutes; if alliances form without prompting, the social layer carries the game.",
+    "inversion_axis": "social mode",
+    "inverted_title": "Tether Together",
+    "source_idea_title": "Twin Tether Rally: two cars joined by one tether on a rally track",
+    "why_it_is_opposite": "While the source is a private experience, this concept flips it into a crowd: playing alone is impossible here, whereas the source never requires another person."
   },
   {
-    "concept_summary": "A reverse-loop game in the world of We curate 31K+ indie and HTML5 browser games: what the 2026 web scene looks like: you begin holding everything the source hands out and win by giving it all back. Where the source loop is 'Curated catalog view: browsers-first games leaning on physics and 3D rendering, discovery via curation.', here every move undoes the 'Curated catalog view: browsers-first games leaning on physics and 3D rendering, discovery via curation.' loop step by step instead of advancing it, so the map empties and the score falls. Hoarding triggers the lose state; the end screen celebrates an empty board.",
+    "concept_summary": "A reverse-loop game in the world of Center This Div: drag a div to the exact center, 0.0001px threshold: you begin holding everything the source hands out and win by giving it all back. Where the source loop is 'Drag a div toward the center of the screen while a readout shows six-decimal pixel error against an unwinnable threshold.', here every move undoes the 'Drag a div toward the center of the screen while a readout shows six-decimal pixel error against an unwinnable threshold.' loop step by step instead of advancing it, so the map empties and the score falls. Hoarding triggers the lose state; the end screen celebrates an empty board.",
     "first_experiment": "Paper prototype: ten tokens stand in for everything the player owns and each turn must discard at least one; test with five players whether emptying the board feels like winning after three rounds.",
     "inversion_axis": "mechanic",
-    "inverted_title": "browser in Reverse",
-    "source_idea_title": "We curate 31K+ indie and HTML5 browser games: what the 2026 web scene looks like",
-    "why_it_is_opposite": "While the source rewards accumulation (Curated catalog view: browsers-first games leaning on physics and 3D rendering, discovery via curation.), this concept rewards the opposite: progress means having less, so a winning run here would score zero in the source."
+    "inverted_title": "threshold in Reverse",
+    "source_idea_title": "Center This Div: drag a div to the exact center, 0.0001px threshold",
+    "why_it_is_opposite": "While the source rewards accumulation (Drag a div toward the center of the screen while a readout shows six-decimal pixel error against an unwinnable threshold.), this concept rewards the opposite: progress means having less, so a winning run here would score zero in the source."
   }
 ]
