@@ -119,6 +119,22 @@
     "sourced_idea": "Ink Debt: every stroke you draw is spent from a visible ink budget, and the level is built from what survives",
     "title_used": "14.5 million plays in five days (2026), browser, no install, shareable personal "
   },
+  "https://debutplay.com/game/bungeoppang-rush-korean-street-food-tycoon": {
+    "domain": "debutplay.com",
+    "first_seen": "2026-12-22",
+    "reuse_cooldown_sessions": 4,
+    "session": "Session 99",
+    "sourced_idea": "Bungeoppang Rush: Korean street food tycoon",
+    "title_used": "December 20, 2026 release with 91 upvotes on a day-one board and a specific food"
+  },
+  "https://debutplay.com/game/twin-tether-rally": {
+    "domain": "debutplay.com",
+    "first_seen": "2026-12-22",
+    "reuse_cooldown_sessions": 4,
+    "session": "Session 99",
+    "sourced_idea": "Twin Tether Rally: two cars joined by one tether on a rally track",
+    "title_used": "Fresh December 20, 2026 release with a two-body tether constraint as the whole h"
+  },
   "https://debutplay.com/new": {
     "domain": "debutplay.com",
     "first_seen": "2026-12-01",
@@ -150,6 +166,14 @@
     "session": "Session 71",
     "sourced_idea": "Fenceline: claim territory by closing a fence the enemy cannot flood past",
     "title_used": "A shipped, dated example of the exact Flambeee constraint set (one file, no depe"
+  },
+  "https://dev.to/raxxostudios/how-i-built-a-viral-web-game-that-got-156k-views-bgd": {
+    "domain": "dev.to",
+    "first_seen": "2026-12-22",
+    "reuse_cooldown_sessions": 4,
+    "session": "Session 99",
+    "sourced_idea": "Center This Div: drag a div to the exact center, 0.0001px threshold",
+    "title_used": "156K views and 4,946 attempts in 48 hours from one post, with an impossible prec"
   },
   "https://dexerto.com/gaming/this-browser-game-lets-you-destroy-any-website-as-a-stick-figure-3413214": {
     "domain": "dexerto.com",

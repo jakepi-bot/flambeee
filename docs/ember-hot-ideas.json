@@ -1,32 +1,32 @@
 [
   {
-    "audience": "casual browser players",
-    "core_mechanic": "Three casual browser winners: tidy critters, fish with a magnet, balance bins.",
-    "monetization": "free browser games, cash prizes",
-    "retrieved_at": "2026-12-21T07:14:34Z",
-    "source_domain": "itch.io",
-    "source_url": "https://itch.io/jam/jamkadium-2026",
-    "title": "JAMKADIUM 2026 winners: critter clutter, Magnet Fishing, Balance Bin",
-    "why_hot": "A 2026 casual browser jam from a 25-year portal company, with three legible top winners: critter clutter, Magnet Fishing, Balance Bin."
+    "audience": "casual browser simulation players",
+    "core_mechanic": "Fill fish-shaped waffle irons, time the flip, and serve a rush of street-food orders without burning the batch.",
+    "monetization": "free in browser, no install",
+    "retrieved_at": "2026-12-22T07:12:23Z",
+    "source_domain": "debutplay.com",
+    "source_url": "https://debutplay.com/game/bungeoppang-rush-korean-street-food-tycoon",
+    "title": "Bungeoppang Rush: Korean street food tycoon",
+    "why_hot": "December 20, 2026 release with 91 upvotes on a day-one board and a specific food-stand fantasy rather than generic cooking."
   },
   {
-    "audience": "cozy browser players, mouse and keyboard",
-    "core_mechanic": "Cast, strike when the float dives, and reel against line tension to land fish on a rainy neon canal.",
-    "monetization": "free in browser",
-    "retrieved_at": "2026-12-21T07:14:34Z",
-    "source_domain": "neongamewall.com",
-    "source_url": "https://neongamewall.com/game/mirai-bay",
-    "title": "Mirai Bay: first-person fishing on a rainy neon canal",
-    "why_hot": "A cozy first-person fishing loop with a tension-based reel and a light live-mode presence, listed December 20, 2026."
+    "audience": "single-player browser racing players",
+    "core_mechanic": "Drive two tethered cars at once, keeping the tether slack enough to corner and taut enough to swing around obstacles.",
+    "monetization": "free in browser, no install",
+    "retrieved_at": "2026-12-22T07:12:23Z",
+    "source_domain": "debutplay.com",
+    "source_url": "https://debutplay.com/game/twin-tether-rally",
+    "title": "Twin Tether Rally: two cars joined by one tether on a rally track",
+    "why_hot": "Fresh December 20, 2026 release with a two-body tether constraint as the whole hook, not a standard racing reskin."
   },
   {
-    "audience": "browser game players and curators",
-    "core_mechanic": "Curated catalog view: browsers-first games leaning on physics and 3D rendering, discovery via curation.",
-    "monetization": "free catalog",
-    "retrieved_at": "2026-12-21T07:14:34Z",
-    "source_domain": "reddit.com",
-    "source_url": "https://www.reddit.com/r/IndieGaming/comments/1segxw0/we_curate_31k_indie_html5_browser_games_heres",
-    "title": "We curate 31K+ indie and HTML5 browser games: what the 2026 web scene looks like",
-    "why_hot": "A 2026 curation view across 31,000+ browser games describing the physics-and-3D wave and discovery as the bottleneck."
+    "audience": "web developers and casual one-minute players",
+    "core_mechanic": "Drag a div toward the center of the screen while a readout shows six-decimal pixel error against an unwinnable threshold.",
+    "monetization": "free, no accounts",
+    "retrieved_at": "2026-12-22T07:12:23Z",
+    "source_domain": "dev.to",
+    "source_url": "https://dev.to/raxxostudios/how-i-built-a-viral-web-game-that-got-156k-views-bgd",
+    "title": "Center This Div: drag a div to the exact center, 0.0001px threshold",
+    "why_hot": "156K views and 4,946 attempts in 48 hours from one post, with an impossible precision hook and a 3-second time to play."
   }
 ]
