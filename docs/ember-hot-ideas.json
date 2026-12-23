@@ -1,32 +1,32 @@
 [
   {
-    "audience": "casual browser simulation players",
-    "core_mechanic": "Fill fish-shaped waffle irons, time the flip, and serve a rush of street-food orders without burning the batch.",
-    "monetization": "free in browser, no install",
-    "retrieved_at": "2026-12-22T07:12:23Z",
-    "source_domain": "debutplay.com",
-    "source_url": "https://debutplay.com/game/bungeoppang-rush-korean-street-food-tycoon",
-    "title": "Bungeoppang Rush: Korean street food tycoon",
-    "why_hot": "December 20, 2026 release with 91 upvotes on a day-one board and a specific food-stand fantasy rather than generic cooking."
+    "audience": "browser puzzle and physics-building players",
+    "core_mechanic": "Build structures from basic geometric shapes under Bauhaus constraints to solve each physics puzzle.",
+    "monetization": "free in browser",
+    "retrieved_at": "2026-12-23T07:12:08Z",
+    "source_domain": "gamedevjs.com",
+    "source_url": "https://gamedevjs.com/competitions/gamedev-js-jam-2026-winners-announced",
+    "title": "Bauhaus Builder: Gamedev.js Jam 2026 winner",
+    "why_hot": "Record 495 entries and 10,642 ratings in the 2026 Gamedev.js browser game jam; the winner is a physics puzzle builder named for Bauhaus design."
   },
   {
-    "audience": "single-player browser racing players",
-    "core_mechanic": "Drive two tethered cars at once, keeping the tether slack enough to corner and taut enough to swing around obstacles.",
-    "monetization": "free in browser, no install",
-    "retrieved_at": "2026-12-22T07:12:23Z",
-    "source_domain": "debutplay.com",
-    "source_url": "https://debutplay.com/game/twin-tether-rally",
-    "title": "Twin Tether Rally: two cars joined by one tether on a rally track",
-    "why_hot": "Fresh December 20, 2026 release with a two-body tether constraint as the whole hook, not a standard racing reskin."
+    "audience": "daily word and trivia browser players",
+    "core_mechanic": "Type an uncommon correct answer to each of seven daily prompts; the rarer your answer, the more points you score and the deeper your krill dives.",
+    "monetization": "free in browser",
+    "retrieved_at": "2026-12-23T07:12:08Z",
+    "source_domain": "fastcompany.com",
+    "source_url": "https://fastcompany.com/91647974/krillion-is-hooking-gen-z-and-gen-alpha-heres-what-you-need-to-know-about-the-viral-word-game",
+    "title": "Krillion: daily rare-answer trivia where uncommon answers score more",
+    "why_hot": "Viral December 2026 browser game hooking Gen Z and Gen Alpha: everyone gets the same seven prompts and the rarest correct answer wins the most points."
   },
   {
-    "audience": "web developers and casual one-minute players",
-    "core_mechanic": "Drag a div toward the center of the screen while a readout shows six-decimal pixel error against an unwinnable threshold.",
-    "monetization": "free, no accounts",
-    "retrieved_at": "2026-12-22T07:12:23Z",
-    "source_domain": "dev.to",
-    "source_url": "https://dev.to/raxxostudios/how-i-built-a-viral-web-game-that-got-156k-views-bgd",
-    "title": "Center This Div: drag a div to the exact center, 0.0001px threshold",
-    "why_hot": "156K views and 4,946 attempts in 48 hours from one post, with an impossible precision hook and a 3-second time to play."
+    "audience": "arcade racing and time-trial browser players",
+    "core_mechanic": "Pilot anti-gravity racers across four tracks with vertical loops and jumps, chasing ghost time-trial records.",
+    "monetization": "free in browser",
+    "retrieved_at": "2026-12-23T07:12:08Z",
+    "source_domain": "foundplay.io",
+    "source_url": "https://foundplay.io/games/astra-grand-prix",
+    "title": "ASTRA GRAND PRIX: anti-gravity racing with vertical loops",
+    "why_hot": "Day-one December 22, 2026 drop with vertical-loop anti-gravity tracks and ghost time trials in the browser."
   }
 ]
