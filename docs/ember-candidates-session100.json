@@ -1,0 +1,72 @@
+[
+  {
+    "idea_title": "Nobody Said: daily seven-question rarity quiz",
+    "title": "Nobody Said on Foundplay (new browser game, December 22 2026)",
+    "url": "https://foundplay.io/games/nobody-said-ae2205",
+    "snippet": "New browser game listed December 22, 2026: Nobody Said. Seven questions a day. Name something nobody else will: the fewer players share your answer, the more you score. Free in a browser tab with no install.",
+    "why_hot": "Listed December 22, 2026 on the new-games drop with a rarity-scoring hook that flips trivia from right/wrong to how original your answer is.",
+    "core_mechanic": "Answer seven daily prompts with the rarest valid answer you can think of; the fewer players who gave the same answer, the higher your score.",
+    "audience": "daily puzzle and party-quiz browser players",
+    "monetization": "free in browser, no install"
+  },
+  {
+    "idea_title": "TWISTER: EF5: you are the storm",
+    "title": "TWISTER: EF5 on Foundplay (new browser game, December 22 2026)",
+    "url": "https://foundplay.io/games/twister-ef5",
+    "snippet": "Listed December 22, 2026: TWISTER: EF5. You are the storm. Start as a tiny dust devil, tear through farms and a glowing city, and grow into an EF5 monster. Keyboard, free in a browser tab.",
+    "why_hot": "Fresh December 22, 2026 browser game where the player is the disaster itself and escalation is the whole progression.",
+    "core_mechanic": "Start as a tiny dust devil and steer the storm through settlements, growing from EF0 to an EF5 monster by consuming structures.",
+    "audience": "arcade destruction browser players",
+    "monetization": "free in browser"
+  },
+  {
+    "idea_title": "ASTRA GRAND PRIX: anti-gravity racing with vertical loops",
+    "title": "ASTRA GRAND PRIX on Foundplay (new browser game, December 22 2026)",
+    "url": "https://foundplay.io/games/astra-grand-prix",
+    "snippet": "New browser game December 22, 2026: ASTRA GRAND PRIX. Race 16 anti-gravity machines across four tracks with vertical loops, huge jumps, and ghost time trials. Free in a browser tab, WebGL-friendly racing.",
+    "why_hot": "Day-one December 22, 2026 drop with vertical-loop anti-gravity tracks and ghost time trials in the browser.",
+    "core_mechanic": "Pilot anti-gravity racers across four tracks with vertical loops and jumps, chasing ghost time-trial records.",
+    "audience": "arcade racing and time-trial browser players",
+    "monetization": "free in browser"
+  },
+  {
+    "idea_title": "Smartest Country: five-question 1v1 trivia duel for national ranking",
+    "title": "Smartest Country on Playsora (viral browser trivia game, December 2026)",
+    "url": "https://playsora.com/news/smartest-country-viral-browser-trivia-game",
+    "snippet": "Smartest Country, a free browser trivia game, cleared 1 million matches in under a day: pick a country, get matched with a random stranger, answer five timed multiple-choice questions, and every answer counts toward your country's record. One X post passed 10.9 million views. No signup, playable in a browser.",
+    "why_hot": "1 million matches in under 24 hours and 10.9 million views on one post; national-pride 1v1 trivia with a short shareable scoreline.",
+    "core_mechanic": "Pick a country, get matched with a random stranger, and answer five timed multiple-choice trivia questions; your score adds to your country's world ranking.",
+    "audience": "casual trivia and competitive browser players",
+    "monetization": "free in browser, no compulsory signup"
+  },
+  {
+    "idea_title": "Krillion: daily rare-answer trivia where uncommon answers score more",
+    "title": "Krillion on Fast Company (viral browser word game, December 2026)",
+    "url": "https://fastcompany.com/91647974/krillion-is-hooking-gen-z-and-gen-alpha-heres-what-you-need-to-know-about-the-viral-word-game",
+    "snippet": "Krillion is a browser-based trivia game with seven daily prompts shared worldwide. It seeks the rarest correct answer: camera earns 10 points while endoscope earns 60. Points become depth in a sea theme, 10 meters per point. Viral in December 2026 with clones already appearing.",
+    "why_hot": "Viral December 2026 browser game hooking Gen Z and Gen Alpha: everyone gets the same seven prompts and the rarest correct answer wins the most points.",
+    "core_mechanic": "Type an uncommon correct answer to each of seven daily prompts; the rarer your answer, the more points you score and the deeper your krill dives.",
+    "audience": "daily word and trivia browser players",
+    "monetization": "free in browser"
+  },
+  {
+    "idea_title": "Wreckbox: destruction physics sandbox",
+    "title": "Wreckbox on PlayNewt (#2 most played this week, December 2026)",
+    "url": "https://playnewt.com/games/wreckbox/",
+    "snippet": "Wreckbox, a new destruction physics sandbox game by ItsLamba, ranked #2 on PlayNewt's most-played weekly board with 31 plays this week (Dec 16 to Dec 22, 2026). Free browser game.",
+    "why_hot": "Second on the PlayNewt weekly board with 31 plays this week, a destruction physics sandbox with no premise beyond breaking things.",
+    "core_mechanic": "Break and wreck objects in a physics sandbox and chain destruction for score.",
+    "audience": "casual physics sandbox browser players",
+    "monetization": "free in browser"
+  },
+  {
+    "idea_title": "Bauhaus Builder: Gamedev.js Jam 2026 winner",
+    "title": "Gamedev.js Jam 2026 winners announced (Bauhaus Builder first, 495 entries)",
+    "url": "https://gamedevjs.com/competitions/gamedev-js-jam-2026-winners-announced/",
+    "snippet": "Gamedev.js Jam 2026 winners announced: Bauhaus Builder by madmarcel took first out of 495 entries and 2782 developers on itch.io, with 10,642 ratings. BUILDOBAN second, Robo Dance third. Browser games, WebGL and HTML5.",
+    "why_hot": "Record 495 entries and 10,642 ratings in the 2026 Gamedev.js browser game jam; the winner is a physics puzzle builder named for Bauhaus design.",
+    "core_mechanic": "Build structures from basic geometric shapes under Bauhaus constraints to solve each physics puzzle.",
+    "audience": "browser puzzle and physics-building players",
+    "monetization": "free in browser"
+  }
+]
