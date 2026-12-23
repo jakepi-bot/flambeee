@@ -13,7 +13,8 @@ Legs (binding order): static, mirror, balance, browser, roster.
             minimax solver written from contract sections 1.1 to 1.3
             without reading the game file's logic: page expert(seed)
             equals mirror field by field for seeds 1..200, contract
-            section 1.9 pinned vectors exact through page and mirror,
+            section 9.2 corrected pinned vectors exact through page
+            and mirror (Rook AMENDMENT 2026-12-23, superseding 1.9),
             bounds() contains every CONFIG default.
   balance   mirror over seeds 1..2000, expert/random/pairwise per
             section 1.8, every FR-4 threshold enforced verbatim.
@@ -38,25 +39,19 @@ Runs under:
         [--webdir PATH] [--port N] [--leg NAME] [--balance-full]
         [--red-anchor [BASE]]
 
-Contract-pin note (recorded, load-bearing): contract section 1.9 prints
-weights0 for seeds 7/42/1371 that do not reproduce from the contract's
-own section 1.2 deal (canonical mulberry32 + Fisher-Yates i=4..1,
-j=min(i, floor(rng()*(i+1)))): replaying section 1.2 in Node and in
-this mirror gives seed 7 [4,2,3,5,1], seed 42 [1,5,3,2,4], seed 1371
-[3,2,1,4,5], while the printed pins are [2,1,4,5,3], [5,3,2,1,4],
-[3,1,5,2,4]. The shipped page (Riven, Story 259) implements section
-1.2 exactly, so the page probe matches this mirror on seeds 1..200;
-the printed section 1.9 vectors are internally consistent as weight
-assignments (their weighings follow from their printed weights for
-seeds 7 and 1371; seed 42's fifth printed weighing differs from the
-greedy minimax step on its own printed weights) but they are not
-reachable from their seeds under section 1.2. This harness therefore
-asserts BOTH: (a) page == mirror for seeds 1..200 and the three pins
-through their section 1.2 deals, and (b) the printed section 1.9
-vectors field-by-field against a solver run on the printed weights,
-reporting any unreachable field by name. A mismatch in (b) is a FAIL
-naming the field; it is never silently re-pinned or widened. The
-contract amendment belongs to Rook/Quinn; this harness only reports.
+Contract-pin note (amended 2026-12-23, binding): Rook AMENDMENT
+section 9 supersedes the section 1.9 printed vectors and the section
+1.8 seeded figures. The printed vectors were a transcription erratum
+unreachable under the section 1.2 deal (canonical mulberry32 +
+Fisher-Yates i=4..1, j=min(i, floor(rng()*(i+1)))): Node replay, the
+shipped page, and this mirror all give seed 7 [4,2,3,5,1], seed 42
+[1,5,3,2,4], seed 1371 [3,2,1,4,5]. Section 9.2 corrected vectors are
+pinned in PINNED_VECTORS below and asserted field by field through
+both page and mirror; section 9.3 corrected measured figures
+(expert 1.000/313.2, random 0.097/188.7, pairwise 0.446/216.4) match
+this harness's measured balance. Algorithms, tuning constants, and
+FR-4 thresholds are unchanged by the amendment. Any mismatch still
+FAILs naming the field; nothing is widened or skipped.
 """
 
 import argparse
@@ -124,32 +119,33 @@ CONFIG_RANGES = {
 BEST_KEY = "flambeee-fulcrum-best"
 CONFIG_KEYS = tuple(CONFIG_DEFAULTS) + ("BEST_KEY",)
 
-# Section 1.9 printed vectors (contract pins, asserted verbatim; see the
-# contract-pin note in the module docstring for the reachability report).
+# Section 9.2 corrected pinned vectors (Rook AMENDMENT 2026-12-23,
+# binding; supersedes the section 1.9 printed vectors, which were a
+# transcription erratum unreachable under the section 1.2 deal).
+# Asserted verbatim, field by field, through both page and mirror.
 PINNED_VECTORS = {
-    7: {"weights0": [2, 1, 4, 5, 3],
+    7: {"weights0": [4, 2, 3, 5, 1],
         "weighings": [[["A", "B"], ["C", "D"], -1],
                       [["A", "C"], ["B", "D"], 0],
-                      [["A", "B"], ["C"], -1],
-                      [["A", "D"], ["B", "E"], 1]],
+                      [["A", "B"], ["C"], 1],
+                      [["A"], ["B", "E"], 1]],
         "depth": 4, "budget": 6, "score": 340, "solved": True,
-        "order": ["B", "A", "E", "C", "D"]},
-    42: {"weights0": [5, 3, 2, 1, 4],
+        "order": ["E", "B", "C", "A", "D"]},
+    42: {"weights0": [1, 5, 3, 2, 4],
          "weighings": [[["A", "B"], ["C", "D"], 1],
-                       [["A", "C"], ["B", "D"], 1],
-                       [["A", "D"], ["B", "C"], 1],
-                       [["B", "C"], ["E"], 1],
-                       [["B"], ["C"], 1]],
+                       [["A", "C"], ["B", "D"], -1],
+                       [["A", "D"], ["B", "C"], -1],
+                       [["A", "C"], ["E"], 0],
+                       [["A"], ["C"], -1]],
          "depth": 5, "budget": 7, "score": 300, "solved": True,
-         "order": ["D", "C", "B", "E", "A"]},
-    1371: {"weights0": [3, 1, 5, 2, 4],
-           "weighings": [[["A", "B"], ["C", "D"], -1],
-                         [["A", "C"], ["B", "D"], 1],
-                         [["A", "D"], ["B", "C"], -1],
-                         [["A", "B"], ["E"], 0],
+         "order": ["A", "D", "C", "E", "B"]},
+    1371: {"weights0": [3, 2, 1, 4, 5],
+           "weighings": [[["A", "B"], ["C", "D"], 0],
+                         [["A", "C"], ["B", "E"], -1],
+                         [["A", "C"], ["B"], 1],
                          [["A"], ["B"], 1]],
-           "depth": 5, "budget": 7, "score": 300, "solved": True,
-           "order": ["B", "D", "A", "E", "C"]},
+           "depth": 4, "budget": 6, "score": 340, "solved": True,
+           "order": ["C", "B", "A", "D", "E"]},
 }
 
 PROBE_MEMBERS = ("version", "config", "bounds", "state", "weights",
@@ -1416,8 +1412,9 @@ def leg_mirror(browser, base_url, deadline):
     if time.time() > deadline:
         return False
 
-    # pinned vectors: (a) page == mirror on section 1.2 deals,
-    # (b) printed section 1.9 vectors vs solver-on-printed-weights.
+    # pinned vectors (Rook AMENDMENT section 9.2, binding): (a) page ==
+    # mirror on section 1.2 deals, (b) section 9.2 pins vs solver on the
+    # pinned weights and vs the section 1.2 deal of the seed.
     try:
         bctx = fresh_ctx(browser, VIEWPORT_DESKTOP, False)
         page = bctx.new_page()
@@ -1436,19 +1433,19 @@ def leg_mirror(browser, base_url, deadline):
             if probs_a:
                 bad.extend(probs_a)
                 continue
-            # (b) printed pin vs solver on the printed weights, and
-            # printed weights vs the section 1.2 deal of the seed.
+            # (b) section 9.2 pin vs solver on the pinned weights, and
+            # pinned weights vs the section 1.2 deal of the seed.
             on_printed = expert_from_weights(list(want_printed["weights0"]))
             probs_b = []
             for key in ("weighings", "depth", "budget", "score",
                         "solved", "order"):
                 if want_printed[key] != on_printed[key]:
                     probs_b.append(
-                        "printed pin seed %d field %s %r != solver %r"
+                        "section 9.2 pin seed %d field %s %r != solver %r"
                         % (seed, key, want_printed[key], on_printed[key]))
             if want_printed["weights0"] != want_mirror["weights0"]:
                 probs_b.append(
-                    "printed weights0 seed %d %r unreachable under "
+                    "section 9.2 weights0 seed %d %r unreachable under "
                     "section 1.2 deal %r"
                     % (seed, want_printed["weights0"],
                        want_mirror["weights0"]))
