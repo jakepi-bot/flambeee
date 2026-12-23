@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FULCRUM - Flambeee</title>
+<style>
+  /* FULCRUM (Session 100, Story 259). One file, no build, no dependency,
+   * no network after load. Five stones with hidden weights 1 to 5: put any
+   * stones on each pan, weigh, and narrow the possible orders to one.
+   * States TITLE / RUN / END on one screen, no timers. Tuning lives in
+   * CONFIG below, nowhere else. Test surface window.__fulcrum is
+   * gameplay-neutral (precedent: window.__sluice). */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { max-width: 100%; overflow-x: hidden; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #12101a;
+    color: #ece7db;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px;
+  }
+  .back-link { align-self: flex-start; color: #ece7db; text-decoration: none; font-size: 14px; opacity: 0.7; }
+  .back-link:hover { opacity: 1; }
+  h1 { margin: 12px 0 2px; font-size: 1.5rem; letter-spacing: 6px; color: #8ad8ff; }
+  .tagline { font-size: 0.85rem; opacity: 0.75; margin-bottom: 10px; text-align: center; max-width: 560px; }
+  .hud { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 10px; font-size: 0.9rem; width: 100%; max-width: 560px; }
+  .hud .item { background: #1b1726; padding: 5px 12px; border-radius: 8px; border: 1px solid #3a3450; white-space: nowrap; }
+  #screen { width: 100%; max-width: 560px; display: flex; flex-direction: column; align-items: center; }
+  .panel { width: 100%; text-align: center; }
+  .panel p { font-size: 0.95rem; line-height: 1.6; }
+  #status-line { min-height: 1.6em; font-size: 0.9rem; color: #ffb3b3; margin-bottom: 8px; overflow-wrap: break-word; text-align: center; width: 100%; }
+  .pan-row { display: flex; gap: 8px; width: 100%; margin-bottom: 8px; }
+  .pan {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 96px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 4px;
+    padding: 8px 6px;
+    background: #1b1726;
+    border: 2px solid #3a3450;
+    border-radius: 8px;
+    color: #ece7db;
+    font-family: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .pan:hover { border-color: #4a4266; }
+  .pan:focus-visible { outline: 2px solid #8ad8ff; outline-offset: 2px; }
+  .pan.armed { outline: 2px solid #8ad8ff; outline-offset: -4px; background: #20243a; }
+  .pan-label { font-size: 0.8rem; opacity: 0.85; letter-spacing: 1px; }
+  .pan-stones { font-size: 1.15rem; font-weight: 700; line-height: 1.3; min-height: 1.3em; overflow-wrap: anywhere; }
+  .pan-hint { font-size: 0.68rem; opacity: 0.6; line-height: 1.2; }
+  .bench-label { font-size: 0.8rem; opacity: 0.85; letter-spacing: 1px; margin: 2px 0 6px; }
+  #stones { display: flex; gap: 6px; width: 100%; margin-bottom: 10px; }
+  button.stone {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #1b1726;
+    border: 2px solid #3a3450;
+    border-radius: 8px;
+    color: #ece7db;
+    font-family: inherit;
+    font-size: 1.25rem;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  button.stone:hover { border-color: #4a4266; }
+  button.stone:focus-visible { outline: 2px solid #8ad8ff; outline-offset: 2px; }
+  button.stone.on-left { border-color: #7ac79a; background: #1a2e22; }
+  button.stone.on-right { border-color: #c79a7a; background: #2e221a; }
+  .action-row { display: flex; gap: 8px; width: 100%; margin-bottom: 8px; }
+  button.action {
+    display: block;
+    width: 100%;
+    min-height: 52px;
+    background: #e94560;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 18px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    cursor: pointer;
+    font-family: inherit;
+    touch-action: manipulation;
+  }
+  button.action:hover { background: #ff5a75; }
+  button.action:focus-visible { outline: 2px solid #ff5a75; outline-offset: 2px; }
+  button.action.secondary { background: #2b3a5f; min-height: 48px; font-size: 0.95rem; flex: 1 1 0; }
+  button.action.secondary:hover { background: #36497a; }
+  #titleBlock .how { margin-top: 6px; }
+  #titleBlock button, #endBlock button { margin-top: 14px; }
+  #end-title { font-size: 1.15rem; font-weight: 700; color: #8ad8ff; margin-bottom: 6px; }
+  #endBlock p { margin-bottom: 4px; }
+  #end-history { text-align: left; font-size: 0.9rem; line-height: 1.5; }
+  #history { width: 100%; margin-top: 10px; text-align: left; }
+  #historyList { list-style: none; }
+  #historyList li { font-size: 0.9rem; line-height: 1.5; overflow-wrap: break-word; }
+  .keys { margin-top: 12px; font-size: 0.8rem; opacity: 0.6; text-align: center; max-width: 560px; overflow-wrap: break-word; }
+</style>
+<link rel="canonical" href="https://flambeee.com/games/fulcrum.html">
+<meta property="og:title" content="FULCRUM - Flambeee">
+<meta property="og:description" content="Five stones, hidden weights. Put any stones on each pan, weigh, and narrow the possible orders to one.">
+<meta property="og:url" content="https://flambeee.com/games/fulcrum.html">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"FULCRUM - Flambeee","url":"https://flambeee.com/games/fulcrum.html","description":"Five stones, hidden weights. Put any stones on each pan, weigh, and narrow the possible orders to one."}</script>
+</head>
+<body>
+<a class="back-link" href="../index.html">&larr; All games</a>
+<h1>FULCRUM</h1>
+<p class="tagline">Five stones. Hidden weights. Weigh, narrow the order to one.</p>
+
+<div class="hud" id="hud" hidden>
+  <span class="item" id="hudLeft">Weighings left: 0</span>
+  <span class="item" id="hudCand">Candidates: 120 of 120</span>
+</div>
+
+<div id="screen" data-state="TITLE">
+  <p id="status-line">Press Start to play.</p>
+
+  <div class="panel" id="titleBlock">
+    <p class="how">Put stones on the left and right pans, then weigh.</p>
+    <p class="how">Left heavier, balanced, or right heavier narrows the orders still possible.</p>
+    <p class="how">Win when exactly one order remains. Lose when the weighings run out.</p>
+    <button class="action" id="startBtn" type="button">Start</button>
+  </div>
+
+  <div class="panel" id="runBlock" hidden>
+    <div class="pan-row">
+      <button class="pan" id="panLeftBtn" type="button">
+        <span class="pan-label">Left pan</span>
+        <span class="pan-stones" id="leftStones"></span>
+        <span class="pan-hint">tap to arm</span>
+      </button>
+      <button class="pan" id="panRightBtn" type="button">
+        <span class="pan-label">Right pan</span>
+        <span class="pan-stones" id="rightStones"></span>
+        <span class="pan-hint">tap to arm</span>
+      </button>
+    </div>
+    <p class="bench-label" id="benchLabel">Stones</p>
+    <div id="stones"></div>
+    <button class="action" id="weighBtn" type="button">WEIGH</button>
+    <div class="action-row">
+      <button class="action secondary" id="clearBtn" type="button">CLEAR</button>
+      <button class="action secondary" id="undoBtn" type="button">UNDO</button>
+    </div>
+    <div id="history">
+      <ol id="historyList"></ol>
+    </div>
+  </div>
+
+  <div class="panel" id="endBlock" hidden>
+    <p id="end-title"></p>
+    <p id="end-order"></p>
+    <p id="end-used"></p>
+    <p id="end-remain"></p>
+    <p id="end-history"></p>
+    <p id="end-score"></p>
+    <p id="end-best"></p>
+    <button class="action" id="againBtn" type="button">Again</button>
+  </div>
+</div>
+
+<p class="keys">Keys: Tab picks a stone. Q puts it left, W puts it right. 1 to 5 toggle stones A to E. Enter weighs. Backspace clears. U takes a weighing back. Space starts.</p>
+
+<script>
+'use strict';
+/* ---------- CONFIG (contract tuning table, change numbers only here) ---------- */
+var CONFIG = {
+  SLACK: 2,
+  PTS_WIN_BASE: 500,
+  PTS_WIN_PER_WEIGH: 40,
+  PTS_LOSE_MAX: 200,
+  ANIM_MS: 120,
+  BEST_KEY: 'flambeee-fulcrum-best'
+};
+/* Numeric bounds for the CONFIG tuning table (STOW precedent).
+ * BEST_KEY is a string and is excluded: MIN/MAX cover numeric keys only. */
+var CONFIG_MIN = {
+  SLACK: 1,
+  PTS_WIN_BASE: 300,
+  PTS_WIN_PER_WEIGH: 20,
+  PTS_LOSE_MAX: 100,
+  ANIM_MS: 80
+};
+var CONFIG_MAX = {
+  SLACK: 3,
+  PTS_WIN_BASE: 800,
+  PTS_WIN_PER_WEIGH: 80,
+  PTS_LOSE_MAX: 250,
+  ANIM_MS: 250
+};
+
+/* Frozen structural constants: five stones A to E left to right, hidden
+ * weights a permutation of 1 to 5. Not tuning. */
+var N = 5;
+var WEIGHT_VALUES = [1, 2, 3, 4, 5];
+var LETTERS = ['A', 'B', 'C', 'D', 'E'];
+var TOTAL = 120;
+
+/* Canonical mulberry32: every intermediate op wraps to 32 bits. */
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    var t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+/* ---------- Pure core: deal, solver, scoring (shared with expert) ---------- */
+function permutationsOf(values) {
+  if (values.length <= 1) return [values.slice()];
+  var out = [];
+  var i;
+  for (i = 0; i < values.length; i++) {
+    var rest = values.slice(0, i).concat(values.slice(i + 1));
+    var subs = permutationsOf(rest);
+    var k;
+    for (k = 0; k < subs.length; k++) out.push([values[i]].concat(subs[k]));
+  }
+  return out;
+}
+var ALL_PERMS = permutationsOf(WEIGHT_VALUES);
+
+/* The 90 canonical weighings: both pans non-empty, and the lowest-index
+ * stone used is on the left. Enumerated once in fixed ternary order. */
+var CANONICAL = (function () {
+  var out = [];
+  var m;
+  for (m = 0; m < 243; m++) {
+    var left = [];
+    var right = [];
+    var x = m;
+    var i;
+    for (i = 0; i < N; i++) {
+      var d = x % 3;
+      x = (x - d) / 3;
+      if (d === 1) left.push(i);
+      else if (d === 2) right.push(i);
+    }
+    if (left.length === 0 || right.length === 0) continue;
+    var firstIdx = Math.min(left[0], right[0]);
+    if (right.indexOf(firstIdx) >= 0) continue;
+    out.push([left, right]);
+  }
+  return out;
+})();
+
+function cmpTuple(a, b) {
+  var n = Math.min(a.length, b.length);
+  var i;
+  for (i = 0; i < n; i++) {
+    if (a[i] !== b[i]) return a[i] - b[i];
+  }
+  return a.length - b.length;
+}
+
+function signOf(w, left, right) {
+  var s = 0;
+  var i;
+  for (i = 0; i < left.length; i++) s += w[left[i]];
+  for (i = 0; i < right.length; i++) s -= w[right[i]];
+  return s > 0 ? 1 : (s < 0 ? -1 : 0);
+}
+
+function filterCandidates(cands, left, right, outcome) {
+  var out = [];
+  var i;
+  for (i = 0; i < cands.length; i++) {
+    if (signOf(cands[i], left, right) === outcome) out.push(cands[i]);
+  }
+  return out;
+}
+
+/* Greedy minimax step: argmin over canonical weighings with at least two
+ * non-empty outcome buckets of (maxBucketSize, -nonEmptyBuckets, L, R
+ * lexicographic). Pure integer comparisons. */
+function expertStep(cands) {
+  var best = null;
+  var bestMax = 0;
+  var bestNeg = 0;
+  var c;
+  for (c = 0; c < CANONICAL.length; c++) {
+    var left = CANONICAL[c][0];
+    var right = CANONICAL[c][1];
+    var cntNeg = 0;
+    var cntZero = 0;
+    var cntPos = 0;
+    var k;
+    for (k = 0; k < cands.length; k++) {
+      var s = signOf(cands[k], left, right);
+      if (s < 0) cntNeg++;
+      else if (s > 0) cntPos++;
+      else cntZero++;
+    }
+    var nonEmpty = (cntNeg > 0 ? 1 : 0) + (cntZero > 0 ? 1 : 0) + (cntPos > 0 ? 1 : 0);
+    if (nonEmpty < 2) continue;
+    var mx = Math.max(cntNeg, cntZero, cntPos);
+    var neg = -nonEmpty;
+    var better = false;
+    if (best === null) better = true;
+    else if (mx < bestMax) better = true;
+    else if (mx === bestMax && neg < bestNeg) better = true;
+    else if (mx === bestMax && neg === bestNeg) {
+      var cl = cmpTuple(left, best[0]);
+      if (cl < 0) better = true;
+      else if (cl === 0 && cmpTuple(right, best[1]) < 0) better = true;
+    }
+    if (better) {
+      best = [left.slice(), right.slice()];
+      bestMax = mx;
+      bestNeg = neg;
+    }
+  }
+  return best;
+}
+
+/* Deal generation: a pure function of the seed. Fisher-Yates shuffle of
+ * [1, 2, 3, 4, 5] from the last index down. Every deal is accepted. */
+function dealOf(seed) {
+  var rng = mulberry32(seed | 0);
+  var w = WEIGHT_VALUES.slice();
+  var i;
+  for (i = 4; i >= 1; i--) {
+    var j = Math.min(i, Math.floor(rng() * (i + 1)));
+    var t = w[i];
+    w[i] = w[j];
+    w[j] = t;
+  }
+  return w;
+}
+
+function orderLettersOf(w) {
+  var idx = [0, 1, 2, 3, 4];
+  idx.sort(function (a, b) { return w[a] - w[b]; });
+  return idx.map(function (i) { return LETTERS[i]; });
+}
+
+function winScoreOf(used) {
+  return CONFIG.PTS_WIN_BASE - CONFIG.PTS_WIN_PER_WEIGH * used;
+}
+function loseScoreOf(remaining) {
+  return Math.floor(CONFIG.PTS_LOSE_MAX * (TOTAL - remaining) / (TOTAL - 1));
+}
+
+/* Pure expert: deal the seed, then play the greedy minimax policy against
+ * the true outcomes until one order remains. No DOM, no storage, no
+ * mutation of live state. */
+function expertPure(s) {
+  var seed = s | 0;
+  var w0 = dealOf(seed);
+  var cands = ALL_PERMS.map(function (p) { return p.slice(); });
+  var weighings = [];
+  var guard = 0;
+  while (cands.length > 1 && guard < 64) {
+    guard++;
+    var step = expertStep(cands);
+    if (step === null) break;
+    var outcome = signOf(w0, step[0], step[1]);
+    weighings.push([
+      step[0].map(function (i) { return LETTERS[i]; }),
+      step[1].map(function (i) { return LETTERS[i]; }),
+      outcome
+    ]);
+    cands = filterCandidates(cands, step[0], step[1], outcome);
+  }
+  var depth = weighings.length;
+  var solved = cands.length === 1;
+  return {
+    seed: seed,
+    weights0: w0.slice(),
+    weighings: weighings,
+    depth: depth,
+    budget: depth + CONFIG.SLACK,
+    score: solved ? winScoreOf(depth) : loseScoreOf(cands.length),
+    solved: solved,
+    order: orderLettersOf(w0)
+  };
+}
+
+/* ---------- Live run state ---------- */
+var state = 'TITLE'; /* TITLE | RUN | END */
+var bootSeed = readSeed();
+var weights = null; /* hidden weights of the live deal; null before first deal */
+var budget = 0;
+var weighLeft = 0;
+var usedCount = 0;
+var candidates = ALL_PERMS.map(function (p) { return p.slice(); });
+var historyList = []; /* [{l:[idx], r:[idx], o:-1|0|1}] in commit order */
+var loc = [0, 0, 0, 0, 0]; /* per stone: 0 bench, 1 left pan, 2 right pan */
+var armedPan = 1; /* 1 left, 2 right; left by default */
+var undoSlot = null; /* {candidates, history, weighLeft, used, loc} copies */
+var outcome = ''; /* '' | 'win' | 'lose' */
+var lastScore = 0;
+var statusText = 'Press Start to play.';
+var lastCommit = -1e9; /* commit guard clock, weigh inputs only */
+var memBest = 0; /* in-memory best for the session when storage is blocked */
+
+function readSeed() {
+  try {
+    var m = /[?&]seed=(-?\d+)/.exec(window.location.search || '');
+    if (m) return parseInt(m[1], 10) | 0;
+  } catch (e) {}
+  return (Date.now() | 0);
+}
+
+/* ---------- Best score (single key, sanitized, silent on denial) ---------- */
+function sanitizeBest(v) {
+  if (typeof v === 'number') {
+    if (!isFinite(v) || Math.floor(v) !== v || v < 0 || v > 99999999) return 0;
+    return v;
+  }
+  if (typeof v === 'string' && v !== '') {
+    var n = Number(v);
+    if (!isFinite(n) || Math.floor(n) !== n || n < 0 || n > 99999999) return 0;
+    return n;
+  }
+  return 0;
+}
+function loadBest() {
+  try {
+    var raw = localStorage.getItem(CONFIG.BEST_KEY);
+    if (raw === null || typeof raw === 'undefined') return memBest;
+    var parsed;
+    try { parsed = JSON.parse(raw); } catch (e) { return memBest; }
+    if (parsed === null || typeof parsed === 'undefined') return memBest;
+    return sanitizeBest(parsed);
+  } catch (e) { return memBest; }
+}
+/* Single shared predicate for every best display: loadBest() > 0 means a
+ * record exists, anything else means no record. */
+function hasBest() { return loadBest() > 0; }
+function saveBestIfBeats(v) {
+  if (v > memBest) {
+    memBest = v;
+    try { localStorage.setItem(CONFIG.BEST_KEY, JSON.stringify(v)); } catch (e) {}
+  }
+}
+
+/* ---------- DOM ---------- */
+var screenEl = document.getElementById('screen');
+var hudEl = document.getElementById('hud');
+var hudLeftEl = document.getElementById('hudLeft');
+var hudCandEl = document.getElementById('hudCand');
+var statusLineEl = document.getElementById('status-line');
+var titleBlockEl = document.getElementById('titleBlock');
+var startBtn = document.getElementById('startBtn');
+var runBlockEl = document.getElementById('runBlock');
+var panLeftBtn = document.getElementById('panLeftBtn');
+var panRightBtn = document.getElementById('panRightBtn');
+var leftStonesEl = document.getElementById('leftStones');
+var rightStonesEl = document.getElementById('rightStones');
+var stonesEl = document.getElementById('stones');
+var weighBtn = document.getElementById('weighBtn');
+var clearBtn = document.getElementById('clearBtn');
+var undoBtn = document.getElementById('undoBtn');
+var historyBoxEl = document.getElementById('history');
+var historyListEl = document.getElementById('historyList');
+var endBlockEl = document.getElementById('endBlock');
+var endTitleEl = document.getElementById('end-title');
+var endOrderEl = document.getElementById('end-order');
+var endUsedEl = document.getElementById('end-used');
+var endRemainEl = document.getElementById('end-remain');
+var endHistoryEl = document.getElementById('end-history');
+var endScoreEl = document.getElementById('end-score');
+var endBestEl = document.getElementById('end-best');
+var againBtn = document.getElementById('againBtn');
+
+var stoneEls = [];
+(function buildStones() {
+  var i;
+  for (i = 0; i < N; i++) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'stone';
+    b.setAttribute('data-stone', String(i));
+    b.setAttribute('aria-label', LETTERS[i]);
+    b.textContent = LETTERS[i];
+    (function (idx) {
+      b.addEventListener('click', function () { toggleStone(idx); });
+    })(i);
+    stonesEl.appendChild(b);
+    stoneEls.push(b);
+  }
+})();
+
+function groupIndices(pan) {
+  var out = [];
+  var i;
+  for (i = 0; i < N; i++) {
+    if (loc[i] === pan) out.push(i);
+  }
+  return out;
+}
+function groupLetters(pan) {
+  return groupIndices(pan).map(function (i) { return LETTERS[i]; });
+}
+function outcomeWord(o) {
+  if (o > 0) return 'left heavier';
+  if (o < 0) return 'right heavier';
+  return 'balanced';
+}
+function outcomeStatus(o) {
+  if (o > 0) return 'Left heavier.';
+  if (o < 0) return 'Right heavier.';
+  return 'Balanced.';
+}
+function countersText() {
+  return 'Weighings left: ' + weighLeft + '. Candidates: ' + candidates.length + ' of 120.';
+}
+
+function render() {
+  screenEl.setAttribute('data-state', state);
+  titleBlockEl.hidden = (state !== 'TITLE');
+  runBlockEl.hidden = (state !== 'RUN');
+  endBlockEl.hidden = (state !== 'END');
+  hudEl.hidden = (state === 'TITLE');
+  statusLineEl.hidden = (state === 'END');
+  statusLineEl.textContent = statusText;
+  if (state !== 'TITLE') {
+    hudLeftEl.textContent = 'Weighings left: ' + weighLeft;
+    hudCandEl.textContent = 'Candidates: ' + candidates.length + ' of 120';
+  }
+  var i;
+  for (i = 0; i < N; i++) {
+    var cls = 'stone';
+    if (loc[i] === 1) cls += ' on-left';
+    else if (loc[i] === 2) cls += ' on-right';
+    stoneEls[i].className = cls;
+    stoneEls[i].setAttribute('aria-pressed', loc[i] !== 0 ? 'true' : 'false');
+  }
+  leftStonesEl.textContent = groupLetters(1).join(' ');
+  rightStonesEl.textContent = groupLetters(2).join(' ');
+  panLeftBtn.className = 'pan' + (armedPan === 1 ? ' armed' : '');
+  panRightBtn.className = 'pan' + (armedPan === 2 ? ' armed' : '');
+  historyListEl.textContent = '';
+  for (i = 0; i < historyList.length; i++) {
+    var row = historyList[i];
+    var li = document.createElement('li');
+    li.textContent = (i + 1) + '. ' +
+      row.l.map(function (x) { return LETTERS[x]; }).join('+') + ' vs ' +
+      row.r.map(function (x) { return LETTERS[x]; }).join('+') + ': ' +
+      outcomeWord(row.o) + '.';
+    historyListEl.appendChild(li);
+  }
+  historyBoxEl.hidden = (state !== 'RUN' && state !== 'END');
+  if (state === 'END') {
+    /* The weighing history stays readable on END as a text copy. */
+    var rows = [];
+    for (i = 0; i < historyList.length; i++) {
+      var r2 = historyList[i];
+      rows.push((i + 1) + '. ' +
+        r2.l.map(function (x) { return LETTERS[x]; }).join('+') + ' vs ' +
+        r2.r.map(function (x) { return LETTERS[x]; }).join('+') + ': ' +
+        outcomeWord(r2.o) + '.');
+    }
+    endHistoryEl.textContent = rows.join(' ');
+    endTitleEl.textContent = outcome === 'win' ? 'Order found.' : 'Out of weighings.';
+    endOrderEl.textContent = 'Light to heavy: ' + orderLettersOf(weights).join(' ') + '.';
+    endUsedEl.hidden = (outcome !== 'win');
+    endUsedEl.textContent = 'Weighings used: ' + usedCount + ' of ' + budget + '.';
+    endRemainEl.hidden = (outcome === 'win');
+    endRemainEl.textContent = 'Orders still possible: ' + candidates.length + '.';
+    endScoreEl.textContent = 'Score: ' + lastScore + '.';
+    endBestEl.textContent = hasBest() ? 'Best score: ' + loadBest() + '.' : 'No best score yet.';
+  }
+}
+
+/* ---------- Transitions ---------- */
+function startRun() {
+  weights = dealOf(bootSeed);
+  budget = expertPure(bootSeed).budget;
+  weighLeft = budget;
+  usedCount = 0;
+  candidates = ALL_PERMS.map(function (p) { return p.slice(); });
+  historyList = [];
+  loc = [0, 0, 0, 0, 0];
+  armedPan = 1;
+  undoSlot = null;
+  outcome = '';
+  lastScore = 0;
+  lastCommit = -1e9;
+  state = 'RUN';
+  statusText = countersText();
+  render();
+}
+function endRun(result) {
+  outcome = result;
+  state = 'END';
+  if (outcome === 'win') lastScore = winScoreOf(usedCount);
+  else lastScore = loseScoreOf(candidates.length);
+  saveBestIfBeats(lastScore);
+  statusText = countersText();
+  render();
+}
+function armPan(pan) {
+  armedPan = pan;
+  statusText = (pan === 1 ? 'Left pan armed. ' : 'Right pan armed. ') + countersText();
+}
+function toggleStone(i) {
+  if (state !== 'RUN') return;
+  if (loc[i] !== 0) {
+    loc[i] = 0;
+    statusText = 'Stone ' + LETTERS[i] + ' back on the bench. ' + countersText();
+  } else {
+    loc[i] = armedPan;
+    statusText = (armedPan === 1 ? 'Left pan armed. ' : 'Right pan armed. ') + countersText();
+  }
+  render();
+}
+function placeFocused(pan) {
+  if (state !== 'RUN') return;
+  var ae = document.activeElement;
+  var idx = -1;
+  var i;
+  for (i = 0; i < N; i++) {
+    if (ae === stoneEls[i]) idx = i;
+  }
+  if (idx < 0) {
+    /* No stone focused: arming only, which is also the tap outcome. */
+    armPan(pan);
+    render();
+    return;
+  }
+  loc[idx] = pan;
+  armedPan = pan;
+  statusText = (pan === 1 ? 'Left pan armed. ' : 'Right pan armed. ') + countersText();
+  render();
+}
+function doWeigh() {
+  if (state !== 'RUN') return;
+  /* Commit guard: weigh inputs only, ANIM_MS after a committed weighing.
+   * Placement, clear, and undo stay live inside the guard window. */
+  if (performance.now() - lastCommit < CONFIG.ANIM_MS) return;
+  var left = groupIndices(1);
+  var right = groupIndices(2);
+  if (left.length === 0 || right.length === 0) {
+    statusText = 'Put stones on both pans first.';
+    render();
+    return;
+  }
+  undoSlot = {
+    candidates: candidates.slice(),
+    history: historyList.map(function (h) { return { l: h.l.slice(), r: h.r.slice(), o: h.o }; }),
+    weighLeft: weighLeft,
+    used: usedCount,
+    loc: loc.slice(),
+    armedPan: armedPan
+  };
+  var outcomeNow = signOf(weights, left, right);
+  candidates = filterCandidates(candidates, left, right, outcomeNow);
+  historyList.push({ l: left.slice(), r: right.slice(), o: outcomeNow });
+  weighLeft -= 1;
+  usedCount += 1;
+  loc = [0, 0, 0, 0, 0];
+  lastCommit = performance.now();
+  /* Win is checked before the budget, so the budget-th weighing can win. */
+  if (candidates.length === 1) { endRun('win'); return; }
+  if (weighLeft <= 0) { endRun('lose'); return; }
+  statusText = outcomeStatus(outcomeNow);
+  render();
+}
+function doClear() {
+  if (state !== 'RUN') return;
+  loc = [0, 0, 0, 0, 0];
+  statusText = 'Pans cleared.';
+  render();
+}
+function doUndo() {
+  if (state !== 'RUN') return;
+  if (undoSlot === null || usedCount <= 0) {
+    statusText = 'Nothing to take back.';
+    render();
+    return;
+  }
+  candidates = undoSlot.candidates.slice();
+  historyList = undoSlot.history.map(function (h) { return { l: h.l.slice(), r: h.r.slice(), o: h.o }; });
+  weighLeft = undoSlot.weighLeft;
+  usedCount = undoSlot.used;
+  loc = undoSlot.loc.slice();
+  armedPan = undoSlot.armedPan;
+  undoSlot = null;
+  statusText = 'Weighing taken back.';
+  render();
+}
+
+/* ---------- Input ---------- */
+function blurOnDown(btn) {
+  btn.addEventListener('pointerdown', function () { btn.blur(); });
+}
+blurOnDown(startBtn);
+blurOnDown(againBtn);
+blurOnDown(weighBtn);
+blurOnDown(clearBtn);
+blurOnDown(undoBtn);
+blurOnDown(panLeftBtn);
+blurOnDown(panRightBtn);
+startBtn.addEventListener('click', function () { if (state === 'TITLE') startRun(); });
+againBtn.addEventListener('click', function () { if (state === 'END') startRun(); });
+weighBtn.addEventListener('click', function () { doWeigh(); });
+clearBtn.addEventListener('click', function () { doClear(); });
+undoBtn.addEventListener('click', function () { doUndo(); });
+panLeftBtn.addEventListener('click', function () { if (state === 'RUN') { armPan(1); render(); } });
+panRightBtn.addEventListener('click', function () { if (state === 'RUN') { armPan(2); render(); } });
+
+document.addEventListener('keydown', function (e) {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  var code = e.code || '';
+  var isSpace = code === 'Space';
+  var isEnter = code === 'Enter' || code === 'NumpadEnter';
+  var isQ = code === 'KeyQ';
+  var isW = code === 'KeyW';
+  var isU = code === 'KeyU';
+  var isBack = code === 'Backspace';
+  var digit = -1;
+  if (code.indexOf('Digit') === 0 && code.length === 6) digit = code.charCodeAt(5) - 49;
+  else if (code.indexOf('Numpad') === 0 && code.length === 7) digit = code.charCodeAt(6) - 49;
+  var isToggle = digit >= 0 && digit <= 4;
+  if (!(isSpace || isEnter || isQ || isW || isU || isBack || isToggle)) return;
+  e.preventDefault(); /* one physical press, one transition, no page scroll */
+  if (e.repeat) return; /* held-key auto-repeat is ignored */
+  if (state === 'RUN') {
+    if (isToggle) { toggleStone(digit); return; }
+    if (isQ) { placeFocused(1); return; }
+    if (isW) { placeFocused(2); return; }
+    if (isBack) { doClear(); return; }
+    if (isU) { doUndo(); return; }
+    if (isEnter) { doWeigh(); return; }
+    if (isSpace) {
+      var ae = document.activeElement;
+      if (ae === weighBtn) doWeigh();
+      else if (ae === clearBtn) doClear();
+      else if (ae === undoBtn) doUndo();
+      else if (ae === panLeftBtn) { armPan(1); render(); }
+      else if (ae === panRightBtn) { armPan(2); render(); }
+      return;
+    }
+    return;
+  }
+  /* Space / Enter: start at TITLE, again at END, once only. */
+  if (isSpace || isEnter) {
+    if (state === 'TITLE' || state === 'END') startRun();
+  }
+});
+
+/* ---------- Probe surface (binding shape). Read-only except expert. ---------- */
+function copyOf(src) {
+  var out = {};
+  var k;
+  for (k in src) {
+    if (Object.prototype.hasOwnProperty.call(src, k)) out[k] = src[k];
+  }
+  return out;
+}
+window.__fulcrum = {
+  version: 1,
+  config: function () { return copyOf(CONFIG); },
+  bounds: function () {
+    return { min: copyOf(CONFIG_MIN), max: copyOf(CONFIG_MAX) };
+  },
+  state: function () { return state; },
+  weights: function () { return weights === null ? null : weights.slice(); },
+  candidates: function () { return candidates.length; },
+  weighLeft: function () { return weighLeft; },
+  used: function () { return usedCount; },
+  history: function () {
+    return historyList.map(function (h) {
+      return {
+        l: h.l.map(function (i) { return LETTERS[i]; }),
+        r: h.r.map(function (i) { return LETTERS[i]; }),
+        o: h.o
+      };
+    });
+  },
+  groups: function () {
+    return {
+      left: groupLetters(1),
+      right: groupLetters(2),
+      bench: groupIndices(0).map(function (i) { return LETTERS[i]; })
+    };
+  },
+  order: function () { return weights === null ? [] : orderLettersOf(weights); },
+  best: function () { return loadBest(); },
+  expert: function (s) { return expertPure(s); }
+};
+
+/* Boot renders TITLE. Nothing scored, nothing stored, nothing written. */
+memBest = loadBest();
+render();
+</script>
+</body>
+</html>
