@@ -1297,8 +1297,8 @@ EDGE_LEVEL_WANT = ("0.5", "null", "Infinity", "-5")
 WAITING_STEMS = ("pass", "hold", "skip", "undo", "wait", "defer",
                  "stall", "pause")
 FIXTURE_REL = "dev/fixtures/wait-rename-evasion.html"
-SW_CACHE_EXPECTED = 57
-SW_PRECACHE_EXPECTED = 30
+SW_CACHE_EXPECTED = 58
+SW_PRECACHE_EXPECTED = 31
 RED_BASE_SHA = "d0756cb"
 G6A_BOX = {"never_give_ok": False, "never_give_detail": ""}
 STRUCT_BOX = {"hits": None}
@@ -1328,7 +1328,7 @@ def check_cache_version(root):
     ok = (ver == SW_CACHE_EXPECTED and len(entries) == SW_PRECACHE_EXPECTED)
     return record(
         "cache-version", ok,
-        "CACHE_VERSION=%s want 57, precache=%d want 30" % (ver, len(entries)))
+        "CACHE_VERSION=%s want 58, precache=%d want 31" % (ver, len(entries)))
 
 
 def _tokens(s):

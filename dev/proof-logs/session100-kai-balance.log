@@ -1,0 +1,7 @@
+Story 261 FULCRUM proof harness [python: /home/jake/.hermes/flambeee/.venv/bin/python]
+mode: green
+run budget: 300 s; port: 8955
+leg filter: balance only
+CHECK balance: PASS seeds 1..500 (narrowed; full 1..2000 requires --balance-full): expert win 1.000 mean 313.1 median 300 min 300 max 340; random win 0.102 mean 189.2 median 189 min 77 max 380; pairwise win 0.432 mean 214.7 median 198 min 196 max 300; depths 500/500 budgets 500/500; first2v2 1.0000 balancedFirst 0.2040; gates 14/14; wall 17.2s
+1/1 checks passed, 0 failed (wall 17s of 300 s)
+RESULT: PASS (exit 0, narrowed to leg balance)

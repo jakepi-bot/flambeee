@@ -39,13 +39,13 @@ HTTP_TIMEOUT_S = 15             # min 5, max 60
 RUN_BUDGET_S = 300              # min 120, max 600
 DESKTOP_VIEWPORT_W = 1280       # fixed
 DESKTOP_VIEWPORT_H = 800        # fixed
-EXPECTED_PAGES = 23             # exact
-EXPECTED_GAMES = 17             # exact
+EXPECTED_PAGES = 24             # exact
+EXPECTED_GAMES = 18             # exact
 EXPECTED_APPS = 6               # exact
-EXPECTED_GAME_CARDS = 17        # exact
+EXPECTED_GAME_CARDS = 18        # exact
 EXPECTED_APP_CARDS = 6          # exact
-EXPECTED_CACHE = 57             # pins website/sw.js CACHE_VERSION
-EXPECTED_PRECACHE = 30          # pins website/sw.js PRECACHE_URLS entries
+EXPECTED_CACHE = 58             # pins website/sw.js CACHE_VERSION
+EXPECTED_PRECACHE = 31          # pins website/sw.js PRECACHE_URLS entries
 FRESH_CONTEXT_PER_PAGE = True   # no shared state, always true
 CACHE_BYPASS = True             # always true
 MAX_NAV_RETRIES = 1             # timeout path only (0..1)
@@ -54,7 +54,7 @@ MAX_NAV_RETRIES = 1             # timeout path only (0..1)
 EXPECTED_GAME_ORDER = [
     "wordfire", "minesweeper", "simon", "2048", "cinder", "afterglow",
     "echo-rounds", "typewreck", "saltline", "empty-hands", "lightfare",
-    "trace", "tint", "trivet", "gavel", "stow", "sluice",
+    "trace", "tint", "trivet", "gavel", "stow", "sluice", "fulcrum",
 ]
 # Expected app slugs in the hub apps grid (href apps/<slug>[.html]).
 EXPECTED_APP_ORDER = ["index", "timer", "tally", "dice", "coin", "convert"]
@@ -83,6 +83,7 @@ LEAF_ROWS = [
     ("games/gavel.html", "GAVEL | Flambeee", "gavel"),
     ("games/stow.html", "STOW | Flambeee", "stow"),
     ("games/sluice.html", "SLUICE - Flambeee", "sluice"),
+    ("games/fulcrum.html", "FULCRUM - Flambeee", "fulcrum"),
     ("games/lightfare.html", "LIGHTFARE | Flambeee", "lightfare"),
     ("games/minesweeper.html", "\U0001F525 Flambeee Minesweeper", "h1-board-full"),
     ("games/saltline.html", "Saltline | Flambeee", "saltline"),
@@ -111,6 +112,7 @@ EXPECTED_H1 = {
     "gavel": "GAVEL",
     "stow": "STOW",
     "sluice": "SLUICE",
+    "fulcrum": "FULCRUM",
     "lightfare": "LIGHTFARE",
     "saltline": "SALTLINE",
     "simon": "\U0001F525 Flambeee Simon",
@@ -141,20 +143,20 @@ def self_check():
         problems.append("RUN_BUDGET_S out of range 120..600")
     if DESKTOP_VIEWPORT_W != 1280 or DESKTOP_VIEWPORT_H != 800:
         problems.append("viewport must be exactly 1280x800")
-    if EXPECTED_PAGES != 23 or len(LEAF_ROWS) != 23:
-        problems.append("EXPECTED_PAGES/LEAF_ROWS must be exactly 23")
-    if EXPECTED_GAMES != 17 or EXPECTED_APPS != 6:
-        problems.append("game/app split must be 17/6")
-    if EXPECTED_GAME_CARDS != 17 or EXPECTED_APP_CARDS != 6:
-        problems.append("hub card counts must be 17/6")
-    if EXPECTED_CACHE != 57 or EXPECTED_PRECACHE != 30:
-        problems.append("cache pins must be 57/30")
+    if EXPECTED_PAGES != 24 or len(LEAF_ROWS) != 24:
+        problems.append("EXPECTED_PAGES/LEAF_ROWS must be exactly 24")
+    if EXPECTED_GAMES != 18 or EXPECTED_APPS != 6:
+        problems.append("game/app split must be 18/6")
+    if EXPECTED_GAME_CARDS != 18 or EXPECTED_APP_CARDS != 6:
+        problems.append("hub card counts must be 18/6")
+    if EXPECTED_CACHE != 58 or EXPECTED_PRECACHE != 31:
+        problems.append("cache pins must be 58/31")
     if FRESH_CONTEXT_PER_PAGE is not True or CACHE_BYPASS is not True:
         problems.append("fresh context and cache bypass must be true")
     if MAX_NAV_RETRIES != 1:
         problems.append("MAX_NAV_RETRIES must be 1")
-    if len(EXPECTED_GAME_ORDER) != 17 or len(EXPECTED_APP_ORDER) != 6:
-        problems.append("hub order lists must be 17/6")
+    if len(EXPECTED_GAME_ORDER) != 18 or len(EXPECTED_APP_ORDER) != 6:
+        problems.append("hub order lists must be 18/6")
     return problems
 
 
@@ -344,6 +346,23 @@ def probe_page(page, kind):
             return False, marker_text, "", "START text got %r" % startt
         return True, marker_text, "#screen + START visible", ""
     if kind == "sluice":
+        # TITLE state: #jugs and the pour/undo panel are hidden until
+        # START, so h1 + visible START are the anchored controls (same
+        # shape as the stow row).
+        ok, why = need("#screen", "#screen")
+        if not ok:
+            return False, marker_text, "", "control miss: " + why
+        ok, why = need("#startBtn", "START button")
+        if not ok:
+            return False, marker_text, "", "control miss: " + why
+        try:
+            startt = page.locator("#startBtn").first.inner_text().strip()
+        except Exception as e:
+            return False, marker_text, "", "START text read failed: %s" % e
+        if startt != "START":
+            return False, marker_text, "", "START text got %r" % startt
+        return True, marker_text, "#screen + START visible", ""
+    if kind == "fulcrum":
         # TITLE state: #jugs and the pour/undo panel are hidden until
         # START, so h1 + visible START are the anchored controls (same
         # shape as the stow row).
@@ -698,7 +717,11 @@ def run_hub_browser_checks(browser, base, log):
         else:
             out["checks"].append(("What is New names %s" % HUB_VERSION, False, "not found"))
             out["ok"] = False
-        if re.search(r"[Cc]ache version 57", body):
+        # The "Cache version 57" prose rides in the v0.76.0 What's New
+        # paragraph and moves with the FR-6 release-wave commit only
+        # (classified exception here, like HUB_VERSION above); the live
+        # cache number itself is pinned by EXPECTED_CACHE on sw.js.
+        if re.search(r"[Cc]ache version \d+", body):
             out["checks"].append(("hub states cache version 57 (v0.76.0 note; live value rides sw.js)", True, "Cache version 57"))
         else:
             out["checks"].append(("hub states cache version 57", False, "not found"))

@@ -6,8 +6,8 @@ over the shipped tree (exact CONFIG block with every name/default/min/max
 from Story 224 FR-5, CONFIG_MIN/CONFIG_MAX cover, shared hasBest predicate,
 END copy `No best bank yet.` / `Best bank: N.`, single self-contained file,
 zero storage keys beyond flambeee-gavel-best, zero network tokens, formula
-snippets, ordering invariants, hub card after TRIVET, hero seventeen,
-cache 57 / precache 30),
+snippets, ordering invariants, hub card after TRIVET, hero eighteen,
+cache 58 / precache 31),
 instrument legs against a pure Python mirror of the contract (mulberry32,
 six draws per lot in fixed order, lot derivation, EV, Cora/Bram/Mim rival
 bids with the copycat anchor, award, payoff, insolvency; expert policy
@@ -167,7 +167,7 @@ CARD_DESC = ("Ten sealed-bid lots against three rivals. Read the repair "
              "bill, name your price, take the hammer.")
 CARD_ALT = ("GAVEL auction screen showing a lot with its condition tag, "
             "repair bill, bid stepper, and BID and PASS buttons")
-HERO_LINE = "Seventeen games, one arcade. All free, all in your browser."
+HERO_LINE = "Eighteen games, one arcade. All free, all in your browser."
 
 VECTORS = {
     7: {"closing": 1127, "won": 2, "played": 10},
@@ -613,15 +613,15 @@ def static_leg(webdir):
         sw = ""
     if sw:
         m = re.search(r"CACHE_VERSION\s*=\s*(\d+)", sw)
-        if not m or int(m.group(1)) != 57:
-            fail("CACHE_VERSION != 57")
+        if not m or int(m.group(1)) != 58:
+            fail("CACHE_VERSION != 58")
         if len(re.findall(r"CACHE_VERSION\s*=", sw)) != 1:
             fail("CACHE_VERSION not on exactly one line")
         pm = re.search(r"PRECACHE_URLS\s*=\s*\[(.*?)\]", sw, re.S)
         entries = (re.findall(r"'([^']+)'", pm.group(1))
                    if pm else [])
-        if len(entries) != 30:
-            fail("precache count %d != 30" % len(entries))
+        if len(entries) != 31:
+            fail("precache count %d != 31" % len(entries))
         if "./games/gavel.html" not in entries:
             fail("precache missing './games/gavel.html'")
         ti = entries.index("./games/trivet.html") if \
@@ -709,7 +709,7 @@ def static_hub_leg(webdir, fails, red_mode=False):
         fail("cannot read index.html: %s" % exc)
         return
     if not red_mode and HERO_LINE not in hub:
-        fail("hero line not seventeen")
+        fail("hero line not eighteen")
     for needle, label in ((CARD_NAME, "card name"),
                           (CARD_DESC, "card desc"),
                           (CARD_ALT, "card alt"),
@@ -2532,7 +2532,7 @@ def main():
         record("static", "PASS",
                "CONFIG defaults+ranges, single file, zero banned "
                "tokens/keys, formulas, ordering, card after TRIVET, "
-               "hero seventeen, cache 57 / precache 30")
+               "hero eighteen, cache 58 / precache 31")
         say("CHECK static: PASS")
 
     for seed in (7, 42):

@@ -23,7 +23,7 @@ Five legs, each reported as CHECK <leg>: PASS or FAIL:
   leg D  offline fallback   network genuinely blocked at the request layer,
                             browser HTTP cache cleared first, a direct image
                             fetch must fail before the page loads, service
-                            worker fresh at CACHE_VERSION 57, all 21 hub image
+                            worker fresh at CACHE_VERSION 58, all 22 hub image
                             slots fire data-fallback="true" with a placeholder
                             currentSrc, no broken-image icon, card height
                             within 2 px of online, Echo modal offline usable,
@@ -73,7 +73,7 @@ import urllib.request
 # ---------------------------------------------------------------------------
 # Tuning constants (design contract Story 187 section d; single-file location)
 # ---------------------------------------------------------------------------
-GAMES_EXPECTED = 17
+GAMES_EXPECTED = 18
 APPS_EXPECTED = 6
 RED_ANCHOR_BASE = "d0756cb"
 VIEWPORTS = (("v1", 375, 667), ("v2", 1280, 800))
@@ -81,12 +81,12 @@ EXIT_PASS = 0
 EXIT_FAIL = 1
 EXIT_RED = 2
 EXIT_SKIP = 3
-OFFLINE_SLOTS_EXPECTED = 21          # 17 cards + banner + modal + 2 brand marks
-OFFLINE_LOAD_SLOTS = 20              # same, minus the modal (src set on open)
-ONLINE_IMAGES_WITH_SRC = 20
+OFFLINE_SLOTS_EXPECTED = 22          # 18 cards + banner + modal + 2 brand marks
+OFFLINE_LOAD_SLOTS = 21              # same, minus the modal (src set on open)
+ONLINE_IMAGES_WITH_SRC = 21
 RUN_BUDGET_S = 300
-CACHE_VERSION_EXPECTED = 57
-PRECACHE_EXPECTED = 30
+CACHE_VERSION_EXPECTED = 58
+PRECACHE_EXPECTED = 31
 DEFAULT_PORT = 8977
 NAV_TIMEOUT_MS = 20000
 MARKER_TIMEOUT_MS = 10000
@@ -192,6 +192,9 @@ BASE_GAMES = (
     ("SLUICE",
      "Four jugs in a row. Pour between neighbours, hit both marks, and spend every pour like it costs you.",
      "games/sluice.html"),
+    ("FULCRUM",
+     "Five stones, hidden weights. Put any stones on each pan, weigh, and narrow the possible orders to one.",
+     "games/fulcrum.html"),
 )
 
 BASE_APPS = (
@@ -723,7 +726,7 @@ def leg_a(page, fails, notes):
 
 
 # ---------------------------------------------------------------------------
-# Leg B: seventeen real screenshots (FR-3)
+# Leg B: eighteen real screenshots (FR-3)
 # ---------------------------------------------------------------------------
 def leg_b(page, fails, notes):
     data = page.evaluate(LEG_B_JS)

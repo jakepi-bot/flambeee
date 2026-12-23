@@ -112,6 +112,7 @@ TAP_BUDGET = {
     "simon": 0,
     "stow": 2,
     "sluice": 2,
+    "fulcrum": 2,
     "tint": 0,
     "trace": 0,
     "trivet": 4,
@@ -132,6 +133,7 @@ GAME_FILE = {
     "simon": "website/games/simon.html",
     "stow": "website/games/stow.html",
     "sluice": "website/games/sluice.html",
+    "fulcrum": "website/games/fulcrum.html",
     "tint": "website/games/tint.html",
     "trace": "website/games/trace.html",
     "trivet": "website/games/trivet.html",
@@ -140,7 +142,7 @@ GAME_FILE = {
 }
 
 GAME_ORDER = ["2048", "afterglow", "cinder", "echo-rounds", "empty-hands",
-              "gavel", "lightfare", "minesweeper", "saltline", "simon", "stow", "sluice", "tint",
+              "gavel", "lightfare", "minesweeper", "saltline", "simon", "stow", "sluice", "fulcrum", "tint",
               "trace", "trivet", "typewreck", "wordfire"]
 
 # ---------------------------------------------------------------------------
@@ -219,6 +221,10 @@ CHROME_CONTROL_TAP_BUDGET = {
     ("simon", 'button[data-diff="hard"]'): 2,
     ("2048", "#size"): 2,
     ("sluice", "#startBtn"): 2,
+    ("fulcrum", "#startBtn"): 2,
+    ("fulcrum", "#weighBtn"): 1,
+    ("fulcrum", "#clearBtn"): 1,
+    ("fulcrum", "#undoBtn"): 1,
     ("sluice", "#pourLeftBtn"): 1,
     ("sluice", "#pourRightBtn"): 1,
     ("sluice", "#undoBtn"): 1,
@@ -233,6 +239,7 @@ CHROME_PAGE_TAP_BUDGET = {
     "simon": 6,
     "wordfire": 8,
     "sluice": 5,
+    "fulcrum": 6,
 }
 
 # Hit sets consumed by the green-run summary (14/14, 3/3, 5/5, 14/14).
@@ -1283,6 +1290,63 @@ def leg_sluice(page, cdp, vp, counter, ctx):
     return "PASS", detail
 
 
+
+def leg_fulcrum(page, cdp, vp, counter, ctx):
+    """FULCRUM ergonomics (Story 261): overflow gate at TITLE and RUN,
+    declared chrome Start / WEIGH / CLEAR / UNDO recorded at >= 44 px
+    short axis, one real touch tap on Start into RUN."""
+    ok, note = check_touch_context(page)
+    if not ok:
+        return "FAIL", "touch context missing: " + note
+    tripped, finding = overflow_gate(page, vp, counter)
+    if tripped:
+        return "FAIL", finding
+    start = rect_of(page, "#startBtn")
+    if not start or not start.get("visible"):
+        return "FAIL", ("fulcrum #startBtn missing at TITLE %dx%d "
+                        "(game page not served); taps_used=%d"
+                        % (vp[0], vp[1], counter.n))
+    measured = {"#startBtn": start}
+    try:
+        cx, cy = button_center(page, "#startBtn")
+    except RuntimeError as exc:
+        return "FAIL", ("fulcrum #startBtn not tappable (%s); "
+                        "taps_used=%d" % (exc, counter.n))
+    counter.n += 1
+    page.touchscreen.tap(int(round(cx)), int(round(cy)))
+    time.sleep(0.4)
+    if not poll(lambda: page.evaluate(
+            "window.__fulcrum && window.__fulcrum.state()") == "RUN", 6.0):
+        return "FAIL", ("fulcrum Start never entered RUN; taps_used=%d"
+                        % counter.n)
+    for sel in ("#weighBtn", "#clearBtn", "#undoBtn"):
+        r = rect_of(page, sel)
+        if not r or not r.get("visible"):
+            return "FAIL", ("%s missing in RUN at %dx%d; taps_used=%d"
+                            % (sel, vp[0], vp[1], counter.n))
+        measured[sel] = r
+    tripped_run, finding_run = overflow_gate(page, vp, counter)
+    small = ["%s %s" % (s, fmt_rect(r))
+             for s, r in measured.items()
+             if min(r["w"], r["h"]) < 44.0]
+    ctx["rects"][("fulcrum", vp)] = {"viewport": list(vp),
+                                     "controls": measured, "touch": note,
+                                     "overflow": page.evaluate(JS_OVERFLOW)}
+    if small:
+        return "FAIL", ("fulcrum declared controls under 44px short "
+                        "axis: %s; taps_used=%d" % ("; ".join(small),
+                                                    counter.n))
+    detail = ("PASS fulcrum declared chrome (%s); TITLE and RUN no "
+              "overflow; taps_used=%d/2; %s"
+              % (", ".join("%s %s" % (s, fmt_rect(r))
+                           for s, r in measured.items()),
+                 counter.n, note))
+    if tripped_run:
+        return "FAIL", finding_run + " || " + detail
+    print("PASS fulcrum recorded (%s)" % detail.split(";")[0], flush=True)
+    return "PASS", detail
+
+
 def leg_trivet(page, cdp, vp, counter, ctx):
     ok, note = check_touch_context(page)
     if not ok:
@@ -1369,6 +1433,7 @@ LEG_FNS = {
     "simon": lambda p, c, v, n, x: leg_recorded(p, c, v, n, x, "simon"),
     "stow": leg_stow,
     "sluice": leg_sluice,
+    "fulcrum": leg_fulcrum,
     "tint": leg_tint,
     "trace": lambda p, c, v, n, x: leg_recorded(p, c, v, n, x, "trace"),
     "trivet": leg_trivet,
@@ -1999,6 +2064,83 @@ def chrome_sluice(page, cdp, vp, taps, ctx):
                        CHROME_PAGE_TAP_BUDGET.get("sluice", 0), note))
 
 
+
+FULCRUM_STATUS_JS = """(function () {
+  var s = document.getElementById('status-line');
+  var p = window.__fulcrum;
+  return { status: s ? s.textContent : null,
+           state: p ? p.state() : null,
+           used: p ? p.used() : null,
+           weighLeft: p ? p.weighLeft() : null };
+})"""
+
+
+def chrome_fulcrum(page, cdp, vp, taps, ctx):
+    """FULCRUM chrome (Story 261): overflow gate on the load state, one
+    real touch tap on Start into RUN, measurement of the declared
+    WEIGH / CLEAR / UNDO chrome, then one real touch tap per declared
+    control with a state assertion (TRUE-44)."""
+    fails = []
+    ok, note = check_touch_context(page)
+    if not ok:
+        return "FAIL", "touch context missing: " + note
+    chrome_overflow(page, vp, taps, "fulcrum", fails)
+    start = rect_of(page, "#startBtn")
+    if not start or not start.get("visible") \
+            or min(start["w"], start["h"]) < SHORT_AXIS_FLOOR:
+        return "FAIL", ("fulcrum #startBtn missing or below TRUE-44 floor "
+                        "44x44 at %dx%d (%s)"
+                        % (vp[0], vp[1],
+                           fmt_rect(start) if start else "missing"))
+    try:
+        cx, cy = button_center(page, "#startBtn")
+    except RuntimeError as exc:
+        return "FAIL", "fulcrum #startBtn not tappable (%s)" % exc
+    taps.tap(page, ("fulcrum", "#startBtn"), cx, cy)
+    time.sleep(0.4)
+    if not poll(lambda: page.evaluate(
+            "window.__fulcrum && window.__fulcrum.state()") == "RUN", 6.0):
+        return "FAIL", ("fulcrum Start never entered RUN; taps_used=%d"
+                        % taps.n)
+    # Measure the declared RUN controls (TRUE-44 short axis).
+    for sel in ("#weighBtn", "#clearBtn", "#undoBtn"):
+        r = rect_of(page, sel)
+        if not r or not r.get("visible") \
+                or min(r["w"], r["h"]) < SHORT_AXIS_FLOOR:
+            fails.append("%s missing or under 44px at %dx%d"
+                         % (sel, vp[0], vp[1]))
+        else:
+            CHROME_TRUE44_HITS.add(("fulcrum", sel, vp))
+    if fails:
+        return "FAIL", "; ".join(fails)
+
+    def probe():
+        return page.evaluate(FULCRUM_STATUS_JS)
+
+    base_left = probe().get("weighLeft")
+    for sel, label, pred in (
+            ("#weighBtn", "fulcrum WEIGH empty-pan",
+             lambda d: d.get("status") == "Put stones on both pans first."
+             and d.get("state") == "RUN" and d.get("used") == 0
+             and d.get("weighLeft") == base_left),
+            ("#clearBtn", "fulcrum CLEAR empty",
+             lambda d: d.get("status") == "Pans cleared."
+             and d.get("used") == 0
+             and d.get("weighLeft") == base_left),
+            ("#undoBtn", "fulcrum UNDO empty",
+             lambda d: d.get("status") == "Nothing to take back."
+             and d.get("used") == 0)):
+        good, msg = chrome_tap_assert(page, taps, "fulcrum", sel, probe,
+                                      pred, label)
+        chrome_record_tap("fulcrum", sel, vp, good, msg, fails)
+    if fails:
+        return "FAIL", "; ".join(fails)
+    return "PASS", ("fulcrum chrome green; START %s; WEIGH/CLEAR/UNDO "
+                    "TRUE-44 and tap-asserted; taps_used=%d/%d; %s"
+                    % (fmt_rect(start), taps.n,
+                       CHROME_PAGE_TAP_BUDGET.get("fulcrum", 0), note))
+
+
 CHROME_FNS = {
     "2048": chrome_2048,
     "empty-hands": chrome_empty_hands,
@@ -2006,6 +2148,7 @@ CHROME_FNS = {
     "simon": chrome_simon,
     "wordfire": chrome_wordfire,
     "sluice": chrome_sluice,
+    "fulcrum": chrome_fulcrum,
 }
 
 
