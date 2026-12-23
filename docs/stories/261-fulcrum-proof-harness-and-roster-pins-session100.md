@@ -11,6 +11,8 @@
 
 New `dev/fulcrum-proof.py`, stdlib plus the house Playwright pattern, zero served bytes beyond reading the tree. It proves FULCRUM five ways: a static contract leg, an independent Python mirror (mulberry32 bit-exact, deal, greedy minimax solver) that must reproduce the page `expert(seed)` field for field, a balance simulation over seeds 1..2000 with the thresholds of contract section 1.8, real-browser legs at 1280x800, 375x667, and 320x568 driven by real taps and keys, and a roster pin sweep with a grep gate. The red anchor at base `11ac4bc` exits 2 naming exactly 7 findings. Exit discipline is frozen: PASS 0 / FAIL 1 / RED 2 / SKIP 3. Wall budget 300 s. The roster pin sweep moves every live pin to 18 games, 6 apps, 25 pages, sitemap 25, cache 58, precache 31, and the grep gate proves zero live cache-57 pins remain.
 
+**Erratum 2026-12-23 (Rook AMENDMENT section 9, binding):** the measured figures and pinned-vector expectations below are the corrected section 9.2 and 9.3 values; the harness pins them at head 7163178. Algorithms, tuning constants and thresholds are unchanged.
+
 ## Scope / functional requirements
 
 FR-1 (legs, states, inputs, transitions, exact, contract section 3.1). Leg names are binding. Legs run in this order: `static`, `mirror`, `balance`, `browser`, `roster`.
@@ -23,7 +25,7 @@ FR-1 (legs, states, inputs, transitions, exact, contract section 3.1). Leg names
 
 **Browser legs** (real Chromium, real taps and keys, no gameplay drivers on the path; drivers may read probe state only to assert, never to move stones; `touchscreen.tap` or CDP touch at phone viewports with `maxTouchPoints` asserted, keyboard and mouse at desktop):
 
-- `play-1280-win`: seed 7 pinned win at 1280x800 by taps (the 4 pinned weighings of Story 259 FR-9); assert END `Order found.`, `Light to heavy: B A E C D.`, `Weighings used: 4 of 6.`, score 340.
+- `play-1280-win`: seed 7 pinned win at 1280x800 by taps (the 4 pinned weighings of Story 259 FR-9 as amended by contract section 9.2); assert END `Order found.`, `Light to heavy: E B C A D.`, `Weighings used: 4 of 6.`, score 340.
 - `play-375-win`: seed 7 pinned win at 375x667 by CDP touch taps, `maxTouchPoints` asserted; 0 px horizontal overflow, every RUN control at least 44 px on its short axis.
 - `play-320-lose`: seed 42 driven to budget expiry with a deliberately repeated uninformative weighing at 320x568; END lose copy exact (`Out of weighings.`, `Orders still possible: R.` with R greater than 1, true order revealed), score equal to the mirror score for that sequence, 0 px overflow, 44 px chrome.
 - `illegal-weigh`: empty-pan WEIGH is free (exact status `Put stones on both pans first.`, weighLeft and history unchanged).
@@ -54,14 +56,14 @@ FR-3 (tuning constants and pins, binding table, contract sections 3.3 and 3.4 pl
 | `MIRROR_SEEDS` | 1..200 | exact | exact | `dev/fulcrum-proof.py` |
 | `RED_BASE` | `11ac4bc` | exact | exact | `dev/fulcrum-proof.py` |
 | Expert win gate | equals 1.000 over seeds 1..2000 | exact | exact | `dev/fulcrum-proof.py` balance leg |
-| Expert mean / median / min gates | >= 300 / >= 300 / >= 300 (measured 313.3 / 300 / 300) | exact | exact | balance leg |
-| Random gates | win <= 0.20 (measured 0.105); mean <= 220 (measured 187.8) | exact | exact | balance leg |
-| Pairwise gates | win in [0.25, 0.65] (measured 0.456); mean <= 250 (measured 217.0) | exact | exact | balance leg |
-| Ordering gate | expert mean > pairwise mean > random mean (313.3 > 217.0 > 187.8) | exact | exact | balance leg |
+| Expert mean / median / min gates | >= 300 / >= 300 / >= 300 (measured 313.2 / 300 / 300) | exact | exact | balance leg |
+| Random gates | win <= 0.20 (measured 0.097); mean <= 220 (measured 188.7) | exact | exact | balance leg |
+| Pairwise gates | win in [0.25, 0.65] (measured 0.446); mean <= 250 (measured 216.4) | exact | exact | balance leg |
+| Ordering gate | expert mean > pairwise mean > random mean (313.2 > 216.4 > 188.7) | exact | exact | balance leg |
 | Depth / budget bounds | every depth in [4, 5] and budget in [6, 7], asserted 2000/2000 | exact | exact | balance leg |
 | First-weighing gates | expert first weighing 2 vs 2 on >= 99% of seeds 1..2000; balanced first rate in [0.10, 0.30] (measured 0.200) | exact | exact | balance leg |
 
-FR-4 (balance thresholds, exact, Story 259 FR-8, enforced by the balance leg). Expert win rate over seeds 1..2000 equals 1.000. Every seed depth in [4, 5] and budget in [6, 7] asserted 2000/2000. Expert mean >= 300 pts (measured 313.3); expert median >= 300 (measured 300); expert min >= 300 (measured 300). Random win rate <= 0.20 (measured 0.105) and random mean <= 220 (measured 187.8). Pairwise win rate in [0.25, 0.65] (measured 0.456) and pairwise mean <= 250 (measured 217.0). Ordering: expert mean > pairwise mean > random mean (313.3 > 217.0 > 187.8). Expert first weighing is 2 vs 2 on >= 99% of seeds 1..2000 (measured 120/120 permutations). Balanced first-expert-weighing rate in [0.10, 0.30] (measured 0.200 exhaustively). If the mirror disagrees with any measured value beyond rounding (means to 0.1 pts, rates to 0.001), the mirror is wrong until proven otherwise against the pinned vectors and the exhaustive 120-permutation depth table. Seeds and run count: balance seeds 1..2000 (2,000 deals, one run each per policy, 6,000 policy runs total), mirror equality seeds 1..200, pinned vectors seeds 7, 42, 1371.
+FR-4 (balance thresholds, exact, Story 259 FR-8, enforced by the balance leg). Expert win rate over seeds 1..2000 equals 1.000. Every seed depth in [4, 5] and budget in [6, 7] asserted 2000/2000. Expert mean >= 300 pts (measured 313.2); expert median >= 300 (measured 300); expert min >= 300 (measured 300). Random win rate <= 0.20 (measured 0.097) and random mean <= 220 (measured 188.7). Pairwise win rate in [0.25, 0.65] (measured 0.446) and pairwise mean <= 250 (measured 216.4). Ordering: expert mean > pairwise mean > random mean (313.2 > 216.4 > 188.7). Expert first weighing is 2 vs 2 on >= 99% of seeds 1..2000 (measured 120/120 permutations). Balanced first-expert-weighing rate in [0.10, 0.30] (measured 0.200 exhaustively). If the mirror disagrees with any measured value beyond rounding (means to 0.1 pts, rates to 0.001), the mirror is wrong until proven otherwise against the pinned vectors and the exhaustive 120-permutation depth table. Seeds and run count: balance seeds 1..2000 (2,000 deals, one run each per policy, 6,000 policy runs total), mirror equality seeds 1..200, pinned vectors seeds 7, 42, 1371. The measured figures above are the corrected section 9.3 values (Rook AMENDMENT 2026-12-23); thresholds are unchanged.
 
 FR-5 (roster pin sweep, binding file list, contract section 3.4). Sweep live pins to **18 games, 6 apps, 25 pages, sitemap 25, cache 58, precache 31** in: `dev/fulcrum-proof.py` (new), `dev/hub-truth-proof.py`, `dev/site-smoke.py` (dynamic page count, verify 25/25), `dev/touch-parity-proof.py` (18 games, FULCRUM touch leg added), `dev/ergonomics-proof.py` (18 measured pages, FULCRUM controls TRUE-44), `dev/live-channel-proof.py` (cache 58 pin; `HUB_VERSION` and hero move in the release commit only, FR-6), `dev/discovery-proof.py` (cache 58, sitemap 25, served-heading v0.77.0 in the release commit only), `dev/sluice-proof.py`, `dev/stow-proof.py`, `dev/gavel-proof.py`, `dev/trivet-proof.py`, `dev/tint-proof.py`, `dev/empty-hands-proof.py` (cache 57 to 58 pins where pinned). `dev/share-line-proof.py` (85 checks, four-game suite) and `dev/daily-loop-proof.py` (five rows) carry no roster counts and stay untouched. `dev/trace-proof.py`, `dev/echo-fps-proof.py`, `dev/echo-touch-proof.py` carry no cache-57 live pins at base (verify by grep; sweep only what grep proves live).
 
@@ -97,7 +99,7 @@ FR-8 (balance rationale for this story, contract section 3.7). This story change
 
 **Scenario 3: Pinned vectors match through the page probe.** Given seeds 7, 42, 1371 through the page probe, when compared to Story 259 FR-9, then every field matches exactly (`weights0`, all weighings with outcomes, depth, budget, score, solved, order).
 
-**Scenario 4: Balance leg re-derives the contract numbers.** Given the balance leg over seeds 1..2000, when it completes, then the gates of FR-4 all pass with the measured numbers printed (expert 1.000 / 313.3 / 300 / 300..340; random 0.105 / 187.8; pairwise 0.456 / 217.0; every depth in [4, 5] and budget in [6, 7]).
+**Scenario 4: Balance leg re-derives the contract numbers.** Given the balance leg over seeds 1..2000, when it completes, then the gates of FR-4 all pass with the measured numbers printed (expert 1.000 / 313.2 / 300 / 300..340; random 0.097 / 188.7; pairwise 0.446 / 216.4; every depth in [4, 5] and budget in [6, 7]).
 
 **Scenario 5: Real taps win and lose at phone viewports.** Given a real Chromium browser, when `play-375-win` drives the pinned seed-7 weighings by real CDP touch taps at 375x667 and `play-320-lose` drives seed 42 to budget expiry with a repeated uninformative weighing at 320x568, then the win shows `Order found.` with score 340 and the lose shows `Out of weighings.` with the exact END copy and mirror-equal score, both with 0 px horizontal overflow and every RUN control at least 44 px on its short axis.
 
@@ -122,7 +124,7 @@ These are Rook's design acceptance criteria from contract section 3.8, transcrib
 
 - **261-D1:** Given base `11ac4bc`, when `dev/fulcrum-proof.py --red-anchor 11ac4bc` runs, then exit is 2 and the output names exactly the 7 missing findings of contract section 3.1 and nothing else.
 - **261-D2:** Given the merged dev tree, when `dev/fulcrum-proof.py` runs with no flags, then every leg passes (exit 0), including seeds 1..200 mirror equality, pins 7/42/1371 exact, balance thresholds (contract section 1.8), and all 11 browser legs at 1280x800, 375x667, and 320x568.
-- **261-D3:** Given the page probe, when `expert(7)`, `expert(42)`, and `expert(1371)` are read field by field, then each matches contract section 1.9 exactly (`weights0`, all weighings with outcomes, depth, budget, score, solved, order).
+- **261-D3:** Given the page probe, when `expert(7)`, `expert(42)`, and `expert(1371)` are read field by field, then each matches contract section 9.2 (Amendment 2026-12-23, superseding section 1.9) exactly (`weights0`, all weighings with outcomes, depth, budget, score, solved, order).
 - **261-D4:** Given the swept tree, when grep runs over `dev/` for live cache-57 pins, then zero remain outside the classified exceptions named in contract section 3.4.
 - **261-D5:** Given a busy `DEFAULT_PORT`, when the harness starts, then it exits 1 before spawning, and the stranger process is still serving untouched afterwards.
 

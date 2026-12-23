@@ -11,6 +11,8 @@
 
 FULCRUM is Game 18 (`website/games/fulcrum.html`, new, self-contained). Five stones labelled A, B, C, D, E carry hidden weights dealt as a permutation of 1, 2, 3, 4, 5. The player's only verb is to choose an experiment: put any two disjoint non-empty groups of stones on the left and right pans of a balance and commit one weighing; the scale answers lighter, balanced, or heavier. The board is the set of total weight orders still consistent with every answer so far (120 orders at run start). Win when exactly one order remains inside a solver-derived budget; lose when the budget runs out with more than one order still possible. No timer, no account, zero dependencies, zero network after load, exactly one sanitized localStorage best-score key (`flambeee-fulcrum-best`), no inline handler attributes, 44 px hit targets on the short axis, zero horizontal overflow at 375x667 and 320x568, keyboard parity for every pointer verb, a deterministic seeded probe `window.__fulcrum` with pure `expert(seed)`, a commit guard on weigh inputs, and exact copy with no em dashes and no AI tells.
 
+**Erratum 2026-12-23 (Rook AMENDMENT section 9, binding):** the FR-8 seeded measured figures and FR-9 pinned vectors below are the corrected section 9.2 and 9.3 values. The originally printed transcription was unreachable under the FR-3 deal rule; the shipped page, the Python mirror and the harness all reproduce the corrected values. Algorithms, tuning constants and thresholds are unchanged.
+
 ## Scope / functional requirements
 
 FR-1 (originality falsification test, binding, contract section 1.0). The mechanic claim is falsifiable and stated plainly so the dev wave and the design review can test it: the player's only verb is to choose an experiment (any two disjoint groups of the five dealt weights, 90 canonical weighings), receives a real third outcome (balanced) that no higher/lower query in the roster has, and wins on certainty (the uncertainty set collapsing to one order) rather than on reaching a position, clearing a board, surviving a clock, or matching a target. No shipped game uses a group-weighing input grammar or an uncertainty-set win condition. The 17-row falsification table in the contract (Wordfire, Minesweeper, Simon, 2048, Cinder, Afterglow, Echo Rounds, Typewreck, SALTLINE, Empty Hands, LIGHTFARE, TRACE, TINT, TRIVET, GAVEL, STOW, SLUICE) is the binding record; no row meets the reskin test (same input grammar producing the same state object under a new skin). Three shipped games FULCRUM is explicitly not a reskin of: **GAVEL** (numeric bending against rivals, not comparison queries; no stepper, no bid, no rival bank, the player never names a number), **SLUICE** (pour transfers over known amounts, not hidden-order deduction; weights never shown until END, nothing moves), and **Minesweeper** (reveals fixed cells, not chosen experiments; information exists only in the comparison the player composes). Nearest ancestors, named honestly: classic balance-scale puzzles (counterfeit coin, 12-coin weighings) and comparison-sorting exercises. Distinct shipped form: no counterfeit or odd coin, all weights distinct, arbitrary disjoint groups may be weighed (not one coin per pan, not equal-count pans), the win is the complete order of all five objects, the budget comes from an exact greedy minimax decision tree over the 120 candidate orders on the seeded board, and there is no timer. Banned patterns not used: timed pressure of any kind, memory-phase recall, hidden-information cell tapping, sealed-bid numeric stepping, hold-and-release timing, pointer-lock aim and fire, stroke authoring, slide-all merging, visible-amount transfer planning. If a future reviewer shows the input grammar, state object, and win predicate all pre-exist in one shipped game, directive 6 fails retroactively and the correct response is to retire FULCRUM, not to reskin it.
@@ -82,7 +84,7 @@ Scoring (all scores are unitless points except overage, which is counted in cand
 
 Score is computed once at END from the final state only. Mid-run standings are never scored; the HUD shows budget and candidates, never points.
 
-Why this shape: the budget is earned, not guessed: the solver proves each seed solvable in `depth` weighings, and `SLACK` 2 buys the player two mistakes beyond optimal play. Measured baselines (FR-8): uniform random legal weighings win 10.5% of seeds inside budget; a strict pairwise-only mergesort (1 vs 1 weighings only, the sorting-exercise strategy) wins 45.6% and typically needs 7 to 8 weighings against budgets of 6 to 7. Group weighings are therefore load-bearing: playing only pairs usually loses, and playing to the balanced outcome (which only groups can produce) is part of optimal play. The expert's first weighing is always 2 vs 2 stones (measured 120/120 deals), and balanced occurs on the first expert weighing in 20.0% of deals (24/120).
+Why this shape: the budget is earned, not guessed: the solver proves each seed solvable in `depth` weighings, and `SLACK` 2 buys the player two mistakes beyond optimal play. Measured baselines (FR-8): uniform random legal weighings win 9.7% of seeds inside budget; a strict pairwise-only mergesort (1 vs 1 weighings only, the sorting-exercise strategy) wins 44.6% and typically needs 7 to 8 weighings against budgets of 6 to 7. Group weighings are therefore load-bearing: playing only pairs usually loses, and playing to the balanced outcome (which only groups can produce) is part of optimal play. The expert's first weighing is always 2 vs 2 stones (measured 120/120 deals), and balanced occurs on the first expert weighing in 20.0% of deals (24/120).
 
 FR-4 (tuning constants, binding table, contract section 1.5). Single file location for every constant: the `CONFIG` block at the top of the game script in `website/games/fulcrum.html`, beside frozen structural constants (`N` 5, weight values `[1, 2, 3, 4, 5]`, canonical mulberry32) that are not tuning and never change without a new contract. `CONFIG_MIN` / `CONFIG_MAX` cover numeric keys only (STOW precedent); `BEST_KEY` is excluded. `window.__fulcrum.bounds()` exposes the same table.
 
@@ -121,7 +123,7 @@ FR-6 (exact copy and readable states, binding, contract section 1.7; plain punct
 - Outcome status, exactly: `Left heavier.` / `Balanced.` / `Right heavier.` Shown until the next placement changes the pans or the next commit replaces it; it persists across CLEAR (clearing pans never erases the last answer).
 - Illegal weigh: `Put stones on both pans first.` Clear: `Pans cleared.` Undo with snapshot: `Weighing taken back.` Undo without: `Nothing to take back.` Arming a pan: status names the armed pan (`Left pan armed.` / `Right pan armed.`) in addition to the counters line.
 - History rows, one per committed weighing, in commit order: `1. A+B vs C+D: right heavier.` (1-based, groups in stone order A to E, outcome words exactly `left heavier`, `balanced`, `right heavier`). History is visible in RUN and on END.
-- END win: `Order found.` then the revealed order line `Light to heavy: B A E C D.` (letters space separated, stone order by ascending true weight), then `Weighings used: W of B.` END lose: `Out of weighings.` then `Orders still possible: R.` then the revealed order line as above. Score line follows (storage rules above). AGAIN button `Again`.
+- END win: `Order found.` then the revealed order line `Light to heavy: E B C A D.` (letters space separated, stone order by ascending true weight), then `Weighings used: W of B.` END lose: `Out of weighings.` then `Orders still possible: R.` then the revealed order line as above. Score line follows (storage rules above). AGAIN button `Again`.
 - Feedback timing: every tap or key press produces its visible state change within one frame of the input handler (no artificial delay except the `ANIM_MS` 120 ms weigh lock, which never delays the outcome display itself). The outcome and the new candidate count appear in the same commit as the lock starts.
 
 FR-7 (probe, binding, contract section 1.10). `window.__fulcrum`, version `1`, read-only except `expert`. Members:
@@ -152,9 +154,9 @@ Seeded balance over seeds 1..2000 (deal via the FR-3 shuffle, budget = depth + `
 
 | Policy | Win rate | Mean score (pts) | Median (pts) | Min | Max |
 |---|---|---|---|---|---|
-| expert | 1.000 | 313.3 | 300 | 300 | 340 |
-| random | 0.105 | 187.8 | 189 | 0 | 340 |
-| pairwise mergesort | 0.456 | 217.0 | 198 | 196 | 340 |
+| expert | 1.000 | 313.2 | 300 | 300 | 340 |
+| random | 0.097 | 188.7 | 189 | 0 | 340 |
+| pairwise mergesort | 0.446 | 216.4 | 198 | 196 | 340 |
 
 Pairwise comparison count (1-vs-1 only): mean 7.16, max 8 weighings, against budgets of 6 to 7. The pairwise strategy therefore loses more often than it wins, which is the balance intent: group weighings, including the balanced outcome, are the skill. Random play wins about one seed in ten, mostly by luck plus partial-credit narrowing; it never outscores the expert mean.
 
@@ -162,22 +164,22 @@ Pass thresholds (Story 261 balance leg, set with margin against the measured val
 
 - expert win rate equals 1.000 over seeds 1..2000.
 - Every seed depth in [4, 5] and budget in [6, 7] asserted 2000/2000.
-- Expert mean >= 300 pts (measured 313.3); expert median >= 300 (measured 300); expert min >= 300 (measured 300).
-- Random win rate <= 0.20 (measured 0.105) and random mean <= 220 (measured 187.8).
-- Pairwise win rate in [0.25, 0.65] (measured 0.456) and pairwise mean <= 250 (measured 217.0). The band asserts both that pairs alone are insufficient and that they are not hopeless.
-- Ordering: expert mean > pairwise mean > random mean (313.3 > 217.0 > 187.8).
+- Expert mean >= 300 pts (measured 313.2); expert median >= 300 (measured 300); expert min >= 300 (measured 300).
+- Random win rate <= 0.20 (measured 0.097) and random mean <= 220 (measured 188.7).
+- Pairwise win rate in [0.25, 0.65] (measured 0.446) and pairwise mean <= 250 (measured 216.4). The band asserts both that pairs alone are insufficient and that they are not hopeless.
+- Ordering: expert mean > pairwise mean > random mean (313.2 > 216.4 > 188.7).
 - Expert first weighing is 2 vs 2 on >= 99% of seeds 1..2000 (measured 120/120 permutations; seeded deals are a subset).
 - Balanced first-expert-weighing rate in [0.10, 0.30] (measured 0.200 exhaustively).
 
 Seeds and run count: balance seeds 1..2000 (2,000 deals, one run each per policy, 6,000 policy runs total), mirror equality seeds 1..200, pinned vectors seeds 7, 42, 1371. If the mirror disagrees with any measured value beyond rounding (means to 0.1 pts, rates to 0.001), the mirror is wrong until proven otherwise against the pinned vectors and the exhaustive 120-permutation depth table.
 
-FR-9 (pinned deterministic vectors, binding, contract section 1.9). Deal via FR-3 (Fisher-Yates, `i` = 4..1, `j = min(i, floor(rng() * (i+1)))`). `weights0` in stone order A, B, C, D, E. Each weighing is `[L, R, outcome]` with outcome -1 (right heavier), 0 (balanced), +1 (left heavier). `order` is ascending true weight, light to heavy.
+FR-9 (pinned deterministic vectors, binding, contract section 9.2 as amended 2026-12-23; supersedes the printed section 1.9 erratum). Deal via FR-3 (Fisher-Yates, `i` = 4..1, `j = min(i, floor(rng() * (i+1)))`). `weights0` in stone order A, B, C, D, E. Each weighing is `[L, R, outcome]` with outcome -1 (right heavier), 0 (balanced), +1 (left heavier). `order` is ascending true weight, light to heavy.
 
-- **`expert(7)`**: `weights0` [2, 1, 4, 5, 3], weighings `[["A","B"],["C","D"],-1]`, `[["A","C"],["B","D"],0]`, `[["A","B"],["C"],-1]`, `[["A","D"],["B","E"],+1]`; depth 4, budget 6, score 340, solved true, order `B A E C D`.
-- **`expert(42)`**: `weights0` [5, 3, 2, 1, 4], weighings `[["A","B"],["C","D"],+1]`, `[["A","C"],["B","D"],+1]`, `[["A","D"],["B","C"],+1]`, `[["B","C"],["E"],+1]`, `[["B"],["C"],+1]`; depth 5, budget 7, score 300, solved true, order `D C B E A`.
-- **`expert(1371)`**: `weights0` [3, 1, 5, 2, 4], weighings `[["A","B"],["C","D"],-1]`, `[["A","C"],["B","D"],+1]`, `[["A","D"],["B","C"],-1]`, `[["A","B"],["E"],0]`, `[["A"],["B"],+1]`; depth 5, budget 7, score 300, solved true, order `B D A E C`.
+- **`expert(7)`**: `weights0` [4, 2, 3, 5, 1], weighings `[["A","B"],["C","D"],-1]`, `[["A","C"],["B","D"],0]`, `[["A","B"],["C"],+1]`, `[["A"],["B","E"],+1]`; depth 4, budget 6, score 340, solved true, order `E B C A D`.
+- **`expert(42)`**: `weights0` [1, 5, 3, 2, 4], weighings `[["A","B"],["C","D"],+1]`, `[["A","C"],["B","D"],-1]`, `[["A","D"],["B","C"],-1]`, `[["A","C"],["E"],0]`, `[["A"],["C"],-1]`; depth 5, budget 7, score 300, solved true, order `A D C E B`.
+- **`expert(1371)`**: `weights0` [3, 2, 1, 4, 5], weighings `[["A","B"],["C","D"],0]`, `[["A","C"],["B","E"],-1]`, `[["A","C"],["B"],+1]`, `[["A"],["B"],+1]`; depth 4, budget 6, score 340, solved true, order `C B A D E`.
 
-Score check: `500 - 40 * depth` gives 340 (seed 7) and 300 (seeds 42, 1371). The harness asserts every field (`weights0`, each weighing group and outcome, depth, budget, score, solved, order), not score alone.
+Score check: `500 - 40 * depth` gives 340 (seeds 7, 1371) and 300 (seed 42). The harness asserts every field (`weights0`, each weighing group and outcome, depth, budget, score, solved, order), not score alone.
 
 ## BDD scenarios
 
@@ -187,7 +189,7 @@ Score check: `500 - 40 * depth` gives 340 (seed 7) and 300 (seeds 42, 1371). The
 
 **Scenario 3: Illegal weigh costs nothing.** Given an empty pan in RUN, when the player commits WEIGH, then the status reads `Put stones on both pans first.`, Weighings left is unchanged, and history gains no row.
 
-**Scenario 4: Win on certainty.** Given seed 7, when the four pinned weighings commit in order, then END reads `Order found.` with `Light to heavy: B A E C D.` and `Weighings used: 4 of 6.`, before any fifth weighing is offered.
+**Scenario 4: Win on certainty.** Given seed 7, when the four pinned weighings commit in order, then END reads `Order found.` with `Light to heavy: E B C A D.` and `Weighings used: 4 of 6.`, before any fifth weighing is offered.
 
 **Scenario 5: Lose on expiry with ambiguity.** Given repeated uninformative weighings until the budget ends, when the last weighing commits with more than one candidate left, then END reads `Out of weighings.` and `Orders still possible: R.` with R greater than 1, and the true order is revealed.
 
@@ -212,7 +214,7 @@ Score check: `500 - 40 * depth` gives 340 (seed 7) and 300 (seeds 42, 1371). The
 - **AC-3.** Deal, solver, and scoring follow FR-3 exactly: Fisher-Yates of `[1, 2, 3, 4, 5]` with `j = min(i, floor(rng() * (i + 1)))`, 180 ordered / 90 canonical weighings, candidate filtering over the 120 orders, budget `depth + SLACK` (2) giving 6 to 7, every deal accepted with no rejection loop.
 - **AC-4.** Every exact copy string of FR-6 appears byte-for-byte, including document title `FULCRUM - Flambeee`, tagline `Five stones. Hidden weights. Weigh, narrow the order to one.`, the three how-to lines, HUD counters, the three outcome lines, history row shape, END win/lose lines, score and best lines, and `Start` / `Again` buttons.
 - **AC-5.** Probe `window.__fulcrum` version 1 exposes exactly the 13 members of FR-7; `expert(seed)` is pure and returns `{seed, weights0, weighings, depth, budget, score, solved, order}` with `solved` true for every deal.
-- **AC-6.** Pinned vectors match FR-9 field by field: seed 7 depth 4, budget 6, score 340, order `B A E C D`; seed 42 depth 5, budget 7, score 300, order `D C B E A`; seed 1371 depth 5, budget 7, score 300, order `B D A E C`.
+- **AC-6.** Pinned vectors match FR-9 field by field (Amendment section 9.2): seed 7 depth 4, budget 6, score 340, order `E B C A D`; seed 42 depth 5, budget 7, score 300, order `A D C E B`; seed 1371 depth 4, budget 6, score 340, order `C B A D E`.
 - **AC-7.** Touch and layout: 44 px hit targets on the short axis for every chrome control at 375x667 and 320x568, zero horizontal overflow at both viewports in TITLE, RUN/BUILD, RUN with history, and END, real taps and keys drive the full win/lose paths.
 - **AC-8.** Originality: the 17-row falsification table passes; FULCRUM is not a reskin of GAVEL, SLUICE, or Minesweeper (named in FR-1); no banned pattern is used; no FPS or controller work exists in the file.
 
@@ -224,7 +226,7 @@ These are Rook's design acceptance criteria from contract section 1.12, transcri
 - **259-D2 (weighing answers in three):** Given both pans holding stones in RUN, when the player commits WEIGH, then one of `Left heavier.`, `Balanced.`, `Right heavier.` appears, one history row is appended, the Candidates count falls or holds, and Weighings left falls by exactly 1.
 - **259-D3 (balanced is real):** Given seed 7 played with the pinned weighings, when the second weighing commits (A+C vs B+D), then the status reads `Balanced.` and the Candidates count drops. Balanced is reachable in ordinary play, not a dead outcome.
 - **259-D4 (illegal weigh costs nothing):** Given an empty pan in RUN, when the player commits WEIGH, then the status reads `Put stones on both pans first.`, Weighings left is unchanged, and history gains no row.
-- **259-D5 (win on certainty):** Given seed 7, when the four pinned weighings commit in order, then END reads `Order found.` with `Light to heavy: B A E C D.` and `Weighings used: 4 of 6.`, before any fifth weighing is offered.
+- **259-D5 (win on certainty):** Given seed 7, when the four pinned weighings commit in order, then END reads `Order found.` with `Light to heavy: E B C A D.` and `Weighings used: 4 of 6.`, before any fifth weighing is offered.
 - **259-D6 (lose on expiry with ambiguity):** Given repeated uninformative weighings until the budget ends, when the last weighing commits with more than one candidate left, then END reads `Out of weighings.` and `Orders still possible: R.` with R greater than 1, and the true order is revealed.
 - **259-D7 (groups are free):** Given RUN, when the player places three stones left and one right (or one left and three right), then WEIGH is legal and charged. No equal-count rule exists.
 - **259-D8 (no timer, no hidden clock):** Given RUN idle for 60 seconds with no input, when the player returns, then Weighings left, Candidates, pans, and history are byte-identical to the idle moment. Nothing expires.
@@ -236,7 +238,7 @@ Cut in this order, re-measuring balance and re-pinning FR-8 and FR-9 in the same
 
 1. **UNDO drops entirely** (button, key, snapshot state excluded; status copy removed). Pinned vectors unchanged because the expert never undoes.
 2. **Lose partial credit flattens**: `PTS_LOSE_MAX` drops to 0 effect (every lose scores 0 pts). Win scores and vectors unchanged; balance lose means become 0 and thresholds re-measured. This only fires if the lose formula itself rounds or displays wrong.
-3. **`SLACK` drops 2 to 1** (budget 5 to 6 weighings; re-pin). Only if play testing in the dev wave shows budgets trivially loose; the measured random (0.105) and pairwise (0.456) rates argue against needing this.
+3. **`SLACK` drops 2 to 1** (budget 5 to 6 weighings; re-pin). Only if play testing in the dev wave shows budgets trivially loose; the measured random (0.097) and pairwise (0.446) rates argue against needing this.
 
 Never cut: the any-two-disjoint-groups weighing grammar with the balanced outcome, distinct weights 1 to 5, the solver-derived budget, the pure deterministic deal, the pure `expert(seed)` probe, the win-on-unique-order predicate, the commit guard, `e.repeat` suppression, the single sanitized best key with `hasBest()` copy, 44 px chrome, or zero overflow at 375x667 and 320x568. If `expert(seed)` cannot be built pure and mirror-exact, the story does not ship; a live-only score is not a Plan B. Harness Plan B (Story 261): a real-browser leg that cannot drive the pinned win ships SKIP naming its bound, and the release does not cut until a real-browser full win exists (no SKIP converted to PASS on a code assertion).
 
