@@ -44,14 +44,14 @@ RED_ANCHOR = "c755e24"
 # 4ceedbd (session97-riven-echo-autopause head, auto-pause on blur/hidden).
 # S5 gates echo body bytes against 4ceedbd; unexpected edits still fail.
 ECHO_BODY_ANCHOR = "4ceedbd"
-EXPECTED_CACHE = 57
-EXPECTED_PRECACHE = 30
-URL_COUNT = 24
-GAME_PAGE_COUNT = 17
+EXPECTED_CACHE = 58
+EXPECTED_PRECACHE = 31
+URL_COUNT = 25
+GAME_PAGE_COUNT = 18
 APP_PAGE_COUNT = 6
 TAGS_PER_PAGE = 7
 ROBOTS_BYTES = 66
-SITEMAP_LINES = 26
+SITEMAP_LINES = 27
 ROBOTS_BODY = ("User-agent: *\nAllow: /\n\n"
                "Sitemap: https://flambeee.com/sitemap.xml\n")
 OG_TYPE = "website"
@@ -68,7 +68,7 @@ RECOUNT_PATHS = ["/", "/games/gavel.html", "/apps/timer.html", "*"]
 COLD_VISIT_PATH = "/games/gavel.html"
 RUN_BUDGET_S = 600                # full --live --browser wall budget
 STATIC_BUDGET_S = 30              # static run wall budget
-GREP_GATE_TOKEN = "54"            # retired pin the S6 gate looks for
+GREP_GATE_TOKEN = "57"            # retired pin the S6 gate looks for
 PLAYWRIGHT_PYTHON = "/home/jake/.hermes/flambeee/.venv/bin/python"
 RECOUNT_LOG_HINT = (
     "ssh jake@ai-services 'docker logs flambeee-web' > "
@@ -89,7 +89,7 @@ ROSTER_FILES = ["hub-truth-proof.py", "tint-proof.py", "gavel-proof.py",
                 "live-channel-proof.py"]
 SITE_SMOKE = "site-smoke.py"
 
-# The 24 canonical URLs, contract section 235.1 order (hub, 17 games in hub
+# The 25 canonical URLs, contract section 235.1 order (hub, 18 games in hub
 # grid order, 6 apps in apps grid order). No trailing slashes anywhere.
 CANONICAL_URLS = [
     "https://flambeee.com/",
@@ -110,6 +110,7 @@ CANONICAL_URLS = [
     "https://flambeee.com/games/gavel.html",
     "https://flambeee.com/games/stow.html",
     "https://flambeee.com/games/sluice.html",
+    "https://flambeee.com/games/fulcrum.html",
     "https://flambeee.com/apps/index.html",
     "https://flambeee.com/apps/timer.html",
     "https://flambeee.com/apps/tally.html",
@@ -455,12 +456,12 @@ def leg_s3(root, label):
                     % (element_checks, expected_total, canonical_ok,
                        URL_COUNT, og_ok, URL_COUNT, twitter_ok, URL_COUNT,
                        jsonld_ok, URL_COUNT, "; ".join(problems[:4])))
-        return result("S3", "head block 24 pages", "FAIL", evidence,
+        return result("S3", "head block 25 pages", "FAIL", evidence,
                       findings + ["S3: " + p for p in problems[:4]])
     evidence = ("element checks %d/%d across %d/%d pages, 0 og:image, "
                 "all 7 elements inside head before </head>"
                 % (element_checks, expected_total, URL_COUNT, URL_COUNT))
-    return result("S3", "head block 24 pages", "PASS", evidence)
+    return result("S3", "head block 25 pages", "PASS", evidence)
 
 
 def precache_block(text):
@@ -602,7 +603,8 @@ def leg_s5(root, label):
             # Session 98 adds sluice.html the same way. Their head blocks
             # are asserted by S3, so absence at base is the sanctioned
             # delta, not a body change.
-            if rel in ("games/stow.html", "games/sluice.html"):
+            if rel in ("games/stow.html", "games/sluice.html",
+                       "games/fulcrum.html"):
                 continue
             problems.append("%s absent at base %s" % (rel, RED_ANCHOR))
             findings.append("website/%s absent at base" % rel)
@@ -632,7 +634,7 @@ def leg_s5(root, label):
             # Normalize the sanctioned edits away; any other body change
             # still fails.
             cur_norm = re.sub(
-                r"<p>(?:Fifteen|Sixteen|Seventeen) games, one arcade\."
+                r"<p>(?:Fifteen|Sixteen|Seventeen|Eighteen) games, one arcade\."
                 r" All free, all in your "
                 r"browser\.</p>",
                 "<p>Fifteen games, one arcade. All free, all in your "
@@ -655,6 +657,15 @@ def leg_s5(root, label):
             if sluice_card:
                 cur_norm = (cur_norm[:sluice_card.start()]
                             + cur_norm[sluice_card.end():])
+            fulcrum_card = re.search(
+                r"\s*<div class=\"game-card\">\s*<img class=\"game-shot\""
+                r" src=\"assets/game-fulcrum\.png\"[^>]*>\s*<div "
+                r"class=\"game-name\">FULCRUM</div>.*?"
+                r"href=\"games/fulcrum\.html\">Play</a>\s*</div>",
+                cur_norm, re.S)
+            if fulcrum_card:
+                cur_norm = (cur_norm[:fulcrum_card.start()]
+                            + cur_norm[fulcrum_card.end():])
             if cur_norm != base_body:
                 problems.append("%s changed outside <head>" % rel)
                 findings.append("website/%s changed outside head" % rel)
@@ -677,7 +688,8 @@ def leg_s5(root, label):
         allowed |= {"website/sw.js", "website/robots.txt",
                     "website/sitemap.xml",
                     "website/assets/game-stow.png",
-                    "website/assets/game-sluice.png"}
+                    "website/assets/game-sluice.png",
+                    "website/assets/game-fulcrum.png"}
         extra = sorted(changed - allowed)
         if extra:
             problems.append("website/ diff touches out-of-scope files: %s"

@@ -1,0 +1,27 @@
+Story 261 FULCRUM proof harness [python: /home/jake/.hermes/flambeee/.venv/bin/python]
+mode: green
+run budget: 300 s; port: 8955
+CHECK static: PASS self-contained/tokens/handlers/CONFIG/bounds/rng/storage/copy/probe/head/card/hero/capture/cache/precache/sitemap
+CHECK balance: PASS seeds 1..2000: expert win 1.000 mean 313.2 median 300 min 300 max 340; random win 0.097 mean 188.7 median 189 min 47 max 420; pairwise win 0.446 mean 216.4 median 198 min 196 max 300; depths 2000/2000 budgets 2000/2000; first2v2 1.0000 balancedFirst 0.2145; gates 14/14; wall 64.1s
+CHECK roster: PASS 0 live cache-57 / 0 live 17-game pins across 30 files
+CHECK port-bind: PASS bound 127.0.0.1:8955 (preflight clean)
+serve root: /home/jake/.hermes/profiles/flambeee/cache/scratch/s100-kai-integ2/website
+server: http://127.0.0.1:8955 (port 8955)
+CHECK mirror-bounds: PASS 13 probe members at version 1, config 6 keys at contract defaults, bounds contain every default
+CHECK mirror-pins: FAIL printed weights0 seed 7 [2, 1, 4, 5, 3] unreachable under section 1.2 deal [4, 2, 3, 5, 1]; printed pin seed 42 field weighings [[['A', 'B'], ['C', 'D'], 1], [['A', 'C'], ['B', 'D'], 1], [['A', 'D'], ['B', 'C'], 1], [['B', 'C'], ['E'], 1], [['B'], ['C'], 1]] != solver [[['A', 'B'], ['C', 'D'], 1], [['A', 'C'], ['B', 'D'], 1], [['A', 'D'], ['B', 'C'], 1], [['B', 'C'], ['E'], 1], [['A', 'B'], ['C', 'D', 'E'], 1]]; printed weights0 seed 42 [5, 3, 2, 1, 4] unreachable under section 1.2 deal [1, 5, 3, 2, 4]; printed weights0 seed 1371 [3, 1, 5, 2, 4] unreachable under section 1.2 deal [3, 2, 1, 4, 5]
+CHECK play-1280-win: PASS seed 7 mirror win by real taps at 1280x800 (4 weighings, Light to heavy: E B C A D., Weighings used: 4 of 6., Score: 340.), 0 page errors
+CHECK play-375-win: PASS seed 7 win by real CDP touch taps at 375x667 (Score: 340.), 0px overflow at TITLE/RUN/END, chrome >= 44px (10 visible buttons + 5 stones >= 44px, none clipped; 1 visible buttons + 5 stones >= 44px, none clipped), 0 page errors
+CHECK play-320-lose: PASS seed 42 repeated A vs B (7 weighings) by real touch taps at 320x568 ends `Out of weighings.` Orders still possible: 60., Score: 100. mirror-equal, 0px overflow, chrome >= 44px (1 visible buttons + 5 stones >= 44px, none clipped), 0 page errors
+CHECK illegal-weigh: PASS empty-pan and one-pan WEIGH free with exact status `Put stones on both pans first.`, weighLeft/used/history/candidates unchanged, 0 page errors
+CHECK keyboard-parity: PASS keys 1-5/W/Q/Enter alone win seed 1371 (4 weighings, Score: 340.); tap path reaches the identical END state (used 4, candidates 1, Score 340); Backspace clears free, U undoes exactly by keys
+CHECK commit-guard: PASS two rapid WEIGH taps inside ANIM_MS spend exactly once (used 1, history 1); held-key auto-repeat on Enter counts exactly one weighing (used 1); Space on focused WEIGH fires exactly once (used 1)
+CHECK persistence: PASS fresh profile partial run: END `Best score: 100.` equals closing score; stored 100 kept mid-run, replaced at END only (Best score: 340.); stored 999 above closing score kept (`Best score: 999.`); corrupt values abc/-5/12.5/1e20/object all sanitize to best 0 (no record); blocked storage proven, full win completes with in-memory `Best score: 340.` and zero page/console errors
+CHECK again-redeals: PASS END -> AGAIN re-deals seed 7 identically (weights [4, 2, 3, 5, 1], budget 6, first outcome -1), 0 page errors
+CHECK undo-leg: PASS weigh -> UNDO restores budget 6/candidates 120/history/groups exactly; second UNDO reads `Nothing to take back.`, 0 page errors
+CHECK network: PASS 1280x800: block proven (navigator.onLine false, proof fetch refused), full win with 0 post-load requests, 0 console/page errors; 375x667: block proven (navigator.onLine false, proof fetch refused), full win with 0 post-load requests, 0 console/page errors
+CHECK ergonomics-overflow: PASS 375x667: TITLE/RUN/RUN composed/END win/END lose all 0px overflow, every control >= 44px short axis unclipped (maxTouchPoints=1, has_touch=True), 0 page errors; 320x568: TITLE/RUN/RUN composed/END win/END lose all 0px overflow, every control >= 44px short axis unclipped (maxTouchPoints=1, has_touch=True), 0 page errors
+server released on port 8955
+
+FAILED: mirror-pins: RuntimeError: printed weights0 seed 7 [2, 1, 4, 5, 3] unreachable under section 1.2 deal [4, 2, 3, 5, 1]; printed pin seed 42 field weighings [[['A', 'B'], ['C', 'D'], 1], [['A', 'C'], ['B', 'D'], 1], [['A', 'D'], ['B', 'C'], 1], [['B', 'C'], ['E'], 1], [['B'], ['C'], 1]] != solver [[['A', 'B'], ['C', 'D'], 1], [['A', 'C'], ['B', 'D'], 1], [['A', 'D'], ['B', 'C'], 1], [['B', 'C'], ['E'], 1], [['A', 'B'], ['C', 'D', 'E'], 1]]; printed weights0 seed 42 [5, 3, 2, 1, 4] unreachable under section 1.2 deal [1, 5, 3, 2, 4]; printed weights0 seed 1371 [3, 1, 5, 2, 4] unreachable under section 1.2 deal [3, 2, 1, 4, 5]
+15/16 checks passed, 1 failed, 0 skipped (wall 200s of 300 s)
+RESULT: FAIL (exit 1)

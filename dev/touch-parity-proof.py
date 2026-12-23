@@ -28,6 +28,7 @@ Per-game tap budgets, first screen to core verb (a tap is one
 touchscreen.tap call or one CDP touch event):
   2048 4, afterglow 4, cinder 5, echo-rounds 8, empty-hands 5,
   lightfare 5, gavel 6, minesweeper 5, saltline 3, simon 4, stow 5, sluice 4,
+  fulcrum 6,
   tint 12, trace 8,
   trivet 4, typewreck 4, wordfire 6. Over budget FAILs even if the verb fires.
 
@@ -40,8 +41,8 @@ forge uses the keyboard Enter key (genuine user input; TRACE ships no
 forge button) after the CDP touch draw.
 
 Exit discipline (Story 152): PASS 0 / FAIL 1 / RED 2 / SKIP 3.
-Full matrix is 17 games x 2 viewports = 34 touch probes plus 3 keyboard
-assertions plus 1 frozen-span check = 38 checks. Green is 38/38 PASS,
+Full matrix is 18 games x 2 viewports = 36 touch probes plus 3 keyboard
+assertions plus 1 frozen-span check = 40 checks. Green is 40/40 PASS,
 or TRACE UNPROVEN-with-reason with the rest PASS. Red-anchor mode runs
 the SALTLINE legs against the base and exits 2 when both viewports FAIL
 with the named finding. Filter flags print SKIPPED for every
@@ -113,6 +114,7 @@ TAP_BUDGET = {
     "simon": 4,
     "stow": 5,
     "sluice": 4,
+    "fulcrum": 6,
     "tint": 12,
     "trace": 8,
     "trivet": 4,
@@ -133,6 +135,7 @@ GAME_FILE = {
     "simon": "website/games/simon.html",
     "stow": "website/games/stow.html",
     "sluice": "website/games/sluice.html",
+    "fulcrum": "website/games/fulcrum.html",
     "tint": "website/games/tint.html",
     "trace": "website/games/trace.html",
     "trivet": "website/games/trivet.html",
@@ -1081,6 +1084,137 @@ def leg_sluice(page, cdp, vp, counter, ctx):
     return "PASS", detail
 
 
+
+FULCRUM_STONE_JS = """(function (a) {
+  var i = a.i, letter = a.letter;
+  function rect(el) {
+    var r = el.getBoundingClientRect();
+    if (!(r.width > 0 && r.height > 0)) return null;
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2,
+             w: r.width, h: r.height };
+  }
+  var direct = document.querySelector('[data-stone="' + i + '"]');
+  if (direct) { var dr = rect(direct); if (dr) return dr; }
+  var els = document.querySelectorAll('button');
+  for (var k = 0; k < els.length; k++) {
+    var t = ((els[k].innerText || els[k].textContent) || '').trim();
+    if (t === letter) { var rr = rect(els[k]); if (rr) return rr; }
+  }
+  return null;
+})"""
+
+
+def leg_fulcrum(page, cdp, vp, counter, ctx):
+    """Core verb pack: real taps on Start, stone A (left by default),
+    arm the right pan, stone B, then WEIGH; groups disjoint, used
+    rises by one, weighLeft drops by one, candidates stay >= 1."""
+    ok, note = check_touch_context(page)
+    if not ok:
+        return "FAIL", "touch context missing: " + note
+
+    def btn(pat):
+        b = page.evaluate(GAVEL_FIND_JS, pat)
+        if not b:
+            raise RuntimeError("fulcrum button %r not found" % pat)
+        if not (0 <= b["y"] <= vp[1]):
+            page.evaluate(
+                "(function (pat) { var re = new RegExp(pat, 'i');"
+                " var bs = document.querySelectorAll('button');"
+                " for (var i = 0; i < bs.length; i++) {"
+                "   var t = ((bs[i].innerText || bs[i].textContent)"
+                "           || '').trim();"
+                "   if (re.test(t)) {"
+                "     bs[i].scrollIntoView({ block: 'center' });"
+                "     return true; } } return false; })", pat)
+            time.sleep(0.25)
+            b = page.evaluate(GAVEL_FIND_JS, pat)
+            if not b:
+                raise RuntimeError("fulcrum button %r lost after scroll"
+                                   % pat)
+        return b
+
+    def fulcrum():
+        try:
+            return page.evaluate(
+                "window.__fulcrum ? { state: window.__fulcrum.state(),"
+                " candidates: window.__fulcrum.candidates(),"
+                " weighLeft: window.__fulcrum.weighLeft(),"
+                " used: window.__fulcrum.used(),"
+                " history: window.__fulcrum.history(),"
+                " groups: window.__fulcrum.groups() } : null")
+        except Exception:
+            return None
+
+    def stone_rect(i, letter):
+        return page.evaluate(FULCRUM_STONE_JS, {"i": i, "letter": letter})
+
+    cur = fulcrum()
+    if not cur or cur.get("state") != "TITLE":
+        return "FAIL", "did not land on TITLE (state=%s)" % (
+            (cur or {}).get("state"),)
+    b = btn(r"^\s*start\s*$")
+    tap(page, counter, b["x"], b["y"])
+    time.sleep(0.4)
+    if not poll(lambda: (fulcrum() or {}).get("state") == "RUN", 10.0):
+        return "FAIL", "Start never entered RUN; taps_used=%d" % counter.n
+    cur = fulcrum()
+    if cur.get("candidates") != 120:
+        return "FAIL", "RUN candidates %r != 120; taps_used=%d" % (
+            cur.get("candidates"), counter.n)
+    left0 = cur.get("weighLeft")
+    # Stone A onto the left pan (left is the default armed pan).
+    r = stone_rect(0, "A")
+    if not r:
+        return "FAIL", "stone A rect missing; taps_used=%d" % counter.n
+    tap(page, counter, r["x"], r["y"])
+    time.sleep(0.3)
+    cur = fulcrum()
+    if "A" not in (cur.get("groups") or {}).get("left", []):
+        return "FAIL", "tap A did not place it left (groups=%r); taps_used=%d" % (
+            cur.get("groups"), counter.n)
+    # Arm the right pan, then stone B onto it.
+    b = btn(r"right pan")
+    tap(page, counter, b["x"], b["y"])
+    time.sleep(0.2)
+    r = stone_rect(1, "B")
+    if not r:
+        return "FAIL", "stone B rect missing; taps_used=%d" % counter.n
+    tap(page, counter, r["x"], r["y"])
+    time.sleep(0.3)
+    cur = fulcrum()
+    groups = cur.get("groups") or {}
+    if "B" not in groups.get("right", []):
+        return "FAIL", "tap B did not place it right (groups=%r); taps_used=%d" % (
+            groups, counter.n)
+    if set(groups.get("left", [])) & set(groups.get("right", [])):
+        return "FAIL", "groups overlap (groups=%r); taps_used=%d" % (
+            groups, counter.n)
+    b = btn(r"^\s*weigh\s*$")
+    tap(page, counter, b["x"], b["y"])
+    time.sleep(0.4)
+    cur = fulcrum()
+    ov = page.evaluate(JS_OVERFLOW)
+    ctx["rects"][("fulcrum", vp)] = {"viewport": list(vp), "overflow": ov}
+    detail = ("start/A/right-arm/B/weigh taps at %dx%d: groups %r, "
+              "used %r, weighLeft %r->%r, candidates %r, history %r; "
+              "taps_used=%d/6; %s"
+              % (vp[0], vp[1], groups, cur.get("used"), left0,
+                 cur.get("weighLeft"), cur.get("candidates"),
+                 cur.get("history"), counter.n, note))
+    if cur.get("used") != 1:
+        return "FAIL", detail
+    if cur.get("weighLeft") != (left0 or 0) - 1:
+        return "FAIL", detail
+    if not isinstance(cur.get("candidates"), int) or cur.get("candidates") < 1:
+        return "FAIL", detail
+    hist = cur.get("history") or []
+    if len(hist) != 1 or hist[0].get("l") != ["A"] or hist[0].get("r") != ["B"]:
+        return "FAIL", detail
+    if ov["sw"] > ov["iw"]:
+        return "FAIL", detail + " OVERFLOW"
+    return "PASS", detail
+
+
 def leg_lightfare(page, cdp, vp, counter, ctx):
     ok, note = check_touch_context(page)
     if not ok:
@@ -1535,6 +1669,7 @@ LEG_FNS = {
     "simon": leg_simon,
     "stow": leg_stow,
     "sluice": leg_sluice,
+    "fulcrum": leg_fulcrum,
     "tint": leg_tint,
     "trace": leg_trace,
     "trivet": leg_trivet,
@@ -1543,7 +1678,7 @@ LEG_FNS = {
 }
 
 GAME_ORDER = ["2048", "afterglow", "cinder", "echo-rounds", "empty-hands",
-              "gavel", "lightfare", "minesweeper", "saltline", "simon", "stow", "sluice", "tint",
+              "gavel", "lightfare", "minesweeper", "saltline", "simon", "stow", "sluice", "fulcrum", "tint",
               "trace", "trivet", "typewreck", "wordfire"]
 
 
