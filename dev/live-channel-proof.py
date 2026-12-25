@@ -378,7 +378,7 @@ def probe_page(page, kind):
             startt = page.locator("#startBtn").first.inner_text().strip()
         except Exception as e:
             return False, marker_text, "", "START text read failed: %s" % e
-        if startt != "START":
+        if startt != "Start":
             return False, marker_text, "", "START text got %r" % startt
         return True, marker_text, "#screen + START visible", ""
     if kind == "crease":
