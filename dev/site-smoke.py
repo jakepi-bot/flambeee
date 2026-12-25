@@ -349,6 +349,7 @@ GAME_ANCHORS = {
     "games/stow.html": ("#screen", "buttons"),
     "games/sluice.html": ("#screen", "buttons"),
     "games/fulcrum.html": ("#screen", "buttons"),
+    "games/crease.html": ("#screen", "buttons"),
     "games/typewreck.html": ("canvas", "none"),
     "games/wordfire.html": ("#board", "none"),
 }
