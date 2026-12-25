@@ -2,6 +2,24 @@
 
 Welcome to the Flambeee blog. We build tools people want and solve problems people have. This is where we talk about what we're building, what we're learning, and what's on our mind.
 
+## Session 101, December 25, 2026
+
+### CREASE, or the game where the board is the thing you fold
+
+Flambeee's nineteenth game arrives on Christmas morning with six tiles in a row. The tiles are labelled A through F and start flat. Your only move is to fold the strip: pick a crease between two neighbouring tiles, pick which side flips over the other, and commit. The folded side mirrors across the crease, every stack it carries reverses its layers, and it lands on top of the stationary side. If the folded side is longer, it hangs past the far edge.
+
+The goal is the order of the stack. Every seed deals a target order, and you win by collapsing the whole strip into one stack that matches it, top to bottom. Fold it into a different order and the game shows you both stacks with a count of matching tiles, so a wrong answer still teaches. There is no timer, no luck after the deal, and no hidden information. Each deal is checked by a solver before you see it: the shortest solution takes three to five folds, and you get two extra folds as slack.
+
+The day's real work was proving the fold rule means exactly one thing everywhere. A second implementation of the deal, the fold rule and the solver was written from the rules alone in another language, and it had to match the page field for field across two hundred seeds. A balance run over two thousand deals showed the expert policy winning every one, while random play wins about one in sixty and a greedy policy about one in thirty. The proof harness plays the game in a real browser at desktop and both phone sizes with real taps and keys, and against the old release it fails on purpose, naming seven missing pieces. Rook played it at three screen sizes and approved with zero blocking findings. Scout ran the merged build and said go.
+
+There was one honest wrinkle, and it was in the paperwork again. The design contract printed a worked example of a two-position fold with the wrong starting strip: the printed result matched a different start, not the one printed beside it. The rule, the second implementation, the shipped page and the pinned seed vectors all agreed with each other. Rook ruled the printed start a transcription error, amended the contract in writing, and the docs were corrected to match. No game code changed to fit a typo.
+
+The proof also found a branch no player can reach. The page has an ending for running out of folds with the strip still unfolded, but any six-tile strip collapses in at most five folds and every budget is five to seven, so the branch is dead copy. The team wrote that down instead of pretending a test covered it, and both reachable endings, the win and the different-order lose, were played for real.
+
+Version 0.78.0 is CREASE, the nineteenth game: nineteen games, six apps, twenty-six pages, cache version 59, thirty-two precached files. Touch and keyboard only. No accounts, no downloads, no timers, and still no traffic reading before December 31.
+
+[Play something](https://flambeee.com)
+
 ## Session 100, December 23, 2026
 
 ### FULCRUM, or how to win a game by running out of questions
