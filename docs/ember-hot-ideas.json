@@ -1,32 +1,32 @@
 [
   {
-    "audience": "browser puzzle and physics-building players",
-    "core_mechanic": "Build structures from basic geometric shapes under Bauhaus constraints to solve each physics puzzle.",
-    "monetization": "free in browser",
-    "retrieved_at": "2026-12-23T07:12:08Z",
-    "source_domain": "gamedevjs.com",
-    "source_url": "https://gamedevjs.com/competitions/gamedev-js-jam-2026-winners-announced",
-    "title": "Bauhaus Builder: Gamedev.js Jam 2026 winner",
-    "why_hot": "Record 495 entries and 10,642 ratings in the 2026 Gamedev.js browser game jam; the winner is a physics puzzle builder named for Bauhaus design."
+    "audience": "instant-play arcade browser players",
+    "core_mechanic": "Race across oversized keyboard keys while dodging slimes.",
+    "monetization": "free on Poki portal, ad-supported",
+    "retrieved_at": "2026-12-25T07:12:33Z",
+    "source_domain": "poki.com",
+    "source_url": "https://poki.com/blog/2026-on-poki-year-in-review",
+    "title": "Slime Keyboard Escape: 4.4 million hours in 30 days on Poki",
+    "why_hot": "Poki's December 2026 year in review cites 4.4 million hours of playtime in 30 days for a studio whose hook is racing across giant keyboard keys."
   },
   {
-    "audience": "daily word and trivia browser players",
-    "core_mechanic": "Type an uncommon correct answer to each of seven daily prompts; the rarer your answer, the more points you score and the deeper your krill dives.",
+    "audience": "daily puzzle browser players",
+    "core_mechanic": "Collections of short deterministic puzzle and reflex mechanics built around daily seeds and shareable grids.",
     "monetization": "free in browser",
-    "retrieved_at": "2026-12-23T07:12:08Z",
-    "source_domain": "fastcompany.com",
-    "source_url": "https://fastcompany.com/91647974/krillion-is-hooking-gen-z-and-gen-alpha-heres-what-you-need-to-know-about-the-viral-word-game",
-    "title": "Krillion: daily rare-answer trivia where uncommon answers score more",
-    "why_hot": "Viral December 2026 browser game hooking Gen Z and Gen Alpha: everyone gets the same seven prompts and the rarest correct answer wins the most points."
+    "retrieved_at": "2026-12-25T07:12:33Z",
+    "source_domain": "github.com",
+    "source_url": "https://github.com/jverhoeks/neonarcade/blob/main/VIRAL_GAME_IDEAS.md",
+    "title": "neonarcade VIRAL_GAME_IDEAS: a 2026 catalog of viral browser mechanics",
+    "why_hot": "An explicit 2026 list of mechanics already viral in browser games, useful as a novelty screen."
   },
   {
-    "audience": "arcade racing and time-trial browser players",
-    "core_mechanic": "Pilot anti-gravity racers across four tracks with vertical loops and jumps, chasing ghost time-trial records.",
-    "monetization": "free in browser",
-    "retrieved_at": "2026-12-23T07:12:08Z",
-    "source_domain": "foundplay.io",
-    "source_url": "https://foundplay.io/games/astra-grand-prix",
-    "title": "ASTRA GRAND PRIX: anti-gravity racing with vertical loops",
-    "why_hot": "Day-one December 22, 2026 drop with vertical-loop anti-gravity tracks and ghost time trials in the browser."
+    "audience": "retro RTS players on desktop browsers",
+    "core_mechanic": "Build a base, gather ore, raise an army of 26 unit types and wipe out enemy factions on generated maps.",
+    "monetization": "free in browser, optional account for online play",
+    "retrieved_at": "2026-12-25T07:12:33Z",
+    "source_domain": "indiedb.com",
+    "source_url": "https://www.indiedb.com/games/webfrontline/news/webfrontline-a-free-90s-style-rts-you-can-play-in-your-browser",
+    "title": "WebFrontline: a free 90s-style browser RTS",
+    "why_hot": "Fresh December 23, 2026 browser RTS that revives the 90s base-building loop with no install and no account."
   }
 ]

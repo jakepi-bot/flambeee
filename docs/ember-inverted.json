@@ -1,26 +1,26 @@
 [
   {
-    "concept_summary": "A reverse-loop game in the world of Bauhaus Builder: Gamedev.js Jam 2026 winner: you begin holding everything the source hands out and win by giving it all back. Where the source loop is 'Build structures from basic geometric shapes under Bauhaus constraints to solve each physics puzzle.', here every move dismantles progress instead of building it, so the map empties and the score falls. Hoarding triggers the lose state; the end screen celebrates an empty board.",
+    "concept_summary": "The fantasy of Slime Keyboard Escape: 4.4 million hours in 30 days on Poki compressed into a single sixty-second burst: one map, one timer, no saves, no carryover. Every system from the source is kept but must pay out inside the minute. Leaderboards rank single bursts, and a run is over before a queue would even form.",
+    "first_experiment": "Prototype one sixty-second round and time twenty volunteers; if most immediately retry, the compressed loop carries the fantasy.",
+    "inversion_axis": "session length",
+    "inverted_title": "Keyboard in 60 Seconds",
+    "source_idea_title": "Slime Keyboard Escape: 4.4 million hours in 30 days on Poki",
+    "why_it_is_opposite": "While the source sprawls across long commitments, this concept reverses the time scale: the same fantasy must resolve in one minute, so patience strategies from the source score nothing here."
+  },
+  {
+    "concept_summary": "The fantasy of neonarcade VIRAL_GAME_IDEAS: a 2026 catalog of viral browser mechanics replanted on one shared map where every player acts at once and every move is visible. Resources, storms, and scarcities hit everyone simultaneously, so private optimization loses to public negotiation. The game only functions above fifty concurrent players.",
+    "first_experiment": "Moderated crowd test: put fifteen volunteers on one shared board for twenty minutes; if alliances form without prompting, the social layer carries the game.",
+    "inversion_axis": "social mode",
+    "inverted_title": "neonarcade Together",
+    "source_idea_title": "neonarcade VIRAL_GAME_IDEAS: a 2026 catalog of viral browser mechanics",
+    "why_it_is_opposite": "While the source is a private experience, this concept flips it into a crowd: playing alone is impossible here, whereas the source never requires another person."
+  },
+  {
+    "concept_summary": "A reverse-loop game in the world of WebFrontline: a free 90s-style browser RTS: you begin holding everything the source hands out and win by giving it all back. Where the source loop is 'Build a base, gather ore, raise an army of 26 unit types and wipe out enemy factions on generated maps.', here every move scatters resources instead of stockpiling them, so the map empties and the score falls. Hoarding triggers the lose state; the end screen celebrates an empty board.",
     "first_experiment": "Paper prototype: ten tokens stand in for everything the player owns and each turn must discard at least one; test with five players whether emptying the board feels like winning after three rounds.",
     "inversion_axis": "mechanic",
-    "inverted_title": "Bauhaus in Reverse",
-    "source_idea_title": "Bauhaus Builder: Gamedev.js Jam 2026 winner",
-    "why_it_is_opposite": "While the source rewards accumulation (Build structures from basic geometric shapes under Bauhaus constraints to solve each physics puzzle.), this concept rewards the opposite: progress means having less, so a winning run here would score zero in the source."
-  },
-  {
-    "concept_summary": "The world of Krillion: daily rare-answer trivia where uncommon answers score more with every other human removed: no chat, no leaderboard, no co-op partner, no rival. Past runs echo back only as weather and ruins, never as ghosts to race. The design spends its whole budget on solitude instead of shared moments.",
-    "first_experiment": "Wizard-of-oz one session with a moderator simulating the empty world; if players describe the mood unprompted instead of asking where everyone is, solitude works.",
-    "inversion_axis": "social mode",
-    "inverted_title": "Lonely Krillion",
-    "source_idea_title": "Krillion: daily rare-answer trivia where uncommon answers score more",
-    "why_it_is_opposite": "While the source needs other people (mmo), this concept removes them entirely: a perfect source session is crowded, while a perfect session here has zero witnesses."
-  },
-  {
-    "concept_summary": "The fantasy of ASTRA GRAND PRIX: anti-gravity racing with vertical loops stretched over a single persistent season lasting months: one meaningful decision per evening, no grinding, no catching up. Progress compounds across real calendar time and a missed week bends the story instead of ending it. The finale is scheduled, shared, and unrepeatable.",
-    "first_experiment": "Concierge test: run the core decision by hand over seven daily messages with three players; if day-seven return beats the source's second-session return, the long form has legs.",
-    "inversion_axis": "session length",
-    "inverted_title": "The 100-Hour vertical",
-    "source_idea_title": "ASTRA GRAND PRIX: anti-gravity racing with vertical loops",
-    "why_it_is_opposite": "While the source fits short sessions, this concept flips the clock: one season here outlasts hundreds of source sessions, so the source habit of quick payoff actively hurts."
+    "inverted_title": "WebFrontline in Reverse",
+    "source_idea_title": "WebFrontline: a free 90s-style browser RTS",
+    "why_it_is_opposite": "While the source rewards accumulation (Build a base, gather ore, raise an army of 26 unit types and wipe out enemy factions on generated maps.), this concept rewards the opposite: progress means having less, so a winning run here would score zero in the source."
   }
 ]

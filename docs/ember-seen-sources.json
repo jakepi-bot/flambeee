@@ -351,6 +351,14 @@
     "sourced_idea": "Single-file 3D kart racer on WebGPU",
     "title_used": "WebGPU became baseline in 2026 and this shows the ceiling of one-file browser ga"
   },
+  "https://github.com/jverhoeks/neonarcade/blob/main/VIRAL_GAME_IDEAS.md": {
+    "domain": "github.com",
+    "first_seen": "2026-12-25",
+    "reuse_cooldown_sessions": 4,
+    "session": "session-101",
+    "sourced_idea": "neonarcade VIRAL_GAME_IDEAS: a 2026 catalog of viral browser mechanics",
+    "title_used": "An explicit 2026 list of mechanics already viral in browser games, useful as a n"
+  },
   "https://github.com/krabduke/sonar": {
     "domain": "github.com",
     "first_seen": "2026-11-19",
@@ -550,6 +558,14 @@
     "session": "Session 75",
     "sourced_idea": "MECCHA CHAMELEON: paint yourself to hide",
     "title_used": "The clearest 2026 example of a one-sentence mechanic that is also a clip factory"
+  },
+  "https://poki.com/blog/2026-on-poki-year-in-review": {
+    "domain": "poki.com",
+    "first_seen": "2026-12-25",
+    "reuse_cooldown_sessions": 4,
+    "session": "session-101",
+    "sourced_idea": "Slime Keyboard Escape: 4.4 million hours in 30 days on Poki",
+    "title_used": "Poki's December 2026 year in review cites 4.4 million hours of playtime in 30 da"
   },
   "https://poki.com/blog/state-of-web-gaming-report-2026": {
     "domain": "poki.com",
@@ -758,6 +774,14 @@
     "session": "session-86",
     "sourced_idea": "Flappy Link: the lower you fly, the higher you score",
     "title_used": "A 2026 browser game with a scoring twist that makes every near-miss a better ide"
+  },
+  "https://www.indiedb.com/games/webfrontline/news/webfrontline-a-free-90s-style-rts-you-can-play-in-your-browser": {
+    "domain": "indiedb.com",
+    "first_seen": "2026-12-25",
+    "reuse_cooldown_sessions": 4,
+    "session": "session-101",
+    "sourced_idea": "WebFrontline: a free 90s-style browser RTS",
+    "title_used": "Fresh December 23, 2026 browser RTS that revives the 90s base-building loop with"
   },
   "https://www.indiedb.com/news/devran-is-in-open-beta-real-time-1v1-spinning-top-duels-in-the-browser": {
     "domain": "indiedb.com",
