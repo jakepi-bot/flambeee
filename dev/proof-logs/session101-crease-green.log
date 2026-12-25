@@ -1,0 +1,29 @@
+Story 265 CREASE proof harness [python: /home/jake/.hermes/flambeee/.venv/bin/python]
+mode: green
+run budget: 300 s; port: 8963
+CHECK static: PASS self-contained/tokens/handlers/CONFIG/bounds/rng/storage/copy/probe/head/card/hero/capture/cache/precache/sitemap
+CHECK mirror-pure: PASS mulberry32(7) canonical draws exact; Examples 1-4 exact (4b corrected start, see docstring); pins 7/42/1371 field-exact with worked states; conservation holds
+CHECK balance: PASS seeds 1..2000: expert win 1.0000 mean 427.1 median 420 min 400 max 440; random win 0.0165 mean 22.7 median 0 min 0 max 440; naive win 0.0165 mean 23.1 median 0 min 0 max 440; greedy win 0.0335 mean 44.2 median 40 min 0 max 440; depths 2000/2000 budgets 2000/2000; gates 14/14; wall 6.0s
+CHECK roster: PASS 0 live old-cache / 0 live 18-game pins across 31 files
+CHECK port-bind: PASS bound 127.0.0.1:8963 (preflight clean)
+serve root: /home/jake/.hermes/flambeee/wt/s101-kai-integ/website
+server: http://127.0.0.1:8963 (port 8963)
+CHECK mirror-bounds: PASS 13 probe members at version 1, config 6 keys at contract defaults, bounds contain every default
+CHECK mirror-pins: PASS pins exact through page probe (seed 7 D C B A F E depth 4 budget 6 score 420; seed 42 E D C F B A depth 4 budget 6 score 420; seed 1371 F E D B A C depth 5 budget 7 score 400)
+CHECK mirror-equality: PASS page expert(seed) equals mirror bit-exact for seeds 1..200 (target0, scrambleMoves, expertMoves, depth, budget, score, solved)
+CHECK play-1280-win: PASS seed 42 expert sequence by real keys + Fold taps at 1280x800 wins (4 folds, Order matched., E D C F B A., 4 of 6.), 0 page errors
+CHECK play-375-win: PASS seed 42 full win by real keys at 375x667 (crease keys + side keys + Enter), 0px overflow at TITLE/RUN/END, chrome >= 44px (9 visible buttons (5 crease chips >= 44px tall) >= 44px short axis, none clipped; 1 visible buttons (0 crease chips >= 44px tall) >= 44px short axis, none clipped), 0 page errors
+CHECK play-320-lose: PASS seed 42 collapsed-wrong lose by real keys at 320x568 ([[1, 'L'], [1, 'L'], [1, 'L'], [1, 'L'], [1, 'L']], Different order., You folded: E C A B D F., Matching tiles: 1 of 6.), 0px overflow, chrome >= 44px (1 visible buttons (0 crease chips >= 44px tall) >= 44px short axis, none clipped), 0 page errors
+CHECK lose-budget: PASS budget-pressure path ends in collapsed-wrong END (mirror: unfolded at budget unreachable, max 5 folds to collapse <= budget) (budget 6, losing sequence [[1, 'L'], [1, 'L'], [1, 'L'], [1, 'L'], [1, 'L']] also driven); unfolded copy pinned statically; 0 page errors
+CHECK illegal-fold: PASS Fold tap and Enter with no crease armed are free with `Pick a crease first.`, foldsLeft/used/history/strip unchanged, 0 page errors
+CHECK undo-leg: PASS fold -> UNDO restores strip/foldsLeft/history exactly with `Fold taken back.`; second UNDO reads `Nothing to take back.`, 0 page errors
+CHECK reload-title: PASS mid-run reload returns to TITLE with exact tagline, partial progress lost by design, 0 page errors
+CHECK blocked-storage: PASS blocked storage: in-memory best shown at END; full win completes with denial silent, 0 page/console errors
+CHECK network: PASS 1280x800: block proven (navigator.onLine false, proof fetch refused), full win with 0 post-load requests, 0 console/page errors; 375x667: block proven (navigator.onLine false, proof fetch refused), full win with 0 post-load requests, 0 console/page errors
+CHECK keyboard-parity: PASS keys 1-5/Q/W/Enter alone win seed 42 (4 folds, Order matched.); Backspace clears free, U undoes exactly by keys, crease-gone copy past board edge
+CHECK again-redeals: PASS END -> AGAIN re-deals seed 42 identically (strip, target, budget 6, used 0, empty history), 0 page errors
+CHECK ergonomics-overflow: PASS 375x667: TITLE/RUN/RUN after-fold/END win all 0px overflow, every control >= 44px short axis unclipped (maxTouchPoints=1, has_touch=True; 9 visible buttons (5 crease chips >= 44px tall) >= 44px short axis, none clipped), 0 page errors; 320x568: TITLE/RUN/RUN after-fold/END win all 0px overflow, every control >= 44px short axis unclipped (maxTouchPoints=1, has_touch=True; 9 visible buttons (5 crease chips >= 44px tall) >= 44px short axis, none clipped), 0 page errors
+server released on port 8963
+
+19/19 checks passed, 0 failed, 0 skipped (wall 47s of 300 s)
+RESULT: PASS (exit 0)

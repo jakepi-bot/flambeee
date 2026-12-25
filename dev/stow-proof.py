@@ -120,7 +120,7 @@ CARD_DESC = ("Fourteen pieces, one small hold. Rotate each piece, tap a "
              "square to set it down, fill a row to clear it.")
 CARD_ALT = ("STOW packing screen showing the hold with placed pieces, the "
             "current piece ghost, and the ROTATE button")
-HERO_LINE = "Eighteen games, one arcade. All free, all in your browser."
+HERO_LINE = "Nineteen games, one arcade. All free, all in your browser."
 HERO_OLD = "Fifteen games, one arcade. All free, all in your browser."
 
 PROBE_MEMBERS = ("version", "config", "bounds", "state", "board", "piece",
@@ -661,10 +661,10 @@ def leg_a(webdir):
         gm = re.search(r'id="games"(.*?)id="apps"', hub, re.S)
         games_html = gm.group(1) if gm else hub
         n_games = games_html.count('<div class="game-card">')
-        if n_games != 18:
-            fail("#games card count %d != 18" % n_games)
+        if n_games != 19:
+            fail("#games card count %d != 19" % n_games)
         if HERO_LINE not in hub:
-            fail("hero line not Eighteen")
+            fail("hero line not Nineteen")
         for needle, label in ((CARD_NAME, "card name"),
                               (CARD_DESC, "card desc"),
                               (CARD_ALT, "card alt"),
@@ -692,14 +692,14 @@ def leg_a(webdir):
         sw = ""
     if sw:
         m = re.search(r"CACHE_VERSION\s*=\s*(\d+)", sw)
-        if not m or int(m.group(1)) != 58:
-            fail("CACHE_VERSION != 58")
+        if not m or int(m.group(1)) != 59:
+            fail("CACHE_VERSION != 59")
         if len(re.findall(r"CACHE_VERSION\s*=", sw)) != 1:
             fail("CACHE_VERSION not on exactly one line")
         pm = re.search(r"PRECACHE_URLS\s*=\s*\[(.*?)\]", sw, re.S)
         entries = re.findall(r"'([^']+)'", pm.group(1)) if pm else []
-        if len(entries) != 31:
-            fail("precache count %d != 31" % len(entries))
+        if len(entries) != 32:
+            fail("precache count %d != 32" % len(entries))
         if "./games/stow.html" not in entries:
             fail("precache missing './games/stow.html'")
         elif "./games/gavel.html" in entries and \
@@ -715,8 +715,8 @@ def leg_a(webdir):
         smap = ""
     if smap:
         locs = re.findall(r"<loc>", smap)
-        if len(locs) != 25:
-            fail("sitemap loc count %d != 25" % len(locs))
+        if len(locs) != 26:
+            fail("sitemap loc count %d != 26" % len(locs))
         if "<url><loc>https://flambeee.com/games/stow.html</loc></url>" \
                 not in smap:
             fail("sitemap stow loc absent")
@@ -727,11 +727,11 @@ def leg_a(webdir):
     record("legA", "PASS",
            "CONFIG 17 keys at defaults + bounds cover, bag order, "
            "canonical mulberry32, 11 probe members, forbidden-token "
-           "scan clean, hub truth 18 cards hero Eighteen card after "
-           "GAVEL capture 1280x800 cache 58 precache 31 sitemap 25")
+           "scan clean, hub truth 19 cards hero Nineteen card after "
+           "GAVEL capture 1280x800 cache 59 precache 32 sitemap 26")
     say("CHECK legA: PASS CONFIG/bounds/bag/rng/probe/forbidden-scan, "
-        "hub truth pins (18 cards, Eighteen, card after GAVEL, "
-        "1280x800, cache 58, precache 31, sitemap 25)")
+        "hub truth pins (19 cards, Nineteen, card after GAVEL, "
+        "1280x800, cache 59, precache 32, sitemap 26)")
     return True
 
 
