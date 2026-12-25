@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CREASE - Flambeee</title>
+<style>
+  /* CREASE (Session 101, Story 263). One file, no build, no dependency,
+   * no network after load. Six tiles A to F start flat. The only move is
+   * a fold: pick a crease and a side, the folded side mirrors, reverses
+   * every layer it carries, and stacks on top. Win when one stack equals
+   * the target order. States TITLE / RUN / END on one screen, no timers.
+   * Tuning lives in CONFIG below, nowhere else. Test surface
+   * window.__crease is gameplay-neutral (precedent: window.__fulcrum). */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { max-width: 100%; overflow-x: hidden; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #12101a;
+    color: #ece7db;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px;
+  }
+  .back-link { align-self: flex-start; color: #ece7db; text-decoration: none; font-size: 14px; opacity: 0.7; }
+  .back-link:hover { opacity: 1; }
+  h1 { margin: 12px 0 2px; font-size: 1.5rem; letter-spacing: 6px; color: #8ad8ff; }
+  .tagline { font-size: 0.85rem; opacity: 0.75; margin-bottom: 10px; text-align: center; max-width: 560px; }
+  .hud { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 10px; font-size: 0.9rem; width: 100%; max-width: 560px; }
+  .hud .item { background: #1b1726; padding: 5px 12px; border-radius: 8px; border: 1px solid #3a3450; overflow-wrap: break-word; }
+  #screen { width: 100%; max-width: 560px; display: flex; flex-direction: column; align-items: center; }
+  .panel { width: 100%; text-align: center; }
+  .panel p { font-size: 0.95rem; line-height: 1.6; }
+  #status-line { min-height: 1.6em; font-size: 0.9rem; color: #ffb3b3; margin-bottom: 8px; overflow-wrap: break-word; text-align: center; width: 100%; }
+  #target-line { font-size: 0.95rem; font-weight: 700; line-height: 1.5; margin-bottom: 8px; overflow-wrap: break-word; }
+  #strip { display: flex; gap: 4px; width: 100%; margin-bottom: 8px; }
+  .position {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 2px;
+    background: #1b1726;
+    border: 2px solid #3a3450;
+    border-radius: 8px;
+    padding: 6px 2px;
+  }
+  .position.armed-neighbor { border-color: #8ad8ff; background: #20243a; }
+  .pos-num { font-size: 0.6rem; opacity: 0.55; line-height: 1.2; }
+  .pos-top { font-size: 1.5rem; font-weight: 700; line-height: 1.15; }
+  .pos-rest { font-size: 0.72rem; line-height: 1.25; text-align: center; overflow-wrap: anywhere; min-height: 1em; opacity: 0.9; }
+  .pos-count { font-size: 0.62rem; opacity: 0.65; line-height: 1.2; text-align: center; }
+  #creases { display: flex; gap: 6px; width: 100%; margin-bottom: 8px; }
+  button.crease-chip {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #1b1726;
+    border: 2px solid #3a3450;
+    border-radius: 8px;
+    color: #ece7db;
+    font-family: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+    padding: 4px 2px;
+  }
+  button.crease-chip:hover { border-color: #4a4266; }
+  button.crease-chip:focus-visible { outline: 2px solid #8ad8ff; outline-offset: 2px; }
+  button.crease-chip.armed { border-color: #8ad8ff; background: #20243a; }
+  .crease-num { font-size: 1.05rem; font-weight: 700; line-height: 1.15; }
+  .crease-word { font-size: 0.6rem; opacity: 0.7; letter-spacing: 1px; line-height: 1.2; }
+  .side-row { display: flex; gap: 8px; width: 100%; margin-bottom: 8px; }
+  button.side-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 48px;
+    background: #1b1726;
+    border: 2px solid #3a3450;
+    border-radius: 8px;
+    color: #ece7db;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+    padding: 8px 6px;
+  }
+  button.side-btn:hover { border-color: #4a4266; }
+  button.side-btn:focus-visible { outline: 2px solid #8ad8ff; outline-offset: 2px; }
+  button.side-btn.armed { border-color: #8ad8ff; background: #20243a; }
+  .action-row { display: flex; gap: 8px; width: 100%; margin-bottom: 8px; }
+  button.action {
+    display: block;
+    width: 100%;
+    min-height: 52px;
+    background: #e94560;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 18px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    cursor: pointer;
+    font-family: inherit;
+    touch-action: manipulation;
+  }
+  button.action:hover { background: #ff5a75; }
+  button.action:focus-visible { outline: 2px solid #ff5a75; outline-offset: 2px; }
+  button.action.secondary { background: #2b3a5f; min-height: 48px; font-size: 0.95rem; flex: 1 1 0; }
+  button.action.secondary:hover { background: #36497a; }
+  #titleBlock .how { margin-top: 6px; }
+  #titleBlock button, #endBlock button { margin-top: 14px; }
+  #end-title { font-size: 1.15rem; font-weight: 700; color: #8ad8ff; margin-bottom: 6px; }
+  #endBlock p { margin-bottom: 4px; }
+  #history { width: 100%; margin-top: 10px; text-align: left; }
+  #historyList, #endHistoryList { list-style: none; }
+  #historyList li, #endHistoryList li { font-size: 0.9rem; line-height: 1.5; overflow-wrap: break-word; }
+  #end-history { margin-top: 10px; text-align: left; }
+  .keys { margin-top: 12px; font-size: 0.8rem; opacity: 0.6; text-align: center; max-width: 560px; overflow-wrap: break-word; }
+</style>
+<link rel="canonical" href="https://flambeee.com/games/crease.html">
+<meta property="og:title" content="CREASE - Flambeee">
+<meta property="og:description" content="Six tiles in a strip. Fold at a crease, mirror one side over the other, and stack the tiles into the target order before the folds run out.">
+<meta property="og:url" content="https://flambeee.com/games/crease.html">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"CREASE - Flambeee","url":"https://flambeee.com/games/crease.html","description":"Six tiles in a strip. Fold at a crease, mirror one side over the other, and stack the tiles into the target order before the folds run out."}</script>
+</head>
+<body>
+<a class="back-link" href="../index.html">&larr; All games</a>
+<h1>CREASE</h1>
+<p class="tagline">Fold the strip. Match the stack order.</p>
+
+<div class="hud" id="hud" hidden>
+  <span class="item" id="hudFolds">Folds left: 0. Positions: 6.</span>
+</div>
+
+<div id="screen" data-state="TITLE">
+  <p id="status-line">Press Start to play.</p>
+
+  <div class="panel" id="titleBlock">
+    <p class="how">Pick a crease, then fold one side over.</p>
+    <p class="how">The folded side mirrors and stacks on top. Longer sides overhang.</p>
+    <p class="how">Win when one stack matches the target order. Lose when it folds to a different order.</p>
+    <button class="action" id="startBtn" type="button">Start</button>
+  </div>
+
+  <div class="panel" id="runBlock" hidden>
+    <p id="target-line"></p>
+    <div id="strip" aria-label="Strip"></div>
+    <div id="creases" aria-label="Creases"></div>
+    <div class="side-row">
+      <button class="side-btn" id="sideLeftBtn" type="button" aria-pressed="true">Left over</button>
+      <button class="side-btn" id="sideRightBtn" type="button" aria-pressed="false">Right over</button>
+    </div>
+    <button class="action" id="foldBtn" type="button">Fold</button>
+    <div class="action-row">
+      <button class="action secondary" id="undoBtn" type="button">Undo</button>
+    </div>
+    <div id="history">
+      <ol id="historyList"></ol>
+    </div>
+  </div>
+
+  <div class="panel" id="endBlock" hidden>
+    <p id="end-title"></p>
+    <p id="end-order"></p>
+    <p id="end-used"></p>
+    <p id="end-target"></p>
+    <p id="end-folded"></p>
+    <p id="end-unfolded"></p>
+    <p id="end-match"></p>
+    <p id="end-score"></p>
+    <p id="end-best"></p>
+    <div id="end-history">
+      <ol id="endHistoryList"></ol>
+    </div>
+    <button class="action" id="againBtn" type="button">Again</button>
+  </div>
+</div>
+
+<p class="keys">Keys: 1 to 5 arm a crease. Q is Left over, W is Right over. Enter folds. U undoes. Backspace clears a crease. Space starts.</p>
+
+<script>
+'use strict';
+/* ---------- CONFIG (contract tuning table, change numbers only here) ---------- */
+var CONFIG = {
+  SLACK: 2,
+  PTS_WIN_BASE: 500,
+  PTS_WIN_PER_FOLD: 20,
+  PTS_LOSE_MAX: 200,
+  ANIM_MS: 120,
+  BEST_KEY: 'flambeee-crease-best'
+};
+/* Numeric bounds for the CONFIG tuning table (STOW precedent).
+ * BEST_KEY is a string and is excluded: MIN/MAX cover numeric keys only. */
+var CONFIG_MIN = {
+  SLACK: 1,
+  PTS_WIN_BASE: 300,
+  PTS_WIN_PER_FOLD: 10,
+  PTS_LOSE_MAX: 100,
+  ANIM_MS: 80
+};
+var CONFIG_MAX = {
+  SLACK: 3,
+  PTS_WIN_BASE: 800,
+  PTS_WIN_PER_FOLD: 40,
+  PTS_LOSE_MAX: 250,
+  ANIM_MS: 250
+};
+
+/* Frozen structural constants: six tiles A to F dealt flat. Not tuning. */
+var N = 6;
+var LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+/* Canonical mulberry32: every intermediate op wraps to 32 bits. */
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    var t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+/* ---------- Pure core: fold model, deal, solver, scoring ---------- */
+function flatStrip() {
+  var out = [];
+  var i;
+  for (i = 0; i < N; i++) out.push([LETTERS[i]]);
+  return out;
+}
+function copyStrip(st) {
+  return st.map(function (s) { return s.slice(); });
+}
+function stateKey(st) {
+  return st.map(function (s) { return s.join(''); }).join('|');
+}
+function arraysEqual(a, b) {
+  if (a.length !== b.length) return false;
+  var i;
+  for (i = 0; i < a.length; i++) { if (a[i] !== b[i]) return false; }
+  return true;
+}
+
+/* One fold, pure. st is an array of stacks, each top-first tile letters,
+ * left to right. c is the left-segment length in current positions
+ * (1 to L-1). Side L: left segment flips right over onto the stationary
+ * right segment. Side R: right segment flips left over onto the
+ * stationary left segment. Every moving stack reverses its layer order
+ * and lands on top of the stack it mirrors onto, or stands alone where
+ * it overhangs. Positions renumber left to right after the fold. */
+function applyFold(st, c, side) {
+  var L = st.length;
+  var byCoord = {};
+  var i, m, coord, moving;
+  var coords;
+  if (side === 'R') {
+    for (i = 0; i < c; i++) byCoord[i] = st[i].slice();
+    for (m = 0; m < L - c; m++) {
+      coord = (c - 1) - m;
+      moving = st[c + m].slice().reverse();
+      if (byCoord[coord]) byCoord[coord] = moving.concat(byCoord[coord]);
+      else byCoord[coord] = moving;
+    }
+  } else {
+    for (i = c; i < L; i++) byCoord[i - c] = st[i].slice();
+    for (m = 0; m < c; m++) {
+      coord = m;
+      moving = st[c - 1 - m].slice().reverse();
+      if (byCoord[coord]) byCoord[coord] = moving.concat(byCoord[coord]);
+      else byCoord[coord] = moving;
+    }
+  }
+  coords = Object.keys(byCoord).map(function (k) { return Number(k); });
+  coords.sort(function (a, b) { return a - b; });
+  return coords.map(function (k) { return byCoord[k]; });
+}
+
+/* Breadth-first search from start to the single stack equal to target0.
+ * Neighbours expand in fixed order: for c ascending, (c, L) then (c, R).
+ * Visited is keyed by the canonical state string. First goal path wins. */
+function solveTo(start, target0) {
+  var goalKey = target0.join('');
+  if (start.length === 1 && start[0].join('') === goalKey) return [];
+  var visited = {};
+  visited[stateKey(start)] = true;
+  var queue = [{ st: copyStrip(start), path: [] }];
+  var head = 0;
+  while (head < queue.length) {
+    var cur = queue[head++];
+    var L = cur.st.length;
+    var c, si;
+    for (c = 1; c < L; c++) {
+      var sides = ['L', 'R'];
+      for (si = 0; si < 2; si++) {
+        var side = sides[si];
+        var ns = applyFold(cur.st, c, side);
+        var k = stateKey(ns);
+        if (visited[k]) continue;
+        visited[k] = true;
+        var np = cur.path.concat([[c, side]]);
+        if (ns.length === 1 && ns[0].join('') === goalKey) return np;
+        queue.push({ st: ns, path: np });
+      }
+    }
+  }
+  return null;
+}
+
+/* Deal generation: a pure function of the seed. Reverse scramble from
+ * the flat strip, drawing c then side per fold, until one stack is left.
+ * That stack is the target. Every deal is accepted. */
+function dealOf(seed) {
+  var rng = mulberry32(seed | 0);
+  var st = flatStrip();
+  var scrambleMoves = [];
+  while (st.length > 1) {
+    var L = st.length;
+    var c = 1 + Math.floor(rng() * (L - 1));
+    var side = (Math.floor(rng() * 2) === 0) ? 'L' : 'R';
+    scrambleMoves.push([c, side]);
+    st = applyFold(st, c, side);
+  }
+  var target0 = st[0].slice();
+  var expertMoves = solveTo(flatStrip(), target0);
+  if (expertMoves === null) expertMoves = [];
+  var depth = expertMoves.length;
+  return {
+    target0: target0,
+    scrambleMoves: scrambleMoves,
+    expertMoves: expertMoves,
+    depth: depth,
+    budget: depth + CONFIG.SLACK
+  };
+}
+
+function winScoreOf(used) {
+  var s = CONFIG.PTS_WIN_BASE - CONFIG.PTS_WIN_PER_FOLD * used;
+  return s > 0 ? s : 0;
+}
+function loseScoreOf(matches) {
+  var s = Math.floor(CONFIG.PTS_LOSE_MAX * (matches - 1) / (N - 1));
+  return s > 0 ? s : 0;
+}
+
+/* Pure expert: deal the seed and solve it by BFS. No DOM, no storage,
+ * no mutation of live state. */
+function expertPure(s) {
+  var seed = s | 0;
+  var d = dealOf(seed);
+  var check = flatStrip();
+  var i;
+  for (i = 0; i < d.expertMoves.length; i++) {
+    check = applyFold(check, d.expertMoves[i][0], d.expertMoves[i][1]);
+  }
+  var solved = check.length === 1 && arraysEqual(check[0], d.target0);
+  return {
+    seed: seed,
+    target0: d.target0.slice(),
+    scrambleMoves: d.scrambleMoves.map(function (mv) { return [mv[0], mv[1]]; }),
+    expertMoves: d.expertMoves.map(function (mv) { return [mv[0], mv[1]]; }),
+    depth: d.depth,
+    budget: d.budget,
+    score: solved ? winScoreOf(d.depth) : 0,
+    solved: solved
+  };
+}
+
+/* ---------- Live run state ---------- */
+var state = 'TITLE'; /* TITLE | RUN | END */
+var bootSeed = readSeed();
+var liveStrip = flatStrip();
+var currentTarget = null; /* tile letters top to bottom, or null before first deal */
+var currentBudget = 0;
+var foldsLeftVar = 0;
+var usedCount = 0;
+var historyList = []; /* [{c, side}] in commit order */
+var creaseArmed = 0; /* integer c armed, 0 for none */
+var sideSel = 'L'; /* 'L' Left over, 'R' Right over */
+var undoSlot = null; /* {strip, used, history, side} copies, single level */
+var outcome = ''; /* '' | 'win' | 'lose-collapsed' | 'lose-unfolded' */
+var lastScore = 0;
+var lastMatches = 0;
+var statusText = 'Press Start to play.';
+var lastCommit = -1e9; /* commit guard clock, fold inputs only */
+var memBest = 0; /* in-memory best for the session when storage is blocked */
+
+function readSeed() {
+  try {
+    var m = /[?&]seed=(-?\d+)/.exec(window.location.search || '');
+    if (m) return parseInt(m[1], 10) | 0;
+  } catch (e) {}
+  return (Date.now() | 0);
+}
+
+/* ---------- Best score (single key, sanitized, silent on denial) ---------- */
+function sanitizeBest(v) {
+  if (typeof v === 'number') {
+    if (!isFinite(v) || Math.floor(v) !== v || v < 0 || v > 99999999) return 0;
+    return v;
+  }
+  if (typeof v === 'string' && v !== '') {
+    var n = Number(v);
+    if (!isFinite(n) || Math.floor(n) !== n || n < 0 || n > 99999999) return 0;
+    return n;
+  }
+  return 0;
+}
+function loadBest() {
+  try {
+    var raw = localStorage.getItem(CONFIG.BEST_KEY);
+    if (raw === null || typeof raw === 'undefined') return memBest;
+    var parsed;
+    try { parsed = JSON.parse(raw); } catch (e) { return memBest; }
+    if (parsed === null || typeof parsed === 'undefined') return memBest;
+    return sanitizeBest(parsed);
+  } catch (e) { return memBest; }
+}
+/* Single shared predicate for every best display: loadBest() > 0 means a
+ * record exists, anything else means no record. */
+function hasBest() { return loadBest() > 0; }
+function saveBestIfBeats(v) {
+  if (v > memBest) {
+    memBest = v;
+    try { localStorage.setItem(CONFIG.BEST_KEY, JSON.stringify(v)); } catch (e) {}
+  }
+}
+
+/* ---------- DOM ---------- */
+var screenEl = document.getElementById('screen');
+var hudEl = document.getElementById('hud');
+var hudFoldsEl = document.getElementById('hudFolds');
+var statusLineEl = document.getElementById('status-line');
+var titleBlockEl = document.getElementById('titleBlock');
+var startBtn = document.getElementById('startBtn');
+var runBlockEl = document.getElementById('runBlock');
+var targetLineEl = document.getElementById('target-line');
+var stripEl = document.getElementById('strip');
+var creasesEl = document.getElementById('creases');
+var sideLeftBtn = document.getElementById('sideLeftBtn');
+var sideRightBtn = document.getElementById('sideRightBtn');
+var foldBtn = document.getElementById('foldBtn');
+var undoBtn = document.getElementById('undoBtn');
+var historyBoxEl = document.getElementById('history');
+var historyListEl = document.getElementById('historyList');
+var endBlockEl = document.getElementById('endBlock');
+var endTitleEl = document.getElementById('end-title');
+var endOrderEl = document.getElementById('end-order');
+var endUsedEl = document.getElementById('end-used');
+var endTargetEl = document.getElementById('end-target');
+var endFoldedEl = document.getElementById('end-folded');
+var endUnfoldedEl = document.getElementById('end-unfolded');
+var endMatchEl = document.getElementById('end-match');
+var endScoreEl = document.getElementById('end-score');
+var endBestEl = document.getElementById('end-best');
+var endHistoryListEl = document.getElementById('endHistoryList');
+var againBtn = document.getElementById('againBtn');
+
+function armStatusText() {
+  if (creaseArmed > 0) {
+    return 'Crease after position ' + creaseArmed + '. ' +
+      (sideSel === 'L' ? 'Left over.' : 'Right over.');
+  }
+  return 'Pick a crease.';
+}
+function historyRowText(h, i) {
+  return (i + 1) + '. Crease after ' + h.c + ', ' +
+    (h.side === 'L' ? 'left over' : 'right over') + '.';
+}
+
+function render() {
+  screenEl.setAttribute('data-state', state);
+  titleBlockEl.hidden = (state !== 'TITLE');
+  runBlockEl.hidden = (state !== 'RUN');
+  endBlockEl.hidden = (state !== 'END');
+  hudEl.hidden = (state === 'TITLE');
+  statusLineEl.hidden = (state === 'END');
+  statusLineEl.textContent = statusText;
+  if (state !== 'TITLE') {
+    hudFoldsEl.textContent = 'Folds left: ' + foldsLeftVar + '. Positions: ' + liveStrip.length + '.';
+  }
+  targetLineEl.textContent = currentTarget === null ? '' :
+    'Target top to bottom: ' + currentTarget.join(' ') + '.';
+
+  /* Strip positions, rebuilt each render. Each shows its position
+   * number, its top tile large, the full stack beneath in order, and a
+   * depth count. */
+  stripEl.textContent = '';
+  var i;
+  for (i = 0; i < liveStrip.length; i++) {
+    var stack = liveStrip[i];
+    var pos = document.createElement('div');
+    var cls = 'position';
+    if (creaseArmed > 0 && (i === creaseArmed - 1 || i === creaseArmed)) cls += ' armed-neighbor';
+    pos.className = cls;
+    var num = document.createElement('div');
+    num.className = 'pos-num';
+    num.textContent = String(i + 1);
+    var top = document.createElement('div');
+    top.className = 'pos-top';
+    top.textContent = stack[0];
+    top.setAttribute('aria-label', stack[0]);
+    var rest = document.createElement('div');
+    rest.className = 'pos-rest';
+    rest.textContent = stack.slice(1).join(' ');
+    rest.setAttribute('aria-label', stack.join(' '));
+    var cnt = document.createElement('div');
+    cnt.className = 'pos-count';
+    cnt.textContent = stack.length + (stack.length === 1 ? ' tile' : ' tiles');
+    pos.appendChild(num);
+    pos.appendChild(top);
+    pos.appendChild(rest);
+    pos.appendChild(cnt);
+    stripEl.appendChild(pos);
+  }
+
+  /* Crease chips, one per live crease, rebuilt each render. */
+  creasesEl.textContent = '';
+  for (i = 1; i < liveStrip.length; i++) {
+    (function (k) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'crease-chip' + (k === creaseArmed ? ' armed' : '');
+      b.setAttribute('data-crease', String(k));
+      b.setAttribute('aria-label', 'Crease ' + k);
+      b.setAttribute('aria-pressed', k === creaseArmed ? 'true' : 'false');
+      var numSpan = document.createElement('span');
+      numSpan.className = 'crease-num';
+      numSpan.textContent = String(k);
+      var wordSpan = document.createElement('span');
+      wordSpan.className = 'crease-word';
+      wordSpan.textContent = 'Crease';
+      b.appendChild(numSpan);
+      b.appendChild(wordSpan);
+      b.addEventListener('pointerdown', function () { b.blur(); });
+      b.addEventListener('click', function () { armCrease(k); });
+      creasesEl.appendChild(b);
+    })(i);
+  }
+
+  sideLeftBtn.className = 'side-btn' + (sideSel === 'L' ? ' armed' : '');
+  sideLeftBtn.setAttribute('aria-pressed', sideSel === 'L' ? 'true' : 'false');
+  sideRightBtn.className = 'side-btn' + (sideSel === 'R' ? ' armed' : '');
+  sideRightBtn.setAttribute('aria-pressed', sideSel === 'R' ? 'true' : 'false');
+
+  historyListEl.textContent = '';
+  for (i = 0; i < historyList.length; i++) {
+    var li = document.createElement('li');
+    li.textContent = historyRowText(historyList[i], i);
+    historyListEl.appendChild(li);
+  }
+  historyBoxEl.hidden = (state !== 'RUN');
+
+  if (state === 'END') {
+    endHistoryListEl.textContent = '';
+    for (i = 0; i < historyList.length; i++) {
+      var eli = document.createElement('li');
+      eli.textContent = historyRowText(historyList[i], i);
+      endHistoryListEl.appendChild(eli);
+    }
+    if (outcome === 'win') {
+      endTitleEl.textContent = 'Order matched.';
+      endOrderEl.hidden = false;
+      endOrderEl.textContent = 'Top to bottom: ' + currentTarget.join(' ') + '.';
+      endUsedEl.hidden = false;
+      endUsedEl.textContent = 'Folds used: ' + usedCount + ' of ' + currentBudget + '.';
+      endTargetEl.hidden = true;
+      endFoldedEl.hidden = true;
+      endUnfoldedEl.hidden = true;
+      endMatchEl.hidden = true;
+    } else if (outcome === 'lose-collapsed') {
+      endTitleEl.textContent = 'Different order.';
+      endOrderEl.hidden = true;
+      endUsedEl.hidden = true;
+      endTargetEl.hidden = false;
+      endTargetEl.textContent = 'Target top to bottom: ' + currentTarget.join(' ') + '.';
+      endFoldedEl.hidden = false;
+      endFoldedEl.textContent = 'You folded: ' + liveStrip[0].join(' ') + '.';
+      endUnfoldedEl.hidden = true;
+      endMatchEl.hidden = false;
+      endMatchEl.textContent = 'Matching tiles: ' + lastMatches + ' of 6.';
+    } else {
+      endTitleEl.textContent = 'Out of folds.';
+      endOrderEl.hidden = true;
+      endUsedEl.hidden = true;
+      endTargetEl.hidden = false;
+      endTargetEl.textContent = 'Target top to bottom: ' + currentTarget.join(' ') + '.';
+      endFoldedEl.hidden = true;
+      endUnfoldedEl.hidden = false;
+      endUnfoldedEl.textContent = 'Strip left unfolded.';
+      endMatchEl.hidden = false;
+      endMatchEl.textContent = 'Matching tiles: ' + lastMatches + ' of 6.';
+    }
+    endScoreEl.textContent = 'Score: ' + lastScore + '.';
+    endBestEl.textContent = hasBest() ? 'Best score: ' + loadBest() + '.' : 'No best score yet.';
+  }
+}
+
+/* ---------- Transitions ---------- */
+function startRun() {
+  var d = dealOf(bootSeed);
+  currentTarget = d.target0.slice();
+  currentBudget = d.budget;
+  liveStrip = flatStrip();
+  usedCount = 0;
+  foldsLeftVar = currentBudget;
+  historyList = [];
+  creaseArmed = 0;
+  sideSel = 'L';
+  undoSlot = null;
+  outcome = '';
+  lastScore = 0;
+  lastMatches = 0;
+  lastCommit = -1e9;
+  state = 'RUN';
+  statusText = 'Pick a crease.';
+  render();
+}
+function endRun(kind) {
+  outcome = kind;
+  state = 'END';
+  var i;
+  if (kind === 'win') {
+    lastMatches = N;
+    lastScore = winScoreOf(usedCount);
+  } else if (kind === 'lose-collapsed') {
+    var fin = liveStrip[0];
+    var m = 0;
+    for (i = 0; i < N; i++) { if (fin[i] === currentTarget[i]) m++; }
+    lastMatches = m;
+    lastScore = loseScoreOf(m);
+  } else {
+    lastMatches = 0;
+    lastScore = loseScoreOf(0);
+  }
+  saveBestIfBeats(lastScore);
+  render();
+}
+function armCrease(k) {
+  if (state !== 'RUN') return;
+  if (k < 1 || k > liveStrip.length - 1) {
+    statusText = 'That crease is gone.';
+    render();
+    return;
+  }
+  if (k === creaseArmed) creaseArmed = 0;
+  else creaseArmed = k;
+  statusText = armStatusText();
+  render();
+}
+function setSide(s) {
+  if (state !== 'RUN') return;
+  sideSel = s;
+  statusText = armStatusText();
+  render();
+}
+function doFold() {
+  if (state !== 'RUN') return;
+  /* Commit guard: fold inputs only, ANIM_MS after a committed fold.
+   * Arming, side toggle, clear, and undo stay live in the window. */
+  if (performance.now() - lastCommit < CONFIG.ANIM_MS) return;
+  if (creaseArmed === 0) {
+    statusText = 'Pick a crease first.';
+    render();
+    return;
+  }
+  var c = creaseArmed;
+  var side = sideSel;
+  undoSlot = {
+    strip: copyStrip(liveStrip),
+    used: usedCount,
+    history: historyList.map(function (h) { return { c: h.c, side: h.side }; }),
+    side: sideSel
+  };
+  liveStrip = applyFold(liveStrip, c, side);
+  historyList.push({ c: c, side: side });
+  usedCount += 1;
+  foldsLeftVar = currentBudget - usedCount;
+  creaseArmed = 0;
+  lastCommit = performance.now();
+  /* Win is checked before the budget, so the budget-th fold can win.
+   * A collapsed mismatch always ends the run. */
+  if (liveStrip.length === 1) {
+    endRun(arraysEqual(liveStrip[0], currentTarget) ? 'win' : 'lose-collapsed');
+    return;
+  }
+  if (usedCount >= currentBudget) { endRun('lose-unfolded'); return; }
+  statusText = 'Pick a crease.';
+  render();
+}
+function doClear() {
+  if (state !== 'RUN') return;
+  creaseArmed = 0;
+  statusText = 'Crease cleared.';
+  render();
+}
+function doUndo() {
+  if (state !== 'RUN') return;
+  if (undoSlot === null) {
+    statusText = 'Nothing to take back.';
+    render();
+    return;
+  }
+  liveStrip = copyStrip(undoSlot.strip);
+  usedCount = undoSlot.used;
+  foldsLeftVar = currentBudget - usedCount;
+  historyList = undoSlot.history.map(function (h) { return { c: h.c, side: h.side }; });
+  sideSel = undoSlot.side;
+  creaseArmed = 0;
+  undoSlot = null;
+  statusText = 'Fold taken back.';
+  render();
+}
+
+/* ---------- Input ---------- */
+function blurOnDown(btn) {
+  btn.addEventListener('pointerdown', function () { btn.blur(); });
+}
+blurOnDown(startBtn);
+blurOnDown(againBtn);
+blurOnDown(foldBtn);
+blurOnDown(undoBtn);
+blurOnDown(sideLeftBtn);
+blurOnDown(sideRightBtn);
+startBtn.addEventListener('click', function () { if (state === 'TITLE') startRun(); });
+againBtn.addEventListener('click', function () { if (state === 'END') startRun(); });
+foldBtn.addEventListener('click', function () { doFold(); });
+undoBtn.addEventListener('click', function () { doUndo(); });
+sideLeftBtn.addEventListener('click', function () { setSide('L'); });
+sideRightBtn.addEventListener('click', function () { setSide('R'); });
+
+document.addEventListener('keydown', function (e) {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  var code = e.code || '';
+  var isSpace = code === 'Space';
+  var isEnter = code === 'Enter' || code === 'NumpadEnter';
+  var isQ = code === 'KeyQ';
+  var isW = code === 'KeyW';
+  var isU = code === 'KeyU';
+  var isBack = code === 'Backspace';
+  var digit = -1;
+  if (code.indexOf('Digit') === 0 && code.length === 6) digit = code.charCodeAt(5) - 49;
+  else if (code.indexOf('Numpad') === 0 && code.length === 7) digit = code.charCodeAt(6) - 49;
+  var isCreaseKey = digit >= 0 && digit <= 4;
+  if (!(isSpace || isEnter || isQ || isW || isU || isBack || isCreaseKey)) return;
+  e.preventDefault(); /* one physical press, one transition, no page scroll */
+  if (e.repeat) return; /* held-key auto-repeat is ignored */
+  if (state === 'RUN') {
+    if (isCreaseKey) { armCrease(digit + 1); return; }
+    if (isQ) { setSide('L'); return; }
+    if (isW) { setSide('R'); return; }
+    if (isBack) { doClear(); return; }
+    if (isU) { doUndo(); return; }
+    if (isEnter) { doFold(); return; }
+    if (isSpace) {
+      var ae = document.activeElement;
+      if (ae === sideLeftBtn) setSide('L');
+      else if (ae === sideRightBtn) setSide('R');
+      else if (ae === foldBtn) doFold();
+      else if (ae === undoBtn) doUndo();
+      else if (ae && ae.getAttribute && ae.getAttribute('data-crease')) {
+        armCrease(parseInt(ae.getAttribute('data-crease'), 10));
+      }
+      return;
+    }
+    return;
+  }
+  /* Space / Enter: start at TITLE, again at END, once only. */
+  if (isSpace || isEnter) {
+    if (state === 'TITLE' || state === 'END') startRun();
+  }
+});
+
+/* ---------- Probe surface (binding shape). Read-only except expert. ---------- */
+function copyOf(src) {
+  var out = {};
+  var k;
+  for (k in src) {
+    if (Object.prototype.hasOwnProperty.call(src, k)) out[k] = src[k];
+  }
+  return out;
+}
+window.__crease = {
+  version: 1,
+  config: function () { return copyOf(CONFIG); },
+  bounds: function () {
+    return { min: copyOf(CONFIG_MIN), max: copyOf(CONFIG_MAX) };
+  },
+  state: function () { return state; },
+  strip: function () { return copyStrip(liveStrip); },
+  target: function () { return currentTarget === null ? null : currentTarget.slice(); },
+  crease: function () { return creaseArmed; },
+  side: function () { return sideSel; },
+  foldsLeft: function () { return foldsLeftVar; },
+  used: function () { return usedCount; },
+  history: function () {
+    return historyList.map(function (h) { return { c: h.c, side: h.side }; });
+  },
+  best: function () { return loadBest(); },
+  expert: function (s) { return expertPure(s); }
+};
+
+/* Boot renders TITLE. Nothing scored, nothing stored, nothing written. */
+memBest = loadBest();
+render();
+</script>
+</body>
+</html>
