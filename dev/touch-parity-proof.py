@@ -41,8 +41,8 @@ forge uses the keyboard Enter key (genuine user input; TRACE ships no
 forge button) after the CDP touch draw.
 
 Exit discipline (Story 152): PASS 0 / FAIL 1 / RED 2 / SKIP 3.
-Full matrix is 18 games x 2 viewports = 36 touch probes plus 3 keyboard
-assertions plus 1 frozen-span check = 40 checks. Green is 40/40 PASS,
+Full matrix is 19 games x 2 viewports = 38 touch probes plus 3 keyboard
+assertions plus 1 frozen-span check = 42 checks. Green is 42/42 PASS,
 or TRACE UNPROVEN-with-reason with the rest PASS. Red-anchor mode runs
 the SALTLINE legs against the base and exits 2 when both viewports FAIL
 with the named finding. Filter flags print SKIPPED for every
@@ -115,6 +115,7 @@ TAP_BUDGET = {
     "stow": 5,
     "sluice": 4,
     "fulcrum": 6,
+    "crease": 6,
     "tint": 12,
     "trace": 8,
     "trivet": 4,
@@ -136,6 +137,7 @@ GAME_FILE = {
     "stow": "website/games/stow.html",
     "sluice": "website/games/sluice.html",
     "fulcrum": "website/games/fulcrum.html",
+    "crease": "website/games/crease.html",
     "tint": "website/games/tint.html",
     "trace": "website/games/trace.html",
     "trivet": "website/games/trivet.html",
@@ -1678,7 +1680,7 @@ LEG_FNS = {
 }
 
 GAME_ORDER = ["2048", "afterglow", "cinder", "echo-rounds", "empty-hands",
-              "gavel", "lightfare", "minesweeper", "saltline", "simon", "stow", "sluice", "fulcrum", "tint",
+              "gavel", "lightfare", "minesweeper", "saltline", "simon", "stow", "sluice", "fulcrum", "crease", "tint",
               "trace", "trivet", "typewreck", "wordfire"]
 
 

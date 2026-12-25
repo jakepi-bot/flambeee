@@ -1,0 +1,13 @@
+Story 265 CREASE proof harness [python: /home/jake/.hermes/flambeee/.venv/bin/python]
+mode: RED-ANCHOR vs 887c8f9
+run budget: 300 s; port: 8963
+red base: 887c8f9 read from git in /home/jake/.hermes/flambeee/flambeee-s101-kai (main tree untouched)
+RED FINDING 1/7: missing game file at base 887c8f9 (website/games/crease.html)
+RED FINDING 2/7: missing hub card for CREASE after FULCRUM at base 887c8f9 (no CREASE card in #games after FULCRUM)
+RED FINDING 3/7: missing capture at base 887c8f9 (website/assets/game-crease.png)
+RED FINDING 4/7: hero still eighteen at base 887c8f9 (hero reads `Eighteen games, one arcade.`)
+RED FINDING 5/7: CACHE_VERSION still 58 at base 887c8f9 (want 59)
+RED FINDING 6/7: precache still 31 with no './games/crease.html' entry at base 887c8f9 (want 32 with crease after fulcrum)
+RED FINDING 7/7: sitemap still 25 locs at base 887c8f9 (want 26)
+RED ANCHOR CONFIRMED: 7 named findings base=887c8f9
+RESULT: RED (exit 2)

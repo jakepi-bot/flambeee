@@ -23,7 +23,7 @@ Five legs, each reported as CHECK <leg>: PASS or FAIL:
   leg D  offline fallback   network genuinely blocked at the request layer,
                             browser HTTP cache cleared first, a direct image
                             fetch must fail before the page loads, service
-                            worker fresh at CACHE_VERSION 58, all 22 hub image
+                            worker fresh at CACHE_VERSION 59, all 23 hub image
                             slots fire data-fallback="true" with a placeholder
                             currentSrc, no broken-image icon, card height
                             within 2 px of online, Echo modal offline usable,
@@ -73,7 +73,7 @@ import urllib.request
 # ---------------------------------------------------------------------------
 # Tuning constants (design contract Story 187 section d; single-file location)
 # ---------------------------------------------------------------------------
-GAMES_EXPECTED = 18
+GAMES_EXPECTED = 19
 APPS_EXPECTED = 6
 RED_ANCHOR_BASE = "d0756cb"
 VIEWPORTS = (("v1", 375, 667), ("v2", 1280, 800))
@@ -81,12 +81,12 @@ EXIT_PASS = 0
 EXIT_FAIL = 1
 EXIT_RED = 2
 EXIT_SKIP = 3
-OFFLINE_SLOTS_EXPECTED = 22          # 18 cards + banner + modal + 2 brand marks
-OFFLINE_LOAD_SLOTS = 21              # same, minus the modal (src set on open)
-ONLINE_IMAGES_WITH_SRC = 21
+OFFLINE_SLOTS_EXPECTED = 23          # 19 cards + banner + modal + 2 brand marks
+OFFLINE_LOAD_SLOTS = 22              # same, minus the modal (src set on open)
+ONLINE_IMAGES_WITH_SRC = 22
 RUN_BUDGET_S = 300
-CACHE_VERSION_EXPECTED = 58
-PRECACHE_EXPECTED = 31
+CACHE_VERSION_EXPECTED = 59
+PRECACHE_EXPECTED = 32
 DEFAULT_PORT = 8977
 NAV_TIMEOUT_MS = 20000
 MARKER_TIMEOUT_MS = 10000

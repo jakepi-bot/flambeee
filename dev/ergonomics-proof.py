@@ -113,6 +113,7 @@ TAP_BUDGET = {
     "stow": 2,
     "sluice": 2,
     "fulcrum": 2,
+    "crease": 2,
     "tint": 0,
     "trace": 0,
     "trivet": 4,
@@ -134,6 +135,7 @@ GAME_FILE = {
     "stow": "website/games/stow.html",
     "sluice": "website/games/sluice.html",
     "fulcrum": "website/games/fulcrum.html",
+    "crease": "website/games/crease.html",
     "tint": "website/games/tint.html",
     "trace": "website/games/trace.html",
     "trivet": "website/games/trivet.html",
@@ -142,7 +144,7 @@ GAME_FILE = {
 }
 
 GAME_ORDER = ["2048", "afterglow", "cinder", "echo-rounds", "empty-hands",
-              "gavel", "lightfare", "minesweeper", "saltline", "simon", "stow", "sluice", "fulcrum", "tint",
+              "gavel", "lightfare", "minesweeper", "saltline", "simon", "stow", "sluice", "fulcrum", "crease", "tint",
               "trace", "trivet", "typewreck", "wordfire"]
 
 # ---------------------------------------------------------------------------
@@ -225,6 +227,9 @@ CHROME_CONTROL_TAP_BUDGET = {
     ("fulcrum", "#weighBtn"): 1,
     ("fulcrum", "#clearBtn"): 1,
     ("fulcrum", "#undoBtn"): 1,
+    ("crease", "#startBtn"): 2,
+    ("crease", "#foldBtn"): 1,
+    ("crease", "#undoBtn"): 1,
     ("sluice", "#pourLeftBtn"): 1,
     ("sluice", "#pourRightBtn"): 1,
     ("sluice", "#undoBtn"): 1,
@@ -240,6 +245,7 @@ CHROME_PAGE_TAP_BUDGET = {
     "wordfire": 8,
     "sluice": 5,
     "fulcrum": 6,
+    "crease": 6,
 }
 
 # Hit sets consumed by the green-run summary (14/14, 3/3, 5/5, 14/14).

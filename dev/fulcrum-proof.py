@@ -7,8 +7,8 @@ Legs (binding order): static, mirror, balance, browser, roster.
             (5 numeric keys + BEST_KEY) with matching CONFIG_MIN/MAX,
             canonical mulberry32, one storage key, section 1.7 copy
             byte-for-byte with zero em dashes, probe with 13 members;
-            hub card after SLUICE, hero eighteen, capture IHDR 1280x800,
-            cache 58, precache 31 after sluice, sitemap 25 after sluice.
+            hub card after SLUICE, hero nineteen, capture IHDR 1280x800,
+            cache 59, precache 32 after sluice, sitemap 26 after sluice.
   mirror    independent Python mulberry32 + Fisher-Yates deal + greedy
             minimax solver written from contract sections 1.1 to 1.3
             without reading the game file's logic: page expert(seed)
@@ -152,6 +152,8 @@ PROBE_MEMBERS = ("version", "config", "bounds", "state", "weights",
                  "candidates", "weighLeft", "used", "history", "groups",
                  "order", "best", "expert")
 
+HERO_NINETEEN = ("Nineteen games, one arcade. All free, "
+                 "all in your browser.")
 HERO_EIGHTEEN = ("Eighteen games, one arcade. All free, "
                  "all in your browser.")
 HERO_SEVENTEEN = ("Seventeen games, one arcade. All free, "
@@ -670,8 +672,8 @@ def leg_static(webdir):
         games_html = gm.group(1) if gm else hub
         names = re.findall(r'<div class="game-name">([^<]*)</div>',
                            games_html)
-        if len(names) != 18:
-            fail("#games card count %d != 18" % len(names))
+        if len(names) != 19:
+            fail("#games card count %d != 19" % len(names))
         if "SLUICE" in names and "FULCRUM" in names:
             if names.index("FULCRUM") != names.index("SLUICE") + 1:
                 fail("FULCRUM card not immediately after SLUICE")
@@ -695,8 +697,8 @@ def leg_static(webdir):
         if len(CARD_DESC) != 102:
             fail("contract desc length note: len(CARD_DESC)=%d"
                  % len(CARD_DESC))
-        if HERO_EIGHTEEN not in hub:
-            fail("hero line not Eighteen")
+        if HERO_NINETEEN not in hub:
+            fail("hero line not Nineteen")
         if HERO_SEVENTEEN in hub:
             fail("hero line still Seventeen")
     png = Path(webdir) / "assets" / "game-fulcrum.png"
@@ -713,14 +715,14 @@ def leg_static(webdir):
         sw = ""
     if sw:
         m = re.search(r"CACHE_VERSION\s*=\s*(\d+)", sw)
-        if not m or int(m.group(1)) != 58:
-            fail("CACHE_VERSION != 58 (got %s)" % (m.group(1) if m else None))
+        if not m or int(m.group(1)) != 59:
+            fail("CACHE_VERSION != 59 (got %s)" % (m.group(1) if m else None))
         if len(re.findall(r"CACHE_VERSION\s*=", sw)) != 1:
             fail("CACHE_VERSION not on exactly one line")
         pm = re.search(r"PRECACHE_URLS\s*=\s*\[(.*?)\]", sw, re.S)
         entries = re.findall(r"'([^']+)'", pm.group(1)) if pm else []
-        if len(entries) != 31:
-            fail("precache count %d != 31" % len(entries))
+        if len(entries) != 32:
+            fail("precache count %d != 32" % len(entries))
         if "./games/fulcrum.html" not in entries:
             fail("precache missing './games/fulcrum.html'")
         elif "./games/sluice.html" in entries and \
@@ -736,8 +738,8 @@ def leg_static(webdir):
         smap = ""
     if smap:
         locs = re.findall(r"<loc>", smap)
-        if len(locs) != 25:
-            fail("sitemap loc count %d != 25" % len(locs))
+        if len(locs) != 26:
+            fail("sitemap loc count %d != 26" % len(locs))
         fulcrum_line = ("<url><loc>https://flambeee.com/games/fulcrum.html"
                         "</loc></url>")
         if fulcrum_line not in smap:
@@ -758,9 +760,9 @@ def leg_static(webdir):
            "handlers, CONFIG 5 numeric + BEST_KEY at contract defaults "
            "with exact bounds, canonical mulberry32, one storage key, "
            "section 1.7 copy exact with zero em dashes, probe 13 "
-           "members at version 1, head surface exact, 18 cards FULCRUM "
-           "after SLUICE with exact copy, hero eighteen, capture "
-           "1280x800, cache 58, precache 31 after sluice, sitemap 25 "
+           "members at version 1, head surface exact, 19 cards FULCRUM "
+           "after SLUICE with exact copy, hero nineteen, capture "
+           "1280x800, cache 59, precache 32 after sluice, sitemap 26 "
            "after sluice")
     say("CHECK static: PASS self-contained/tokens/handlers/CONFIG/bounds/"
         "rng/storage/copy/probe/head/card/hero/capture/cache/precache/"
