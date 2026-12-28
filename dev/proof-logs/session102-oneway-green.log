@@ -1,0 +1,28 @@
+Story 269 ONEWAY proof harness [python: /home/jake/.hermes/flambeee/.venv/bin/python]
+mode: green
+run budget: 600 s; port: 8966
+CHECK static: PASS self-contained/tokens/handlers/CONFIG/bounds/rng/storage/copy/probe/head/card/hero/capture/cache/precache/sitemap
+CHECK mirror-pure: PASS mulberry32(7) canonical draws exact; Examples 1-3 exact; pins 7/42/1371 field-exact with worked count sequences; E10 invariant (sum(out)=13) after every flip; no unique winning orientation asserted
+CHECK balance: PASS seeds 1..2000: expert win 1.0000 mean 339.8 median 340 min 280 max 400; random win 0.0000 mean 59.1 median 66 min 0 max 155; naive win 0.0580 mean 99.8 median 88 min 0 max 400; greedy win 0.2015 mean 185.0 median 155 min 66 max 400; depths 2000/2000 budgets 2000/2000; gates 13/13; wall 212.6s
+CHECK roster: PASS 0 live cache-59 / 0 live 19-game pins across 32 files
+CHECK port-bind: PASS bound 127.0.0.1:8966 (preflight clean)
+serve root: /home/jake/.hermes/flambeee/wt/s102-kai-integ/website
+server: http://127.0.0.1:8966 (port 8966)
+CHECK mirror-bounds: PASS 12 probe members at version 1, config 6 keys at contract defaults, bounds contain every default
+CHECK mirror-pins: PASS pins exact through page probe (seed 7 depth 7 budget 9 score 360; seed 42 depth 8 budget 10 score 340; seed 1371 depth 11 budget 13 score 280; worked count sequences in mirror-pure)
+CHECK mirror-equality: PASS page expert(seed) equals mirror bit-exact for seeds 1..200 (badges, start, target, scrambleEdges, K, attempts, expertMoves, depth, budget, score, solved)
+CHECK play-1280-win: PASS seed 7 by keys 2,3,6,7,8,9,E wins at 1280x800 (Counts matched., 7 of 9., score line present), 0 page errors; seed 7 by real street taps wins at 1280x800, 0 page errors
+CHECK play-375-win: PASS seed 7 win at 375x667 (tap Start, tap street 1-4 with exact status, keys finish; Counts matched., 7 of 9.), 0px overflow at TITLE/RUN/END, chrome >= 44px (27 visible buttons (26 street controls >= 44px short axis), none clipped; 1 visible buttons (0 street controls >= 44px short axis), none clipped), 0 page errors
+CHECK play-320-lose: PASS seed 7 budget-out lose by real taps at 320x568 (9 flips of street 1-2, Out of flips., Your counts: 2 2 1 2 2 2 0 2 0., Matched junctions: 3 of 9.), 0px overflow, chrome >= 44px (1 visible buttons (0 street controls >= 44px short axis), none clipped), 0 page errors
+CHECK lose-budget: PASS seed 42 budget-out lose by keys at 1280x800 (10 flips of edge 0, Out of flips., Your counts: 2 2 2 1 0 3 1 2 0., Matched junctions: 2 of 9.), 0 page errors
+CHECK undo-leg: PASS flip -> UNDO restores heads/counts/flipsLeft/history exactly with `Flip taken back.`; second UNDO reads `Nothing to take back.`, 0 page errors
+CHECK reload-title: PASS mid-run reload returns to TITLE with exact tagline, partial progress lost by design, 0 page errors
+CHECK blocked-storage: PASS blocked storage: in-memory best shown at END (no persisted record); full win completes with denial silent, 0 page/console errors
+CHECK network: PASS 1280x800: block proven (navigator.onLine false, proof fetch refused), full win with 0 post-load requests, 0 console/page errors; 375x667: block proven (navigator.onLine false, proof fetch refused), full win with 0 post-load requests, 0 console/page errors
+CHECK keyboard-parity: PASS keys alone win seed 7 (Space start, street keys 2,3,6,7,8,9,E, U undo by key; TITLE street key is a no-op)
+CHECK again-redeals: PASS END -> AGAIN re-deals seed 7 identically (heads, badges, budget 9, used 0, empty history), 0 page errors
+CHECK ergonomics-overflow: PASS 375x667: TITLE/RUN/RUN after-flip/END win all 0px overflow, every control >= 44px short axis unclipped (maxTouchPoints=1, has_touch=True; 27 visible buttons (26 street controls >= 44px short axis), none clipped), 0 page errors; 320x568: TITLE/RUN/RUN after-flip/END win all 0px overflow, every control >= 44px short axis unclipped (maxTouchPoints=1, has_touch=True; 27 visible buttons (26 street controls >= 44px short axis), none clipped), 0 page errors
+server released on port 8966
+
+18/18 checks passed, 0 failed, 0 skipped (wall 286s of 600 s)
+RESULT: PASS (exit 0)

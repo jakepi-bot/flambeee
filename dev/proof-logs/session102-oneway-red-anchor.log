@@ -1,0 +1,12 @@
+Story 269 ONEWAY proof harness [python: /home/jake/.hermes/flambeee/.venv/bin/python]
+mode: RED-ANCHOR vs 98f9002
+run budget: 600 s; port: 8966
+red base: 98f9002 read from git in /home/jake/.hermes/flambeee/flambeee-s102-kai (main tree untouched)
+RED FINDING 1/6: missing game file at base 98f9002 (website/games/oneway.html)
+RED FINDING 2/6: missing probe at base 98f9002 (window.__oneway absent with no game file)
+RED FINDING 3/6: CACHE_VERSION still 59 at base 98f9002 (want 60)
+RED FINDING 4/6: precache still 32 with no './games/oneway.html' entry at base 98f9002 (want 33 with oneway after crease)
+RED FINDING 5/6: missing hub card for ONEWAY after CREASE at base 98f9002 (no ONEWAY card in #games after CREASE)
+RED FINDING 6/6: missing capture at base 98f9002 (website/assets/game-oneway.png)
+RED ANCHOR CONFIRMED: 6 named findings base=98f9002
+RESULT: RED (exit 2)

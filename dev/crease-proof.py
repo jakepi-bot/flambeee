@@ -7,9 +7,9 @@ Legs (binding order): static, mirror, balance, browser, roster.
             (5 numeric keys + BEST_KEY) with matching CONFIG_MIN/MAX,
             canonical mulberry32, one storage key, section 1.10 copy
             byte-for-byte with zero em dashes, probe with 13 members;
-            hub card after FULCRUM, hero nineteen, capture IHDR 1280x800,
-            cache 59 on sw.js line 21, precache 32 with crease after
-            fulcrum, sitemap 26.
+            hub card after FULCRUM, hero twenty, capture IHDR 1280x800,
+            cache 60 on sw.js line 21, precache 33 with crease after
+            fulcrum, sitemap 27.
   mirror    independent Python mulberry32 + fold simulation + BFS solver
             written from contract sections 1.1 to 1.3 without reading
             the game file's logic: canonical draws, Examples 1-4, tile
@@ -142,7 +142,7 @@ PROBE_MEMBERS = ("version", "config", "bounds", "state", "strip",
                  "target", "crease", "side", "foldsLeft", "used",
                  "history", "best", "expert")
 
-HERO_NINETEEN = ("Nineteen games, one arcade. All free, "
+HERO_TWENTY = ("Twenty games, one arcade. All free, "
                  "all in your browser.")
 HERO_EIGHTEEN = ("Eighteen games, one arcade. All free, "
                  "all in your browser.")
@@ -712,8 +712,8 @@ def leg_static(webdir):
         games_html = gm.group(1) if gm else hub
         names = re.findall(r'<div class="game-name">([^<]*)</div>',
                            games_html)
-        if len(names) != 19:
-            fail("#games card count %d != 19" % len(names))
+        if len(names) != 20:
+            fail("#games card count %d != 20" % len(names))
         if "FULCRUM" in names and "CREASE" in names:
             if names.index("CREASE") != names.index("FULCRUM") + 1:
                 fail("CREASE card not immediately after FULCRUM")
@@ -734,8 +734,8 @@ def leg_static(webdir):
                                   (">Play<", "card Play text")):
                 if needle not in card:
                     fail("hub card %s absent" % label)
-        if HERO_NINETEEN not in hub:
-            fail("hero line not Nineteen")
+        if HERO_TWENTY not in hub:
+            fail("hero line not Twenty")
         if HERO_EIGHTEEN in hub:
             fail("hero line still Eighteen")
     png = Path(webdir) / "assets" / "game-crease.png"
@@ -753,15 +753,15 @@ def leg_static(webdir):
     if sw:
         sw_lines = sw.splitlines()
         if len(sw_lines) < 21 or "CACHE_VERSION" not in sw_lines[20] \
-                or not re.search(r"CACHE_VERSION\s*=\s*59\b", sw_lines[20]):
-            fail("sw.js line 21 is not CACHE_VERSION 59 (%r)"
+                or not re.search(r"CACHE_VERSION\s*=\s*60\b", sw_lines[20]):
+            fail("sw.js line 21 is not CACHE_VERSION 60 (%r)"
                  % (sw_lines[20] if len(sw_lines) >= 21 else None))
         if len(re.findall(r"CACHE_VERSION\s*=", sw)) != 1:
             fail("CACHE_VERSION not on exactly one line")
         pm = re.search(r"PRECACHE_URLS\s*=\s*\[(.*?)\]", sw, re.S)
         entries = re.findall(r"'([^']+)'", pm.group(1)) if pm else []
-        if len(entries) != 32:
-            fail("precache count %d != 32" % len(entries))
+        if len(entries) != 33:
+            fail("precache count %d != 33" % len(entries))
         if "./games/crease.html" not in entries:
             fail("precache missing './games/crease.html'")
         elif "./games/fulcrum.html" in entries and \
@@ -777,8 +777,8 @@ def leg_static(webdir):
         smap = ""
     if smap:
         locs = re.findall(r"<loc>", smap)
-        if len(locs) != 26:
-            fail("sitemap loc count %d != 26" % len(locs))
+        if len(locs) != 27:
+            fail("sitemap loc count %d != 27" % len(locs))
         crease_line = ("<url><loc>https://flambeee.com/games/crease.html"
                        "</loc></url>")
         if crease_line not in smap:
@@ -799,10 +799,10 @@ def leg_static(webdir):
            "handlers, CONFIG 5 numeric + BEST_KEY at contract defaults "
            "with exact bounds, canonical mulberry32, one storage key, "
            "section 1.10 copy exact with zero em dashes, probe 13 "
-           "members at version 1, head surface exact, 19 cards CREASE "
-           "after FULCRUM with exact copy, hero nineteen, capture "
-           "1280x800, cache 59 line 21, precache 32 after fulcrum, "
-           "sitemap 26 after fulcrum")
+           "members at version 1, head surface exact, 20 cards CREASE "
+           "after FULCRUM with exact copy, hero twenty, capture "
+           "1280x800, cache 60 line 21, precache 33 after fulcrum, "
+           "sitemap 27 after fulcrum")
     say("CHECK static: PASS self-contained/tokens/handlers/CONFIG/bounds/"
         "rng/storage/copy/probe/head/card/hero/capture/cache/precache/"
         "sitemap")
@@ -2317,7 +2317,7 @@ def red_findings(repo, base):
         findings.append(
             "RED FINDING 3/7: missing capture at base %s "
             "(website/assets/game-crease.png)" % base)
-    if HERO_NINETEEN not in hub and HERO_EIGHTEEN in hub:
+    if HERO_TWENTY not in hub and HERO_EIGHTEEN in hub:
         findings.append(
             "RED FINDING 4/7: hero still eighteen at base %s (hero "
             "reads `Eighteen games, one arcade.`)" % base)
