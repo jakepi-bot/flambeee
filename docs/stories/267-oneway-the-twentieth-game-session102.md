@@ -246,7 +246,7 @@ Consistency rule for Story 269: these vectors are reproduced by replaying `exper
 
 ## BDD scenarios
 
-**Scenario 1: First flip transfers one unit and names both endpoints.** Given TITLE at 375x667, when the player taps Start on seed 7, then the player sees the arrow map, the badge line `Badges 1 to 9: 1 1 3 1 2 2 0 1 2.`, per-junction count lines, `Flips left: 9. Matched: 1 of 9.`, and history empty. When the player flips street 1-4 (edge 1, key 2), then the status reads `Street 1-4 reversed. Junction 1 now 2, junction 4 now 3.`, flips left drops by 1, and history row 1 reads `1. Street 1-4 reversed.`
+**Scenario 1: First flip transfers one unit and names both endpoints.** Given TITLE at 375x667, when the player taps Start on seed 7, then the player sees the arrow map, the badge line `Badges 1 to 9: 1 1 3 1 2 2 0 1 2.`, per-junction count lines, `Flips left: 9. Matched: 4 of 9.`, and history empty. When the player flips street 1-4 (edge 1, key 2), then the status reads `Street 1-4 reversed. Junction 1 now 2, junction 4 now 3.`, flips left drops by 1, and history row 1 reads `1. Street 1-4 reversed.`
 
 **Scenario 2: Street keys outside RUN spend nothing.** Given TITLE or END, when the player presses a street key (1 to 9, 0, Q, W, E) or U, then nothing changes, nothing is spent, and no error copy appears (E2).
 
@@ -290,8 +290,8 @@ only action.
 Given a RUN screen for seed 7 (harness ?seed=7), when I look at the
 junctions, then the badge line reads "Badges 1 to 9: 1 1 3 1 2 2 0 1 2.",
 junction 1 reads count 3 of badge 1, junction 3 reads count 1 of badge
-3, and the HUD reads "Flips left: 9. Matched: 1 of 9." (only junction 2
-starts matched: count 1 of badge 1).
+3, and the HUD reads "Flips left: 9. Matched: 4 of 9." (junctions 2, 5, 6
+and 7 start matched).
 
 Given RUN, when I flip street 1-4 (edge 1, key 2), then the status
 reads "Street 1-4 reversed. Junction 1 now 2, junction 4 now 3.",
@@ -347,6 +347,10 @@ OUT OF SCOPE: no changes to the other 19 games or the 6 apps; no FPS work, no co
 
 - New: `website/games/oneway.html` ONLY.
 - No other file is touched by this story. Rook reviews the built artifact for mechanic fidelity, never code style.
+
+## Erratum (Session 102 release wave, 2026-12-28)
+
+Rook's `design-review.md` (2026-12-28 02:30 CST) adjudicated the section 1.12 scenario 2 seed-7 HUD line as a contract transcription error: the binding section 1.1 count definition and the section 1.9 pinned vector give start counts `[3,1,1,2,2,2,0,2,0]` against badges `[1,1,3,1,2,2,0,1,2]`, so junctions 2, 5, 6 and 7 start matched and the correct HUD is `Flips left: 9. Matched: 4 of 9.` The shipped page computes the count from the counts and shows 4 of 9. Scenario 1 and the design acceptance criteria block above are corrected to `Matched: 4 of 9.` and `(junctions 2, 5, 6 and 7 start matched)`; no vector was re-pinned and no game code changed.
 
 ## Proof required in the dev record
 

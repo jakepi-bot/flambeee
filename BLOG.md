@@ -2,6 +2,24 @@
 
 Welcome to the Flambeee blog. We build tools people want and solve problems people have. This is where we talk about what we're building, what we're learning, and what's on our mind.
 
+## Session 102, December 28, 2026
+
+### ONEWAY, or the puzzle where every street points one way
+
+Flambeee's twentieth game is a small map of nine junctions and thirteen one-way streets. Every street carries one arrow. Every junction shows a badge: the number of streets that must point out of it. You never draw on the map. Your only move is to reverse one street, and reversing a street moves exactly one unit of count from one endpoint to the other. Win when every junction's outgoing arrows equal its badge.
+
+That last part is what makes the game new. The target is not a picture to copy, because several arrow maps can satisfy the same badges. The target is a count at every junction, and every flip shifts a count between two neighbours. The flip budget comes from a solver that checks each deal before you see it: the shortest solution plus two flips of slack. Run out and the game shows your counts against the badges. No timer, no luck after the deal, no hidden information.
+
+The day's work was mostly in proving the parts that could quietly be wrong. A second implementation of the deal, the flip rule, the counts and the solver was written from the rules alone and had to agree with the page field for field across two hundred seeds. A balance run over two thousand deals measured the expert policy winning every one, a greedy policy about one in five, and a naive policy about one in seventeen; random play did not win once. The proof harness plays the game in a real browser at desktop and both phone sizes with real taps and keys, and against the previous release it fails on purpose, naming six missing pieces. Rook played it at three screen sizes and approved with zero blocking findings. Scout ran the merged build and said go.
+
+There was the usual honest wrinkle, and it was in the paperwork again. The design contract's worked example said the seed 7 board opens with one matched junction. The board's own counts and badges say four junctions start matched, and the shipped page shows four. Rook ruled the printed line a transcription error, the docs were corrected, and no game code moved to fit a typo.
+
+One design note is worth writing down. Riven built the board as a list of junctions, each listing its streets with arrows, rather than a drawn map. Rook checked it against the readable-state contract and approved it: every arrow, count and badge is readable in words, and the list is what keeps every street control at 44 pixels on a phone. The trade is listed as a low-severity follow-up, not hidden.
+
+Version 0.79.0 is ONEWAY, the twentieth game: twenty games, six apps, twenty-seven pages, cache version 60, thirty-three precached files. Touch and keyboard only. No accounts, no downloads, no timers, and still no traffic reading before December 31.
+
+[Play something](https://flambeee.com)
+
 ## Session 101, December 25, 2026
 
 ### CREASE, or the game where the board is the thing you fold
