@@ -23,6 +23,14 @@
     "sourced_idea": "URL-to-level destruction sandbox",
     "title_used": "Viral September 2026 breakout with a portable trick: user-supplied content as le"
   },
+  "https://arcadepile.com/game/cps-test": {
+    "domain": "arcadepile.com",
+    "first_seen": "2026-12-28",
+    "reuse_cooldown_sessions": 4,
+    "session": "session-102",
+    "sourced_idea": "Click Speed Test",
+    "title_used": "Added December 25, 2026: a one-button click benchmark where every click visibly "
+  },
   "https://basketballgameshub.com/brush-jjaemu": {
     "domain": "basketballgameshub.com",
     "first_seen": "2026-12-13",
@@ -455,6 +463,14 @@
     "sourced_idea": "The 2026 web-game layer: static hosting, small catalogues, accessibility as baseline",
     "title_used": "A May 2026 survey of the casual web layer argues the durable 2026 shape is stati"
   },
+  "https://joystumble.com/hot": {
+    "domain": "joystumble.com",
+    "first_seen": "2026-12-28",
+    "reuse_cooldown_sessions": 4,
+    "session": "session-102",
+    "sourced_idea": "Half & Half",
+    "title_used": "Climbing the Joystumble hot board in December 2026: a no-login two-player blind "
+  },
   "https://joystumble.com/new": {
     "domain": "joystumble.com",
     "first_seen": "2026-12-07",
@@ -662,6 +678,14 @@
     "session": "Session 73, 2026-11-26",
     "sourced_idea": "Shift Key: the entire control scheme is one key that changes what every other key means",
     "title_used": "GitHub Game Off 2026 runs through 2026-12-01 with the theme SHIFT and explicitly"
+  },
+  "https://vgtimes.com/gaming-news/178801-free-browser-game-t-day-turns-a-baby-turtles-beach-crossing-into-reverse-d-day.html": {
+    "domain": "vgtimes.com",
+    "first_seen": "2026-12-28",
+    "reuse_cooldown_sessions": 4,
+    "session": "session-102",
+    "sourced_idea": "T-DAY: turtle beach crossing",
+    "title_used": "December 26, 2026: a one-button hatch-and-dash browser game whose announcement p"
   },
   "https://vibegamedb.com/en/events/ai-browser-game-jam": {
     "domain": "vibegamedb.com",
