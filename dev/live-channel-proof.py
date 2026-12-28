@@ -398,6 +398,21 @@ def probe_page(page, kind):
         if startt != "Start":
             return False, marker_text, "", "START text got %r" % startt
         return True, marker_text, "#screen + START visible", ""
+    if kind == "oneway":
+        # TITLE state probe, crease shape: #screen + START visible.
+        ok, why = need("#screen", "#screen")
+        if not ok:
+            return False, marker_text, "", "control miss: " + why
+        ok, why = need("#startBtn", "START button")
+        if not ok:
+            return False, marker_text, "", "control miss: " + why
+        try:
+            startt = page.locator("#startBtn").first.inner_text().strip()
+        except Exception as e:
+            return False, marker_text, "", "START text read failed: %s" % e
+        if startt != "Start":
+            return False, marker_text, "", "START text got %r" % startt
+        return True, marker_text, "#screen + START visible", ""
     if kind == "lightfare":
         ok, why = need("#board", "#board maze")
         if not ok:
