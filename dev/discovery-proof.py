@@ -44,14 +44,14 @@ RED_ANCHOR = "c755e24"
 # 4ceedbd (session97-riven-echo-autopause head, auto-pause on blur/hidden).
 # S5 gates echo body bytes against 4ceedbd; unexpected edits still fail.
 ECHO_BODY_ANCHOR = "4ceedbd"
-EXPECTED_CACHE = 59
-EXPECTED_PRECACHE = 32
-URL_COUNT = 26
-GAME_PAGE_COUNT = 19
+EXPECTED_CACHE = 60
+EXPECTED_PRECACHE = 33
+URL_COUNT = 27
+GAME_PAGE_COUNT = 20
 APP_PAGE_COUNT = 6
 TAGS_PER_PAGE = 7
 ROBOTS_BYTES = 66
-SITEMAP_LINES = 28
+SITEMAP_LINES = 29
 ROBOTS_BODY = ("User-agent: *\nAllow: /\n\n"
                "Sitemap: https://flambeee.com/sitemap.xml\n")
 OG_TYPE = "website"
@@ -89,7 +89,7 @@ ROSTER_FILES = ["hub-truth-proof.py", "tint-proof.py", "gavel-proof.py",
                 "live-channel-proof.py"]
 SITE_SMOKE = "site-smoke.py"
 
-# The 26 canonical URLs, contract section 235.1 order (hub, 19 games in hub
+# The 27 canonical URLs, contract section 235.1 order (hub, 20 games in hub
 # grid order, 6 apps in apps grid order). No trailing slashes anywhere.
 CANONICAL_URLS = [
     "https://flambeee.com/",
@@ -112,6 +112,7 @@ CANONICAL_URLS = [
     "https://flambeee.com/games/sluice.html",
     "https://flambeee.com/games/fulcrum.html",
     "https://flambeee.com/games/crease.html",
+    "https://flambeee.com/games/oneway.html",
     "https://flambeee.com/apps/index.html",
     "https://flambeee.com/apps/timer.html",
     "https://flambeee.com/apps/tally.html",
@@ -532,11 +533,15 @@ def leg_s4(root, label):
                 want_entries.insert(
                     want_entries.index("./games/fulcrum.html") + 1,
                     "./games/crease.html")
+            if "./games/crease.html" in want_entries:
+                want_entries.insert(
+                    want_entries.index("./games/crease.html") + 1,
+                    "./games/oneway.html")
             if entries != want_entries:
                 problems.append(
                     "PRECACHE_URLS != base %s plus stow after gavel plus "
                     "sluice after stow plus fulcrum after sluice plus "
-                    "crease after fulcrum" % RED_ANCHOR)
+                    "crease after fulcrum plus oneway after crease" % RED_ANCHOR)
                 findings.append(
                     "PRECACHE_URLS delta vs base %s wrong" % RED_ANCHOR)
     # Session 95 versus the Session 93 anchor (cache 52): the version
@@ -567,12 +572,13 @@ def leg_s4(root, label):
                                           "  './games/stow.html',",
                                           "  './games/sluice.html',",
                                           "  './games/fulcrum.html',",
-                                          "  './games/crease.html'"])
+                                          "  './games/crease.html',",
+                                          "  './games/oneway.html'"])
         if not ok_delta:
             problems.append("sw.js delta vs base %s is %r, want exactly "
                             "the version bump plus stow after gavel plus "
                             "sluice after stow plus fulcrum after sluice "
-                            "plus crease after fulcrum"
+                            "plus crease after fulcrum plus oneway after crease"
                             % (RED_ANCHOR, changed))
             findings.append("sw.js delta vs base %s wrong" % RED_ANCHOR)
     if problems:
@@ -619,7 +625,8 @@ def leg_s5(root, label):
             # are asserted by S3, so absence at base is the sanctioned
             # delta, not a body change.
             if rel in ("games/stow.html", "games/sluice.html",
-                       "games/fulcrum.html", "games/crease.html"):
+                       "games/fulcrum.html", "games/crease.html",
+                       "games/oneway.html"):
                 continue
             problems.append("%s absent at base %s" % (rel, RED_ANCHOR))
             findings.append("website/%s absent at base" % rel)
@@ -649,7 +656,7 @@ def leg_s5(root, label):
             # Normalize the sanctioned edits away; any other body change
             # still fails.
             cur_norm = re.sub(
-                r"<p>(?:Fifteen|Sixteen|Seventeen|Eighteen|Nineteen) games, one arcade\."
+                r"<p>(?:Fifteen|Sixteen|Seventeen|Eighteen|Nineteen|Twenty) games, one arcade\."
                 r" All free, all in your "
                 r"browser\.</p>",
                 "<p>Fifteen games, one arcade. All free, all in your "
@@ -690,6 +697,15 @@ def leg_s5(root, label):
             if crease_card:
                 cur_norm = (cur_norm[:crease_card.start()]
                             + cur_norm[crease_card.end():])
+            oneway_card = re.search(
+                r"\s*<div class=\"game-card\">\s*<img class=\"game-shot\""
+                r" src=\"assets/game-oneway\.png\"[^>]*>\s*<div "
+                r"class=\"game-name\">ONEWAY</div>.*?"
+                r"href=\"games/oneway\.html\">Play</a>\s*</div>",
+                cur_norm, re.S)
+            if oneway_card:
+                cur_norm = (cur_norm[:oneway_card.start()]
+                            + cur_norm[oneway_card.end():])
             if cur_norm != base_body:
                 problems.append("%s changed outside <head>" % rel)
                 findings.append("website/%s changed outside head" % rel)
@@ -714,7 +730,8 @@ def leg_s5(root, label):
                     "website/assets/game-stow.png",
                     "website/assets/game-sluice.png",
                     "website/assets/game-fulcrum.png",
-                    "website/assets/game-crease.png"}
+                    "website/assets/game-crease.png",
+                    "website/assets/game-oneway.png"}
         extra = sorted(changed - allowed)
         if extra:
             problems.append("website/ diff touches out-of-scope files: %s"

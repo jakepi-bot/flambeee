@@ -136,6 +136,7 @@ GAME_FILE = {
     "sluice": "website/games/sluice.html",
     "fulcrum": "website/games/fulcrum.html",
     "crease": "website/games/crease.html",
+    "oneway": "website/games/oneway.html",
     "tint": "website/games/tint.html",
     "trace": "website/games/trace.html",
     "trivet": "website/games/trivet.html",
@@ -144,7 +145,7 @@ GAME_FILE = {
 }
 
 GAME_ORDER = ["2048", "afterglow", "cinder", "echo-rounds", "empty-hands",
-              "gavel", "lightfare", "minesweeper", "saltline", "simon", "stow", "sluice", "fulcrum", "crease", "tint",
+              "gavel", "lightfare", "minesweeper", "saltline", "simon", "stow", "sluice", "fulcrum", "crease", "oneway", "tint",
               "trace", "trivet", "typewreck", "wordfire"]
 
 # ---------------------------------------------------------------------------
