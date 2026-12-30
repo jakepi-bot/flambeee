@@ -741,7 +741,7 @@ def _png_ihdr(path):
 def _road_list_present(text):
     """The frozen 11-road list in contract order, whitespace and
     bracket style insensitive."""
-    sep = r"[\s,\]\)]+"
+    sep = r"[\s,\[\]\)]+"
     parts = []
     for (u, v) in ROADS:
         parts.append(r"\b%d\s*,\s*%d\b" % (u, v))
@@ -848,31 +848,58 @@ def leg_static(webdir):
         # Frozen road list in contract order.
         if not _road_list_present(text):
             fail("frozen 11-road list in contract order absent")
-        # Probe window.__haul, version haul-v1, all members.
+        # Probe window.__haul, version haul-v1, all members. Accepts
+        # either `window.__haul = { ... }` or `window.__haul = ident;`
+        # with the members on the ident (var + defineProperties form).
+        probe_body = None
         pm = re.search(r"window\.__haul\s*=\s*\{", text)
-        if not pm:
-            fail("window.__haul probe block absent")
-        else:
+        if pm:
             depth, i = 0, pm.end() - 1
-            body = None
             while i < len(text):
                 if text[i] == "{":
                     depth += 1
                 elif text[i] == "}":
                     depth -= 1
                     if depth == 0:
-                        body = text[pm.end():i]
+                        probe_body = text[pm.end():i]
                         break
                 i += 1
-            if body is None:
+            if probe_body is None:
                 fail("window.__haul probe block unterminated")
+        else:
+            m2 = re.search(r"window\.__haul\s*=\s*([A-Za-z_$][\w$]*)\s*;",
+                           text)
+            if not m2:
+                fail("window.__haul probe assignment absent")
             else:
-                if '"haul-v1"' not in body and "'haul-v1'" not in body:
-                    fail("probe version != haul-v1")
-                for member in PROBE_MEMBERS:
-                    if not re.search(r"\b%s\s*[:\(]" % re.escape(member),
-                                     body):
-                        fail("probe member %r absent" % member)
+                vname = m2.group(1)
+                m3 = re.search(
+                    r"Object\.defineProperties\s*\(\s*" + re.escape(vname)
+                    + r"\s*,\s*\{", text)
+                src = m3.end() - 1 if m3 else None
+                if src is None:
+                    probe_body = _find_block(text, vname)
+                else:
+                    depth, i = 0, src
+                    while i < len(text):
+                        if text[i] == "{":
+                            depth += 1
+                        elif text[i] == "}":
+                            depth -= 1
+                            if depth == 0:
+                                probe_body = text[src + 1:i]
+                                break
+                        i += 1
+                if probe_body is None:
+                    fail("window.__haul probe definition not found")
+        if probe_body is not None:
+            if '"haul-v1"' not in probe_body \
+                    and "'haul-v1'" not in probe_body:
+                fail("probe version != haul-v1")
+            for member in PROBE_MEMBERS:
+                if not re.search(r"\b%s\s*[:\(]" % re.escape(member),
+                                 probe_body):
+                    fail("probe member %r absent" % member)
         # Exactly one storage key literal.
         stor = re.findall(
             r"(?:localStorage|sessionStorage)\s*\.\s*"
@@ -2340,19 +2367,21 @@ def leg_reload_title(browser, base_url, deadline):
                 raise RuntimeError("best not persisted across reload: "
                                    "%r" % (st3["best"],))
             txt = body_text(page)
+            # TITLE carries no best line by contract 1.10; if one is
+            # present it must be the exact stored record, never a
+            # fabricated value.
             m = re.search(r"(No best score yet\.|Best score: \d+\.)",
                           txt)
-            if m is None:
-                raise RuntimeError("no best copy on TITLE after reload")
-            if m.group(1) != "No best score yet." and \
-                    m.group(1) != "Best score: 500.":
+            if m is not None and m.group(1) not in (
+                    "No best score yet.", "Best score: 500."):
                 raise RuntimeError("best copy fabricated: %r"
                                    % m.group(1))
             if errs:
                 raise RuntimeError("page errors: %s" % errs[:3])
             return ("mid-run reload returns to TITLE with no leaked run "
-                    "state, best 500 persisted (probe best 500, "
-                    "display %r), 0 page errors" % m.group(1))
+                    "state, best 500 persisted (probe best 500, TITLE "
+                    "best line %r), 0 page errors"
+                    % (m.group(1) if m else "absent per contract"))
         finally:
             try:
                 bctx.close()
@@ -2612,10 +2641,23 @@ def leg_guard(browser, base_url, deadline):
                 raise RuntimeError("guard failed: piles changed %r -> "
                                    "%r" % (mid["piles"], st["piles"]))
             # After the guard expires a fresh commit lands normally.
-            s3 = find_site(page, 2)
+            # The guarded gesture may have left a selection behind, so
+            # read it and drive from the known state.
+            sel = snap(page)["selected"]
+            if sel == 1:
+                pass                      # site 2 selected: dest commits
+            else:
+                if sel != -1:
+                    key_press(page, cdp, "Escape")
+                    time.sleep(0.15)
+                s3 = find_site(page, 2)
+                if not s3:
+                    raise RuntimeError("site 2 missing (post-guard)")
+                tap_at(page, cdp, s3["x"], s3["y"], False, sleep=False)
+                time.sleep(0.05)
             d3 = find_site(page, 4)
-            tap_at(page, cdp, s3["x"], s3["y"], False, sleep=False)
-            time.sleep(0.05)
+            if not d3:
+                raise RuntimeError("site 4 missing (post-guard)")
             tap_at(page, cdp, d3["x"], d3["y"], False, sleep=True)
             time.sleep(0.2)
             st2 = snap(page)
