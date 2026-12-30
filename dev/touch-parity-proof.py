@@ -41,9 +41,9 @@ forge uses the keyboard Enter key (genuine user input; TRACE ships no
 forge button) after the CDP touch draw.
 
 Exit discipline (Story 152): PASS 0 / FAIL 1 / RED 2 / SKIP 3.
-Full matrix is 20 games x 2 viewports = 40 touch probes plus 3 keyboard
-assertions plus 1 frozen-span check = 42 checks. Green is 42/42 PASS,
-or TRACE UNPROVEN-with-reason with the rest PASS. Red-anchor mode runs
+Full matrix is every GAME_ORDER game x 2 viewports (19 games, 38 touch
+probes) plus 3 keyboard assertions plus 1 frozen-span check = 42 checks.
+Green is 42/42 PASS, or TRACE UNPROVEN-with-reason with the rest PASS. Red-anchor mode runs
 the SALTLINE legs against the base and exits 2 when both viewports FAIL
 with the named finding. Filter flags print SKIPPED for every
 non-selected probe and exit 3, never 0.
@@ -1818,9 +1818,9 @@ def frozen_span_check(repo):
         if tc.get(name) != want:
             problems.append("%s target=%r want %r"
                             % (name, tc.get(name), want))
-    # Precaches: 25 entries in the base sw.js, 30 in the target (TINT
-    # then TRIVET then GAVEL then STOW then SLUICE appended). Read-only
-    # on both sides.
+    # Precaches: 25 entries in the base sw.js, 34 in the target (TINT
+    # then TRIVET then GAVEL then STOW then SLUICE then FULCRUM then
+    # CREASE then ONEWAY then HAUL appended). Read-only on both sides.
     def precount(ref):
         try:
             cp = subprocess.run(
@@ -1843,8 +1843,8 @@ def frozen_span_check(repo):
         pt = (len(re.findall(r"['\"][^'\"]+['\"]", m.group(1))) if m else None)
     except Exception:
         pt = None
-    if pb != 25 or pt != 30:
-        problems.append("PRECACHE count base=%s want 25 target=%s want 30"
+    if pb != 25 or pt != 34:
+        problems.append("PRECACHE count base=%s want 25 target=%s want 34"
                         % (pb, pt))
     ok = not problems
     detail = ("frozen span vs base %s: keydown handler %s; 10 constants %s; "

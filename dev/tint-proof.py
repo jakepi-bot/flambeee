@@ -118,8 +118,8 @@ SLIDER_HIT_PX = 44
 COPIED_MS = 2000
 STORAGE_KEY = "flambeee-tint-best"
 AVG_DECIMALS = 1
-EXPECTED_CACHE = 60
-EXPECTED_PRECACHE = 33
+EXPECTED_CACHE = 61
+EXPECTED_PRECACHE = 34
 TINT_NAME = "TINT"
 TINT_DESC = ("See a color, then mix it back from memory. Five rounds, "
              "one palette a day.")
@@ -130,8 +130,9 @@ HERO_FIFTEEN = "Fifteen games, one arcade."     # live hub since Session 90 (GAV
 HERO_SIXTEEN = "Sixteen games, one arcade."     # live hub Session 95 to Session 97; historical red-anchor probe now
 HERO_SEVENTEEN = "Seventeen games, one arcade."  # hub Session 98 to Session 99 (SLUICE); historical probe
 HERO_EIGHTEEN = "Eighteen games, one arcade."  # hub Session 100 (FULCRUM); historical probe
-HERO_TWENTY = "Twenty games, one arcade."  # live hub since Session 102 (ONEWAY)
-HERO_LIVE = HERO_TWENTY
+HERO_TWENTY = "Twenty games, one arcade."  # historical probe (Session 102 ONEWAY era)
+HERO_TWENTY_ONE = "Twenty-one games, one arcade."  # live hub since Session 103 (HAUL)
+HERO_LIVE = HERO_TWENTY_ONE
 SHARE_URL = "https://flambeee.com/games/tint.html"
 FALLBACK_LINE = ("Copy unavailable. Select the result text and copy it.")
 
@@ -951,7 +952,7 @@ def leg_static(site):
     page_ids = len(set(re.findall(r'id="([^"]+)"', texts[1] or "")))
     return ("PASS", "game file, 9 constants, 12 probes, 21 DOM ids, "
                     "cache %d, precache %d with tint after trace, hub card "
-                    "after TRACE, hero twenty; page ids=%d unique (roster "
+                    "after TRACE, hero twenty-one; page ids=%d unique (roster "
                     "vs page, never conflated)"
                     % (EXPECTED_CACHE, EXPECTED_PRECACHE, page_ids))
 
