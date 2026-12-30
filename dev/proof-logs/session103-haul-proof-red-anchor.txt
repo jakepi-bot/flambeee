@@ -1,0 +1,14 @@
+Story 273 HAUL proof harness [python: /home/jake/.hermes/flambeee/.venv/bin/python]
+mode: RED-ANCHOR vs dbde784
+run budget: 900 s; port: 8967
+red base: dbde784 read from git in /home/jake/.hermes/flambeee/wt/s103-kai-integ (main tree untouched)
+RED FINDING 1/8: missing game file at base dbde784 (website/games/haul.html)
+RED FINDING 2/8: missing probe at base dbde784 (window.__haul absent with no game file)
+RED FINDING 3/8: missing hub card for HAUL after ONEWAY at base dbde784 (no HAUL card in #games after ONEWAY)
+RED FINDING 4/8: missing capture at base dbde784 (website/assets/game-haul.png)
+RED FINDING 5/8: hero not twenty-one at base dbde784 (hub still reads "Twenty games, one arcade.")
+RED FINDING 6/8: CACHE_VERSION still 60 at base dbde784 (want 61)
+RED FINDING 7/8: precache still 33 with no './games/haul.html' entry at base dbde784 (want 34 with haul after oneway)
+RED FINDING 8/8: sitemap still 27 locs with no games/haul.html loc at base dbde784 (want 28 with haul after oneway)
+RED ANCHOR CONFIRMED: 8 named findings base=dbde784
+RESULT: RED (exit 2)

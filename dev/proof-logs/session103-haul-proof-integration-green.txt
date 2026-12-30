@@ -1,0 +1,31 @@
+Story 273 HAUL proof harness [python: /home/jake/.hermes/flambeee/.venv/bin/python]
+mode: green
+run budget: 900 s; port: 8967
+CHECK static: PASS self-contained/tokens/handlers/CONFIG/bounds/rng/roads/storage/copy/probe/head/card/hero/capture/cache/precache/sitemap
+CHECK capture: PASS website/assets/game-haul.png re-opened, IHDR 1280x800 exactly (real 1280x800 capture)
+CHECK mirror-pure: PASS mulberry32(7) canonical draws exact; Examples 1-3 exact; pins 7/42/1371 field-exact (dealSeed, tries, piles, optimal, budget, moves) with worked pile sequences; E8 after every move in every replay; seeds 1..200 expert replays win in exactly optimal moves with deals inside the total and depth bands and tries <= 1000
+CHECK balance: PASS seeds 1..2000: expert win 1.0000 mean 500.00 min 500 max 500; greedy win 0.0000 mean 45.85 min 0 max 100; naive win 0.0000 mean 0.00 min 0 max 0; seeded-random win 0.0035 mean 46.17 min 0 max 460; deals in band 2000/2000; tries<=1000 2000/2000; gates 12/12; wall 65.5s
+CHECK roster: PASS 0 live cache-60 / 0 live 20-game pins across 33 files (61 classified excepted line(s))
+CHECK port-bind: PASS bound 127.0.0.1:8967 (preflight clean)
+serve root: /home/jake/.hermes/flambeee/wt/s103-kai-integ/website
+server: http://127.0.0.1:8967 (port 8967)
+CHECK mirror-probe: PASS 18 probe members at haul-v1, TITLE piles/seed null, bounds() cover the 16 numeric keys with min <= default <= max
+CHECK mirror-copies: PASS probe piles copies mutate without affecting live state
+CHECK mirror-pins: PASS pins exact through page expert() (seed 7 dealSeed 24 tries 18 optimal 5 budget 7 score 500; seed 42 dealSeed 121 tries 80 optimal 5 budget 7 score 500; seed 1371 dealSeed 1405 tries 35 optimal 6 budget 8 score 500; worked pile sequences in mirror-pure)
+CHECK mirror-equality: PASS page expert(seed) equals mirror bit-exact for seeds 1..200 (piles, dealSeed, tries, optimal, budget, moves, score, outcome); 200/200
+CHECK play-1280-win: PASS seed 7 by keys (select key 2 with exact Selected./Reachable. copy, commit, finish) wins at 1280x800: Delivered., Solved in 5 moves. Optimal was 5., Final piles 2 2 2 0 0 0 0 1, 0 page errors; seed 7 by real site taps (2->4, 2->4, 4->6, 5->6, 6->8) wins at 1280x800, 0 page errors
+CHECK play-375-win: PASS seed 7 win at 375x667 (touch Start, tap site 2 -> site 4 with exact status, keys finish; Delivered., Solved in 5 moves. Optimal was 5.), 0px overflow TITLE/RUN/END, chrome >= 44px (9 visible buttons, 8 site controls >= 44px short axis, none clipped; 1 visible buttons, 0 site controls >= 44px short axis, none clipped), 0 page errors
+CHECK play-320-lose: PASS seed 7 budget-out lose by 7 real taps at 320x568 (Out of moves., Final piles: 0 0 1 1 1 1 1 0., Moves used: 7 of 7.), 0px overflow, chrome >= 44px (1 visible buttons, 0 site controls >= 44px short axis, none clipped), 0 page errors
+CHECK lose-dead-board: PASS dead-board lose on seed 122 (7 moves, budget 8, all seven sites <= 1 stone, goal empty): No moves left., Final piles: 1 1 1 1 1 0 1 0., 0 page errors
+CHECK undo-leg: PASS undo inside the guard window restores piles/movesUsed/bestDist/selection/legalMoves exactly with `Move taken back.`; re-commit then undo restores; empty undo reads `Nothing to take back.` with no state change, 0 page errors
+CHECK selection-leg: PASS E1 illegal pick (site 4, 0 stones) shows the exact line, no pile/budget/undo change; E2 re-tap of the selected site deselects only; E3 non-neighbor reselects site 3 without spending budget; non-neighbor with <2 stones clears with the E1 line; Esc clears the selection only
+CHECK reload-title: PASS mid-run reload returns to TITLE with no leaked run state, best 500 persisted (probe best 500, TITLE best line 'absent per contract'), 0 page errors
+CHECK blocked-storage: PASS blocked storage: END shows `No best score yet.` (silent denial); full win completes with denial silent, 0 page/console errors
+CHECK network: PASS 1280x800: block proven (navigator.onLine false, proof fetch refused), full win with 0 post-load requests, 0 console/page errors; 375x667: block proven (navigator.onLine false, proof fetch refused), full win with 0 post-load requests, 0 console/page errors
+CHECK keyboard-parity: PASS keys alone: Space start, number-key select/commit, U undo, full seed 7 win (TITLE number key is a no-op); tap path END state identical to key path (([2, 2, 2, 0, 0, 0, 0, 1], 500, 5, 'win'))
+CHECK guard-leg: PASS two rapid gestures: first commits one move, the second inside the 120 ms guard is ignored (movesUsed stays 1, piles unchanged), a commit after expiry lands (movesUsed 2), 0 page errors
+CHECK overflow-44: PASS 1280x800: TITLE/RUN/RUN after-move/END win all 0px horizontal overflow; every visible control >= 44px short axis and unclipped (1 visible buttons, 0 site controls >= 44px short axis, none clipped; 9 visible buttons, 8 site controls >= 44px short axis, none clipped; 9 visible buttons, 8 site controls >= 44px short axis, none clipped; 1 visible buttons, 0 site controls >= 44px short axis, none clipped), 0 page errors; 375x667: TITLE/RUN/RUN after-move/END win all 0px horizontal overflow; every visible control >= 44px short axis and unclipped (1 visible buttons, 0 site controls >= 44px short axis, none clipped; 9 visible buttons, 8 site controls >= 44px short axis, none clipped; 9 visible buttons, 8 site controls >= 44px short axis, none clipped; 1 visible buttons, 0 site controls >= 44px short axis, none clipped), 0 page errors; 320x568: TITLE/RUN/RUN after-move/END win all 0px horizontal overflow; every visible control >= 44px short axis and unclipped (1 visible buttons, 0 site controls >= 44px short axis, none clipped; 9 visible buttons, 8 site controls >= 44px short axis, none clipped; 9 visible buttons, 8 site controls >= 44px short axis, none clipped; 1 visible buttons, 0 site controls >= 44px short axis, none clipped), 0 page errors
+server released on port 8967
+
+21/21 checks passed, 0 failed, 0 skipped (wall 143s of 900 s)
+RESULT: PASS (exit 0)
