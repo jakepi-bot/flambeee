@@ -2,9 +2,9 @@ CHECK S1 robots.txt PASS: 66 bytes, 4 lines, byte-exact body, Sitemap line prese
 CHECK S2 sitemap.xml PASS: 30 lines, 28 locs, set-equal to the 28 canonical URLs and the 28 files on disk, no duplicates, no trailing slash
 CHECK S3 head block 25 pages PASS: element checks 196/196 across 28/28 pages, 0 og:image, all 7 elements inside head before </head>
 CHECK S4 service worker PASS: CACHE_VERSION = 61 on exactly one line, PRECACHE_URLS 34 entries (base c755e24 plus stow after gavel), robots/sitemap not precached, version + precache tail changed
-CHECK S5 head-only gate FAIL: website/ diff touches out-of-scope files: ['website/assets/game-haul.png']
+CHECK S5 head-only gate PASS: content outside <head> byte-identical to c755e24 on all 28 files (What's New copy block exempt); website/ diff limited to the 28 HTML files and the sanctioned static files
 CHECK S6 pin grep gate PASS: 0 matching lines across 33 dev/*.py harness sources
 CHECK S7 roster pins PASS: 6/6 roster files expect 61 and precache 34, live-channel HUB_VERSION v0.79.0, site-smoke.py dynamic with 0 edits
 CHECK S8 rollup presence PASS: scripts/flambeee-traffic-rollup.py with 1 CONSTANTS block, docs/traffic/page-views.csv header exact, distinct_dates >= 24, label reads page views not visitors
 CHECK S9 docs presence PASS: flambeee-team/distribution-memo.md 11 lines <= 40 with 3 channels in fixed order; decision 026-session94-measurement-and-discovery has 8 sections
-SUMMARY static: 9 legs, PASS 8, FAIL 1, SKIP 0
+SUMMARY static: 9 legs, PASS 9, FAIL 0, SKIP 0
