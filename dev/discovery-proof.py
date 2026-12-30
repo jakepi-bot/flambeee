@@ -44,14 +44,14 @@ RED_ANCHOR = "c755e24"
 # 4ceedbd (session97-riven-echo-autopause head, auto-pause on blur/hidden).
 # S5 gates echo body bytes against 4ceedbd; unexpected edits still fail.
 ECHO_BODY_ANCHOR = "4ceedbd"
-EXPECTED_CACHE = 60
-EXPECTED_PRECACHE = 33
-URL_COUNT = 27
-GAME_PAGE_COUNT = 20
+EXPECTED_CACHE = 61
+EXPECTED_PRECACHE = 34
+URL_COUNT = 28
+GAME_PAGE_COUNT = 21
 APP_PAGE_COUNT = 6
 TAGS_PER_PAGE = 7
 ROBOTS_BYTES = 66
-SITEMAP_LINES = 29
+SITEMAP_LINES = 30
 ROBOTS_BODY = ("User-agent: *\nAllow: /\n\n"
                "Sitemap: https://flambeee.com/sitemap.xml\n")
 OG_TYPE = "website"
@@ -89,7 +89,7 @@ ROSTER_FILES = ["hub-truth-proof.py", "tint-proof.py", "gavel-proof.py",
                 "live-channel-proof.py"]
 SITE_SMOKE = "site-smoke.py"
 
-# The 27 canonical URLs, contract section 235.1 order (hub, 20 games in hub
+# The 28 canonical URLs, contract section 235.1 order (hub, 21 games in hub
 # grid order, 6 apps in apps grid order). No trailing slashes anywhere.
 CANONICAL_URLS = [
     "https://flambeee.com/",
@@ -113,6 +113,7 @@ CANONICAL_URLS = [
     "https://flambeee.com/games/fulcrum.html",
     "https://flambeee.com/games/crease.html",
     "https://flambeee.com/games/oneway.html",
+    "https://flambeee.com/games/haul.html",
     "https://flambeee.com/apps/index.html",
     "https://flambeee.com/apps/timer.html",
     "https://flambeee.com/apps/tally.html",
@@ -511,7 +512,10 @@ def leg_s4(root, label):
         # versus the red-anchor base; Session 98 adds './games/sluice.html'
         # immediately after stow; Session 100 adds './games/fulcrum.html'
         # immediately after sluice; Session 101 adds './games/crease.html'
-        # immediately after fulcrum; every other entry unchanged.
+        # immediately after fulcrum; Session 102 adds
+        # './games/oneway.html' immediately after crease; Session 103
+        # adds './games/haul.html' immediately after oneway; every
+        # other entry unchanged.
         base_text = git_show("%s:website/sw.js" % RED_ANCHOR, cwd=root)
         if base_text is not None:
             base_entries = re.findall(r"'([^']+)'",
@@ -537,11 +541,16 @@ def leg_s4(root, label):
                 want_entries.insert(
                     want_entries.index("./games/crease.html") + 1,
                     "./games/oneway.html")
+            if "./games/oneway.html" in want_entries:
+                want_entries.insert(
+                    want_entries.index("./games/oneway.html") + 1,
+                    "./games/haul.html")
             if entries != want_entries:
                 problems.append(
                     "PRECACHE_URLS != base %s plus stow after gavel plus "
                     "sluice after stow plus fulcrum after sluice plus "
-                    "crease after fulcrum plus oneway after crease" % RED_ANCHOR)
+                    "crease after fulcrum plus oneway after crease "
+                    "plus haul after oneway" % RED_ANCHOR)
                 findings.append(
                     "PRECACHE_URLS delta vs base %s wrong" % RED_ANCHOR)
     # Session 95 versus the Session 93 anchor (cache 52): the version
@@ -573,12 +582,14 @@ def leg_s4(root, label):
                                           "  './games/sluice.html',",
                                           "  './games/fulcrum.html',",
                                           "  './games/crease.html',",
-                                          "  './games/oneway.html'"])
+                                          "  './games/oneway.html',",
+                                          "  './games/haul.html'"])
         if not ok_delta:
             problems.append("sw.js delta vs base %s is %r, want exactly "
                             "the version bump plus stow after gavel plus "
                             "sluice after stow plus fulcrum after sluice "
-                            "plus crease after fulcrum plus oneway after crease"
+                            "plus crease after fulcrum plus oneway after crease "
+                            "plus haul after oneway"
                             % (RED_ANCHOR, changed))
             findings.append("sw.js delta vs base %s wrong" % RED_ANCHOR)
     if problems:
@@ -626,7 +637,7 @@ def leg_s5(root, label):
             # delta, not a body change.
             if rel in ("games/stow.html", "games/sluice.html",
                        "games/fulcrum.html", "games/crease.html",
-                       "games/oneway.html"):
+                       "games/oneway.html", "games/haul.html"):
                 continue
             problems.append("%s absent at base %s" % (rel, RED_ANCHOR))
             findings.append("website/%s absent at base" % rel)
@@ -656,7 +667,7 @@ def leg_s5(root, label):
             # Normalize the sanctioned edits away; any other body change
             # still fails.
             cur_norm = re.sub(
-                r"<p>(?:Fifteen|Sixteen|Seventeen|Eighteen|Nineteen|Twenty) games, one arcade\."
+                r"<p>(?:Fifteen|Sixteen|Seventeen|Eighteen|Nineteen|Twenty-one|Twenty) games, one arcade\."
                 r" All free, all in your "
                 r"browser\.</p>",
                 "<p>Fifteen games, one arcade. All free, all in your "
@@ -706,6 +717,15 @@ def leg_s5(root, label):
             if oneway_card:
                 cur_norm = (cur_norm[:oneway_card.start()]
                             + cur_norm[oneway_card.end():])
+            haul_card = re.search(
+                r"\s*<div class=\"game-card\">\s*<img class=\"game-shot\""
+                r" src=\"assets/game-haul\.png\"[^>]*>\s*<div "
+                r"class=\"game-name\">HAUL</div>.*?"
+                r"href=\"games/haul\.html\">Play</a>\s*</div>",
+                cur_norm, re.S)
+            if haul_card:
+                cur_norm = (cur_norm[:haul_card.start()]
+                            + cur_norm[haul_card.end():])
             if cur_norm != base_body:
                 problems.append("%s changed outside <head>" % rel)
                 findings.append("website/%s changed outside head" % rel)
@@ -1096,7 +1116,7 @@ def leg_l5(root, label):
     tail = (proc.stdout or "").strip().splitlines()[-1:] or [""]
     if proc.returncode == 0:
         return result("L5", "cold-load leg", "PASS",
-                      "live-channel-proof.py exit 0 (26 leaf pages, hub, "
+                      "live-channel-proof.py exit 0 (27 leaf pages, hub, "
                       "What's New %s): %s" % ("v0.79.0", tail[0][:80]))
     if proc.returncode == 3:
         return result("L5", "cold-load leg", "SKIP",

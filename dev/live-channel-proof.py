@@ -39,13 +39,13 @@ HTTP_TIMEOUT_S = 15             # min 5, max 60
 RUN_BUDGET_S = 300              # min 120, max 600
 DESKTOP_VIEWPORT_W = 1280       # fixed
 DESKTOP_VIEWPORT_H = 800        # fixed
-EXPECTED_PAGES = 26             # exact
-EXPECTED_GAMES = 20             # exact
+EXPECTED_PAGES = 27             # exact
+EXPECTED_GAMES = 21             # exact
 EXPECTED_APPS = 6               # exact
-EXPECTED_GAME_CARDS = 20        # exact
+EXPECTED_GAME_CARDS = 21        # exact
 EXPECTED_APP_CARDS = 6          # exact
-EXPECTED_CACHE = 60             # pins website/sw.js CACHE_VERSION
-EXPECTED_PRECACHE = 33          # pins website/sw.js PRECACHE_URLS entries
+EXPECTED_CACHE = 61             # pins website/sw.js CACHE_VERSION
+EXPECTED_PRECACHE = 34          # pins website/sw.js PRECACHE_URLS entries
 FRESH_CONTEXT_PER_PAGE = True   # no shared state, always true
 CACHE_BYPASS = True             # always true
 MAX_NAV_RETRIES = 1             # timeout path only (0..1)
@@ -55,6 +55,7 @@ EXPECTED_GAME_ORDER = [
     "wordfire", "minesweeper", "simon", "2048", "cinder", "afterglow",
     "echo-rounds", "typewreck", "saltline", "empty-hands", "lightfare",
     "trace", "tint", "trivet", "gavel", "stow", "sluice", "fulcrum", "crease", "oneway",
+    "haul",
 ]
 # Expected app slugs in the hub apps grid (href apps/<slug>[.html]).
 EXPECTED_APP_ORDER = ["index", "timer", "tally", "dice", "coin", "convert"]
@@ -86,6 +87,7 @@ LEAF_ROWS = [
     ("games/fulcrum.html", "FULCRUM - Flambeee", "fulcrum"),
     ("games/crease.html", "CREASE - Flambeee", "crease"),
     ("games/oneway.html", "ONEWAY - Flambeee", "oneway"),
+    ("games/haul.html", "HAUL - Flambeee", "haul"),
     ("games/lightfare.html", "LIGHTFARE | Flambeee", "lightfare"),
     ("games/minesweeper.html", "\U0001F525 Flambeee Minesweeper", "h1-board-full"),
     ("games/saltline.html", "Saltline | Flambeee", "saltline"),
@@ -117,6 +119,7 @@ EXPECTED_H1 = {
     "fulcrum": "FULCRUM",
     "crease": "CREASE",
     "oneway": "ONEWAY",
+    "haul": "HAUL",
     "lightfare": "LIGHTFARE",
     "saltline": "SALTLINE",
     "simon": "\U0001F525 Flambeee Simon",
@@ -147,20 +150,20 @@ def self_check():
         problems.append("RUN_BUDGET_S out of range 120..600")
     if DESKTOP_VIEWPORT_W != 1280 or DESKTOP_VIEWPORT_H != 800:
         problems.append("viewport must be exactly 1280x800")
-    if EXPECTED_PAGES != 26 or len(LEAF_ROWS) != 26:
-        problems.append("EXPECTED_PAGES/LEAF_ROWS must be exactly 26")
-    if EXPECTED_GAMES != 20 or EXPECTED_APPS != 6:
-        problems.append("game/app split must be 20/6")
-    if EXPECTED_GAME_CARDS != 20 or EXPECTED_APP_CARDS != 6:
-        problems.append("hub card counts must be 20/6")
-    if EXPECTED_CACHE != 60 or EXPECTED_PRECACHE != 33:
-        problems.append("cache pins must be 60/33")
+    if EXPECTED_PAGES != 27 or len(LEAF_ROWS) != 27:
+        problems.append("EXPECTED_PAGES/LEAF_ROWS must be exactly 27")
+    if EXPECTED_GAMES != 21 or EXPECTED_APPS != 6:
+        problems.append("game/app split must be 21/6")
+    if EXPECTED_GAME_CARDS != 21 or EXPECTED_APP_CARDS != 6:
+        problems.append("hub card counts must be 21/6")
+    if EXPECTED_CACHE != 61 or EXPECTED_PRECACHE != 34:
+        problems.append("cache pins must be 61/34")
     if FRESH_CONTEXT_PER_PAGE is not True or CACHE_BYPASS is not True:
         problems.append("fresh context and cache bypass must be true")
     if MAX_NAV_RETRIES != 1:
         problems.append("MAX_NAV_RETRIES must be 1")
-    if len(EXPECTED_GAME_ORDER) != 20 or len(EXPECTED_APP_ORDER) != 6:
-        problems.append("hub order lists must be 20/6")
+    if len(EXPECTED_GAME_ORDER) != 21 or len(EXPECTED_APP_ORDER) != 6:
+        problems.append("hub order lists must be 21/6")
     return problems
 
 
@@ -413,6 +416,19 @@ def probe_page(page, kind):
         if startt != "Start":
             return False, marker_text, "", "START text got %r" % startt
         return True, marker_text, "#screen + START visible", ""
+    if kind == "haul":
+        # TITLE state probe: the Start hauling button carries the
+        # section 1.10 label; id-free so the probe is
+        # shape-agnostic.
+        try:
+            loc = page.locator('button:has-text("Start hauling")').first
+        except Exception as e:
+            return False, marker_text, "", "start query failed: %s" % e
+        ok, why = visible_nonzero(loc)
+        if not ok:
+            return False, marker_text, "", (
+                "control miss: Start hauling button: " + why)
+        return True, marker_text, "Start hauling button visible", ""
     if kind == "lightfare":
         ok, why = need("#board", "#board maze")
         if not ok:
