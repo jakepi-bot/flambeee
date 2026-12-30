@@ -1,0 +1,72 @@
+[
+  {
+    "idea_title": "Krillion",
+    "title": "Krillion: viral browser trivia where rare answers score more (TechRadar, December 12 2026)",
+    "url": "https://www.techradar.com/phones/krillion-has-taken-the-internet-by-storm-i-spoke-to-gamers-and-publishers-about-what-the-browser-based-trivia-phenomenon-could-mean-for-the-future-of-mobile-gaming-i-play-it-every-day-when-i-wake-up",
+    "snippet": "Krillion is a free browser-based trivia game with more than 6 million daily players: seven daily prompts shared by everyone, a 25-second timer per prompt, and five rarity tiers from plankton (10 points) to one in a krillion (100 points), with a shareable score grid. TechRadar, December 12, 2026.",
+    "why_hot": "December 2026: Krillion passed 6 million daily players in under half a year as a browser-only daily trivia phenomenon, no app.",
+    "core_mechanic": "Answer seven daily prompts; rarer correct answers earn more points on a 10-to-100 rarity tier scale under a 25-second timer per prompt.",
+    "audience": "daily casual trivia players on mobile browsers",
+    "monetization": "free in browser, ads"
+  },
+  {
+    "idea_title": "Tic Tac Cheat",
+    "title": "Tic Tac Cheat: viral browser tic-tac-toe where the AI cheats (3DM, 2026)",
+    "url": "https://en.3dmgame.com/news/3025",
+    "snippet": "Tic Tac Cheat is a free browser game by ShawMakesMagic where the AI opponent breaks the rules to win: it overwrites the player's marks and plays illegal squares, and players answer by editing the page in browser DevTools. Viral on X in September 2026.",
+    "why_hot": "Viral browser game of late 2026: an unbeatable rule-breaking tic-tac-toe AI that players counter with browser DevTools.",
+    "core_mechanic": "Play tic-tac-toe against an AI that ignores the rules and overrides your marks; players fight back by cheating the page itself.",
+    "audience": "casual competitive browser puzzle players",
+    "monetization": "free in browser"
+  },
+  {
+    "idea_title": "Jom Niaga!",
+    "title": "Jom Niaga! night market stall game (Web Game Radar, December 27 2026)",
+    "url": "https://webgameradar.com/games/jom-niaga/",
+    "snippet": "Jom Niaga! is a free browser game from Malaysia: run your own night market stall, cook, serve, count the change and build the stall up, with eight foods to sell. Added December 27, 2026.",
+    "why_hot": "Added December 27, 2026: a brand new free Malaysian browser night market stall sim on the Web Game Radar list.",
+    "core_mechanic": "Run a night market food stall: cook and serve orders, count change, and upgrade the stall across eight foods.",
+    "audience": "casual browser restaurant sim players",
+    "monetization": "free in browser"
+  },
+  {
+    "idea_title": "Hitofude Hanabi 2",
+    "title": "Hitofude Hanabi 2: draw one unbroken fuse through the fireworks (I Love Web Games, December 19 2026)",
+    "url": "https://ilovewebgames.com/indie-games",
+    "snippet": "Hitofude Hanabi 2 is a browser puzzle added December 19, 2026: draw one unbroken fuse line through the fireworks before they ignite. Listed among 149 indie browser games on I Love Web Games.",
+    "why_hot": "Added December 19, 2026: a one-stroke browser fuse puzzle climbing an indie browser game list.",
+    "core_mechanic": "Draw one unbroken fuse line through a field of fireworks so every fuse is lit before the timer runs out.",
+    "audience": "casual one-stroke puzzle players",
+    "monetization": "free in browser"
+  },
+  {
+    "idea_title": "critter clutter",
+    "title": "critter clutter: JAMKADIUM 2026 first-place browser casual game (itch.io)",
+    "url": "https://itch.io/jam/jamkadium-2026",
+    "snippet": "critter clutter by Coty Cockrell and Rowan Wood took first place in JAMKADIUM 2026, Arkadium's first external casual game jam for browser games; second was Magnet Fishing, third Balance Bin. October 2026.",
+    "why_hot": "First place in Arkadium's JAMKADIUM 2026 casual browser game jam, an annual showcase with cash prizes and a featured page slot.",
+    "core_mechanic": "A casual browser game jam winner built around a cluttered critter field and one simple sorting verb.",
+    "audience": "casual game jam browser players",
+    "monetization": "free in browser"
+  },
+  {
+    "idea_title": "A Game About Capybaras Delivering Food",
+    "title": "A Game About Capybaras Delivering Food: Vibe Jam 2026 winner (WebGame, December 2026)",
+    "url": "https://webgame.gg/new-games",
+    "snippet": "WebGame's new browser games shelf names Vibe Jam 2026 winner A Game About Capybaras Delivering Food among its 40 verified picks, alongside Longwind and WenWare; every link opened in a real browser and checked December 14, 2026.",
+    "why_hot": "Winner of Vibe Jam 2026, the browser-game jam whose 945 entries make it the largest AI web game showcase of the year.",
+    "core_mechanic": "Capybaras deliver food: a one-mechanic browser delivery loop with a friendly animal theme.",
+    "audience": "casual browser arcade players",
+    "monetization": "free in browser"
+  },
+  {
+    "idea_title": "One in 8 Billion",
+    "title": "One in 8 Billion: browser life-sim where you are born in a random country (Mashimaro, October 2026)",
+    "url": "https://masimaro.crap.jp/en/blog/indie-dev-browser-games",
+    "snippet": "One in 8 Billion (80億分の1) is a browser game where you are born in a randomly chosen country and experience a life from birth to death; it trended on X in Japan in October 2026 among a list of 12 free indie browser games.",
+    "why_hot": "Trended on X in Japan in October 2026: a browser life-sim built on a random country draw.",
+    "core_mechanic": "Click through a life from birth to death, starting from a randomly assigned country.",
+    "audience": "casual narrative browser players",
+    "monetization": "free in browser"
+  }
+]

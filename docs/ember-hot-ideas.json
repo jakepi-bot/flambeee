@@ -1,32 +1,32 @@
 [
   {
-    "audience": "two-player party browser players",
-    "core_mechanic": "Two players each draw half of a canvas for 30 blind seconds, then the halves snap together into one picture.",
-    "monetization": "free in browser, no login",
-    "retrieved_at": "2026-12-28T07:13:25Z",
-    "source_domain": "joystumble.com",
-    "source_url": "https://joystumble.com/hot",
-    "title": "Half & Half",
-    "why_hot": "Climbing the Joystumble hot board in December 2026: a no-login two-player blind drawing game with a 30-second split canvas."
-  },
-  {
-    "audience": "viral short-session action browser players",
-    "core_mechanic": "Dash a hatchling sea turtle across a shelled beach, hunker under Spacebar to dodge gulls, and rock free with A and D.",
-    "monetization": "free in browser, no download or sign-up",
-    "retrieved_at": "2026-12-28T07:13:25Z",
-    "source_domain": "vgtimes.com",
-    "source_url": "https://vgtimes.com/gaming-news/178801-free-browser-game-t-day-turns-a-baby-turtles-beach-crossing-into-reverse-d-day.html",
-    "title": "T-DAY: turtle beach crossing",
-    "why_hot": "December 26, 2026: a one-button hatch-and-dash browser game whose announcement post passed 5 million views, now with online multiplayer."
-  },
-  {
-    "audience": "short burst party benchmark players",
-    "core_mechanic": "Click as fast as you can in a chosen window and watch each click stack a block while the result charts where you slowed down.",
+    "audience": "casual competitive browser puzzle players",
+    "core_mechanic": "Play tic-tac-toe against an AI that ignores the rules and overrides your marks; players fight back by cheating the page itself.",
     "monetization": "free in browser",
-    "retrieved_at": "2026-12-28T07:13:25Z",
-    "source_domain": "arcadepile.com",
-    "source_url": "https://arcadepile.com/game/cps-test",
-    "title": "Click Speed Test",
-    "why_hot": "Added December 25, 2026: a one-button click benchmark where every click visibly stacks a block on the pile."
+    "retrieved_at": "2026-12-30T07:12:21Z",
+    "source_domain": "en.3dmgame.com",
+    "source_url": "https://en.3dmgame.com/news/3025",
+    "title": "Tic Tac Cheat",
+    "why_hot": "Viral browser game of late 2026: an unbeatable rule-breaking tic-tac-toe AI that players counter with browser DevTools."
+  },
+  {
+    "audience": "casual one-stroke puzzle players",
+    "core_mechanic": "Draw one unbroken fuse line through a field of fireworks so every fuse is lit before the timer runs out.",
+    "monetization": "free in browser",
+    "retrieved_at": "2026-12-30T07:12:21Z",
+    "source_domain": "ilovewebgames.com",
+    "source_url": "https://ilovewebgames.com/indie-games",
+    "title": "Hitofude Hanabi 2",
+    "why_hot": "Added December 19, 2026: a one-stroke browser fuse puzzle climbing an indie browser game list."
+  },
+  {
+    "audience": "casual narrative browser players",
+    "core_mechanic": "Click through a life from birth to death, starting from a randomly assigned country.",
+    "monetization": "free in browser",
+    "retrieved_at": "2026-12-30T07:12:21Z",
+    "source_domain": "masimaro.crap.jp",
+    "source_url": "https://masimaro.crap.jp/en/blog/indie-dev-browser-games",
+    "title": "One in 8 Billion",
+    "why_hot": "Trended on X in Japan in October 2026: a browser life-sim built on a random country draw."
   }
 ]
