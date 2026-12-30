@@ -751,7 +751,8 @@ def leg_s5(root, label):
                     "website/assets/game-sluice.png",
                     "website/assets/game-fulcrum.png",
                     "website/assets/game-crease.png",
-                    "website/assets/game-oneway.png"}
+                    "website/assets/game-oneway.png",
+                    "website/assets/game-haul.png"}
         extra = sorted(changed - allowed)
         if extra:
             problems.append("website/ diff touches out-of-scope files: %s"
