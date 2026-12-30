@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HAUL - Flambeee</title>
+<style>
+  /* HAUL (Session 103, Story 271). One file, no build, no dependency,
+   * no network after load. Eight sites joined by eleven roads. The only
+   * move spends two stones at one site and places one on a neighbor, so
+   * the map total falls by exactly one stone every move. Win when one
+   * stone reaches site 8 before the move budget runs out. States
+   * TITLE / RUN / END on one screen, no timers anywhere. Tuning lives
+   * in CONFIG below, nowhere else. Test surface window.__haul is
+   * gameplay-neutral: read-only values plus pure expert(seed). */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { max-width: 100%; overflow-x: hidden; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #12101a;
+    color: #ece7db;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px;
+  }
+  .back-link { align-self: flex-start; color: #ece7db; text-decoration: none; font-size: 14px; opacity: 0.7; }
+  .back-link:hover { opacity: 1; }
+  h1 { margin: 8px 0 2px; font-size: 1.5rem; letter-spacing: 6px; color: #8ad8ff; }
+  .tagline { font-size: 0.85rem; opacity: 0.75; margin-bottom: 8px; text-align: center; max-width: 560px; }
+  #screen { width: 100%; max-width: 560px; display: flex; flex-direction: column; align-items: center; }
+  .panel { width: 100%; text-align: center; }
+  .panel p { font-size: 0.95rem; line-height: 1.55; }
+  #status-line { min-height: 1.55em; font-size: 0.92rem; margin-bottom: 6px; overflow-wrap: break-word; text-align: center; width: 100%; }
+  #titleBlock .how { margin-top: 4px; }
+  #titleBlock button, #endBlock button { margin-top: 12px; }
+  #end-title { font-size: 1.15rem; font-weight: 700; color: #8ad8ff; margin-bottom: 6px; }
+  #endBlock p { margin-bottom: 4px; overflow-wrap: break-word; }
+  #history, #end-history { width: 100%; margin-top: 8px; text-align: left; }
+  #historyList, #endHistoryList { list-style: none; }
+  #historyList li, #endHistoryList li { font-size: 0.9rem; line-height: 1.5; overflow-wrap: break-word; }
+  .keys { margin-top: 10px; font-size: 0.8rem; opacity: 0.6; text-align: center; max-width: 560px; overflow-wrap: break-word; }
+
+  /* The map: eleven roads drawn as one SVG, eight site controls placed
+   * over it. Every site control is at least 44 px on the short axis and
+   * stays inside the viewport down to 320 px wide. */
+  .map { position: relative; width: 100%; height: 250px; margin: 8px 0 4px; }
+  .roads { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  .roads line { stroke: #3a3450; stroke-width: 2; vector-effect: non-scaling-stroke; }
+  button.site {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 72px;
+    min-height: 44px;
+    padding: 4px 3px;
+    background: #1b1726;
+    border: 2px solid #3a3450;
+    border-radius: 10px;
+    color: #ece7db;
+    font-family: inherit;
+    font-size: 0.68rem;
+    line-height: 1.3;
+    overflow-wrap: break-word;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  button.site:hover { border-color: #4a4266; }
+  button.site:focus-visible { outline: 2px solid #8ad8ff; outline-offset: 2px; }
+  button.site.goal { background: #16231a; border-color: #7bd88a; }
+  button.site.reachable { border-style: dashed; border-color: #8ad8ff; }
+  button.site.selected { border-color: #8ad8ff; border-width: 3px; background: #16283a; }
+  button.action {
+    display: block;
+    width: 100%;
+    min-height: 52px;
+    background: #e94560;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 18px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    cursor: pointer;
+    font-family: inherit;
+    touch-action: manipulation;
+  }
+  button.action:hover { background: #ff5a75; }
+  button.action:focus-visible { outline: 2px solid #ff5a75; outline-offset: 2px; }
+  button.action.secondary { background: #2b3a5f; min-height: 48px; font-size: 0.95rem; }
+  button.action.secondary:hover { background: #36497a; }
+</style>
+<link rel="canonical" href="https://flambeee.com/games/haul.html">
+<meta property="og:title" content="HAUL - Flambeee">
+<meta property="og:description" content="Eight sites, piles of stones, one road rule: spend two to send one. Pool stones, cross the map, and deliver one stone to the goal before the budget runs out.">
+<meta property="og:url" content="https://flambeee.com/games/haul.html">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"HAUL - Flambeee","url":"https://flambeee.com/games/haul.html","description":"Eight sites, piles of stones, one road rule: spend two to send one. Pool stones, cross the map, and deliver one stone to the goal before the budget runs out."}</script>
+</head>
+<body>
+<a class="back-link" href="../index.html">&larr; All games</a>
+<h1>HAUL</h1>
+<p class="tagline">Spend two stones to send one along a road.</p>
+
+<div id="screen" data-state="TITLE">
+  <p id="status-line" hidden></p>
+
+  <div class="panel" id="titleBlock">
+    <p class="how">Each site shows how many stones it holds.</p>
+    <p class="how">Pick a site with two or more stones, then pick a neighboring site: two are spent, one arrives.</p>
+    <p class="how">Carrying one stone two roads takes four stones, so pool stones before you cross.</p>
+    <p class="how">Win when a stone reaches the goal. Lose when the moves run out.</p>
+    <button class="action" id="startBtn" type="button">Start hauling</button>
+  </div>
+
+  <div class="panel" id="runBlock" hidden>
+    <div class="map" id="map">
+      <svg class="roads" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <line x1="12" y1="50" x2="31" y2="18"></line>
+        <line x1="12" y1="50" x2="31" y2="82"></line>
+        <line x1="31" y1="18" x2="50" y2="18"></line>
+        <line x1="31" y1="82" x2="50" y2="18"></line>
+        <line x1="31" y1="82" x2="50" y2="82"></line>
+        <line x1="50" y1="18" x2="50" y2="82"></line>
+        <line x1="50" y1="18" x2="69" y2="18"></line>
+        <line x1="50" y1="82" x2="69" y2="18"></line>
+        <line x1="50" y1="82" x2="69" y2="82"></line>
+        <line x1="69" y1="18" x2="88" y2="50"></line>
+        <line x1="69" y1="82" x2="88" y2="50"></line>
+      </svg>
+    </div>
+    <button class="action secondary" id="undoBtn" type="button">Undo</button>
+    <div id="history">
+      <ol id="historyList"></ol>
+    </div>
+  </div>
+
+  <div class="panel" id="endBlock" hidden>
+    <p id="end-title"></p>
+    <p id="end-detail" hidden></p>
+    <p id="end-piles"></p>
+    <p id="end-used" hidden></p>
+    <p id="end-best"></p>
+    <div id="end-history">
+      <ol id="endHistoryList"></ol>
+    </div>
+    <button class="action" id="againBtn" type="button">Haul again</button>
+  </div>
+</div>
+
+<p class="keys">Keys: 1 to 8 pick a site. Left and Right move focus. Enter or Space acts. U undoes. Esc clears the pick.</p>
+
+<script>
+'use strict';
+/* ---------- CONFIG (contract tuning table, change numbers only here) ---------- */
+var CONFIG = {
+  SLACK: 2,
+  SCORE_MAX: 500,
+  WIN_PENALTY: 20,
+  LOSE_MAX: 200,
+  TOTAL_MIN: 12,
+  TOTAL_MAX: 19,
+  DEPTH_MIN: 5,
+  DEPTH_MAX: 8,
+  CAP_0: 7,
+  CAP_1: 6,
+  CAP_2: 6,
+  CAP_3: 4,
+  CAP_4: 4,
+  CAP_5: 2,
+  CAP_6: 2,
+  COMMIT_GUARD_MS: 120,
+  BEST_KEY: 'flambeee-haul-best'
+};
+/* Numeric bounds for the CONFIG tuning table (STOW/ONEWAY precedent).
+ * BEST_KEY is a string and is excluded: MIN/MAX cover numeric keys only. */
+var CONFIG_MIN = {
+  SLACK: 0,
+  SCORE_MAX: 100,
+  WIN_PENALTY: 0,
+  LOSE_MAX: 0,
+  TOTAL_MIN: 6,
+  TOTAL_MAX: 12,
+  DEPTH_MIN: 3,
+  DEPTH_MAX: 5,
+  CAP_0: 0,
+  CAP_1: 0,
+  CAP_2: 0,
+  CAP_3: 0,
+  CAP_4: 0,
+  CAP_5: 0,
+  CAP_6: 0,
+  COMMIT_GUARD_MS: 0
+};
+var CONFIG_MAX = {
+  SLACK: 4,
+  SCORE_MAX: 1000,
+  WIN_PENALTY: 50,
+  LOSE_MAX: 500,
+  TOTAL_MIN: 24,
+  TOTAL_MAX: 30,
+  DEPTH_MIN: 8,
+  DEPTH_MAX: 12,
+  CAP_0: 12,
+  CAP_1: 12,
+  CAP_2: 12,
+  CAP_3: 12,
+  CAP_4: 12,
+  CAP_5: 12,
+  CAP_6: 12,
+  COMMIT_GUARD_MS: 300
+};
+var NUMERIC_KEYS = [
+  'SLACK', 'SCORE_MAX', 'WIN_PENALTY', 'LOSE_MAX', 'TOTAL_MIN', 'TOTAL_MAX',
+  'DEPTH_MIN', 'DEPTH_MAX', 'CAP_0', 'CAP_1', 'CAP_2', 'CAP_3', 'CAP_4',
+  'CAP_5', 'CAP_6', 'COMMIT_GUARD_MS'
+];
+
+/* Frozen structural constants (not tuning): 8 sites, 11 roads, the road
+ * order of contract section 1.1, the draw order of section 1.2 and the
+ * BFS neighbour order of section 1.3. Sites are 0 to 7 in code and 1 to
+ * 8 for the player. Site 7 (player site 8) is the goal. */
+var NSITES = 8;
+var GOAL_SITE = 7;
+var ROADS = [
+  [0, 1], [0, 2], [1, 3], [2, 3], [2, 4], [3, 4], [3, 5], [4, 5],
+  [4, 6], [5, 7], [6, 7]
+];
+var ADJ = [[], [], [], [], [], [], [], []];
+var _ri;
+for (_ri = 0; _ri < ROADS.length; _ri++) {
+  ADJ[ROADS[_ri][0]].push(ROADS[_ri][1]);
+  ADJ[ROADS[_ri][1]].push(ROADS[_ri][0]);
+}
+var _ai;
+for (_ai = 0; _ai < NSITES; _ai++) ADJ[_ai].sort(function (a, b) { return a - b; });
+/* Graph distance in roads to the goal. */
+var DIST = [4, 3, 3, 2, 2, 1, 1, 0];
+/* Map layout in percent of the map box, one x per distance layer. */
+var POS = [
+  [12, 50], [31, 18], [31, 82], [50, 18], [50, 82], [69, 18], [69, 82],
+  [88, 50]
+];
+var CAPS = [
+  CONFIG.CAP_0, CONFIG.CAP_1, CONFIG.CAP_2, CONFIG.CAP_3, CONFIG.CAP_4,
+  CONFIG.CAP_5, CONFIG.CAP_6
+];
+
+/* Canonical mulberry32: every intermediate op wraps to 32 bits. */
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    var t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+/* ---------- Pure core: deal, solver, scoring (no DOM, no storage) ---------- */
+/* Every legal move of a piles array, source ascending 0 to 7, neighbour
+ * ascending in the sorted adjacency list. This order is binding: the
+ * BFS, the mirror and the hints all agree on it. */
+function legalMovesOf(piles) {
+  var out = [];
+  var s;
+  for (s = 0; s < NSITES; s++) {
+    if (piles[s] >= 2) {
+      var a = ADJ[s];
+      var i;
+      for (i = 0; i < a.length; i++) out.push([s, a[i]]);
+    }
+  }
+  return out;
+}
+function applyMove(piles, s, t) {
+  var next = piles.slice();
+  next[s] -= 2;
+  next[t] += 1;
+  return next;
+}
+function minDistOf(piles) {
+  var m = Infinity;
+  var s;
+  for (s = 0; s < NSITES; s++) {
+    if (piles[s] >= 1 && DIST[s] < m) m = DIST[s];
+  }
+  return m;
+}
+
+/* Breadth-first search from the dealt piles to the first state with a
+ * stone on the goal. Visited is keyed by the piles tuple joined with
+ * commas; the first goal reached wins and the path is rebuilt from the
+ * parents. Integer piles only, no floating point. */
+function solveBFS(start) {
+  var parent = {};
+  var startKey = start.join(',');
+  parent[startKey] = null;
+  var queue = [start.slice()];
+  var head = 0;
+  while (head < queue.length) {
+    var cur = queue[head];
+    head += 1;
+    var moves = legalMovesOf(cur);
+    var i;
+    for (i = 0; i < moves.length; i++) {
+      var s = moves[i][0];
+      var t = moves[i][1];
+      var nxt = applyMove(cur, s, t);
+      var nk = nxt.join(',');
+      if (Object.prototype.hasOwnProperty.call(parent, nk)) continue;
+      parent[nk] = { prev: cur, move: [s, t] };
+      if (nxt[GOAL_SITE] >= 1) {
+        var path = [];
+        var k = nk;
+        while (parent[k] !== null) {
+          path.push(parent[k].move);
+          k = parent[k].prev.join(',');
+        }
+        path.reverse();
+        return path;
+      }
+      queue.push(nxt);
+    }
+  }
+  return null;
+}
+
+/* Deal generation: a pure function of the seed. One fresh mulberry32
+ * stream per candidate, seven draws in site order 0 to 6, reject on the
+ * total band and on the BFS depth band, then dealSeed += 1 and a new
+ * stream. On accept, budget = optimal + SLACK. */
+function dealOf(seed) {
+  var dealSeed = seed >>> 0;
+  var tries = 0;
+  for (;;) {
+    tries += 1;
+    if (tries > 1000) throw new Error('haul: deal needed more than 1000 candidates');
+    var rng = mulberry32(dealSeed);
+    var piles = [0, 0, 0, 0, 0, 0, 0, 0];
+    var s;
+    for (s = 0; s < 7; s++) piles[s] = Math.floor(rng() * (CAPS[s] + 1));
+    var total = 0;
+    var i;
+    for (i = 0; i < 7; i++) total += piles[i];
+    if (total >= CONFIG.TOTAL_MIN && total <= CONFIG.TOTAL_MAX) {
+      var path = solveBFS(piles);
+      if (path !== null && path.length >= CONFIG.DEPTH_MIN &&
+          path.length <= CONFIG.DEPTH_MAX) {
+        return {
+          seed: seed >>> 0,
+          dealSeed: dealSeed,
+          piles: piles,
+          optimal: path.length,
+          budget: path.length + CONFIG.SLACK,
+          expertMoves: path,
+          tries: tries
+        };
+      }
+    }
+    dealSeed = (dealSeed + 1) >>> 0;
+  }
+}
+
+function winScoreOf(used, optimal) {
+  var s = CONFIG.SCORE_MAX - CONFIG.WIN_PENALTY * Math.max(0, used - optimal);
+  return s > 0 ? s : 0;
+}
+function loseScoreOf(initDist, bestDist) {
+  if (!(initDist > 0)) return 0;
+  var s = Math.floor(CONFIG.LOSE_MAX * (initDist - bestDist) / initDist);
+  return s > 0 ? s : 0;
+}
+
+/* Pure expert: deal the seed, replay its shortest solution, score it at
+ * the optimal move count. No DOM, no storage, no clock, no live state. */
+function expertPure(s) {
+  var n = Number(s);
+  if (!isFinite(n)) throw new TypeError('haul: seed must be a finite number');
+  var seed = n >>> 0;
+  var d = dealOf(seed);
+  var check = d.piles.slice();
+  var i;
+  for (i = 0; i < d.expertMoves.length; i++) {
+    check = applyMove(check, d.expertMoves[i][0], d.expertMoves[i][1]);
+  }
+  var solved = check[GOAL_SITE] >= 1;
+  var moves = [];
+  for (i = 0; i < d.expertMoves.length; i++) moves.push(d.expertMoves[i].slice());
+  return {
+    seed: seed,
+    dealSeed: d.dealSeed,
+    piles: d.piles.slice(),
+    optimal: d.optimal,
+    budget: d.budget,
+    outcome: 'win',
+    used: d.optimal,
+    score: winScoreOf(d.optimal, d.optimal),
+    moves: moves,
+    tries: d.tries
+  };
+}
+
+/* Fresh {min, max, default} per numeric CONFIG key, for the probe. */
+function boundsOf() {
+  var out = {};
+  var i;
+  for (i = 0; i < NUMERIC_KEYS.length; i++) {
+    var k = NUMERIC_KEYS[i];
+    out[k] = { min: CONFIG_MIN[k], max: CONFIG_MAX[k], default: CONFIG[k] };
+  }
+  return out;
+}
+
+/* ---------- Live run state ---------- */
+var state = 'TITLE'; /* TITLE | RUN | END */
+var bootSeed = readSeed();
+var runSeed = null;      /* null on TITLE before the first run */
+var runDealSeed = null;
+var livePiles = null;    /* null on TITLE before the first deal */
+var currentBudget = 0;
+var optimal = 0;
+var movesUsed = 0;
+var initDist = 0;
+var bestDist = 0;
+var selected = -1;
+var undoSlot = null;     /* single level: {piles, movesUsed, bestDist, history} */
+var historyList = [];    /* [source, dest] pairs in commit order */
+var outcome = null;      /* null | 'win' | 'lose' */
+var loseKind = '';       /* 'budget' | 'dead' */
+var lastScore = 0;
+var statusText = '';
+var lastCommit = -1e9;   /* commit guard clock, move commits only */
+var memBest = 0;         /* in-memory best when storage is denied */
+var memBestFromEnd = false; /* an earlier END this page-load recorded one */
+var endBestLine = 'No best score yet.';
+
+var ILLEGAL_PICK = 'That site has fewer than two stones.';
+
+function readSeed() {
+  try {
+    var m = /[?&]seed=(-?\d+)/.exec(window.location.search || '');
+    if (m) return parseInt(m[1], 10) >>> 0;
+  } catch (e) {}
+  return Date.now() >>> 0;
+}
+function freshSeed() {
+  var s = Date.now() >>> 0;
+  if (s === runSeed || s === bootSeed) s = (s + 1) >>> 0;
+  return s;
+}
+
+/* ---------- Best score (single key, sanitized, silent on denial) ---------- */
+function sanitizeBest(v) {
+  if (typeof v === 'number') {
+    if (!isFinite(v) || Math.floor(v) !== v || v < 0 || v > 99999999) return 0;
+    return v;
+  }
+  if (typeof v === 'string' && v !== '') {
+    var n = Number(v);
+    if (!isFinite(n) || Math.floor(n) !== n || n < 0 || n > 99999999) return 0;
+    return n;
+  }
+  return 0;
+}
+function loadBest() {
+  try {
+    var raw = localStorage.getItem(CONFIG.BEST_KEY);
+    if (raw === null || typeof raw === 'undefined') return memBest;
+    var parsed;
+    try { parsed = JSON.parse(raw); } catch (e) { return memBest; }
+    if (parsed === null || typeof parsed === 'undefined') return memBest;
+    return sanitizeBest(parsed);
+  } catch (e) {
+    /* Denial is silent. The in-memory best is offered only once an
+     * earlier END this page-load recorded one, so a first END under
+     * denial still reads as no record at all. */
+    return memBestFromEnd ? memBest : 0;
+  }
+}
+/* Single shared predicate for every best display: a record exists only
+ * when a sanitized stored integer beats zero. Never prints a 0. */
+function hasBest() { return loadBest() > 0; }
+function saveBestIfBeats(v) {
+  if (v > loadBest()) {
+    memBest = v;
+    try { localStorage.setItem(CONFIG.BEST_KEY, JSON.stringify(v)); } catch (e) {}
+  }
+}
+
+/* ---------- DOM ---------- */
+var screenEl = document.getElementById('screen');
+var statusLineEl = document.getElementById('status-line');
+var titleBlockEl = document.getElementById('titleBlock');
+var startBtn = document.getElementById('startBtn');
+var runBlockEl = document.getElementById('runBlock');
+var mapEl = document.getElementById('map');
+var undoBtn = document.getElementById('undoBtn');
+var historyListEl = document.getElementById('historyList');
+var endBlockEl = document.getElementById('endBlock');
+var endTitleEl = document.getElementById('end-title');
+var endDetailEl = document.getElementById('end-detail');
+var endPilesEl = document.getElementById('end-piles');
+var endUsedEl = document.getElementById('end-used');
+var endBestEl = document.getElementById('end-best');
+var endHistoryListEl = document.getElementById('endHistoryList');
+var againBtn = document.getElementById('againBtn');
+
+/* Build the eight site controls once so keyboard focus survives renders.
+ * Each control carries its exact site label as text and as accessible
+ * name, updated on every render. */
+var siteEls = [];
+var _si;
+for (_si = 0; _si < NSITES; _si++) {
+  (function (idx) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'site' + (idx === GOAL_SITE ? ' goal' : '');
+    b.setAttribute('data-site', String(idx));
+    b.style.left = POS[idx][0] + '%';
+    b.style.top = POS[idx][1] + '%';
+    b.addEventListener('click', function () { siteAction(idx); });
+    mapEl.appendChild(b);
+    siteEls.push(b);
+  })(_si);
+}
+
+function siteLabel(s) {
+  var n = livePiles[s];
+  var tail = n + (n === 1 ? ' stone.' : ' stones.');
+  var txt = (s === GOAL_SITE)
+    ? 'Site ' + (s + 1) + ': goal. ' + tail
+    : 'Site ' + (s + 1) + ': ' + tail;
+  if (selected === s) txt += ' Selected.';
+  else if (selected !== -1 && ADJ[selected].indexOf(s) !== -1) txt += ' Reachable.';
+  return txt;
+}
+function defaultStatus() {
+  return 'Moves left: ' + (currentBudget - movesUsed) + '. ' +
+    (selected === -1 ? 'Pick a site with two or more stones.'
+                     : 'Now pick a neighboring site.');
+}
+function historyRowText(move, i) {
+  return (i + 1) + '. Two spent at site ' + (move[0] + 1) +
+    ', one sent to site ' + (move[1] + 1) + '.';
+}
+function fillHistory(listEl, from) {
+  listEl.textContent = '';
+  var i;
+  for (i = from; i < historyList.length; i++) {
+    var li = document.createElement('li');
+    li.textContent = historyRowText(historyList[i], i);
+    listEl.appendChild(li);
+  }
+}
+
+function render() {
+  screenEl.setAttribute('data-state', state);
+  titleBlockEl.hidden = (state !== 'TITLE');
+  runBlockEl.hidden = (state !== 'RUN');
+  endBlockEl.hidden = (state !== 'END');
+  statusLineEl.hidden = (state !== 'RUN');
+  statusLineEl.textContent = statusText;
+
+  var s;
+  for (s = 0; s < NSITES; s++) {
+    var el = siteEls[s];
+    if (livePiles === null) {
+      el.textContent = '';
+      el.removeAttribute('aria-label');
+      el.classList.remove('selected');
+      el.classList.remove('reachable');
+      continue;
+    }
+    var label = siteLabel(s);
+    el.textContent = label;
+    el.setAttribute('aria-label', label);
+    el.classList.toggle('selected', selected === s);
+    el.classList.toggle('reachable',
+      selected !== -1 && s !== selected && ADJ[selected].indexOf(s) !== -1);
+  }
+
+  fillHistory(historyListEl, 0);
+
+  if (state === 'END') {
+    if (outcome === 'win') {
+      endTitleEl.textContent = 'Delivered.';
+      endDetailEl.hidden = false;
+      endDetailEl.textContent = 'Solved in ' + movesUsed +
+        ' moves. Optimal was ' + optimal + '.';
+      endUsedEl.hidden = true;
+    } else if (loseKind === 'dead') {
+      endTitleEl.textContent = 'No moves left.';
+      endDetailEl.hidden = true;
+      endUsedEl.hidden = false;
+      endUsedEl.textContent = 'Moves used: ' + movesUsed + ' of ' + currentBudget + '.';
+    } else {
+      endTitleEl.textContent = 'Out of moves.';
+      endDetailEl.hidden = true;
+      endUsedEl.hidden = false;
+      endUsedEl.textContent = 'Moves used: ' + movesUsed + ' of ' + currentBudget + '.';
+    }
+    endPilesEl.textContent = 'Final piles: ' + livePiles.join(' ') + '.';
+    endBestEl.textContent = endBestLine;
+    fillHistory(endHistoryListEl, 0);
+  }
+}
+
+/* ---------- Transitions ---------- */
+function startRun() {
+  if (state !== 'TITLE' && state !== 'END') return;
+  if (state === 'END') bootSeed = freshSeed();
+  var d = dealOf(bootSeed);
+  runSeed = d.seed;
+  runDealSeed = d.dealSeed;
+  livePiles = d.piles.slice();
+  currentBudget = d.budget;
+  optimal = d.optimal;
+  movesUsed = 0;
+  initDist = minDistOf(livePiles);
+  bestDist = initDist;
+  selected = -1;
+  undoSlot = null;
+  historyList = [];
+  outcome = null;
+  loseKind = '';
+  lastScore = 0;
+  lastCommit = -1e9;
+  state = 'RUN';
+  statusText = defaultStatus();
+  render();
+}
+function endRun(kind) {
+  selected = -1;
+  undoSlot = null;
+  if (kind === 'win') {
+    outcome = 'win';
+    loseKind = '';
+    lastScore = winScoreOf(movesUsed, optimal);
+  } else {
+    outcome = 'lose';
+    loseKind = kind;
+    lastScore = loseScoreOf(initDist, bestDist);
+  }
+  saveBestIfBeats(lastScore);
+  endBestLine = hasBest() ? 'Best score: ' + loadBest() + '.'
+                          : 'No best score yet.';
+  memBestFromEnd = true;
+  statusText = '';
+  state = 'END';
+  render();
+}
+function commitMove(s, t) {
+  if (livePiles[s] < 2) return;           /* legality before spending (E8) */
+  if (performance.now() - lastCommit < CONFIG.COMMIT_GUARD_MS) return; /* ignored, not queued */
+  undoSlot = {
+    piles: livePiles.slice(),
+    movesUsed: movesUsed,
+    bestDist: bestDist,
+    history: historyList.slice()
+  };
+  livePiles[s] -= 2;
+  livePiles[t] += 1;
+  movesUsed += 1;
+  historyList.push([s, t]);
+  selected = -1;
+  var md = minDistOf(livePiles);
+  if (md < bestDist) bestDist = md;
+  lastCommit = performance.now();
+  /* Win is checked before the budget, so the budget-th move can win. */
+  if (livePiles[GOAL_SITE] >= 1) { endRun('win'); return; }
+  if (movesUsed >= currentBudget) { endRun('budget'); return; }
+  if (legalMovesOf(livePiles).length === 0) { endRun('dead'); return; }
+  statusText = 'Two spent, one sent. Site ' + (s + 1) + ' now ' + livePiles[s] +
+    ', site ' + (t + 1) + ' now ' + livePiles[t] + '.';
+  render();
+}
+function doUndo() {
+  if (state !== 'RUN') return;
+  if (undoSlot === null) {
+    statusText = 'Nothing to take back.';
+    render();
+    return;
+  }
+  livePiles = undoSlot.piles.slice();
+  movesUsed = undoSlot.movesUsed;
+  bestDist = undoSlot.bestDist;
+  historyList = undoSlot.history.slice();
+  undoSlot = null;
+  selected = -1;
+  statusText = 'Move taken back.';
+  if (livePiles[GOAL_SITE] < 1 && movesUsed < currentBudget &&
+      legalMovesOf(livePiles).length === 0) {
+    endRun('dead');
+    return;
+  }
+  render();
+}
+function clearSelection() {
+  if (selected === -1) return;
+  selected = -1;
+  statusText = defaultStatus();
+  render();
+}
+function siteAction(s) {
+  if (state !== 'RUN') return;
+  if (selected === -1) {
+    if (livePiles[s] >= 2) {
+      selected = s;
+      statusText = defaultStatus();
+    } else {
+      statusText = ILLEGAL_PICK;
+    }
+    render();
+    return;
+  }
+  if (s === selected) { clearSelection(); return; }
+  if (ADJ[selected].indexOf(s) !== -1) { commitMove(selected, s); return; }
+  /* Non-neighbor: reselect it when it can move, else clear with E1. */
+  if (livePiles[s] >= 2) {
+    selected = s;
+    statusText = defaultStatus();
+  } else {
+    selected = -1;
+    statusText = ILLEGAL_PICK;
+  }
+  render();
+}
+
+/* ---------- Input (pointer and keyboard parity) ---------- */
+startBtn.addEventListener('click', function () { if (state === 'TITLE') startRun(); });
+againBtn.addEventListener('click', function () { if (state === 'END') startRun(); });
+undoBtn.addEventListener('click', function () { doUndo(); });
+
+document.addEventListener('keydown', function (e) {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  var key = (e.key || '').toLowerCase();
+  var isSpace = (key === ' ' || key === 'spacebar');
+  var isEnter = (key === 'enter');
+  var isEscape = (key === 'escape');
+  var isUndo = (key === 'u');
+  var siteNum = -1;
+  if (key.length === 1 && key >= '1' && key <= '8') siteNum = key.charCodeAt(0) - 49;
+
+  /* Focus parity: Left / Right walk the sites in index order and wrap. */
+  if (key === 'arrowleft' || key === 'arrowright') {
+    if (state !== 'RUN') return;
+    e.preventDefault();
+    var idx = -1;
+    var i;
+    for (i = 0; i < NSITES; i++) if (document.activeElement === siteEls[i]) idx = i;
+    var next;
+    if (key === 'arrowright') next = (idx < 0) ? 0 : (idx + 1) % NSITES;
+    else next = (idx < 0) ? (NSITES - 1) : (idx - 1 + NSITES) % NSITES;
+    siteEls[next].focus();
+    return;
+  }
+
+  if (!(isSpace || isEnter || isEscape || isUndo || siteNum >= 0)) return;
+  e.preventDefault();  /* one physical press, one transition, no double fire */
+  if (e.repeat) return; /* held-key auto-repeat is ignored */
+
+  if (state === 'RUN') {
+    if (siteNum >= 0) { siteAction(siteNum); return; }
+    if (isUndo) { doUndo(); return; }
+    if (isEscape) { clearSelection(); return; }
+    if (isSpace || isEnter) {
+      var ae = document.activeElement;
+      var si = -1;
+      var j;
+      for (j = 0; j < NSITES; j++) if (ae === siteEls[j]) si = j;
+      if (si >= 0) { siteAction(si); return; }
+      if (ae === undoBtn) { doUndo(); return; }
+      return;
+    }
+    return;
+  }
+  /* TITLE / END: Space or Enter starts a fresh run, once only. */
+  if (isSpace || isEnter) startRun();
+});
+document.addEventListener('keyup', function (e) {
+  if ((e.key || '') === ' ') e.preventDefault();
+});
+
+/* ---------- Probe surface (haul-v1). Read-only except expert. ---------- */
+var probe = {};
+Object.defineProperties(probe, {
+  version: { value: 'haul-v1', enumerable: true },
+  state: { get: function () { return state; }, enumerable: true },
+  seed: { get: function () { return runSeed; }, enumerable: true },
+  dealSeed: { get: function () { return runDealSeed; }, enumerable: true },
+  piles: {
+    get: function () { return livePiles === null ? null : livePiles.slice(); },
+    enumerable: true
+  },
+  movesUsed: { get: function () { return movesUsed; }, enumerable: true },
+  budget: { get: function () { return currentBudget; }, enumerable: true },
+  optimal: { get: function () { return optimal; }, enumerable: true },
+  initDist: { get: function () { return initDist; }, enumerable: true },
+  bestDist: { get: function () { return bestDist; }, enumerable: true },
+  score: {
+    get: function () { return state === 'END' ? lastScore : null; },
+    enumerable: true
+  },
+  outcome: {
+    get: function () { return state === 'END' ? outcome : null; },
+    enumerable: true
+  },
+  best: {
+    get: function () { return hasBest() ? loadBest() : null; },
+    enumerable: true
+  },
+  canUndo: {
+    get: function () { return state === 'RUN' && undoSlot !== null; },
+    enumerable: true
+  },
+  selected: { get: function () { return selected; }, enumerable: true },
+  legalMoves: {
+    get: function () {
+      if (state !== 'RUN') return [];
+      var moves = legalMovesOf(livePiles);
+      var out = [];
+      var i;
+      for (i = 0; i < moves.length; i++) out.push(moves[i].slice());
+      return out;
+    },
+    enumerable: true
+  },
+  expert: { value: expertPure, enumerable: true },
+  bounds: { value: boundsOf, enumerable: true }
+});
+window.__haul = probe;
+
+/* Boot renders TITLE. Nothing dealt, nothing scored, nothing stored. */
+memBest = loadBest();
+render();
+</script>
+</body>
+</html>
