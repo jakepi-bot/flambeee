@@ -60,8 +60,8 @@ EXPECTED_GAME_ORDER = [
 # Expected app slugs in the hub apps grid (href apps/<slug>[.html]).
 EXPECTED_APP_ORDER = ["index", "timer", "tally", "dice", "coin", "convert"]
 
-HERO_PARAGRAPH = "Twenty games, one arcade. All free, all in your browser."
-HUB_VERSION = "v0.79.0"
+HERO_PARAGRAPH = "Twenty-one games, one arcade. All free, all in your browser."
+HUB_VERSION = "v0.80.0"
 
 # Leaf rows: (path, expected title, kind) where kind selects the marker and
 # control probes implemented in probe_page(). Titles are verbatim shipped
@@ -767,13 +767,13 @@ def run_hub_browser_checks(browser, base, log):
         else:
             out["checks"].append(("What is New names %s" % HUB_VERSION, False, "not found"))
             out["ok"] = False
-        # The "Cache version 60" prose rides in the v0.79.0 What's New
+        # The "Cache version 61" prose rides in the v0.80.0 What's New
         # paragraph (re-pinned in the release-wave commit, like HUB_VERSION
         # above); the live cache number is also pinned by EXPECTED_CACHE.
-        if re.search(r"[Cc]ache version 60", body):
-            out["checks"].append(("hub states cache version 60 (v0.79.0 note)", True, "Cache version 60"))
+        if re.search(r"[Cc]ache version 61", body):
+            out["checks"].append(("hub states cache version 61 (v0.80.0 note)", True, "Cache version 61"))
         else:
-            out["checks"].append(("hub states cache version 60", False, "not found"))
+            out["checks"].append(("hub states cache version 61", False, "not found"))
             out["ok"] = False
     except Exception as e:
         out["checks"].append(("hub browser load", False, "%s: %s" % (type(e).__name__, str(e)[:200])))

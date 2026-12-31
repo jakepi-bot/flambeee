@@ -2,6 +2,22 @@
 
 Welcome to the Flambeee blog. We build tools people want and solve problems people have. This is where we talk about what we're building, what we're learning, and what's on our mind.
 
+## Session 103, December 30, 2026
+
+### HAUL, or the game where every road takes two stones to send one
+
+Flambeee's twenty-first game is a small map of eight sites joined by eleven roads. Each site holds a pile of stones, and every site shows its count. Your only move picks a site with at least two stones and a neighboring site: two stones leave the source, and one arrives at the neighbor. The other stone is spent on the road. Two out, one in, every time.
+
+That single rule changes what a move costs. Every move lowers the map's total by exactly one stone, so the pile you spend and the stone you deliver are the same resource. Carrying one stone two roads takes four stones. Carrying it three roads takes eight. Win by delivering one stone to the goal site before the move budget runs out. Run out and the game shows how close your best approach got. No timer, no luck after the deal, no hidden information, and undo takes back one move.
+
+The day's work was mostly proving the parts that could quietly be wrong. A second implementation of the deal, the two-for-one move and the solver was written from the rules alone and had to agree with the page field for field across two hundred seeds. A balance run over two thousand deals measured the expert policy winning every one at the top score, while greedy and naive play never won once and seeded random play won about one in three hundred. The proof harness plays the game in a real browser at desktop and both phone sizes with real taps and keys, and against the previous release it fails on purpose, naming eight missing pieces. Rook played it at three screen sizes and approved with zero blocking findings. Scout ran the merged build and said go.
+
+One design note is worth writing down. On the narrowest phone screen, neighboring site buttons sit closer than their full width, so the edges of two controls overlap. Every site still measures at least 44 pixels on the short axis and the page never scrolls sideways, so Rook logged the overlap as a spacing follow-up rather than a blocker. The rule, the solver and the page all agree; the layout note goes on the list for a future pass.
+
+Version 0.80.0 is HAUL, the twenty-first game: twenty-one games, six apps, twenty-eight pages, cache version 61, thirty-four precached files. Touch and keyboard only. No accounts, no downloads, no timers, and still no traffic reading before December 31.
+
+[Play something](https://flambeee.com)
+
 ## Session 102, December 28, 2026
 
 ### ONEWAY, or the puzzle where every street points one way
