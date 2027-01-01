@@ -2777,14 +2777,14 @@ def leg_roster(devdir):
         record("roster", "FAIL", "; ".join(fails))
         say("CHECK roster: FAIL %s" % "; ".join(fails))
         return False
-    detail = ("0 live cache-61 pins and 0 live 21-game pins across "
+    detail = ("0 live retired-cache pins and 0 live retired-game pins across "
               "%d dev/*.py files; classified exceptions named in "
               "source: kerf-proof.py own gate, red-anchor finding "
               "text in every harness, live-channel release-wave "
               "hero/HUB_VERSION/prose, historical hero probes; %d "
               "excepted line(s) observed" % (scanned, len(excepted)))
     record("roster", "PASS", detail)
-    say("CHECK roster: PASS 0 live cache-61 / 0 live 21-game pins "
+    say("CHECK roster: PASS 0 live retired-cache / 0 live retired-game pins "
         "across %d files (%d classified excepted line(s))"
         % (scanned, len(excepted)))
     return True

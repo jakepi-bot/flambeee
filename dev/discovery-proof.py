@@ -816,6 +816,12 @@ def leg_s6(root, label):
                     if "cache" in line.lower() \
                             and token_re.search(line) \
                             and expect_re.search(line):
+                        # Classified exception (Session 104): the
+                        # kerf-proof gate names the retired value it
+                        # hunts in its own source, by design.
+                        if name == "kerf-proof.py" \
+                                and "RETIRED_" in line:
+                            continue
                         matches.append("dev/%s:%d" % (name, lineno))
         except OSError:
             continue
