@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KERF - Flambeee</title>
+<style>
+  /* KERF (Session 104, Story 275). One file, no build, no dependency,
+   * no network after load. One plank carries marked cut points; the
+   * only move saws one remaining piece at one mark and pays that
+   * piece's current length in saw time, so the order of cuts is the
+   * whole game. States TITLE / RUN / END on one screen, no timer
+   * driving gameplay (one setTimeout for the 120 ms commit guard).
+   * Tuning lives in CONFIG below, nowhere else. Test surface
+   * window.__kerf is gameplay-neutral: read-only values plus the pure
+   * expert(seed). */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { max-width: 100%; overflow-x: hidden; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #12101a;
+    color: #ece7db;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px;
+  }
+  .back-link { align-self: flex-start; color: #ece7db; text-decoration: none; font-size: 14px; opacity: 0.7; }
+  .back-link:hover { opacity: 1; }
+  h1 { margin: 8px 0 2px; font-size: 1.5rem; letter-spacing: 6px; color: #8ad8ff; }
+  .tagline { font-size: 0.85rem; opacity: 0.75; margin-bottom: 8px; text-align: center; max-width: 560px; }
+  #screen { width: 100%; max-width: 560px; display: flex; flex-direction: column; align-items: center; }
+  .panel { width: 100%; text-align: center; }
+  .panel p { font-size: 0.95rem; line-height: 1.55; }
+  #status-line { min-height: 1.55em; font-size: 0.92rem; margin-bottom: 6px; overflow-wrap: break-word; text-align: center; width: 100%; }
+  #titleBlock .how { margin-top: 4px; }
+  #titleBlock button, #endBlock button { margin-top: 12px; }
+  #end-title { font-size: 1.15rem; font-weight: 700; color: #8ad8ff; margin-bottom: 6px; }
+  #endBlock p { margin-bottom: 4px; overflow-wrap: break-word; }
+  #history, #end-history { width: 100%; margin-top: 8px; text-align: left; }
+  #historyList, #endHistoryList { list-style: none; }
+  #historyList li, #endHistoryList li { font-size: 0.9rem; line-height: 1.5; overflow-wrap: break-word; }
+  .keys { margin-top: 10px; font-size: 0.8rem; opacity: 0.6; text-align: center; max-width: 560px; overflow-wrap: break-word; }
+
+  /* The plank: one horizontal bar whose segments are the current
+   * pieces, widths proportional to piece length. Mark controls sit
+   * below the bar in a wrapping row, never on it, so narrow mark
+   * spacing never creates overlapping or sub-44 targets. */
+  .plank-wrap { width: 100%; margin: 8px 0 4px; }
+  .plank-bar {
+    display: flex; width: 100%; height: 36px;
+    border: 2px solid #8ad8ff; border-radius: 6px;
+    overflow: hidden; background: #1b1726;
+  }
+  .plank-bar.title { position: relative; }
+  .plank-bar .seg { height: 100%; background: #3a3450; border-right: 1px solid #12101a; }
+  .plank-bar .seg.alt { background: #2b2440; }
+  .plank-bar .seg.last { border-right: none; }
+  .plank-bar .tick { position: absolute; top: 0; width: 2px; height: 100%; background: #8ad8ff; }
+  .marks-row {
+    display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
+    width: 100%; margin: 10px 0;
+  }
+  button.mark {
+    width: 62px; min-height: 52px; padding: 5px 4px;
+    background: #1b1726; border: 2px solid #3a3450; border-radius: 10px;
+    color: #ece7db; font-family: inherit; cursor: pointer;
+    touch-action: manipulation; text-align: center;
+  }
+  button.mark:hover { border-color: #4a4266; }
+  button.mark:focus-visible { outline: 2px solid #8ad8ff; outline-offset: 2px; }
+  button.mark .pos { display: block; font-size: 1.1rem; font-weight: 700; line-height: 1.15; }
+  button.mark .price { display: block; font-size: 0.85rem; opacity: 0.8; line-height: 1.15; }
+  button.action {
+    display: block;
+    width: 100%;
+    min-height: 52px;
+    background: #e94560;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 18px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    cursor: pointer;
+    font-family: inherit;
+    touch-action: manipulation;
+  }
+  button.action:hover { background: #ff5a75; }
+  button.action:focus-visible { outline: 2px solid #ff5a75; outline-offset: 2px; }
+  button.action.secondary { background: #2b3a5f; min-height: 48px; font-size: 0.95rem; }
+  button.action.secondary:hover { background: #36497a; }
+</style>
+<link rel="canonical" href="https://flambeee.com/games/kerf.html">
+<meta property="og:title" content="KERF - Flambeee">
+<meta property="og:description" content="One plank, marked cuts. Saw a piece and pay its length in time, so the order you cut decides the bill.">
+<meta property="og:url" content="https://flambeee.com/games/kerf.html">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"KERF - Flambeee","url":"https://flambeee.com/games/kerf.html","description":"One plank, marked cuts. Saw a piece and pay its length in time, so the order you cut decides the bill."}</script>
+</head>
+<body>
+<a class="back-link" href="../index.html">&larr; All games</a>
+<h1>KERF</h1>
+<p class="tagline">Cut every mark. Pay the piece length each time.</p>
+
+<div id="screen" data-state="TITLE">
+  <p id="status-line" hidden></p>
+
+  <div class="panel" id="titleBlock">
+    <div class="plank-wrap">
+      <div class="plank-bar title" id="titleBar"></div>
+    </div>
+    <p class="how" id="titlePreview"></p>
+    <p class="how">One plank, marked cuts. Every mark must be cut.</p>
+    <p class="how">A cut costs the length of the piece you saw through.</p>
+    <p class="how">Cut near the middle first, then keep dividing the long pieces. Win inside the saw time budget. Lose when it runs out.</p>
+    <button class="action" id="startBtn" type="button">Start</button>
+  </div>
+
+  <div class="panel" id="runBlock" hidden>
+    <div class="plank-wrap">
+      <div class="plank-bar" id="runBar"></div>
+    </div>
+    <div class="marks-row" id="marksRow"></div>
+    <button class="action secondary" id="undoBtn" type="button">Undo</button>
+    <div id="history">
+      <ol id="historyList"></ol>
+    </div>
+  </div>
+
+  <div class="panel" id="endBlock" hidden>
+    <p id="end-title"></p>
+    <p id="end-used" hidden></p>
+    <p id="end-detail" hidden></p>
+    <p id="end-best"></p>
+    <div id="end-history">
+      <ol id="endHistoryList"></ol>
+    </div>
+    <button class="action" id="againBtn" type="button">Again</button>
+  </div>
+</div>
+
+<p class="keys">Keys: 1 to 8 cut the remaining marks left to right. U undoes. Enter or Space starts.</p>
+
+<script>
+'use strict';
+/* ---------- CONFIG (contract tuning table, change numbers only here) ---------- */
+var CONFIG = {
+  CUTS_MIN: 6,
+  CUTS_MAX: 8,
+  PLANK_MIN: 56,
+  PLANK_MAX: 80,
+  MIN_GAP: 4,
+  MID_EXCESS_MIN: 2,
+  LEFT_EXCESS_MIN: 40,
+  SLACK: 6,
+  SCORE_MAX: 500,
+  WIN_PENALTY: 20,
+  LOSE_MAX: 200,
+  COMMIT_GUARD_MS: 120,
+  MAX_ATTEMPTS: 1000,
+  BEST_KEY: 'flambeee-kerf-best'
+};
+/* Numeric bounds for the CONFIG tuning table (STOW/HAUL precedent).
+ * BEST_KEY is a string and is excluded: MIN/MAX cover numeric keys only. */
+var CONFIG_MIN = {
+  CUTS_MIN: 3,
+  CUTS_MAX: 6,
+  PLANK_MIN: 40,
+  PLANK_MAX: 64,
+  MIN_GAP: 2,
+  MID_EXCESS_MIN: 0,
+  LEFT_EXCESS_MIN: 0,
+  SLACK: 0,
+  SCORE_MAX: 300,
+  WIN_PENALTY: 0,
+  LOSE_MAX: 0,
+  COMMIT_GUARD_MS: 0,
+  MAX_ATTEMPTS: 100
+};
+var CONFIG_MAX = {
+  CUTS_MIN: 8,
+  CUTS_MAX: 12,
+  PLANK_MIN: 72,
+  PLANK_MAX: 110,
+  MIN_GAP: 8,
+  MID_EXCESS_MIN: 6,
+  LEFT_EXCESS_MIN: 80,
+  SLACK: 20,
+  SCORE_MAX: 800,
+  WIN_PENALTY: 50,
+  LOSE_MAX: 250,
+  COMMIT_GUARD_MS: 300,
+  MAX_ATTEMPTS: 10000
+};
+var NUMERIC_KEYS = [
+  'CUTS_MIN', 'CUTS_MAX', 'PLANK_MIN', 'PLANK_MAX', 'MIN_GAP',
+  'MID_EXCESS_MIN', 'LEFT_EXCESS_MIN', 'SLACK', 'SCORE_MAX',
+  'WIN_PENALTY', 'LOSE_MAX', 'COMMIT_GUARD_MS', 'MAX_ATTEMPTS'
+];
+
+/* Canonical mulberry32: every intermediate op wraps to 32 bits. */
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    var t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+/* ---------- Pure core: pieces, solver, policies, deal, scoring ---------- */
+/* Pieces are [a, b] ruler spans. A cut at mark m inside piece (a, b)
+ * costs b - a and splits the piece into (a, m) and (m, b). Total
+ * length is conserved; nothing is consumed except saw time. */
+function copyPair(p) { return [p[0], p[1]]; }
+function pieceIndexContaining(pieces, m) {
+  var i;
+  for (i = 0; i < pieces.length; i++) {
+    if (pieces[i][0] < m && m < pieces[i][1]) return i;
+  }
+  return -1;
+}
+function applyCutToPieces(pieces, m) {
+  var idx = pieceIndexContaining(pieces, m);
+  var a = pieces[idx][0];
+  var b = pieces[idx][1];
+  pieces.splice(idx, 1, [a, m], [m, b]);
+  return b - a;
+}
+function totalOfOrder(L, order) {
+  var pieces = [[0, L]];
+  var total = 0;
+  var i;
+  for (i = 0; i < order.length; i++) total += applyCutToPieces(pieces, order[i]);
+  return total;
+}
+
+/* Interval DP over sorted points 0 = p0 < p1 < ... < p(C+1) = L.
+ * dp[i][j] = (p_j - p_i) + min over i < k < j of dp[i][k] + dp[k][j].
+ * Tie-break: the smallest k wins (scan ascending, replace only on a
+ * strictly smaller total). Expert order is the preorder rebuild. */
+function solveDeal(marks, L) {
+  var p = [0].concat(marks).concat([L]);
+  var n = p.length;
+  var dp = [];
+  var choice = [];
+  var i;
+  var j;
+  var k;
+  for (i = 0; i < n; i++) {
+    dp.push([]);
+    choice.push([]);
+    for (j = 0; j < n; j++) {
+      dp[i].push(0);
+      choice[i].push(-1);
+    }
+  }
+  var span;
+  for (span = 2; span <= n - 1; span++) {
+    for (i = 0; i + span < n; i++) {
+      j = i + span;
+      var best = Infinity;
+      var bestK = i + 1;
+      for (k = i + 1; k < j; k++) {
+        var total = dp[i][k] + dp[k][j];
+        if (total < best) {
+          best = total;
+          bestK = k;
+        }
+      }
+      dp[i][j] = (p[j] - p[i]) + best;
+      choice[i][j] = bestK;
+    }
+  }
+  var order = [];
+  (function walk(a, b) {
+    if (b - a < 2) return;
+    var m = choice[a][b];
+    order.push(p[m]);
+    walk(a, m);
+    walk(m, b);
+  })(0, n - 1);
+  return { optimal: dp[0][n - 1], order: order };
+}
+
+/* Middle-piece policy (deal rejection only): among pieces that still
+ * contain a remaining mark, take the lower-middle such piece (index
+ * (k - 1) // 2 of k mark-bearing pieces, left to right), then within
+ * it the mark minimizing |2m - (a + b)|, ties to the smallest mark. */
+function middlePolicyTotal(marks, L) {
+  var remaining = marks.slice();
+  var pieces = [[0, L]];
+  var total = 0;
+  while (remaining.length > 0) {
+    var bearing = [];
+    var i;
+    var j;
+    for (i = 0; i < pieces.length; i++) {
+      for (j = 0; j < remaining.length; j++) {
+        if (pieces[i][0] < remaining[j] && remaining[j] < pieces[i][1]) {
+          bearing.push(pieces[i]);
+          break;
+        }
+      }
+    }
+    var piece = bearing[Math.floor((bearing.length - 1) / 2)];
+    var bestM = -1;
+    var bestD = Infinity;
+    for (j = 0; j < remaining.length; j++) {
+      var m = remaining[j];
+      if (!(piece[0] < m && m < piece[1])) continue;
+      var d = Math.abs(2 * m - (piece[0] + piece[1]));
+      if (d < bestD) {
+        bestD = d;
+        bestM = m;
+      }
+    }
+    total += applyCutToPieces(pieces, bestM);
+    remaining.splice(remaining.indexOf(bestM), 1);
+  }
+  return total;
+}
+
+/* Deal generation: a pure function of the seed. One mulberry32 stream
+ * continues across attempts (no reseed). Per attempt, in draw order:
+ * cut count, plank length, then R gap increments from a MIN_GAP base.
+ * Accept iff left-to-right excess >= LEFT_EXCESS_MIN and middle-piece
+ * excess >= MID_EXCESS_MIN. More than MAX_ATTEMPTS is FAIL (E12),
+ * never a silent fallback seed. */
+function dealOf(seed) {
+  var rng = mulberry32(seed | 0);
+  var attempts = 0;
+  for (;;) {
+    attempts += 1;
+    if (attempts > CONFIG.MAX_ATTEMPTS) {
+      throw new Error('kerf: deal needed more than ' + CONFIG.MAX_ATTEMPTS + ' attempts');
+    }
+    var cuts = CONFIG.CUTS_MIN +
+      Math.floor(rng() * (CONFIG.CUTS_MAX - CONFIG.CUTS_MIN + 1));
+    var plank = CONFIG.PLANK_MIN +
+      Math.floor(rng() * (CONFIG.PLANK_MAX - CONFIG.PLANK_MIN + 1));
+    var gaps = [];
+    var gi;
+    for (gi = 0; gi <= cuts; gi++) gaps.push(CONFIG.MIN_GAP);
+    var extra = plank - (cuts + 1) * CONFIG.MIN_GAP;
+    var r;
+    for (r = 0; r < extra; r++) {
+      gaps[Math.floor(rng() * (cuts + 1))] += 1;
+    }
+    var marks = [];
+    var acc = 0;
+    for (gi = 0; gi < cuts; gi++) {
+      acc += gaps[gi];
+      marks.push(acc);
+    }
+    var solved = solveDeal(marks, plank);
+    var leftTotal = totalOfOrder(plank, marks.slice());
+    var midTotal = middlePolicyTotal(marks, plank);
+    if (leftTotal - solved.optimal >= CONFIG.LEFT_EXCESS_MIN &&
+        midTotal - solved.optimal >= CONFIG.MID_EXCESS_MIN) {
+      return {
+        attempts: attempts,
+        cuts: cuts,
+        plank: plank,
+        gaps: gaps.slice(),
+        marks: marks.slice(),
+        optimal: solved.optimal,
+        budget: solved.optimal + CONFIG.SLACK,
+        order: solved.order.slice()
+      };
+    }
+  }
+}
+
+function winScoreOf(spent, opt) {
+  var s = CONFIG.SCORE_MAX - CONFIG.WIN_PENALTY * Math.max(0, spent - opt);
+  return s > 0 ? s : 0;
+}
+function loseScoreOf(done, cuts) {
+  if (!(cuts > 0)) return 0;
+  var s = Math.floor(CONFIG.LOSE_MAX * done / cuts);
+  return s > 0 ? s : 0;
+}
+
+/* Pure expert: deal the seed, replay its order under the cut rule for
+ * the per-cut costs, score it at the optimal total. No DOM, no
+ * storage, no clock, no live state. */
+function expertPure(s) {
+  var n = Number(s);
+  if (!isFinite(n)) throw new TypeError('kerf: seed must be a finite number');
+  var seed = n | 0;
+  var d = dealOf(seed);
+  var pieces = [[0, d.plank]];
+  var costs = [];
+  var total = 0;
+  var i;
+  for (i = 0; i < d.order.length; i++) {
+    var c = applyCutToPieces(pieces, d.order[i]);
+    costs.push(c);
+    total += c;
+  }
+  if (total !== d.optimal) {
+    throw new Error('kerf: expert replay does not sum to optimal');
+  }
+  return {
+    seed: seed,
+    attempts: d.attempts,
+    cuts: d.cuts,
+    plank: d.plank,
+    gaps: d.gaps.slice(),
+    marks: d.marks.slice(),
+    optimal: d.optimal,
+    budget: d.budget,
+    order: d.order.slice(),
+    costs: costs,
+    score: winScoreOf(total, d.optimal),
+    outcome: 'win'
+  };
+}
+
+/* Fresh {min, max, default} per numeric CONFIG key, for the probe. */
+function boundsOf() {
+  var out = {};
+  var i;
+  for (i = 0; i < NUMERIC_KEYS.length; i++) {
+    var k = NUMERIC_KEYS[i];
+    out[k] = { min: CONFIG_MIN[k], max: CONFIG_MAX[k], default: CONFIG[k] };
+  }
+  return out;
+}
+function configOf() {
+  var out = {};
+  var k;
+  for (k in CONFIG) {
+    if (Object.prototype.hasOwnProperty.call(CONFIG, k)) out[k] = CONFIG[k];
+  }
+  return out;
+}
+
+/* ---------- Live run state ---------- */
+var state = 'TITLE'; /* TITLE | RUN | END */
+var bootSeed = readSeed();
+var bootDeal = dealOf(bootSeed);
+var liveDeal = bootDeal;                  /* deal of the current run (boot deal on TITLE) */
+var liveRemaining = bootDeal.marks.slice();
+var livePieces = [[0, bootDeal.plank]];
+var spent = 0;
+var undoSlot = null;     /* single level: {remaining, pieces, spent, histMarks, histCosts} */
+var histMarks = [];      /* committed mark positions in commit order */
+var histCosts = [];      /* committed cut prices in commit order */
+var outcome = null;      /* null | 'win' | 'lose' */
+var lastScore = 0;
+var baseStatus = '';     /* non-preview status line (default, post-cut, undo) */
+var previewMark = null;  /* mark currently previewed by focus/hover, if any */
+var hoverArmed = true;   /* false right after a board rebuild, so the
+                            rebuild's synthetic mouseenter (stationary
+                            pointer now over a restored control) does
+                            not mask the action status line. Re-armed
+                            on the next real pointer move. */
+var locked = false;      /* 120 ms commit guard lock */
+var guardTimer = null;   /* the one permitted setTimeout: guard expiry */
+var memBest = 0;         /* in-memory best when storage is denied */
+var memBestFromEnd = false; /* an earlier END this page-load recorded one */
+var endTitleText = '';
+var endUsedText = '';
+var endDetailText = '';
+var endBestLine = 'No best score yet.';
+
+function readSeed() {
+  try {
+    var m = /[?&]seed=(-?\d+)/.exec(window.location.search || '');
+    if (m) return parseInt(m[1], 10) | 0;
+  } catch (e) {}
+  return Date.now() | 0;
+}
+
+/* ---------- Best score (single key, sanitized, silent on denial) ---------- */
+function sanitizeBest(v) {
+  if (typeof v === 'number') {
+    if (!isFinite(v) || Math.floor(v) !== v || v < 0 || v > 99999999) return 0;
+    return v;
+  }
+  if (typeof v === 'string' && v !== '') {
+    var n = Number(v);
+    if (!isFinite(n) || Math.floor(n) !== n || n < 0 || n > 99999999) return 0;
+    return n;
+  }
+  return 0;
+}
+function loadBest() {
+  try {
+    var raw = localStorage.getItem(CONFIG.BEST_KEY);
+    if (raw === null || typeof raw === 'undefined') return memBest;
+    var parsed;
+    try { parsed = JSON.parse(raw); } catch (e) { return memBest; }
+    if (parsed === null || typeof parsed === 'undefined') return memBest;
+    return sanitizeBest(parsed);
+  } catch (e) {
+    /* Denial is silent. The in-memory best is offered only once an
+     * earlier END this page-load recorded one, so a first END under
+     * denial still reads as no record at all. */
+    return memBestFromEnd ? memBest : 0;
+  }
+}
+/* Single shared predicate for every best display: a record exists only
+ * when a sanitized stored integer beats zero. Never prints a 0. */
+function hasBest() { return loadBest() > 0; }
+function saveBestIfBeats(v) {
+  if (v > loadBest()) {
+    memBest = v;
+    try { localStorage.setItem(CONFIG.BEST_KEY, JSON.stringify(v)); } catch (e) {}
+  }
+}
+
+/* ---------- DOM ---------- */
+var screenEl = document.getElementById('screen');
+var statusLineEl = document.getElementById('status-line');
+var titleBlockEl = document.getElementById('titleBlock');
+var titleBarEl = document.getElementById('titleBar');
+var titlePreviewEl = document.getElementById('titlePreview');
+var startBtn = document.getElementById('startBtn');
+var runBlockEl = document.getElementById('runBlock');
+var runBarEl = document.getElementById('runBar');
+var marksRowEl = document.getElementById('marksRow');
+var undoBtn = document.getElementById('undoBtn');
+var historyListEl = document.getElementById('historyList');
+var endBlockEl = document.getElementById('endBlock');
+var endTitleEl = document.getElementById('end-title');
+var endUsedEl = document.getElementById('end-used');
+var endDetailEl = document.getElementById('end-detail');
+var endBestEl = document.getElementById('end-best');
+var endHistoryListEl = document.getElementById('endHistoryList');
+var againBtn = document.getElementById('againBtn');
+
+function pieceOf(m) {
+  var idx = pieceIndexContaining(livePieces, m);
+  return idx < 0 ? null : livePieces[idx];
+}
+function defaultStatus() {
+  return 'Saw time left: ' + (liveDeal.budget - spent) + '. Cuts left: ' +
+    liveRemaining.length + ' of ' + liveDeal.cuts + '.';
+}
+function previewText(m) {
+  var pc = pieceOf(m);
+  if (pc === null) return defaultStatus();
+  return 'Piece ' + pc[0] + ' to ' + pc[1] + '. Cut at ' + m +
+    ' costs ' + (pc[1] - pc[0]) + '.';
+}
+function currentStatusText() {
+  if (previewMark !== null) return previewText(previewMark);
+  return baseStatus;
+}
+function historyRowText(i) {
+  return (i + 1) + '. Cut at ' + histMarks[i] + '. Cost ' + histCosts[i] + '.';
+}
+function fillHistory(listEl) {
+  listEl.textContent = '';
+  var i;
+  for (i = 0; i < histMarks.length; i++) {
+    var li = document.createElement('li');
+    li.textContent = historyRowText(i);
+    listEl.appendChild(li);
+  }
+}
+
+/* Status-only render: never rebuilds the board, so a focused mark
+ * control keeps focus across focus/hover previews. */
+function renderStatus() {
+  statusLineEl.hidden = (state !== 'RUN');
+  statusLineEl.textContent = (state === 'RUN') ? currentStatusText() : '';
+}
+function renderBoard() {
+  hoverArmed = false;
+  runBarEl.textContent = '';
+  var i;
+  for (i = 0; i < livePieces.length; i++) {
+    var seg = document.createElement('div');
+    seg.className = 'seg' + (i % 2 ? ' alt' : '') +
+      (i === livePieces.length - 1 ? ' last' : '');
+    seg.style.flexGrow = String(livePieces[i][1] - livePieces[i][0]);
+    seg.style.flexBasis = '0';
+    runBarEl.appendChild(seg);
+  }
+  marksRowEl.textContent = '';
+  for (i = 0; i < liveRemaining.length; i++) {
+    marksRowEl.appendChild(buildMarkButton(liveRemaining[i]));
+  }
+  fillHistory(historyListEl);
+}
+function renderPanels() {
+  screenEl.setAttribute('data-state', state);
+  titleBlockEl.hidden = (state !== 'TITLE');
+  runBlockEl.hidden = (state !== 'RUN');
+  endBlockEl.hidden = (state !== 'END');
+  renderStatus();
+}
+function renderEnd() {
+  endTitleEl.textContent = endTitleText;
+  endUsedEl.hidden = false;
+  endUsedEl.textContent = endUsedText;
+  endDetailEl.hidden = false;
+  endDetailEl.textContent = endDetailText;
+  endBestEl.textContent = endBestLine;
+  fillHistory(endHistoryListEl);
+}
+function renderAll() {
+  renderPanels();
+  renderBoard();
+  if (state === 'END') renderEnd();
+}
+function renderTitlePreview() {
+  titleBarEl.textContent = '';
+  var i;
+  for (i = 0; i < bootDeal.marks.length; i++) {
+    var tick = document.createElement('span');
+    tick.className = 'tick';
+    tick.style.left = (bootDeal.marks[i] / bootDeal.plank * 100) + '%';
+    titleBarEl.appendChild(tick);
+  }
+  titlePreviewEl.textContent = 'Plank length: ' + bootDeal.plank +
+    '. Marks: ' + bootDeal.marks.join(', ') + '.';
+}
+
+function setPreview(m) {
+  if (state !== 'RUN') return;
+  if (liveRemaining.indexOf(m) === -1) return;
+  if (!hoverArmed) return; /* synthetic hover from a board rebuild */
+  previewMark = m;
+  renderStatus();
+}
+function clearPreview(m) {
+  if (previewMark !== m) return;
+  previewMark = null;
+  renderStatus();
+}
+
+/* One control per remaining mark: ruler position on top, current cut
+ * price below, accessible name in words. Rebuilt on board changes
+ * only (cut, undo, start), so focus survives previews. */
+function buildMarkButton(m) {
+  var pc = pieceOf(m);
+  var a = pc[0];
+  var b = pc[1];
+  var len = b - a;
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'mark';
+  btn.setAttribute('data-mark', String(m));
+  btn.setAttribute('aria-label', 'Cut at ' + m + '. Piece ' + a +
+    ' to ' + b + ' costs ' + len + '.');
+  var pos = document.createElement('span');
+  pos.className = 'pos';
+  pos.textContent = String(m);
+  var price = document.createElement('span');
+  price.className = 'price';
+  price.textContent = String(len);
+  btn.appendChild(pos);
+  btn.appendChild(price);
+  btn.addEventListener('click', function () { cutMark(m); });
+  btn.addEventListener('focus', function () {
+    hoverArmed = true;
+    setPreview(m);
+  });
+  btn.addEventListener('blur', function () { clearPreview(m); });
+  btn.addEventListener('mouseenter', function () { setPreview(m); });
+  btn.addEventListener('mouseleave', function () { clearPreview(m); });
+  return btn;
+}
+
+/* ---------- Transitions ---------- */
+function clearGuard() {
+  if (guardTimer !== null) {
+    clearTimeout(guardTimer);
+    guardTimer = null;
+  }
+  locked = false;
+}
+function startRun() {
+  if (state !== 'TITLE' && state !== 'END') return;
+  clearGuard();
+  var d = dealOf(bootSeed);
+  liveDeal = d;
+  liveRemaining = d.marks.slice();
+  livePieces = [[0, d.plank]];
+  spent = 0;
+  undoSlot = null;
+  histMarks = [];
+  histCosts = [];
+  outcome = null;
+  lastScore = 0;
+  previewMark = null;
+  state = 'RUN';
+  baseStatus = defaultStatus();
+  renderAll();
+}
+function endRun(kind) {
+  clearGuard();
+  previewMark = null;
+  undoSlot = null;
+  if (kind === 'win') {
+    outcome = 'win';
+    lastScore = winScoreOf(spent, liveDeal.optimal);
+    endTitleText = 'Plank cut.';
+    endUsedText = 'Saw time used: ' + spent + ' of ' + liveDeal.budget + '.';
+    endDetailText = 'Best possible: ' + liveDeal.optimal +
+      '. Time over best: ' + (spent - liveDeal.optimal) + '.';
+  } else {
+    outcome = 'lose';
+    lastScore = loseScoreOf(histMarks.length, liveDeal.cuts);
+    endTitleText = 'Out of saw time.';
+    endUsedText = 'Saw time used: ' + spent + ' of ' + liveDeal.budget + '.';
+    endDetailText = 'Cuts finished: ' + histMarks.length +
+      ' of ' + liveDeal.cuts + '.';
+  }
+  /* The END best line reads the record as it stood before this END:
+   * a fresh profile first END reads No best score yet. even when the
+   * closing score just set the record, and the record shows from the
+   * next END on. hasBest() is the single predicate (contract 1.4). */
+  endBestLine = hasBest() ? 'Best score: ' + loadBest() + '.'
+                          : 'No best score yet.';
+  saveBestIfBeats(lastScore);
+  memBestFromEnd = true;
+  state = 'END';
+  renderAll();
+}
+function cutMark(m) {
+  if (state !== 'RUN') return;
+  if (locked) return; /* inside the 120 ms guard: ignored, not queued */
+  if (liveRemaining.indexOf(m) === -1) return;
+  var idx = pieceIndexContaining(livePieces, m);
+  if (idx < 0) return;
+  var a = livePieces[idx][0];
+  var b = livePieces[idx][1];
+  var len = b - a;
+  undoSlot = {
+    remaining: liveRemaining.slice(),
+    pieces: livePieces.map(copyPair),
+    spent: spent,
+    histMarks: histMarks.slice(),
+    histCosts: histCosts.slice()
+  };
+  livePieces.splice(idx, 1, [a, m], [m, b]);
+  liveRemaining.splice(liveRemaining.indexOf(m), 1);
+  histMarks.push(m);
+  histCosts.push(len);
+  spent += len;
+  previewMark = null;
+  /* END checks in contract order: budget break loses immediately,
+   * including on the final cut; else no marks left wins. */
+  if (spent > liveDeal.budget) { endRun('lose'); return; }
+  if (liveRemaining.length === 0) { endRun('win'); return; }
+  baseStatus = 'Cut at ' + m + '. Piece ' + a + ' to ' + b +
+    ' cost ' + len + '. Saw time left: ' + (liveDeal.budget - spent) + '.';
+  locked = true;
+  guardTimer = setTimeout(function () {
+    guardTimer = null;
+    locked = false;
+    if (state === 'RUN') {
+      baseStatus = defaultStatus();
+      renderStatus();
+    }
+  }, CONFIG.COMMIT_GUARD_MS);
+  renderBoard();
+  renderStatus();
+}
+function doUndo() {
+  if (state !== 'RUN') return;
+  if (undoSlot === null) {
+    previewMark = null;
+    baseStatus = 'Nothing to take back.';
+    renderStatus();
+    return;
+  }
+  clearGuard(); /* undo inside the guard window ends the lock */
+  liveRemaining = undoSlot.remaining.slice();
+  livePieces = undoSlot.pieces.map(copyPair);
+  spent = undoSlot.spent;
+  histMarks = undoSlot.histMarks.slice();
+  histCosts = undoSlot.histCosts.slice();
+  undoSlot = null;
+  previewMark = null;
+  baseStatus = 'Cut taken back.';
+  renderBoard();
+  renderStatus();
+}
+
+/* ---------- Input (pointer and keyboard parity) ---------- */
+startBtn.addEventListener('click', function () { if (state === 'TITLE') startRun(); });
+againBtn.addEventListener('click', function () { if (state === 'END') startRun(); });
+undoBtn.addEventListener('click', function () { doUndo(); });
+document.addEventListener('pointermove', function () { hoverArmed = true; });
+
+document.addEventListener('keydown', function (e) {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  var key = (e.key || '').toLowerCase();
+  var isSpace = (key === ' ' || key === 'spacebar');
+  var isEnter = (key === 'enter');
+  var isUndo = (key === 'u');
+  var markNum = -1;
+  if (key.length === 1 && key >= '1' && key <= '8') {
+    markNum = key.charCodeAt(0) - 49;
+  }
+  if (!(isSpace || isEnter || isUndo || markNum >= 0)) return;
+  e.preventDefault();  /* one physical press, one transition, no double fire */
+  if (e.repeat) return; /* held-key auto-repeat is ignored */
+  if (state === 'RUN') {
+    if (markNum >= 0) {
+      /* Keys 1 to 8 address remaining marks by index among remaining
+       * marks, left to right. Beyond the remaining count: no-op. */
+      if (markNum < liveRemaining.length) cutMark(liveRemaining[markNum]);
+      return;
+    }
+    if (isUndo) { doUndo(); return; }
+    if (isSpace || isEnter) {
+      var ae = document.activeElement;
+      if (ae && ae.classList && ae.classList.contains('mark')) {
+        cutMark(Number(ae.getAttribute('data-mark')));
+        return;
+      }
+      if (ae === undoBtn) { doUndo(); return; }
+      return;
+    }
+    return;
+  }
+  /* TITLE / END: Space or Enter starts a fresh run, once only. */
+  if (isSpace || isEnter) startRun();
+});
+document.addEventListener('keyup', function (e) {
+  if ((e.key || '') === ' ') e.preventDefault();
+});
+
+/* ---------- Probe surface (kerf-v1). Read-only except expert. ---------- */
+window.__kerf = {
+  version: 'kerf-v1',
+  config: configOf,
+  bounds: boundsOf,
+  state: function () { return state; },
+  plank: function () { return liveDeal ? liveDeal.plank : null; },
+  marks: function () { return liveDeal.marks.slice(); },
+  remaining: function () { return liveRemaining.slice(); },
+  pieces: function () { return livePieces.map(copyPair); },
+  spent: function () { return spent; },
+  budget: function () { return liveDeal.budget; },
+  left: function () { return liveDeal.budget - spent; },
+  done: function () { return histMarks.length; },
+  history: function () { return histMarks.slice(); },
+  best: function () { return loadBest(); },
+  expert: expertPure
+};
+
+/* Boot renders the TITLE preview of the boot deal. Nothing scored,
+ * nothing stored. */
+memBest = loadBest();
+renderTitlePreview();
+renderPanels();
+</script>
+</body>
+</html>
