@@ -7,9 +7,9 @@ Legs (binding order): static, mirror, balance, browser, roster.
             (5 numeric keys + BEST_KEY) with matching CONFIG_MIN/MAX,
             canonical mulberry32, one storage key, section 1.10 copy
             byte-for-byte with zero em dashes, probe with 12 members;
-            hub card after CREASE, hero twenty-one, capture IHDR 1280x800,
-            cache 61 on sw.js line 21, precache 34 with oneway after
-            crease, sitemap 28.
+            hub card after CREASE, hero twenty-two, capture IHDR 1280x800,
+            cache 62 on sw.js line 21, precache 35 with oneway after
+            crease, sitemap 29.
   mirror    independent Python mulberry32 + deal + flip simulation + BFS
             solver written from contract sections 1.1 to 1.3 without
             reading the game file's logic: canonical draws, Examples
@@ -188,8 +188,10 @@ PROBE_MEMBERS = ("version", "config", "bounds", "state", "badges",
                  "heads", "counts", "used", "flipsLeft", "history",
                  "best", "expert")
 
+HERO_TWENTY_TWO = ("Twenty-two games, one arcade. All free, "
+                   "all in your browser.")
 HERO_TWENTY_ONE = ("Twenty-one games, one arcade. All free, "
-               "all in your browser.")
+                   "all in your browser.")
 HERO_NINETEEN = ("Nineteen games, one arcade. All free, "
                  "all in your browser.")
 CARD_NAME = '<div class="game-name">ONEWAY</div>'
@@ -772,8 +774,8 @@ def leg_static(webdir):
         games_html = gm.group(1) if gm else hub
         names = re.findall(r'<div class="game-name">([^<]*)</div>',
                            games_html)
-        if len(names) != 21:
-            fail("#games card count %d != 21" % len(names))
+        if len(names) != 22:
+            fail("#games card count %d != 22" % len(names))
         if "CREASE" in names and "ONEWAY" in names:
             if names.index("ONEWAY") != names.index("CREASE") + 1:
                 fail("ONEWAY card not immediately after CREASE")
@@ -794,10 +796,10 @@ def leg_static(webdir):
                                   (">Play<", "card Play text")):
                 if needle not in card:
                     fail("hub card %s absent" % label)
-        if HERO_TWENTY_ONE not in hub:
-            fail("hero line not Twenty-one")
-        if HERO_NINETEEN in hub:
-            fail("hero line still Nineteen")
+        if HERO_TWENTY_TWO not in hub:
+            fail("hero line not Twenty-two")
+        if HERO_TWENTY_ONE in hub:
+            fail("hero line still Twenty-one")
     png = Path(webdir) / "assets" / "game-oneway.png"
     if not png.is_file():
         fail("missing website/assets/game-oneway.png")
@@ -813,15 +815,15 @@ def leg_static(webdir):
     if sw:
         sw_lines = sw.splitlines()
         if len(sw_lines) < 21 or "CACHE_VERSION" not in sw_lines[20] \
-                or not re.search(r"CACHE_VERSION\s*=\s*61\b", sw_lines[20]):
-            fail("sw.js line 21 is not CACHE_VERSION 61 (%r)"
+                or not re.search(r"CACHE_VERSION\s*=\s*62\b", sw_lines[20]):
+            fail("sw.js line 21 is not CACHE_VERSION 62 (%r)"
                  % (sw_lines[20] if len(sw_lines) >= 21 else None))
         if len(re.findall(r"CACHE_VERSION\s*=", sw)) != 1:
             fail("CACHE_VERSION not on exactly one line")
         pm = re.search(r"PRECACHE_URLS\s*=\s*\[(.*?)\]", sw, re.S)
         entries = re.findall(r"'([^']+)'", pm.group(1)) if pm else []
-        if len(entries) != 34:
-            fail("precache count %d != 34" % len(entries))
+        if len(entries) != 35:
+            fail("precache count %d != 35" % len(entries))
         if "./games/oneway.html" not in entries:
             fail("precache missing './games/oneway.html'")
         elif "./games/crease.html" in entries and \
@@ -837,8 +839,8 @@ def leg_static(webdir):
         smap = ""
     if smap:
         locs = re.findall(r"<loc>", smap)
-        if len(locs) != 28:
-            fail("sitemap loc count %d != 28" % len(locs))
+        if len(locs) != 29:
+            fail("sitemap loc count %d != 29" % len(locs))
         oneway_line = ("<url><loc>https://flambeee.com/games/oneway.html"
                        "</loc></url>")
         if oneway_line not in smap:
@@ -859,10 +861,10 @@ def leg_static(webdir):
            "handlers, CONFIG 5 numeric + BEST_KEY at contract defaults "
            "with exact bounds, canonical mulberry32, one storage key, "
            "section 1.10 copy exact with zero em dashes, probe 12 "
-           "members at version 1, 7 standing head elements, 21 cards "
-           "ONEWAY after CREASE with exact copy, hero twenty-one, "
-           "capture 1280x800, cache 61 line 21, precache 34 after "
-           "crease, sitemap 28 after crease")
+           "members at version 1, 7 standing head elements, 22 cards "
+           "ONEWAY after CREASE with exact copy, hero twenty-two, "
+           "capture 1280x800, cache 62 line 21, precache 35 after "
+           "crease, sitemap 29 after crease")
     say("CHECK static: PASS self-contained/tokens/handlers/CONFIG/bounds/"
         "rng/storage/copy/probe/head/card/hero/capture/cache/precache/"
         "sitemap")

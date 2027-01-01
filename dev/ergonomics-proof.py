@@ -1424,6 +1424,91 @@ def leg_tint(page, cdp, vp, counter, ctx):
     return "PASS", detail
 
 
+
+def leg_kerf(page, cdp, vp, counter, ctx):
+    """KERF page (Story 277, Session 104): measured page, mark
+    controls TRUE-44 (not layout-bound). Touch Start, then every
+    visible mark control must measure >= 44x44; a real tap on the
+    first mark cuts it; zero horizontal overflow."""
+    ok, note = check_touch_context(page)
+    if not ok:
+        return "FAIL", "touch context missing: " + note
+    r = rect_of(page, "#startBtn")
+    if not r or not r.get("visible"):
+        # Fallback: START by visible label.
+        b = page.evaluate(
+            "(function () { var els = document.querySelectorAll('button');"
+            " for (var i = 0; i < els.length; i++) {"
+            "  var t = ((els[i].innerText || els[i].textContent) || '')"
+            "            .trim(); var b = els[i].getBoundingClientRect();"
+            "  if (t === 'Start' && b.width > 0 && b.height > 0)"
+            "    return { x: b.x + b.width / 2, y: b.y + b.height / 2,"
+            "             w: b.width, h: b.height }; }"
+            " return null; })()")
+        if not b:
+            return "FAIL", "kerf Start missing at %dx%d" % (vp[0], vp[1])
+        tap(page, counter, b["x"], b["y"])
+    else:
+        tap(page, counter, r["x"] + r["w"] / 2.0, r["y"] + r["h"] / 2.0)
+    time.sleep(0.4)
+    st = page.evaluate(
+        "window.__kerf ? { state: window.__kerf.state(),"
+        " remaining: window.__kerf.remaining(),"
+        " spent: window.__kerf.spent(),"
+        " done: window.__kerf.done() } : null")
+    if not st or st.get("state") != "RUN":
+        return "FAIL", "kerf START never entered RUN (state=%s)" % (
+            (st or {}).get("state"),)
+    rects = page.evaluate(
+        "(function () { var out = []; var els ="
+        " document.querySelectorAll('button');"
+        " for (var i = 0; i < els.length; i++) {"
+        "  var lab = els[i].getAttribute('aria-label') || '';"
+        "  var r = els[i].getBoundingClientRect();"
+        "  if (/^Cut at/.test(lab) && r.width > 0 && r.height > 0 &&"
+        "      els[i].offsetParent !== null)"
+        "    out.push({ label: lab, x: r.x + r.width / 2,"
+        "               y: r.y + r.height / 2,"
+        "               w: r.width, h: r.height }); }"
+        " return out; })()")
+    if not rects:
+        return "FAIL", "kerf: no mark controls visible"
+    small = [x for x in rects if min(x["w"], x["h"]) < 44.0]
+    if small:
+        return "FAIL", ("kerf mark controls under TRUE-44: %s"
+                        % (small[:3],))
+    m0 = (st.get("remaining") or [None])[0]
+    hit = next((x for x in rects
+                if x["label"].startswith("Cut at %s." % m0)), None)
+    if hit is None:
+        return "FAIL", "kerf mark %r control missing" % (m0,)
+    tap(page, counter, hit["x"], hit["y"])
+    time.sleep(0.35)
+    after = page.evaluate(
+        "window.__kerf ? { done: window.__kerf.done(),"
+        " history: window.__kerf.history(),"
+        " spent: window.__kerf.spent() } : null")
+    if not after or after.get("done") != 1 \
+            or after.get("history") != [m0]:
+        return "FAIL", ("kerf mark tap did not cut (probe=%r)"
+                        % (after,))
+    tripped, finding = overflow_gate(page, vp, counter)
+    ctx["rects"][("kerf", vp)] = {"viewport": list(vp),
+                                  "marks": rects,
+                                  "overflow": page.evaluate(JS_OVERFLOW)}
+    detail = ("KERF TRUE-44 marks at %dx%d: %d mark controls, min "
+              "%sx%s, tap cut %d (spent %s); overflow-gated; "
+              "taps_used=%d; %s"
+              % (vp[0], vp[1], len(rects),
+                 "%g" % min(x["w"] for x in rects),
+                 "%g" % min(x["h"] for x in rects), m0,
+                 after.get("spent"), counter.n, note))
+    if tripped:
+        return "FAIL", finding + " || " + detail
+    print("PASS kerf TRUE-44 (%s)" % detail.split(";")[0], flush=True)
+    return "PASS", detail
+
+
 LEG_FNS = {
     "2048": leg_2048,
     "afterglow": leg_afterglow,
@@ -1444,6 +1529,7 @@ LEG_FNS = {
     "tint": leg_tint,
     "trace": lambda p, c, v, n, x: leg_recorded(p, c, v, n, x, "trace"),
     "trivet": leg_trivet,
+    "kerf": leg_kerf,
     "typewreck": leg_typewreck,
     "wordfire": leg_wordfire,
 }

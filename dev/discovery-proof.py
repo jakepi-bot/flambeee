@@ -44,14 +44,14 @@ RED_ANCHOR = "c755e24"
 # 4ceedbd (session97-riven-echo-autopause head, auto-pause on blur/hidden).
 # S5 gates echo body bytes against 4ceedbd; unexpected edits still fail.
 ECHO_BODY_ANCHOR = "4ceedbd"
-EXPECTED_CACHE = 61
-EXPECTED_PRECACHE = 34
-URL_COUNT = 28
-GAME_PAGE_COUNT = 21
+EXPECTED_CACHE = 62
+EXPECTED_PRECACHE = 35
+URL_COUNT = 29
+GAME_PAGE_COUNT = 22
 APP_PAGE_COUNT = 6
 TAGS_PER_PAGE = 7
 ROBOTS_BYTES = 66
-SITEMAP_LINES = 30
+SITEMAP_LINES = 31
 ROBOTS_BODY = ("User-agent: *\nAllow: /\n\n"
                "Sitemap: https://flambeee.com/sitemap.xml\n")
 OG_TYPE = "website"
@@ -68,7 +68,7 @@ RECOUNT_PATHS = ["/", "/games/gavel.html", "/apps/timer.html", "*"]
 COLD_VISIT_PATH = "/games/gavel.html"
 RUN_BUDGET_S = 600                # full --live --browser wall budget
 STATIC_BUDGET_S = 30              # static run wall budget
-GREP_GATE_TOKEN = "57"            # retired pin the S6 gate looks for
+GREP_GATE_TOKEN = "61"            # retired pin the S6 gate looks for (Session 104)
 PLAYWRIGHT_PYTHON = "/home/jake/.hermes/flambeee/.venv/bin/python"
 RECOUNT_LOG_HINT = (
     "ssh jake@ai-services 'docker logs flambeee-web' > "
@@ -89,7 +89,7 @@ ROSTER_FILES = ["hub-truth-proof.py", "tint-proof.py", "gavel-proof.py",
                 "live-channel-proof.py"]
 SITE_SMOKE = "site-smoke.py"
 
-# The 28 canonical URLs, contract section 235.1 order (hub, 21 games in hub
+# The 29 canonical URLs, contract section 235.1 order (hub, 22 games in hub
 # grid order, 6 apps in apps grid order). No trailing slashes anywhere.
 CANONICAL_URLS = [
     "https://flambeee.com/",
@@ -114,6 +114,7 @@ CANONICAL_URLS = [
     "https://flambeee.com/games/crease.html",
     "https://flambeee.com/games/oneway.html",
     "https://flambeee.com/games/haul.html",
+    "https://flambeee.com/games/kerf.html",
     "https://flambeee.com/apps/index.html",
     "https://flambeee.com/apps/timer.html",
     "https://flambeee.com/apps/tally.html",
@@ -514,7 +515,8 @@ def leg_s4(root, label):
         # immediately after sluice; Session 101 adds './games/crease.html'
         # immediately after fulcrum; Session 102 adds
         # './games/oneway.html' immediately after crease; Session 103
-        # adds './games/haul.html' immediately after oneway; every
+        # adds './games/haul.html' immediately after oneway; Session 104
+        # adds './games/kerf.html' immediately after haul; every
         # other entry unchanged.
         base_text = git_show("%s:website/sw.js" % RED_ANCHOR, cwd=root)
         if base_text is not None:
@@ -545,12 +547,17 @@ def leg_s4(root, label):
                 want_entries.insert(
                     want_entries.index("./games/oneway.html") + 1,
                     "./games/haul.html")
+            if "./games/haul.html" in want_entries:
+                if "./games/kerf.html" not in want_entries:
+                    want_entries.insert(
+                        want_entries.index("./games/haul.html") + 1,
+                        "./games/kerf.html")
             if entries != want_entries:
                 problems.append(
                     "PRECACHE_URLS != base %s plus stow after gavel plus "
                     "sluice after stow plus fulcrum after sluice plus "
                     "crease after fulcrum plus oneway after crease "
-                    "plus haul after oneway" % RED_ANCHOR)
+                    "plus haul after oneway plus kerf after haul" % RED_ANCHOR)
                 findings.append(
                     "PRECACHE_URLS delta vs base %s wrong" % RED_ANCHOR)
     # Session 95 versus the Session 93 anchor (cache 52): the version
@@ -583,13 +590,14 @@ def leg_s4(root, label):
                                           "  './games/fulcrum.html',",
                                           "  './games/crease.html',",
                                           "  './games/oneway.html',",
-                                          "  './games/haul.html'"])
+                                          "  './games/haul.html',",
+                                          "  './games/kerf.html'"])
         if not ok_delta:
             problems.append("sw.js delta vs base %s is %r, want exactly "
                             "the version bump plus stow after gavel plus "
                             "sluice after stow plus fulcrum after sluice "
                             "plus crease after fulcrum plus oneway after crease "
-                            "plus haul after oneway"
+                            "plus haul after oneway plus kerf after haul"
                             % (RED_ANCHOR, changed))
             findings.append("sw.js delta vs base %s wrong" % RED_ANCHOR)
     if problems:
@@ -637,7 +645,8 @@ def leg_s5(root, label):
             # delta, not a body change.
             if rel in ("games/stow.html", "games/sluice.html",
                        "games/fulcrum.html", "games/crease.html",
-                       "games/oneway.html", "games/haul.html"):
+                       "games/oneway.html", "games/haul.html",
+                       "games/kerf.html"):
                 continue
             problems.append("%s absent at base %s" % (rel, RED_ANCHOR))
             findings.append("website/%s absent at base" % rel)
@@ -667,7 +676,7 @@ def leg_s5(root, label):
             # Normalize the sanctioned edits away; any other body change
             # still fails.
             cur_norm = re.sub(
-                r"<p>(?:Fifteen|Sixteen|Seventeen|Eighteen|Nineteen|Twenty-one|Twenty) games, one arcade\."
+                r"<p>(?:Fifteen|Sixteen|Seventeen|Eighteen|Nineteen|Twenty-one|Twenty-two|Twenty) games, one arcade\."
                 r" All free, all in your "
                 r"browser\.</p>",
                 "<p>Fifteen games, one arcade. All free, all in your "
@@ -726,6 +735,15 @@ def leg_s5(root, label):
             if haul_card:
                 cur_norm = (cur_norm[:haul_card.start()]
                             + cur_norm[haul_card.end():])
+            kerf_card = re.search(
+                r"\s*<div class=\"game-card\">\s*<img class=\"game-shot\""
+                r" src=\"assets/game-kerf\.png\"[^>]*>\s*<div "
+                r"class=\"game-name\">KERF</div>.*?"
+                r"href=\"games/kerf\.html\">Play</a>\s*</div>",
+                cur_norm, re.S)
+            if kerf_card:
+                cur_norm = (cur_norm[:kerf_card.start()]
+                            + cur_norm[kerf_card.end():])
             if cur_norm != base_body:
                 problems.append("%s changed outside <head>" % rel)
                 findings.append("website/%s changed outside head" % rel)
@@ -752,7 +770,8 @@ def leg_s5(root, label):
                     "website/assets/game-fulcrum.png",
                     "website/assets/game-crease.png",
                     "website/assets/game-oneway.png",
-                    "website/assets/game-haul.png"}
+                    "website/assets/game-haul.png",
+                    "website/assets/game-kerf.png"}
         extra = sorted(changed - allowed)
         if extra:
             problems.append("website/ diff touches out-of-scope files: %s"
