@@ -399,6 +399,14 @@
     "sourced_idea": "Lantern Duet: your recorded path replays and lights the bridges",
     "title_used": "A November 2026 jam build whose core rule is that your own recorded path replays"
   },
+  "https://hintdex.com/slashing-tofu": {
+    "domain": "hintdex.com",
+    "first_seen": "2027-01-01",
+    "reuse_cooldown_sessions": 4,
+    "session": "Session 104",
+    "sourced_idea": "Zangeki Tofu",
+    "title_used": "December 2026 viral browser game: launch clip passed 1.3 million views in under "
+  },
   "https://ilovewebgames.com/indie-games": {
     "domain": "ilovewebgames.com",
     "first_seen": "2026-12-30",
@@ -623,6 +631,14 @@
     "sourced_idea": "Ghost Shift: one seeded track per UTC day, one rival, rank only against your own last run",
     "title_used": "PolyTrack is the largest rising gaming search term at 1,220,000 monthly searches"
   },
+  "https://ported2browser.org/games/magnitudle": {
+    "domain": "ported2browser.org",
+    "first_seen": "2027-01-01",
+    "reuse_cooldown_sessions": 4,
+    "session": "Session 104",
+    "sourced_idea": "Magnitudle",
+    "title_used": "New daily scale-estimation game listed December 30, 2026; the whole challenge is"
+  },
   "https://producthunt.com/products/draw-me-a-river": {
     "domain": "producthunt.com",
     "first_seen": "2026-12-17",
@@ -734,6 +750,14 @@
     "session": "Session 90",
     "sourced_idea": "Short single-idea games are the 2026 indie web format",
     "title_used": "The essay names the shape of the whole scene: games of five minutes to an hour, "
+  },
+  "https://webgame.gg/games/utsuroi": {
+    "domain": "webgame.gg",
+    "first_seen": "2027-01-01",
+    "reuse_cooldown_sessions": 4,
+    "session": "Session 104",
+    "sourced_idea": "Utsuroi",
+    "title_used": "Featured on webgame.gg's hand-checked 2026 new-games shelf as a slow atmospheric"
   },
   "https://weeklyarcade.games/best-browser-games-2026": {
     "domain": "weeklyarcade.games",
