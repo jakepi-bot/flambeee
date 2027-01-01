@@ -1396,7 +1396,12 @@ def tap_mark(page, cdp, touch, m, fast=False, instant=False):
     s = find_mark(page, m)
     if not s:
         raise RuntimeError("mark control for cut %d not found" % m)
-    tap_at(page, cdp, s["x"], s["y"], touch, fast=fast)
+    # instant: dispatch and return with no post-tap sleep, so the
+    # caller can read the transient post-cut status line while it
+    # is still inside the 120 ms guard window.
+    tap_at(page, cdp, s["x"], s["y"], touch, fast=True,
+           sleep=False) if instant else tap_at(
+        page, cdp, s["x"], s["y"], touch, fast=fast)
     if instant:
         return s
     if not fast:
@@ -1439,7 +1444,21 @@ def body_text(page):
     return page.evaluate(JS_TEXT)
 
 
-def expect_text(page, needle, label):
+def expect_text(page, needle, label, timeout=0.0):
+    if timeout > 0:
+        # Poll briefly: transient status lines (e.g. the post-cut
+        # line shown only inside the 120 ms guard window) still pass
+        # when the text is present at any poll.
+        seen = []
+
+        def _hit():
+            txt = body_text(page)
+            seen.append(txt)
+            return needle in txt
+
+        if poll(_hit, timeout, interval=0.01):
+            return seen[-1]
+        raise RuntimeError("%s missing %r in page text" % (label, needle))
     txt = body_text(page)
     if needle not in txt:
         raise RuntimeError("%s missing %r in page text" % (label, needle))
@@ -1855,7 +1874,8 @@ def leg_play_1280_win(browser, base_url, deadline):
                                    % (mk or {}).get("label"))
             tap_mark(page, None, False, 34, instant=True)
             expect_text(page, "Cut at 34. Piece 0 to 71 cost 71. "
-                              "Saw time left: 146.", "post-cut status")
+                              "Saw time left: 146.", "post-cut status",
+                        timeout=2.0)
             time.sleep(0.22)
             st = snap(page)
             if st["spent"] != 71 or st["done"] != 1 \
@@ -1915,7 +1935,8 @@ def leg_play_375_win(browser, base_url, deadline):
             r_chrome = chrome_check(page, "RUN", require_marks=True)
             tap_mark(page, cdp, True, 34, instant=True)
             expect_text(page, "Cut at 34. Piece 0 to 71 cost 71. "
-                              "Saw time left: 146.", "touch post-cut")
+                              "Saw time left: 146.", "touch post-cut",
+                        timeout=2.0)
             if snap(page)["spent"] != 71:
                 raise RuntimeError("touch cut 34 did not land")
             time.sleep(0.22)
