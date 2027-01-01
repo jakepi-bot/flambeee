@@ -1,0 +1,80 @@
+Story 192/195 ergonomics + chrome proof harness [python: /home/jake/projects/flambeee/.venv/bin/python]
+mode: ergo + chrome
+red anchor: 57dceae; viewports: 375x667, 320x568 touch
+chrome set: 17 declared controls across 2048, empty-hands, minesweeper, simon, wordfire, sluice
+chrome controls: wordfire #stdBtn; wordfire #hardBtn; wordfire #dailyBtn; wordfire #practiceBtn; wordfire label.colorblind-toggle; minesweeper button[data-diff="easy"]; minesweeper button[data-diff="medium"]; minesweeper button[data-diff="hard"]; minesweeper #flagMode; minesweeper #resetBtn; simon button[data-diff="easy"]; simon button[data-diff="classic"]; simon button[data-diff="hard"]; 2048 #size; sluice #pourLeftBtn; sluice #pourRightBtn; sluice #undoBtn
+chrome tap budgets: 2048 3/page, crease 6/page, empty-hands 2/page, fulcrum 6/page, minesweeper 9/page, simon 6/page, sluice 5/page, wordfire 8/page
+tap budgets: 2048 4, afterglow 4, cinder 5, echo-rounds 0, empty-hands 0, gavel 2, lightfare 0, minesweeper 5, saltline 3, simon 0, stow 2, sluice 2, fulcrum 2, crease 2, oneway 2, haul 2, kerf 3, tint 0, trace 0, trivet 4, typewreck 4, wordfire 6
+touch veracity: real touchscreen.tap or CDP Input.dispatchTouchEvent only; page.mouse never used; maxTouchPoints > 0 asserted per context
+
+serve root: /home/jake/projects/flambeee/wt/s104-kai-integ/website
+server: http://127.0.0.1:8799 (port 8799)
+
+SKIPPED: chrome-2048-375x667 (reason: filter flags)
+SKIPPED: chrome-2048-320x568 (reason: filter flags)
+SKIPPED: chrome-empty-hands-375x667 (reason: filter flags)
+SKIPPED: chrome-empty-hands-320x568 (reason: filter flags)
+SKIPPED: chrome-minesweeper-375x667 (reason: filter flags)
+SKIPPED: chrome-minesweeper-320x568 (reason: filter flags)
+SKIPPED: chrome-simon-375x667 (reason: filter flags)
+SKIPPED: chrome-simon-320x568 (reason: filter flags)
+SKIPPED: chrome-wordfire-375x667 (reason: filter flags)
+SKIPPED: chrome-wordfire-320x568 (reason: filter flags)
+SKIPPED: chrome-sluice-375x667 (reason: filter flags)
+SKIPPED: chrome-sluice-320x568 (reason: filter flags)
+SKIPPED: ergo-2048-375x667 (reason: filter flags)
+SKIPPED: ergo-2048-320x568 (reason: filter flags)
+SKIPPED: ergo-afterglow-375x667 (reason: filter flags)
+SKIPPED: ergo-afterglow-320x568 (reason: filter flags)
+SKIPPED: ergo-cinder-375x667 (reason: filter flags)
+SKIPPED: ergo-cinder-320x568 (reason: filter flags)
+SKIPPED: ergo-echo-rounds-375x667 (reason: filter flags)
+SKIPPED: ergo-echo-rounds-320x568 (reason: filter flags)
+SKIPPED: ergo-empty-hands-375x667 (reason: filter flags)
+SKIPPED: ergo-empty-hands-320x568 (reason: filter flags)
+SKIPPED: ergo-gavel-375x667 (reason: filter flags)
+SKIPPED: ergo-gavel-320x568 (reason: filter flags)
+SKIPPED: ergo-lightfare-375x667 (reason: filter flags)
+SKIPPED: ergo-lightfare-320x568 (reason: filter flags)
+SKIPPED: ergo-minesweeper-375x667 (reason: filter flags)
+SKIPPED: ergo-minesweeper-320x568 (reason: filter flags)
+SKIPPED: ergo-saltline-375x667 (reason: filter flags)
+SKIPPED: ergo-saltline-320x568 (reason: filter flags)
+SKIPPED: ergo-simon-375x667 (reason: filter flags)
+SKIPPED: ergo-simon-320x568 (reason: filter flags)
+SKIPPED: ergo-stow-375x667 (reason: filter flags)
+SKIPPED: ergo-stow-320x568 (reason: filter flags)
+SKIPPED: ergo-sluice-375x667 (reason: filter flags)
+SKIPPED: ergo-sluice-320x568 (reason: filter flags)
+SKIPPED: ergo-fulcrum-375x667 (reason: filter flags)
+SKIPPED: ergo-fulcrum-320x568 (reason: filter flags)
+SKIPPED: ergo-crease-375x667 (reason: filter flags)
+SKIPPED: ergo-crease-320x568 (reason: filter flags)
+SKIPPED: ergo-oneway-375x667 (reason: filter flags)
+SKIPPED: ergo-oneway-320x568 (reason: filter flags)
+SKIPPED: ergo-haul-375x667 (reason: filter flags)
+SKIPPED: ergo-haul-320x568 (reason: filter flags)
+PASS kerf TRUE-44 (KERF TRUE-44 marks at 375x667: 7 mark controls, min 62x52, tap cut 10 (spent 57))
+CHECK ergo-kerf-375x667: PASS KERF TRUE-44 marks at 375x667: 7 mark controls, min 62x52, tap cut 10 (spent 57); overflow-gated; taps_used=2; maxTouchPoints=1, has_touch=True, is_mobile=True
+PASS kerf TRUE-44 (KERF TRUE-44 marks at 320x568: 6 mark controls, min 62x52, tap cut 13 (spent 68))
+CHECK ergo-kerf-320x568: PASS KERF TRUE-44 marks at 320x568: 6 mark controls, min 62x52, tap cut 13 (spent 68); overflow-gated; taps_used=2; maxTouchPoints=1, has_touch=True, is_mobile=True
+SKIPPED: ergo-tint-375x667 (reason: filter flags)
+SKIPPED: ergo-tint-320x568 (reason: filter flags)
+SKIPPED: ergo-trace-375x667 (reason: filter flags)
+SKIPPED: ergo-trace-320x568 (reason: filter flags)
+SKIPPED: ergo-trivet-375x667 (reason: filter flags)
+SKIPPED: ergo-trivet-320x568 (reason: filter flags)
+SKIPPED: ergo-typewreck-375x667 (reason: filter flags)
+SKIPPED: ergo-typewreck-320x568 (reason: filter flags)
+SKIPPED: ergo-wordfire-375x667 (reason: filter flags)
+SKIPPED: ergo-wordfire-320x568 (reason: filter flags)
+server released on port 8799
+
+2/56 checks passed, 0 layout-bound, 0 failed, 54 skipped (wall 3s of 300 s)
+CHROME TRUE-44: 0/17 declared controls at both viewports (0/34 measurements, floor 44.0 px short axis)
+CHROME ROSTER: EMPTY HANDS .coin.end NOT TRUE-44 (44.0x44.0, 24/24 coin rects short>=44; moved LAYOUT-BOUND -> TRUE-44 in Session 87; #265 geometry exception closed)
+CHROME LAYOUT-BOUND: 0/2 remaining classes inside their ceilings at both viewports (0/4 measurements); three exceptions became two on Session 87
+CHROME OVERFLOW: 0/6 measured pages at both viewports (0/12, documentElement.scrollWidth == viewport width)
+CHROME TAP/STATE: 0/17 declared controls at both viewports (0/34 real touch taps with state assertions)
+STORY192 FILTERED: subset ran; every non-selected probe printed SKIPPED; never a full PASS
+RESULT: SKIP (exit 3)

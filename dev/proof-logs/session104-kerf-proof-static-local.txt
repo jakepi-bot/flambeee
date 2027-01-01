@@ -1,0 +1,8 @@
+Story 277 KERF proof harness [python: /home/jake/projects/flambeee/.venv/bin/python]
+mode: green
+run budget: 900 s; port: 8968
+leg filter: static only
+CHECK static: PASS self-contained/tokens/handlers/CONFIG/bounds/rng/timers/storage/copy/probe/head/card/hero/capture/cache/precache/sitemap
+CHECK capture: PASS website/assets/game-kerf.png re-opened, IHDR 1280x800 exactly (real 1280x800 capture)
+2/2 checks passed, 0 failed (wall 0s of 900 s)
+RESULT: PASS (exit 0, narrowed to leg static)

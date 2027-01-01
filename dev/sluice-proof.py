@@ -8,8 +8,8 @@ Legs (names binding, design handoff section 3.1):
                  canonical mulberry32, one storage key, section 1.5 copy
                  byte-for-byte with zero em dashes, probe with 11 members
   static-surface Story 251 surface read here (owned there): hub card
-                 after STOW, hero twenty-one, capture 1280x800, cache 61,
-                 precache 34 with sluice after stow, sitemap 28
+                 after STOW, hero twenty-two, capture 1280x800, cache 62,
+                 precache 35 with sluice after stow, sitemap 29
   mirror         independent Python mulberry32/deal/BFS/expert written
                  from contract sections 1.1, 1.2 and 1.6: page
                  expert(seed) equals mirror field by field for seeds
@@ -157,8 +157,10 @@ PROBE_MEMBERS = ("version", "config", "bounds", "state", "amounts",
                  "targets", "selected", "poursLeft", "moves", "best",
                  "expert")
 
+HERO_TWENTY_TWO = ("Twenty-two games, one arcade. All free, "
+                   "all in your browser.")
 HERO_TWENTY_ONE = ("Twenty-one games, one arcade. All free, "
-                 "all in your browser.")
+                   "all in your browser.")
 HERO_EIGHTEEN = ("Eighteen games, one arcade. All free, "
                  "all in your browser.")
 HERO_SEVENTEEN = ("Seventeen games, one arcade. All free, "
@@ -689,8 +691,8 @@ def leg_surface(webdir):
         games_html = gm.group(1) if gm else hub
         names = re.findall(r'<div class="game-name">([^<]*)</div>',
                            games_html)
-        if len(names) != 21:
-            fail("#games card count %d != 21" % len(names))
+        if len(names) != 22:
+            fail("#games card count %d != 22" % len(names))
         if not names or "FULCRUM" not in names or names[names.index("FULCRUM") - 1] != "SLUICE":
             fail("FULCRUM is not immediately after SLUICE (%r)"
                  % (names[-1] if names else None,))
@@ -715,10 +717,10 @@ def leg_surface(webdir):
             if len(CARD_DESC) != 100:
                 fail("contract desc length note: len(CARD_DESC)=%d"
                      % len(CARD_DESC))
-        if HERO_TWENTY_ONE not in hub:
-            fail("hero line not Twenty-one")
-        if HERO_SIXTEEN in hub:
-            fail("hero line still Sixteen")
+        if HERO_TWENTY_TWO not in hub:
+            fail("hero line not Twenty-two")
+        if HERO_TWENTY_ONE in hub:
+            fail("hero line still Twenty-one")
     png = Path(webdir) / "assets" / "game-sluice.png"
     if not png.is_file():
         fail("missing website/assets/game-sluice.png")
@@ -733,15 +735,15 @@ def leg_surface(webdir):
         sw = ""
     if sw:
         m = re.search(r"CACHE_VERSION\s*=\s*(\d+)", sw)
-        if not m or int(m.group(1)) != 61:
-            fail("CACHE_VERSION != 61 (got %s)"
+        if not m or int(m.group(1)) != 62:
+            fail("CACHE_VERSION != 62 (got %s)"
                  % (m.group(1) if m else None))
         if len(re.findall(r"CACHE_VERSION\s*=", sw)) != 1:
             fail("CACHE_VERSION not on exactly one line")
         pm = re.search(r"PRECACHE_URLS\s*=\s*\[(.*?)\]", sw, re.S)
         entries = re.findall(r"'([^']+)'", pm.group(1)) if pm else []
-        if len(entries) != 34:
-            fail("precache count %d != 34" % len(entries))
+        if len(entries) != 35:
+            fail("precache count %d != 35" % len(entries))
         if "./games/sluice.html" not in entries:
             fail("precache missing './games/sluice.html'")
         elif "./games/stow.html" in entries and \
@@ -757,8 +759,8 @@ def leg_surface(webdir):
         smap = ""
     if smap:
         locs = re.findall(r"<loc>", smap)
-        if len(locs) != 28:
-            fail("sitemap loc count %d != 28" % len(locs))
+        if len(locs) != 29:
+            fail("sitemap loc count %d != 29" % len(locs))
         lines = smap.splitlines()
         sluice_line = ("<url><loc>https://flambeee.com/games/sluice.html"
                        "</loc></url>")
@@ -775,11 +777,11 @@ def leg_surface(webdir):
         say("CHECK static-surface: FAIL (%d findings)" % len(fails))
         return False
     record("static-surface", "PASS",
-           "21 cards FULCRUM after SLUICE with exact copy, hero "
-           "twenty-one, capture 1280x800, cache 61, precache 34 "
-           "after stow, sitemap 28 after stow")
-    say("CHECK static-surface: PASS 21 cards/hero/capture/cache 61/"
-        "precache 34/sitemap 28")
+           "22 cards FULCRUM after SLUICE with exact copy, hero "
+           "twenty-two, capture 1280x800, cache 62, precache 35 "
+           "after stow, sitemap 29 after stow")
+    say("CHECK static-surface: PASS 22 cards/hero/capture/cache 62/"
+        "precache 35/sitemap 29")
     return True
 
 

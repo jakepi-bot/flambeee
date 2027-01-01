@@ -1,0 +1,55 @@
+Story 189 touch-parity proof harness [python: /home/jake/projects/flambeee/.venv/bin/python]
+mode: green
+red anchor: f20c9c3; viewports: 375x667, 320x568 touch; desktop 1280x800 non-touch
+tap budgets: 2048 4, afterglow 4, cinder 5, echo-rounds 8, empty-hands 5, gavel 6, lightfare 5, minesweeper 5, saltline 3, simon 4, stow 5, sluice 4, fulcrum 6, crease 6, tint 12, trace 8, trivet 4, typewreck 4, wordfire 6, kerf 3
+touch veracity: real touchscreen.tap or CDP Input.dispatchTouchEvent only; page.mouse never used; maxTouchPoints > 0 asserted per context
+no dev hooks on any path: start/step/push/reset forbidden; read-only probes for assertions only
+
+serve root: /home/jake/projects/flambeee/wt/s104-kai-integ/website
+server: http://127.0.0.1:8793 (port 8793)
+
+SKIPPED: touch-2048-375x667 (reason: filter flags)
+SKIPPED: touch-2048-320x568 (reason: filter flags)
+SKIPPED: touch-afterglow-375x667 (reason: filter flags)
+SKIPPED: touch-afterglow-320x568 (reason: filter flags)
+SKIPPED: touch-cinder-375x667 (reason: filter flags)
+SKIPPED: touch-cinder-320x568 (reason: filter flags)
+SKIPPED: touch-echo-rounds-375x667 (reason: filter flags)
+SKIPPED: touch-echo-rounds-320x568 (reason: filter flags)
+SKIPPED: touch-empty-hands-375x667 (reason: filter flags)
+SKIPPED: touch-empty-hands-320x568 (reason: filter flags)
+SKIPPED: touch-gavel-375x667 (reason: filter flags)
+SKIPPED: touch-gavel-320x568 (reason: filter flags)
+SKIPPED: touch-lightfare-375x667 (reason: filter flags)
+SKIPPED: touch-lightfare-320x568 (reason: filter flags)
+SKIPPED: touch-minesweeper-375x667 (reason: filter flags)
+SKIPPED: touch-minesweeper-320x568 (reason: filter flags)
+SKIPPED: touch-saltline-375x667 (reason: filter flags)
+SKIPPED: touch-saltline-320x568 (reason: filter flags)
+SKIPPED: touch-simon-375x667 (reason: filter flags)
+SKIPPED: touch-simon-320x568 (reason: filter flags)
+SKIPPED: touch-stow-375x667 (reason: filter flags)
+SKIPPED: touch-stow-320x568 (reason: filter flags)
+SKIPPED: touch-sluice-375x667 (reason: filter flags)
+SKIPPED: touch-sluice-320x568 (reason: filter flags)
+SKIPPED: touch-fulcrum-375x667 (reason: filter flags)
+SKIPPED: touch-fulcrum-320x568 (reason: filter flags)
+SKIPPED: touch-crease-375x667 (reason: filter flags)
+SKIPPED: touch-crease-320x568 (reason: filter flags)
+SKIPPED: touch-tint-375x667 (reason: filter flags)
+SKIPPED: touch-tint-320x568 (reason: filter flags)
+SKIPPED: touch-trace-375x667 (reason: filter flags)
+SKIPPED: touch-trace-320x568 (reason: filter flags)
+SKIPPED: touch-trivet-375x667 (reason: filter flags)
+SKIPPED: touch-trivet-320x568 (reason: filter flags)
+SKIPPED: touch-typewreck-375x667 (reason: filter flags)
+SKIPPED: touch-typewreck-320x568 (reason: filter flags)
+SKIPPED: touch-wordfire-375x667 (reason: filter flags)
+SKIPPED: touch-wordfire-320x568 (reason: filter flags)
+CHECK touch-kerf-375x667: PASS (exit 0) mark-tap at 375x667: touch Start, tap Cut at 6 (label 'Cut at 6. Piece 0 to 80 costs 80.') cut it (done=1, history=[6]); 8 mark controls >= 44px short axis, min 62x52; overflow={'sw': 375, 'iw': 375, 'sy': 0}; taps_used=2/3; maxTouchPoints=1, has_touch=True, is_mobile=True
+CHECK touch-kerf-320x568: PASS (exit 0) mark-tap at 320x568: touch Start, tap Cut at 9 (label 'Cut at 9. Piece 0 to 80 costs 80.') cut it (done=1, history=[9]); 8 mark controls >= 44px short axis, min 62x52; overflow={'sw': 320, 'iw': 320, 'sy': 0}; taps_used=2/3; maxTouchPoints=1, has_touch=True, is_mobile=True
+server released on port 8793
+
+2/40 checks passed, 0 failed, 0 unproven, 38 skipped (wall 3s of 300 s)
+STORY189 FILTERED: subset ran; every non-selected probe printed SKIPPED; never a full PASS
+RESULT: SKIP (exit 3)

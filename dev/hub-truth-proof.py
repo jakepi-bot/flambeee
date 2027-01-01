@@ -23,7 +23,7 @@ Five legs, each reported as CHECK <leg>: PASS or FAIL:
   leg D  offline fallback   network genuinely blocked at the request layer,
                             browser HTTP cache cleared first, a direct image
                             fetch must fail before the page loads, service
-                            worker fresh at CACHE_VERSION 61, all 25 hub image
+                            worker fresh at CACHE_VERSION 62, all 26 hub image
                             slots fire data-fallback="true" with a placeholder
                             currentSrc, no broken-image icon, card height
                             within 2 px of online, Echo modal offline usable,
@@ -73,7 +73,7 @@ import urllib.request
 # ---------------------------------------------------------------------------
 # Tuning constants (design contract Story 187 section d; single-file location)
 # ---------------------------------------------------------------------------
-GAMES_EXPECTED = 21
+GAMES_EXPECTED = 22
 APPS_EXPECTED = 6
 RED_ANCHOR_BASE = "d0756cb"
 VIEWPORTS = (("v1", 375, 667), ("v2", 1280, 800))
@@ -81,12 +81,12 @@ EXIT_PASS = 0
 EXIT_FAIL = 1
 EXIT_RED = 2
 EXIT_SKIP = 3
-OFFLINE_SLOTS_EXPECTED = 25          # 21 cards + banner + modal + 2 brand marks
-OFFLINE_LOAD_SLOTS = 24              # same, minus the modal (src set on open)
-ONLINE_IMAGES_WITH_SRC = 24
+OFFLINE_SLOTS_EXPECTED = 26          # 22 cards + banner + modal + 2 brand marks
+OFFLINE_LOAD_SLOTS = 25              # same, minus the modal (src set on open)
+ONLINE_IMAGES_WITH_SRC = 25
 RUN_BUDGET_S = 300
-CACHE_VERSION_EXPECTED = 61
-PRECACHE_EXPECTED = 34
+CACHE_VERSION_EXPECTED = 62
+PRECACHE_EXPECTED = 35
 DEFAULT_PORT = 8977
 NAV_TIMEOUT_MS = 20000
 MARKER_TIMEOUT_MS = 10000
@@ -195,6 +195,25 @@ BASE_GAMES = (
     ("FULCRUM",
      "Five stones, hidden weights. Put any stones on each pan, weigh, and narrow the possible orders to one.",
      "games/fulcrum.html"),
+    ("CREASE",
+     "Six tiles in a strip. Fold at a crease, mirror one side "
+     "over the other, and stack the tiles into the target "
+     "order before the folds run out.",
+     "games/crease.html"),
+    ("ONEWAY",
+     "Nine junctions, thirteen one-way streets. Reverse a "
+     "street to move its count, and match every badge before "
+     "the flips run out.",
+     "games/oneway.html"),
+    ("HAUL",
+     "Eight sites, piles of stones, one road rule: spend two to "
+     "send one. Pool stones, cross the map, and deliver one "
+     "stone to the goal before the budget runs out.",
+     "games/haul.html"),
+    ("KERF",
+     "One plank, marked cuts. Saw a piece and pay its "
+     "length in time, so the order you cut decides the bill.",
+     "games/kerf.html"),
 )
 
 BASE_APPS = (

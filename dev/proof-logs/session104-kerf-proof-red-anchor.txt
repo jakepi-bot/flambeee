@@ -1,0 +1,13 @@
+Story 277 KERF proof harness [python: /home/jake/projects/flambeee/.venv/bin/python]
+mode: RED-ANCHOR vs d28a164
+run budget: 900 s; port: 8968
+red base: d28a164 read from git in /home/jake/projects/flambeee/wt/s104-kai (main tree untouched)
+RED FINDING 1/7: missing game file at base d28a164 (website/games/kerf.html)
+RED FINDING 2/7: missing hub card for KERF after HAUL at base d28a164 (no KERF card in #games after HAUL)
+RED FINDING 3/7: missing capture at base d28a164 (website/assets/game-kerf.png)
+RED FINDING 4/7: hero not twenty-two at base d28a164 (hub still reads "Twenty-one games, one arcade.")
+RED FINDING 5/7: CACHE_VERSION still 61 at base d28a164 (want 62)
+RED FINDING 6/7: precache still 34 with no './games/kerf.html' entry at base d28a164 (want 35 with kerf after haul)
+RED FINDING 7/7: sitemap still 28 locs with no games/kerf.html loc at base d28a164 (want 29 with kerf after haul)
+RED ANCHOR CONFIRMED: 7 named findings base=d28a164
+RESULT: RED (exit 2)

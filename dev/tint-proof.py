@@ -118,8 +118,8 @@ SLIDER_HIT_PX = 44
 COPIED_MS = 2000
 STORAGE_KEY = "flambeee-tint-best"
 AVG_DECIMALS = 1
-EXPECTED_CACHE = 61
-EXPECTED_PRECACHE = 34
+EXPECTED_CACHE = 62
+EXPECTED_PRECACHE = 35
 TINT_NAME = "TINT"
 TINT_DESC = ("See a color, then mix it back from memory. Five rounds, "
              "one palette a day.")
@@ -131,8 +131,9 @@ HERO_SIXTEEN = "Sixteen games, one arcade."     # live hub Session 95 to Session
 HERO_SEVENTEEN = "Seventeen games, one arcade."  # hub Session 98 to Session 99 (SLUICE); historical probe
 HERO_EIGHTEEN = "Eighteen games, one arcade."  # hub Session 100 (FULCRUM); historical probe
 HERO_TWENTY = "Twenty games, one arcade."  # historical probe (Session 102 ONEWAY era)
-HERO_TWENTY_ONE = "Twenty-one games, one arcade."  # live hub since Session 103 (HAUL)
-HERO_LIVE = HERO_TWENTY_ONE
+HERO_TWENTY_ONE = "Twenty-one games, one arcade."  # historical probe (Session 103 HAUL era)
+HERO_TWENTY_TWO = "Twenty-two games, one arcade."  # live hub since Session 104 (KERF)
+HERO_LIVE = HERO_TWENTY_TWO
 SHARE_URL = "https://flambeee.com/games/tint.html"
 FALLBACK_LINE = ("Copy unavailable. Select the result text and copy it.")
 

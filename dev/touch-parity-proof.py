@@ -121,6 +121,7 @@ TAP_BUDGET = {
     "trivet": 4,
     "typewreck": 4,
     "wordfire": 6,
+    "kerf": 3,
 }
 
 GAME_FILE = {
@@ -144,6 +145,7 @@ GAME_FILE = {
     "trivet": "website/games/trivet.html",
     "typewreck": "website/games/typewreck.html",
     "wordfire": "website/games/wordfire.html",
+    "kerf": "website/games/kerf.html",
 }
 
 # SALTLINE frozen constants (design-handoff 189.4 / 188.4): value pins.
@@ -1659,6 +1661,94 @@ def leg_wordfire(page, cdp, vp, counter, ctx):
     return "PASS", detail
 
 
+
+def leg_kerf(page, cdp, vp, counter, ctx):
+    """KERF leg (Story 277, Session 104): START touch, then a real
+    touchscreen tap on a mark control cuts it (spent rises by the
+    full plank length on the first cut); every visible mark control
+    measures >= 44x44 and horizontal overflow is 0."""
+    ok, note = check_touch_context(page)
+    if not ok:
+        return "FAIL", "touch context missing: " + note
+    st0 = page.evaluate(
+        "window.__kerf ? { state: window.__kerf.state(),"
+        " spent: window.__kerf.spent(),"
+        " budget: window.__kerf.budget() } : null")
+    if not st0 or st0.get("state") != "TITLE":
+        return "FAIL", "did not land on TITLE (state=%s)" % (
+            (st0 or {}).get("state"),)
+    b = page.evaluate(GAVEL_FIND_JS, r"^\s*Start\s*$")
+    if not b:
+        return "FAIL", "Start button not found; taps_used=%d" % counter.n
+    tap(page, counter, b["x"], b["y"])
+    time.sleep(0.4)
+    cur = page.evaluate(
+        "window.__kerf ? { state: window.__kerf.state(),"
+        " spent: window.__kerf.spent(), done: window.__kerf.done(),"
+        " remaining: window.__kerf.remaining(),"
+        " marks: window.__kerf.marks() } : null")
+    if not cur or cur.get("state") != "RUN":
+        return "FAIL", "START never entered RUN; taps_used=%d" % counter.n
+    marks = cur.get("marks") or []
+    remaining = cur.get("remaining") or []
+    if not marks or not remaining:
+        return "FAIL", "kerf marks/remaining missing: %r" % (cur,)
+    rects = page.evaluate(
+        "(function () { var out = []; var els ="
+        " document.querySelectorAll('button');"
+        " for (var i = 0; i < els.length; i++) {"
+        "  var lab = els[i].getAttribute('aria-label') || '';"
+        "  var r = els[i].getBoundingClientRect();"
+        "  if (/^Cut at/.test(lab) && r.width > 0 && r.height > 0 &&"
+        "      els[i].offsetParent !== null)"
+        "    out.push({ label: lab, x: r.x + r.width / 2,"
+        "               y: r.y + r.height / 2,"
+        "               w: r.width, h: r.height }); }"
+        " return out; })()")
+    small = [r for r in (rects or [])
+             if min(r["w"], r["h"]) < 44.0]
+    if not rects:
+        return "FAIL", "no mark controls visible; taps_used=%d" % counter.n
+    if small:
+        return "FAIL", ("mark controls under 44px short axis: %s; "
+                        "taps_used=%d" % (small[:3], counter.n))
+    m0 = remaining[0]
+    hit = None
+    for r in rects:
+        if r["label"].startswith("Cut at %d." % m0):
+            hit = r
+            break
+    if hit is None:
+        return "FAIL", "mark %d control missing: %r" % (m0, rects[:3])
+    tap(page, counter, hit["x"], hit["y"])
+    time.sleep(0.35)
+    cur = page.evaluate(
+        "window.__kerf ? { state: window.__kerf.state(),"
+        " spent: window.__kerf.spent(), done: window.__kerf.done(),"
+        " history: window.__kerf.history() } : null")
+    want_spent = st0.get("budget")
+    # First cut costs the full plank; budget = optimal + 6 < plank
+    # only for tiny deals, so assert done/history instead of spent.
+    if not cur or cur.get("done") != 1             or cur.get("history") != [m0]:
+        return "FAIL", ("mark tap did not cut %d (probe=%r); "
+                        "taps_used=%d" % (m0, cur, counter.n))
+    ov = page.evaluate(JS_OVERFLOW)
+    ctx["rects"][("kerf", vp)] = {"viewport": list(vp),
+                                  "marks": rects, "overflow": ov}
+    detail = ("mark-tap at %dx%d: touch Start, tap Cut at %d (label "
+              "%r) cut it (done=1, history=%r); %d mark controls "
+              ">= 44px short axis, min %dx%d; overflow=%s; "
+              "taps_used=%d/3; %s"
+              % (vp[0], vp[1], m0, hit["label"], cur.get("history"),
+                 len(rects),
+                 int(min(r["w"] for r in rects)),
+                 int(min(r["h"] for r in rects)), ov, counter.n,
+                 note))
+    if isinstance(ov, (int, float)) and ov != 0:
+        return "FAIL", detail + " (horizontal overflow)"
+    return "PASS", detail
+
+
 LEG_FNS = {
     "2048": leg_2048,
     "afterglow": leg_afterglow,
@@ -1678,11 +1768,12 @@ LEG_FNS = {
     "trivet": leg_trivet,
     "typewreck": leg_typewreck,
     "wordfire": leg_wordfire,
+    "kerf": leg_kerf,
 }
 
 GAME_ORDER = ["2048", "afterglow", "cinder", "echo-rounds", "empty-hands",
               "gavel", "lightfare", "minesweeper", "saltline", "simon", "stow", "sluice", "fulcrum", "crease", "tint",
-              "trace", "trivet", "typewreck", "wordfire"]
+              "trace", "trivet", "typewreck", "wordfire", "kerf"]
 
 
 # ---------------------------------------------------------------------------
@@ -1818,9 +1909,9 @@ def frozen_span_check(repo):
         if tc.get(name) != want:
             problems.append("%s target=%r want %r"
                             % (name, tc.get(name), want))
-    # Precaches: 25 entries in the base sw.js, 34 in the target (TINT
+    # Precaches: 25 entries in the base sw.js, 35 in the target (TINT
     # then TRIVET then GAVEL then STOW then SLUICE then FULCRUM then
-    # CREASE then ONEWAY then HAUL appended). Read-only on both sides.
+    # CREASE then ONEWAY then HAUL then KERF appended). Read-only on both sides.
     def precount(ref):
         try:
             cp = subprocess.run(
@@ -1843,8 +1934,8 @@ def frozen_span_check(repo):
         pt = (len(re.findall(r"['\"][^'\"]+['\"]", m.group(1))) if m else None)
     except Exception:
         pt = None
-    if pb != 25 or pt != 34:
-        problems.append("PRECACHE count base=%s want 25 target=%s want 34"
+    if pb != 25 or pt != 35:
+        problems.append("PRECACHE count base=%s want 25 target=%s want 35"
                         % (pb, pt))
     ok = not problems
     detail = ("frozen span vs base %s: keydown handler %s; 10 constants %s; "

@@ -12,8 +12,8 @@ Legs (binding order): static, mirror, balance, browser, capture, roster.
             haul-v1 with all section 1.3 members, section 1.10 copy
             exact, zero em dashes, 7 standing head elements; hub
             surface: 21 game cards with HAUL right after ONEWAY, hero
-            twenty-one, capture IHDR 1280x800, cache 61 on sw.js line
-            21, precache 34 with haul after oneway, sitemap 28 with
+            twenty-one, capture IHDR 1280x800, cache 62 on sw.js line
+            21, precache 35 with haul after oneway, sitemap 29 with
             haul after oneway.
   mirror    independent Python mulberry32 + deal + move + BFS solver
             written from contract sections 1.1 to 1.3 without reading
@@ -151,6 +151,8 @@ PROBE_MEMBERS = ("version", "state", "seed", "dealSeed", "piles",
                  "bestDist", "score", "outcome", "best", "canUndo",
                  "selected", "legalMoves", "expert", "bounds")
 
+HERO_TWENTY_TWO = ("Twenty-two games, one arcade. All free, "
+                   "all in your browser.")
 HERO_TWENTY_ONE = ("Twenty-one games, one arcade. All free, "
                    "all in your browser.")
 HERO_TWENTY = ("Twenty games, one arcade. All free, "
@@ -964,8 +966,8 @@ def leg_static(webdir):
         games_html = gm.group(1) if gm else hub
         names = re.findall(r'<div class="game-name">([^<]*)</div>',
                            games_html)
-        if len(names) != 21:
-            fail("#games card count %d != 21" % len(names))
+        if len(names) != 22:
+            fail("#games card count %d != 22" % len(names))
         if "ONEWAY" in names and "HAUL" in names:
             if names.index("HAUL") != names.index("ONEWAY") + 1:
                 fail("HAUL card not immediately after ONEWAY")
@@ -986,10 +988,10 @@ def leg_static(webdir):
                                   (">Play<", "card Play text")):
                 if needle not in card:
                     fail("hub card %s absent" % label)
-        if HERO_TWENTY_ONE not in hub:
-            fail("hero line not Twenty-one")
-        if HERO_TWENTY in hub:
-            fail("hero line still Twenty")
+        if HERO_TWENTY_TWO not in hub:
+            fail("hero line not Twenty-two")
+        if HERO_TWENTY_ONE in hub:
+            fail("hero line still Twenty-one")
     png = Path(webdir) / "assets" / "game-haul.png"
     if not png.is_file():
         fail("missing website/assets/game-haul.png")
@@ -1005,15 +1007,15 @@ def leg_static(webdir):
     if sw:
         sw_lines = sw.splitlines()
         if len(sw_lines) < 21 or "CACHE_VERSION" not in sw_lines[20] \
-                or not re.search(r"CACHE_VERSION\s*=\s*61\b", sw_lines[20]):
-            fail("sw.js line 21 is not CACHE_VERSION 61 (%r)"
+                or not re.search(r"CACHE_VERSION\s*=\s*62\b", sw_lines[20]):
+            fail("sw.js line 21 is not CACHE_VERSION 62 (%r)"
                  % (sw_lines[20] if len(sw_lines) >= 21 else None))
         if len(re.findall(r"CACHE_VERSION\s*=", sw)) != 1:
             fail("CACHE_VERSION not on exactly one line")
         pm2 = re.search(r"PRECACHE_URLS\s*=\s*\[(.*?)\]", sw, re.S)
         entries = re.findall(r"'([^']+)'", pm2.group(1)) if pm2 else []
-        if len(entries) != 34:
-            fail("precache count %d != 34" % len(entries))
+        if len(entries) != 35:
+            fail("precache count %d != 35" % len(entries))
         if "./games/haul.html" not in entries:
             fail("precache missing './games/haul.html'")
         elif entries.index("./games/haul.html") != \
@@ -1028,8 +1030,8 @@ def leg_static(webdir):
         smap = ""
     if smap:
         locs = re.findall(r"<loc>", smap)
-        if len(locs) != 28:
-            fail("sitemap loc count %d != 28" % len(locs))
+        if len(locs) != 29:
+            fail("sitemap loc count %d != 29" % len(locs))
         haul_line = ("<url><loc>https://flambeee.com/games/haul.html"
                      "</loc></url>")
         if haul_line not in smap:
@@ -1053,10 +1055,10 @@ def leg_static(webdir):
            "mulberry32 block byte-identical to stow 195-203, frozen "
            "11-road list in order, one storage key, section 1.10 copy "
            "exact with zero em dashes, probe haul-v1 with all 18 "
-           "members, 7 standing head elements, 21 cards HAUL after "
-           "ONEWAY with exact copy, hero twenty-one, capture "
-           "1280x800, cache 61 line 21, precache 34 after oneway, "
-           "sitemap 28 after oneway")
+           "members, 7 standing head elements, 22 cards HAUL after "
+           "ONEWAY with exact copy, hero twenty-two, capture "
+           "1280x800, cache 62 line 21, precache 35 after oneway, "
+           "sitemap 29 after oneway")
     say("CHECK static: PASS self-contained/tokens/handlers/CONFIG/"
         "bounds/rng/roads/storage/copy/probe/head/card/hero/capture/"
         "cache/precache/sitemap")
