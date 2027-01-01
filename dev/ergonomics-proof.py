@@ -119,6 +119,9 @@ TAP_BUDGET = {
     "trivet": 4,
     "typewreck": 4,
     "wordfire": 6,
+    "oneway": 2,
+    "haul": 2,
+    "kerf": 3,
 }
 
 GAME_FILE = {
@@ -137,6 +140,8 @@ GAME_FILE = {
     "fulcrum": "website/games/fulcrum.html",
     "crease": "website/games/crease.html",
     "oneway": "website/games/oneway.html",
+    "haul": "website/games/haul.html",
+    "kerf": "website/games/kerf.html",
     "tint": "website/games/tint.html",
     "trace": "website/games/trace.html",
     "trivet": "website/games/trivet.html",
@@ -145,7 +150,7 @@ GAME_FILE = {
 }
 
 GAME_ORDER = ["2048", "afterglow", "cinder", "echo-rounds", "empty-hands",
-              "gavel", "lightfare", "minesweeper", "saltline", "simon", "stow", "sluice", "fulcrum", "crease", "oneway", "tint",
+              "gavel", "lightfare", "minesweeper", "saltline", "simon", "stow", "sluice", "fulcrum", "crease", "oneway", "haul", "kerf", "tint",
               "trace", "trivet", "typewreck", "wordfire"]
 
 # ---------------------------------------------------------------------------
