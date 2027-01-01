@@ -1392,11 +1392,13 @@ def press_label(page, cdp, touch, label, fast=False):
     return b
 
 
-def tap_mark(page, cdp, touch, m, fast=False):
+def tap_mark(page, cdp, touch, m, fast=False, instant=False):
     s = find_mark(page, m)
     if not s:
         raise RuntimeError("mark control for cut %d not found" % m)
     tap_at(page, cdp, s["x"], s["y"], touch, fast=fast)
+    if instant:
+        return s
     if not fast:
         time.sleep(0.22)
     return s
@@ -1851,13 +1853,14 @@ def leg_play_1280_win(browser, base_url, deadline):
             if not mk or mk["label"] != "Cut at 34. Piece 0 to 71 costs 71.":
                 raise RuntimeError("mark 34 accessible name %r"
                                    % (mk or {}).get("label"))
-            tap_mark(page, None, False, 34)
+            tap_mark(page, None, False, 34, instant=True)
+            expect_text(page, "Cut at 34. Piece 0 to 71 cost 71. "
+                              "Saw time left: 146.", "post-cut status")
+            time.sleep(0.22)
             st = snap(page)
             if st["spent"] != 71 or st["done"] != 1 \
                     or _norm_pieces(st["pieces"]) != [[0, 34], [34, 71]]:
                 raise RuntimeError("after cut 34 probe %r" % st)
-            expect_text(page, "Cut at 34. Piece 0 to 71 cost 71. "
-                              "Saw time left: 146.", "post-cut status")
             mk62 = find_mark(page, 62)
             if not mk62 or "Piece 34 to 71 costs 37." not in mk62["label"]:
                 raise RuntimeError("mark 62 repriced label %r"
@@ -1910,11 +1913,12 @@ def leg_play_375_win(browser, base_url, deadline):
             if px != 0:
                 raise RuntimeError("RUN overflow %dpx" % px)
             r_chrome = chrome_check(page, "RUN", require_marks=True)
-            tap_mark(page, cdp, True, 34)
-            if snap(page)["spent"] != 71:
-                raise RuntimeError("touch cut 34 did not land")
+            tap_mark(page, cdp, True, 34, instant=True)
             expect_text(page, "Cut at 34. Piece 0 to 71 cost 71. "
                               "Saw time left: 146.", "touch post-cut")
+            if snap(page)["spent"] != 71:
+                raise RuntimeError("touch cut 34 did not land")
+            time.sleep(0.22)
             for m in (16, 7, 25, 49, 62, 54):
                 tap_mark(page, cdp, True, m)
             if not wait_state(page, "END", 10.0):
