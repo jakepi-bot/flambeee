@@ -1,0 +1,72 @@
+[
+  {
+    "idea_title": "Zangeki Tofu",
+    "title": "Zangeki Tofu: a block of tofu slides down a cutting board dodging a chef's knife patterns (HintDex, December 2026)",
+    "url": "https://hintdex.com/slashing-tofu",
+    "snippet": "Zangeki Tofu is a free browser game by Kumao, released 19 December 2026: you play a block of tofu sliding down a three-meter cutting board toward a chef who never stops swinging a knife. There is no health bar and no weapon, only a dodge route across the board; the launch clip passed 1.3 million views in under a day. Runs in PC and phone browsers in five interface languages.",
+    "why_hot": "December 2026 viral browser game: launch clip passed 1.3 million views in under a day, with no download and no account.",
+    "core_mechanic": "A block of tofu slides down one cutting board while a chef swings knives in telegraphed patterns; steer across the board to dodge every knife, one hit ends the run.",
+    "audience": "casual action dodging players on mobile and desktop browsers",
+    "monetization": "free in browser, ad on the result screen"
+  },
+  {
+    "idea_title": "Spamle",
+    "title": "Spamle: a resetting 7-second typing clock across five daily categories with rarer-answer gumballs (Ported2Browser, December 31 2026)",
+    "url": "https://ported2browser.org/games/spamle/",
+    "snippet": "Beat a resetting 7-second typing clock across five daily categories in Spamle, an arcade pixel-art gumball word game where rarer valid answers drop higher-value Legendary gumballs. Added to Ported2Browser on December 31, 2026; free in the browser, touch and desktop.",
+    "why_hot": "New daily word game listed December 31, 2026; it fuses the daily-category quiz format with a resetting 7-second typing clock and rarity-scored answers.",
+    "core_mechanic": "Type a valid answer in the current category before the 7-second clock resets; rare answers score higher-tier gumballs than common ones.",
+    "audience": "daily word and quiz players on browsers",
+    "monetization": "free in browser"
+  },
+  {
+    "idea_title": "Magnitudle",
+    "title": "Magnitudle: resize everyday and geographic silhouettes to real-world scale beside a reference object (Ported2Browser, December 30 2026)",
+    "url": "https://ported2browser.org/games/magnitudle/",
+    "snippet": "Test your sense of real-world scale in Magnitudle (home of Size It Up): resize everyday, pop-culture and geographic silhouettes beside reference objects across five daily rounds, with Weigh It Up and Survival Mode as extra modes. Added December 30, 2026; free in the browser, touch and desktop.",
+    "why_hot": "New daily scale-estimation game listed December 30, 2026; the whole challenge is a one-gesture judgement of real-world size with shareable five-round results.",
+    "core_mechanic": "Drag to resize a silhouette next to a known reference object until its size matches the real thing; five daily rounds, closer answers score better.",
+    "audience": "casual daily puzzle players on mobile browsers",
+    "monetization": "free in browser"
+  },
+  {
+    "idea_title": "Longwind",
+    "title": "Longwind: a 3D mech flight world above a sea of clouds (WebGame, 2026)",
+    "url": "https://webgame.gg/games/longwind",
+    "snippet": "Longwind is a 3D mech flight world above a sea of clouds, listed on webgame.gg's hand-checked new games shelf alongside the Vibe Jam 2026 picks. Free in the browser with no download.",
+    "why_hot": "Featured on webgame.gg's hand-verified new-games shelf for 2026 alongside the Vibe Jam 2026 winners.",
+    "core_mechanic": "Pilot a mech in free 3D flight above a procedural sea of clouds.",
+    "audience": "browser players who want a 3D flight toy",
+    "monetization": "free in browser"
+  },
+  {
+    "idea_title": "A Game About Capybaras Delivering Food",
+    "title": "A Game About Capybaras Delivering Food: the Vibe Jam 2026 winner (WebGame, 2026)",
+    "url": "https://webgame.gg/games/a-game-about-capybaras-delivering-food",
+    "snippet": "Vibe Jam 2026 winner listed on webgame.gg's hand-checked new games shelf: a game about capybaras delivering food, free in the browser with no download.",
+    "why_hot": "Named the Vibe Jam 2026 winner on webgame.gg's verified new-games shelf.",
+    "core_mechanic": "Guide capybaras delivering food orders around a small map.",
+    "audience": "casual browser players and jam followers",
+    "monetization": "free in browser"
+  },
+  {
+    "idea_title": "Kanso",
+    "title": "Kanso: a 3D bonsai simulator in the browser (WebGame, 2026)",
+    "url": "https://webgame.gg/games/kanso",
+    "snippet": "Kanso is a 3D bonsai simulator listed on webgame.gg's hand-checked new games shelf: trim and shape a small tree in the browser, no download.",
+    "why_hot": "Featured on webgame.gg's hand-checked 2026 new-games shelf as a calm 3D browser toy.",
+    "core_mechanic": "Prune and shape a 3D bonsai tree by cutting branches and choosing its silhouette.",
+    "audience": "casual and cozy browser players",
+    "monetization": "free in browser"
+  },
+  {
+    "idea_title": "Utsuroi",
+    "title": "Utsuroi: a quiet Kyoto walk in the browser (WebGame, 2026)",
+    "url": "https://webgame.gg/games/utsuroi",
+    "snippet": "Utsuroi is a quiet Kyoto walk listed on webgame.gg's hand-checked new games shelf: a slow first-person stroll through a Kyoto street, free in the browser, no download.",
+    "why_hot": "Featured on webgame.gg's hand-checked 2026 new-games shelf as a slow atmospheric browser walk.",
+    "core_mechanic": "Walk slowly along a Kyoto street and look around; no fail state, the walk is the whole game.",
+    "audience": "casual players looking for a calm two-minute walk",
+    "monetization": "free in browser"
+  }
+]

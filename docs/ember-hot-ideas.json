@@ -1,32 +1,32 @@
 [
   {
-    "audience": "casual competitive browser puzzle players",
-    "core_mechanic": "Play tic-tac-toe against an AI that ignores the rules and overrides your marks; players fight back by cheating the page itself.",
-    "monetization": "free in browser",
-    "retrieved_at": "2026-12-30T07:12:21Z",
-    "source_domain": "en.3dmgame.com",
-    "source_url": "https://en.3dmgame.com/news/3025",
-    "title": "Tic Tac Cheat",
-    "why_hot": "Viral browser game of late 2026: an unbeatable rule-breaking tic-tac-toe AI that players counter with browser DevTools."
+    "audience": "casual action dodging players on mobile and desktop browsers",
+    "core_mechanic": "A block of tofu slides down one cutting board while a chef swings knives in telegraphed patterns; steer across the board to dodge every knife, one hit ends the run.",
+    "monetization": "free in browser, ad on the result screen",
+    "retrieved_at": "2027-01-01T07:13:48Z",
+    "source_domain": "hintdex.com",
+    "source_url": "https://hintdex.com/slashing-tofu",
+    "title": "Zangeki Tofu",
+    "why_hot": "December 2026 viral browser game: launch clip passed 1.3 million views in under a day, with no download and no account."
   },
   {
-    "audience": "casual one-stroke puzzle players",
-    "core_mechanic": "Draw one unbroken fuse line through a field of fireworks so every fuse is lit before the timer runs out.",
+    "audience": "casual players looking for a calm two-minute walk",
+    "core_mechanic": "Walk slowly along a Kyoto street and look around; no fail state, the walk is the whole game.",
     "monetization": "free in browser",
-    "retrieved_at": "2026-12-30T07:12:21Z",
-    "source_domain": "ilovewebgames.com",
-    "source_url": "https://ilovewebgames.com/indie-games",
-    "title": "Hitofude Hanabi 2",
-    "why_hot": "Added December 19, 2026: a one-stroke browser fuse puzzle climbing an indie browser game list."
+    "retrieved_at": "2027-01-01T07:13:48Z",
+    "source_domain": "webgame.gg",
+    "source_url": "https://webgame.gg/games/utsuroi",
+    "title": "Utsuroi",
+    "why_hot": "Featured on webgame.gg's hand-checked 2026 new-games shelf as a slow atmospheric browser walk."
   },
   {
-    "audience": "casual narrative browser players",
-    "core_mechanic": "Click through a life from birth to death, starting from a randomly assigned country.",
+    "audience": "casual daily puzzle players on mobile browsers",
+    "core_mechanic": "Drag to resize a silhouette next to a known reference object until its size matches the real thing; five daily rounds, closer answers score better.",
     "monetization": "free in browser",
-    "retrieved_at": "2026-12-30T07:12:21Z",
-    "source_domain": "masimaro.crap.jp",
-    "source_url": "https://masimaro.crap.jp/en/blog/indie-dev-browser-games",
-    "title": "One in 8 Billion",
-    "why_hot": "Trended on X in Japan in October 2026: a browser life-sim built on a random country draw."
+    "retrieved_at": "2027-01-01T07:13:48Z",
+    "source_domain": "ported2browser.org",
+    "source_url": "https://ported2browser.org/games/magnitudle",
+    "title": "Magnitudle",
+    "why_hot": "New daily scale-estimation game listed December 30, 2026; the whole challenge is a one-gesture judgement of real-world size with shareable five-round results."
   }
 ]

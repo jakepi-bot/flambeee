@@ -1,26 +1,26 @@
 [
   {
-    "concept_summary": "A reverse-loop game in the world of Tic Tac Cheat: you begin holding everything the source hands out and win by giving it all back. Where the source loop is 'Play tic-tac-toe against an AI that ignores the rules and overrides your marks; players fight back by cheating the page itself.', here every move befriends rivals instead of fighting them, so the map empties and the score falls. Hoarding triggers the lose state; the end screen celebrates an empty board.",
+    "concept_summary": "A reverse-loop game in the world of Zangeki Tofu: you begin holding everything the source hands out and win by giving it all back. Where the source loop is 'A block of tofu slides down one cutting board while a chef swings knives in telegraphed patterns; steer across the board to dodge every knife, one hit ends the run.', here every move undoes the 'A block of tofu slides down one cutting board while a chef swings knives in telegraphed patterns; steer across the board to dodge every knife, one hit ends the run.' loop step by step instead of advancing it, so the map empties and the score falls. Hoarding triggers the lose state; the end screen celebrates an empty board.",
     "first_experiment": "Paper prototype: ten tokens stand in for everything the player owns and each turn must discard at least one; test with five players whether emptying the board feels like winning after three rounds.",
     "inversion_axis": "mechanic",
-    "inverted_title": "Cheat in Reverse",
-    "source_idea_title": "Tic Tac Cheat",
-    "why_it_is_opposite": "While the source rewards accumulation (Play tic-tac-toe against an AI that ignores the rules and overrides your marks; players fight back by cheating the page itself.), this concept rewards the opposite: progress means having less, so a winning run here would score zero in the source."
+    "inverted_title": "Zangeki in Reverse",
+    "source_idea_title": "Zangeki Tofu",
+    "why_it_is_opposite": "While the source rewards accumulation (A block of tofu slides down one cutting board while a chef swings knives in telegraphed patterns; steer across the board to dodge every knife, one hit ends the run.), this concept rewards the opposite: progress means having less, so a winning run here would score zero in the source."
   },
   {
-    "concept_summary": "The fantasy of Hitofude Hanabi 2 replanted on one shared map where every player acts at once and every move is visible. Resources, storms, and scarcities hit everyone simultaneously, so private optimization loses to public negotiation. The game only functions above fifty concurrent players.",
-    "first_experiment": "Moderated crowd test: put fifteen volunteers on one shared board for twenty minutes; if alliances form without prompting, the social layer carries the game.",
-    "inversion_axis": "social mode",
-    "inverted_title": "Hitofude Together",
-    "source_idea_title": "Hitofude Hanabi 2",
-    "why_it_is_opposite": "While the source is a private experience, this concept flips it into a crowd: playing alone is impossible here, whereas the source never requires another person."
-  },
-  {
-    "concept_summary": "The fantasy of One in 8 Billion stretched over a single persistent season lasting months: one meaningful decision per evening, no grinding, no catching up. Progress compounds across real calendar time and a missed week bends the story instead of ending it. The finale is scheduled, shared, and unrepeatable.",
+    "concept_summary": "The fantasy of Utsuroi stretched over a single persistent season lasting months: one meaningful decision per evening, no grinding, no catching up. Progress compounds across real calendar time and a missed week bends the story instead of ending it. The finale is scheduled, shared, and unrepeatable.",
     "first_experiment": "Concierge test: run the core decision by hand over seven daily messages with three players; if day-seven return beats the source's second-session return, the long form has legs.",
     "inversion_axis": "session length",
-    "inverted_title": "The 100-Hour Billion",
-    "source_idea_title": "One in 8 Billion",
+    "inverted_title": "The 100-Hour Utsuroi",
+    "source_idea_title": "Utsuroi",
     "why_it_is_opposite": "While the source fits short sessions, this concept flips the clock: one season here outlasts hundreds of source sessions, so the source habit of quick payoff actively hurts."
+  },
+  {
+    "concept_summary": "The fantasy of Magnitudle replanted on one shared map where every player acts at once and every move is visible. Resources, storms, and scarcities hit everyone simultaneously, so private optimization loses to public negotiation. The game only functions above fifty concurrent players.",
+    "first_experiment": "Moderated crowd test: put fifteen volunteers on one shared board for twenty minutes; if alliances form without prompting, the social layer carries the game.",
+    "inversion_axis": "social mode",
+    "inverted_title": "Magnitudle Together",
+    "source_idea_title": "Magnitudle",
+    "why_it_is_opposite": "While the source is a private experience, this concept flips it into a crowd: playing alone is impossible here, whereas the source never requires another person."
   }
 ]
